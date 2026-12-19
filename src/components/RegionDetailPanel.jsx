@@ -1,0 +1,129 @@
+import { X, CloudRain, Waves, Mountain, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { getRiskMeta } from '../utils/riskHelpers'
+
+export default function RegionDetailPanel({ regionData, dayLabel, hazardType, onClose }) {
+  if (!regionData) return null
+
+  const activeScore =
+    hazardType === 'flood'
+      ? regionData.floodScore
+      : hazardType === 'landslide'
+        ? regionData.landslideScore
+        : regionData.overallScore
+
+  const meta = getRiskMeta(activeScore)
+
+  return (
+    <aside className="fixed md:absolute bottom-0 md:bottom-auto md:top-4 right-0 md:right-4 z-[1100] w-full md:w-96 max-h-[75vh] md:max-h-[calc(100%-2rem)] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      {/* Garis pegangan untuk tampilan HP */}
+      <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 md:hidden" />
+
+      {/* Header Panel */}
+      <div className="p-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div>
+          <span className="text-xs font-medium text-slate-500">Prakiraan {dayLabel}</span>
+          <h2 className="text-lg font-bold text-slate-900 leading-snug">{regionData.name}</h2>
+        </div>
+        <button
+          onClick={onClose}
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+          aria-label="Tutup panel"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Konten Scrollable */}
+      <div className="p-4 overflow-y-auto space-y-4">
+        {/* Status Utama */}
+        <div className="flex items-center justify-between bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <p className="text-xs text-slate-500 mb-1">Tingkat Risiko</p>
+            <span className={`inline-block px-3 py-1 rounded-full text-sm font-bold border ${meta.badgeClass}`}>
+              {meta.level} ({activeScore}/100)
+            </span>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-slate-500 mb-1 flex items-center justify-end gap-1">
+              <CloudRain className="w-3.5 h-3.5 text-blue-500" /> Prakiraan Hujan
+            </p>
+            <p className="text-base font-bold text-slate-800">{regionData.rainfall} mm</p>
+          </div>
+        </div>
+
+        {/* Rincian Banjir vs Longsor */}
+        <div className="space-y-2.5">
+          <div>
+            <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span className="flex items-center gap-1.5">
+                <Waves className="w-3.5 h-3.5 text-blue-600" /> Risiko Banjir
+              </span>
+              <span>{regionData.floodScore}/100</span>
+            </div>
+            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${regionData.floodScore}%`,
+                  backgroundColor: getRiskMeta(regionData.floodScore).color,
+                }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span className="flex items-center gap-1.5">
+                <Mountain className="w-3.5 h-3.5 text-amber-700" /> Risiko Longsor
+              </span>
+              <span>{regionData.landslideScore}/100</span>
+            </div>
+            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${regionData.landslideScore}%`,
+                  backgroundColor: getRiskMeta(regionData.landslideScore).color,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Penjelasan "Kenapa risikonya segini?" */}
+        <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5">
+          <h3 className="text-xs font-bold text-amber-900 uppercase tracking-wide flex items-center gap-1.5 mb-1.5">
+            <AlertTriangle className="w-4 h-4 text-amber-600" />
+            Kenapa Risikonya Segini?
+          </h3>
+          <p className="text-sm text-slate-700 leading-relaxed">{regionData.explanation}</p>
+        </div>
+
+        {/* Saran Tindakan */}
+        <div>
+          <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2">
+            Saran Tindakan
+          </h3>
+          <ul className="space-y-2">
+            {regionData.actions.map((action, idx) => (
+              <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>{action}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Link ke Panduan */}
+        <Link
+          to="/panduan"
+          className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition"
+        >
+          <span>Lihat Panduan Mitigasi Lengkap</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+    </aside>
+  )
+}

@@ -28,6 +28,7 @@ dist-ssr
 # User-provided source datasets; keep only documented derived outputs in Git
 /backend/data/raw/
 /backend/data/dem/
+/backend/data/cache/
 /backend/.venv/
 __pycache__/
 *.py[cod]

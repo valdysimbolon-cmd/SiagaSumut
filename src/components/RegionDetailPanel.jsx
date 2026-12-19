@@ -1,8 +1,35 @@
+import { useEffect } from 'react'
 import { X, CloudRain, Waves, Mountain, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
 
-export default function RegionDetailPanel({ regionData, dayLabel, hazardType, onClose }) {
+function formatForecastDate(value) {
+  if (!value) return null
+  return new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'long',
+    timeZone: 'Asia/Jakarta',
+  }).format(new Date(`${value}T00:00:00+07:00`))
+}
+
+function formatGeneratedAt(value) {
+  if (!value) return null
+  return new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Jakarta',
+  }).format(new Date(value))
+}
+
+export default function RegionDetailPanel({ regionData, dayLabel, hazardType, trendData = [], onClose }) {
+  useEffect(() => {
+    if (!regionData) return undefined
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [regionData, onClose])
+
   if (!regionData) return null
 
   const activeScore =
@@ -13,6 +40,15 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, on
         : regionData.overallScore
 
   const meta = getRiskMeta(activeScore)
+  const isSimulation = regionData.dataStatus === 'simulation'
+  const statusLabel = isSimulation
+    ? 'Simulasi'
+    : regionData.dataStatus === 'fallback'
+      ? 'Fallback tersimpan'
+      : 'Skor formula'
+  const displayedRainfall = regionData.rainfallMm ?? regionData.rainfall
+  const forecastDateLabel = formatForecastDate(regionData.forecastDate)
+  const generatedAtLabel = formatGeneratedAt(regionData.generatedAt)
 
   return (
     <aside className="fixed md:absolute bottom-0 md:bottom-auto md:top-4 right-0 md:right-4 z-[1100] w-full md:w-96 max-h-[75vh] md:max-h-[calc(100%-2rem)] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
@@ -22,7 +58,9 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, on
       {/* Header Panel */}
       <div className="p-4 border-b border-slate-100 flex items-start justify-between gap-3">
         <div>
-          <span className="text-xs font-medium text-slate-500">Prakiraan {dayLabel}</span>
+          <span className={`text-xs font-medium ${isSimulation ? 'text-amber-700' : 'text-blue-700'}`}>
+            {statusLabel} · {dayLabel}{forecastDateLabel ? `, ${forecastDateLabel}` : ''}
+          </span>
           <h2 className="text-lg font-bold text-slate-900 leading-snug">{regionData.name}</h2>
         </div>
         <button
@@ -46,11 +84,32 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, on
           </div>
           <div className="text-right">
             <p className="text-xs text-slate-500 mb-1 flex items-center justify-end gap-1">
-              <CloudRain className="w-3.5 h-3.5 text-blue-500" /> Prakiraan Hujan
+              <CloudRain className="w-3.5 h-3.5 text-blue-500" /> Hujan
             </p>
-            <p className="text-base font-bold text-slate-800">{regionData.rainfall} mm</p>
+            <p className="text-base font-bold text-slate-800">
+              {displayedRainfall == null ? '—' : `${displayedRainfall} mm`}
+            </p>
           </div>
         </div>
+
+        <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          {isSimulation
+            ? 'Angka ini hanya data contoh untuk demonstrasi, bukan prakiraan cuaca atau peringatan resmi.'
+            : 'Ini indeks formula berbasis prakiraan, bukan probabilitas terkalibrasi atau peringatan resmi.'}
+        </p>
+
+        {!isSimulation && (
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="rounded-lg bg-blue-50 p-2.5">
+              <p className="text-slate-500">Akumulasi 3 hari</p>
+              <p className="font-bold text-slate-800">{regionData.rainfall3dMm ?? '—'} mm</p>
+            </div>
+            <div className="rounded-lg bg-blue-50 p-2.5">
+              <p className="text-slate-500">Akumulasi 7 hari</p>
+              <p className="font-bold text-slate-800">{regionData.rainfall7dMm ?? '—'} mm</p>
+            </div>
+          </div>
+        )}
 
         {/* Rincian Banjir vs Longsor */}
         <div className="space-y-2.5">
@@ -72,6 +131,21 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, on
             </div>
           </div>
 
+          {trendData.length > 0 && (
+            <div className="rounded-xl border border-slate-200 p-3">
+              <h3 className="text-xs font-bold text-slate-800 mb-2">Tren indeks 3 hari</h3>
+              <div className="space-y-2">
+                {trendData.map(({ id, label, risk }) => (
+                  <div key={id} className="grid grid-cols-[48px_1fr_1fr] items-center gap-2 text-[11px]">
+                    <span className="text-slate-500">{label}</span>
+                    <span className="text-blue-700">Banjir {risk.floodScore}</span>
+                    <span className="text-amber-700">Longsor {risk.landslideScore}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
             <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
               <span className="flex items-center gap-1.5">
@@ -89,6 +163,12 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, on
               />
             </div>
           </div>
+        </div>
+
+        <div className="text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+          <p>Sumber hujan: {regionData.weatherSource || 'Simulasi lokal'}</p>
+          {generatedAtLabel && <p>Diperbarui: {generatedAtLabel} WIB</p>}
+          {regionData.modelVersion && <p>Versi rumus: {regionData.modelVersion}</p>}
         </div>
 
         {/* Penjelasan "Kenapa risikonya segini?" */}

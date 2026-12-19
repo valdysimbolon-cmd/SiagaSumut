@@ -1,0 +1,325 @@
+==============================================================
+SIAGASUMUT
+Platform Web Peta Risiko dan Peringatan Dini Banjir-Longsor
+Sumatera Utara Berbasis Data Terbuka dan AI
+==============================================================
+Untuk: IT Competition 2026 (HIMATIF Polindra) - Cabang Web Development
+Tema : Empowering Innovation Through Technology
+Subtema: Lingkungan dan Keberlanjutan (beririsan dengan Pelayanan Publik)
+
+
+--------------------------------------------------------------
+1. GAMBARAN SINGKAT
+--------------------------------------------------------------
+Bayangkan "Google Maps khusus bencana untuk Sumatera Utara".
+Warga membuka website dan langsung melihat peta berwarna yang
+menunjukkan seberapa besar kemungkinan banjir atau longsor di
+daerah mereka hari ini dan beberapa hari ke depan.
+
+Tujuan utama: informasi risiko bencana menjadi mudah dipahami
+semua orang, bukan hanya ahli.
+
+Ringkasan satu kalimat (untuk presentasi):
+"SiagaSumut adalah platform web yang mengubah data cuaca dan
+riwayat bencana yang rumit menjadi peta risiko banjir dan
+longsor yang mudah dipahami, lengkap dengan penjelasan otomatis
+dan panduan tindakan, sehingga masyarakat Sumatera Utara bisa
+bersiap lebih awal."
+
+
+--------------------------------------------------------------
+2. LATAR BELAKANG DAN MASALAH
+--------------------------------------------------------------
+Masalah yang diangkat:
+- Informasi risiko bencana tersebar di banyak sumber (cuaca di
+  satu situs, riwayat bencana di situs lain) dan bahasanya teknis.
+- Warga awam sulit memahami tabel angka dan istilah teknis.
+- Peringatan sering terlambat: warga tahu setelah air naik.
+- Laporan warga tidak terkumpul rapi (tertimbun di grup chat).
+
+Solusi SiagaSumut:
+- Semua data digabung dalam satu peta.
+- Tampilan berupa warna dan bahasa sederhana.
+- Estimasi risiko 1-3 hari ke depan.
+- Penjelasan "kenapa risikonya tinggi" dan saran tindakan.
+
+
+--------------------------------------------------------------
+3. PENGGUNA SASARAN
+--------------------------------------------------------------
+1. Warga biasa: ingin tahu apakah daerahnya aman hari ini.
+2. Relawan / perangkat desa: memantau wilayah.
+3. Admin / pengelola: mengelola konten dan (jika fitur laporan
+   dibuat) memverifikasi laporan warga.
+
+
+--------------------------------------------------------------
+4. CONTOH ALUR PENGGUNAAN
+--------------------------------------------------------------
+Pak Budi tinggal di dekat sungai di Deli Serdang.
+1. Ia membuka SiagaSumut dari HP.
+2. Peta Sumut muncul. Daerahnya berwarna ORANYE (risiko tinggi)
+   karena prakiraan hujan deras 2 hari ke depan.
+3. Ia mengetuk daerahnya. Muncul penjelasan: "Risiko banjir
+   tinggi. Alasan: hujan lebat diperkirakan 2 hari berturut-turut,
+   dekat sungai, pernah banjir beberapa kali dalam 2 tahun."
+4. Muncul saran tindakan: siapkan tas darurat, pantau info resmi,
+   kenali jalur evakuasi.
+5. Ia memilih tab "Besok" / "Lusa" untuk melihat perubahan risiko.
+
+
+--------------------------------------------------------------
+5. FITUR
+--------------------------------------------------------------
+A. FITUR INTI (MVP, wajib)
+1. Peta risiko interaktif per kabupaten/kota (33 wilayah Sumut)
+   Kode warna: Hijau (rendah), Kuning (sedang), Oranye (tinggi),
+   Merah (sangat tinggi). Bisa di-zoom dan diketuk untuk detail.
+2. Prakiraan risiko Hari ini / Besok / Lusa
+   Warna peta berubah mengikuti prakiraan curah hujan.
+3. Penjelasan "Kenapa risikonya tinggi?"
+   Setiap skor disertai alasan yang mudah dibaca, agar sistem
+   tidak terasa seperti "kotak hitam".
+4. Panduan mitigasi
+   Apa yang dilakukan sebelum, saat, dan sesudah banjir/longsor.
+5. Halaman "Tentang Metode"
+   Menjelaskan sumber data, cara hitung, dan keterbatasan.
+
+B. FITUR TAMBAHAN (hanya jika fitur inti sudah stabil)
+6. Laporan warga (lokasi, jenis kejadian, keterangan, foto)
+   dengan verifikasi admin sebelum tampil di peta.
+7. Notifikasi Telegram Bot saat risiko naik di wilayah pilihan.
+8. Chatbot asisten kebencanaan (RAG sederhana).
+9. Riwayat kejadian per wilayah.
+10. Klasifikasi foto laporan (paling berat, prioritas terakhir).
+
+
+--------------------------------------------------------------
+6. CARA MENGHITUNG RISIKO (PENJELASAN AWAM)
+--------------------------------------------------------------
+Sistem menghitung skor 0-100 dari beberapa faktor, seperti dokter
+menilai risiko penyakit dari usia, tekanan darah, dan riwayat
+keluarga. Tidak ada satu faktor yang menentukan, tetapi
+gabungannya memberi gambaran.
+
+Faktor utama:
+- Curah hujan (terkini dan prakiraan)   -> pengaruh besar
+- Kemiringan lereng / elevasi           -> besar (longsor)
+- Dataran rendah / dekat sungai         -> sedang (banjir)
+- Riwayat kejadian di wilayah itu       -> sedang
+
+Konversi skor ke level:
+  0-25   : Hijau   (rendah)
+  26-50  : Kuning  (sedang)
+  51-75  : Oranye  (tinggi)
+  76-100 : Merah   (sangat tinggi)
+
+
+--------------------------------------------------------------
+7. DI MANA AI DIGUNAKAN
+--------------------------------------------------------------
+Lapisan 1 - Machine Learning (INTI, wajib)
+  Model (Random Forest / Gradient Boosting / Logistic Regression)
+  dilatih dari data historis: kondisi hujan, lereng, lokasi ->
+  terjadi banjir/longsor atau tidak. Output: probabilitas risiko.
+  Yang bisa ditunjukkan ke juri:
+  - Grafik feature importance (faktor paling berpengaruh)
+  - Metrik evaluasi (akurasi, precision, recall)
+  - Perbandingan dengan rumus berbobot manual
+
+Lapisan 2 - LLM untuk penjelasan otomatis (disarankan)
+  Hasil model + faktor-faktornya dikirim ke LLM (Gemini/Groq free
+  tier) untuk diubah menjadi kalimat awam dan saran tindakan.
+  Alternatif aman: template teks jika API bermasalah.
+
+Lapisan 3 - Chatbot (opsional)
+  Menjawab "Apa yang harus dilakukan jika air naik?" berdasarkan
+  data risiko terkini + panduan mitigasi resmi (RAG sederhana).
+
+Lapisan 4 - Verifikasi laporan (opsional, paling akhir)
+  Klasifikasi foto dan deteksi duplikat laporan.
+
+Strategi aman: siapkan rumus berbobot sebagai model cadangan.
+Jika data historis kurang, sistem tetap berjalan, dan ML dipakai
+sebagai pembanding.
+
+Jawaban untuk juri:
+"AI kami digunakan di dua lapisan: machine learning untuk
+mengestimasi probabilitas banjir dan longsor dari data hujan,
+topografi, dan riwayat bencana, serta LLM untuk menerjemahkan
+hasilnya menjadi penjelasan dan saran tindakan yang mudah
+dipahami warga awam."
+
+
+--------------------------------------------------------------
+8. SUMBER DATA (GRATIS)
+--------------------------------------------------------------
+- Prakiraan/curah hujan : Open-Meteo (paling mudah), BMKG Open
+  Data, NASA POWER / GPM
+- Elevasi/lereng        : SRTM
+- Riwayat bencana       : BNPB (DIBI)
+- Peta dasar            : OpenStreetMap
+- Batas wilayah         : GeoJSON batas administrasi (cari di
+  sumber terbuka)
+CATATAN: Cek ketersediaan dan format tiap sumber di awal proyek.
+
+
+--------------------------------------------------------------
+9. ARSITEKTUR SISTEM
+--------------------------------------------------------------
+  Sumber data (Open-Meteo, BMKG, BNPB, SRTM)
+          |
+          v
+  Backend (FastAPI / Node.js)
+    - ambil data berkala
+    - hitung skor risiko (rumus + model ML)
+    - buat penjelasan (template / LLM)
+          |
+          v
+  Database (Supabase / Neon / SQLite)
+          |
+          v
+  API  ->  Frontend (React / Next.js + Leaflet)
+          |
+          v
+  (Opsional) Telegram Bot untuk notifikasi
+
+Stack gratis:
+- Frontend : Next.js/React -> Vercel / Netlify
+- Backend  : FastAPI -> Render / HF Spaces / Railway free tier
+- Database : Supabase / Neon / SQLite
+- ML       : Python, scikit-learn, pandas
+- LLM      : Gemini / Groq free tier
+- Peta     : Leaflet + OpenStreetMap
+- Kolaborasi: GitHub, Figma
+
+
+--------------------------------------------------------------
+10. KESESUAIAN DENGAN GUIDEBOOK (WEB DEVELOPMENT)
+--------------------------------------------------------------
+[OK] Sesuai tema dan subtema
+[OK] Masalah jelas dan relevan
+[OK] Bebas memilih bahasa/framework/database/tools
+[OK] Source code di GitHub/GitLab PUBLIK + README.md lengkap
+[OK] Live demo aktif di internet (atau video demo YouTube)
+[OK] Proposal singkat PDF dengan 6 bagian:
+     1. Pendahuluan (latar belakang & identifikasi masalah)
+     2. Solusi dan nilai inovasi
+     3. Target pengguna dan fitur utama
+     4. Arsitektur sistem dan spesifikasi teknologi
+     5. Petunjuk penggunaan dan hasil implementasi
+     6. Potensi pengembangan
+
+Poin penilaian penyisihan:
+- Kesesuaian tema & problem solving 20%
+- Fungsionalitas website            30%  (tidak boleh error)
+- UI & User Experience (responsif)  20%
+- Kualitas kode & implementasi      20%
+- Kreativitas & orisinalitas        10%
+
+Babak final (online via Zoom): 10 menit presentasi + demo,
+5 menit tanya jawab. Peserta harus memahami seluruh source code.
+Source code tidak boleh diubah setelah batas pengumpulan.
+
+
+--------------------------------------------------------------
+11. JADWAL PENTING
+--------------------------------------------------------------
+- Pendaftaran Batch 2   : 8 - 28 Desember 2026 (Rp95.000)
+- Pengumpulan karya     : sampai 28 Desember 2026
+- Penilaian Tahap I     : 29 Des 2026 - 4 Jan 2027
+- Pengumuman finalis    : 5 Januari 2027
+- Technical meeting     : 9 Januari 2027
+- Babak final           : 10 Januari 2027
+
+
+--------------------------------------------------------------
+12. APAKAH BISA DIKERJAKAN 2 MINGGU? (MVP)
+--------------------------------------------------------------
+Bisa, dengan syarat lingkup dipangkas tegas.
+
+WAJIB:
+1. Peta interaktif per kabupaten/kota
+2. Skor risiko dari data hujan (API gratis)
+3. Model ML sederhana (satu model, satu dataset)
+4. Penjelasan "kenapa risikonya tinggi"
+5. Panduan mitigasi (konten statis)
+6. Deploy + README + proposal PDF
+
+DIPOTONG DULU:
+- Bot Telegram, laporan warga + foto, chatbot, klasifikasi foto,
+  resolusi per kecamatan
+
+Rencana harian:
+  Hari 1-2  : cek data, tentukan lingkup final, sketsa tampilan
+  Hari 3-5  : peta + tampilan dasar, ambil data hujan, skor
+              berbasis rumus (sudah bisa jadi demo)
+  Hari 6-8  : latih model ML, bandingkan dengan rumus, sambungkan
+  Hari 9-10 : penjelasan otomatis, panduan mitigasi, rapikan
+              tampilan mobile
+  Hari 11-12: deploy, uji coba, perbaiki bug
+  Hari 13   : tulis proposal PDF dan README
+  Hari 14   : cadangan, rekam video demo, kumpulkan
+
+Pembagian kerja (tim 3 orang):
+- Orang 1: frontend dan peta (UI responsif)
+- Orang 2: backend, database, integrasi data
+- Orang 3: model risiko, proposal, README (dan Telegram bot
+  jika sempat)
+
+
+--------------------------------------------------------------
+13. RISIKO DAN CARA MENGATASI
+--------------------------------------------------------------
+1. Data riwayat bencana sulit/sedikit
+   -> Cek di hari 1-2. Jika tidak memadai, jadikan rumus
+      berbobot sebagai model utama dan sebut jujur sebagai
+      "model skor berbasis faktor risiko".
+2. Urutan pengerjaan salah
+   -> Selesaikan versi rumus end-to-end dulu, baru tambah ML.
+3. Klaim berlebihan
+   -> Gunakan istilah "estimasi tingkat risiko", bukan
+      "prediksi pasti". Nyatakan bahwa sistem ini pendukung
+      informasi, BUKAN pengganti peringatan resmi BMKG/BPBD.
+4. Server gratis "tidur"
+   -> Uji sebelum demo, siapkan video demo cadangan.
+5. Terlalu banyak fitur
+   -> Fokus fitur inti stabil (fungsionalitas bobot 30%).
+6. Tidak paham kode sendiri
+   -> Pahami semua bagian kode, karena akan ditanya juri.
+
+
+--------------------------------------------------------------
+14. KEUNGGULAN / NILAI INOVASI
+--------------------------------------------------------------
+- Menggabungkan data cuaca, topografi, dan riwayat bencana
+  dalam satu tampilan yang ramah awam.
+- Penjelasan risiko yang transparan (bukan kotak hitam).
+- Tanpa modal: semua data dan tools gratis.
+- Berfokus pada konteks lokal Sumatera Utara.
+- Mudah didemokan: juri langsung bisa klik wilayah dan melihat
+  alasan risikonya.
+
+
+--------------------------------------------------------------
+15. POTENSI PENGEMBANGAN
+--------------------------------------------------------------
+- Resolusi lebih detail (kecamatan/desa)
+- Integrasi sensor IoT tinggi muka air
+- Notifikasi WhatsApp dan Telegram
+- Laporan warga dengan verifikasi AI
+- Kerja sama dengan BPBD / relawan / pemerintah desa
+- Ekspansi ke provinsi lain
+
+
+--------------------------------------------------------------
+16. LANGKAH BERIKUTNYA
+--------------------------------------------------------------
+[ ] Tentukan jumlah anggota tim dan pembagian peran
+[ ] Cek API hujan (Open-Meteo) dan data BNPB (DIBI)
+[ ] Finalisasi lingkup MVP
+[ ] Buat desain/wireframe tampilan
+[ ] Setup repo GitHub publik + struktur proyek
+[ ] Daftar lomba (Batch 2, paling lambat 28 Des 2026)
+[ ] Susun proposal PDF (6 bagian) dan README
+==============================================================

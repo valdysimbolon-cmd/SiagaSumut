@@ -88,10 +88,10 @@ Script berhenti dengan error jika lisensi API berubah, geometri yang dipetakan t
 - **Makna variabel:** `precipitation_sum` dalam mm adalah total presipitasi, bukan statistik curah hujan yang diagregasikan untuk seluruh kabupaten/kota; `precipitation_probability_max` dalam persen adalah probabilitas maksimum harian.
 - Parameter `past_days=7` pada fixture memberikan deret hari lampau dari Forecast API; perlakukan sebagai nilai model/penyedia API, bukan pengamatan stasiun BMKG. Dataset historis untuk pelatihan harus memakai sumber historis yang didokumentasikan terpisah.
 - **Hasil uji:** satu koordinat Medan dan satu batch 33 koordinat mengembalikan respons. Zona waktu respons adalah `Asia/Jakarta`; tiap lokasi menyediakan deret tanggal dan variabel harian.
-- **Fixture offline:** [open-meteo-forecast-sample.json](../tests/fixtures/open-meteo-forecast-sample.json), diambil ulang setelah peninjauan koordinat pada 19 Desember 2026. Nilai di file adalah snapshot bertanggal, bukan data terkini untuk deployment dan bukan fallback operasional.
+- **Fixture offline:** [open-meteo-forecast-sample.json](../tests/fixtures/open-meteo-forecast-sample.json), diambil ulang setelah peninjauan koordinat pada 19 Desember 2026. Nilai di file adalah snapshot bertanggal, bukan data terkini untuk deployment.
 - **Cara merekam ulang fixture:** `npm run data:weather-sample`.
 
-Permintaan prakiraan belum dipanggil oleh frontend dan belum menentukan warna peta. Sebelum digunakan untuk skor, backend perlu melakukan caching, validasi status/kelengkapan data, dan mencatat waktu pembaruan agar browser tidak membuat permintaan berulang untuk setiap pengunjung.
+Pipeline backend mengambil prakiraan untuk seluruh 33 koordinat sekali per eksekusi, bukan satu request per pengunjung. Respons divalidasi untuk 7 hari sebelumnya dan 3 hari target; cache runtime memiliki waktu pengambilan dan dipakai sebagai fallback eksplisit. Akses terbaru untuk uji skor formula: 20 Desember 2026. Data periode `past_days` adalah keluaran Forecast API, bukan pengamatan stasiun BMKG.
 
 ## Koordinat: Geocoding API
 
@@ -149,10 +149,19 @@ Permintaan prakiraan belum dipanggil oleh frontend dan belum menentukan warna pe
 - Dataset kejadian saja belum cukup untuk label ML harian: belum ada pasangan cuaca historis dan definisi hari-wilayah tanpa kejadian; bias pelaporan, duplikasi lintas ID, dan granularitas dampak juga perlu dikaji sebelum pelatihan.
 - Agregat mencatat atribusi BNPB/DIBI dan ODC-By 1.0; file CSV mentah tetap diabaikan Git.
 
+## Skor formula dan cache prakiraan
+
+- `backend/pipeline/run_forecasts.py` mengambil hujan harian dan probabilitas hujan dari Open-Meteo untuk 33 titik. Target mencakup hari ini, besok, dan lusa pada zona waktu `Asia/Jakarta`; akumulasi 3/7 hari menjumlahkan target beserta hari-hari sebelumnya.
+- Hujan dinormalisasi sebagai `min(100, mm/ambang × 100)`, dengan ambang 100 mm/hari, 180 mm/3 hari, dan 300 mm/7 hari.
+- Riwayat DIBI dinormalisasi terpisah per bahaya: `100 × ln(1 + jumlah wilayah) / ln(1 + maksimum antardaerah)`, memakai `reportedEventCount` ekspor 2015–2025. Normalisasi log dipilih agar wilayah dengan hitungan terbesar tidak mendominasi secara linear. Nilai nol berarti tidak ada baris pada ekspor, bukan kepastian tidak ada kejadian.
+- Skor banjir: `0.40 Hujan1h + 0.25 Hujan3h + 0.10 Hujan7h + 0.15 DEM + 0.10 DIBI`. Skor longsor: `0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`. Nilai skor disamakan dengan `formulaScore`; `mlScore` tetap null.
+- Skor merupakan indeks relatif/formula, bukan probabilitas terkalibrasi atau peringatan resmi. Indeks DEM-only tidak memakai jaringan sungai, tata guna lahan, drainase, atau faktor paparan sosial.
+- Cache terakhir berada di `backend/data/cache/forecast-results.json` dan diabaikan Git. Saat sumber remote kosong/gagal, API menyajikannya dengan `dataStatus: "fallback"`; tidak ada penggantian diam-diam. Publikasi ke Supabase membutuhkan secret server-side `SUPABASE_SERVICE_ROLE_KEY` dan migration tambahan untuk `weather_source`.
+
 ## Keterbatasan penggunaan saat ini
 
-1. DEM GLO-30 dan agregat riwayat BNPB/DIBI tersedia lokal; indeks DEM-only belum divalidasi terhadap hidrologi/kejadian historis dan belum digunakan sebagai risiko operasional.
-2. Sumber dan koordinat yang terdokumentasi belum mengubah skor peta: aplikasi masih memakai data simulasi.
+1. Skor formula memakai prakiraan Open-Meteo, indeks DEM-only, dan agregat DIBI; belum dievaluasi sebagai probabilitas atau divalidasi terhadap faktor hidrologi/kejadian historis.
+2. Publikasi hasil formula ke tabel Supabase masih menunggu migration tambahan dan secret backend-only; cache lokal bertanda fallback tidak boleh disebut data remote.
 3. Fixture prakiraan cepat menjadi kedaluwarsa; gunakan hanya untuk tes offline.
 4. Nilai elevasi titik tidak boleh ditafsirkan sebagai skor risiko.
 5. Atribusi semua sumber harus tetap terlihat di aplikasi dan proposal; lisensi sumber perlu diperiksa ulang sebelum rilis publik atau penggunaan komersial.

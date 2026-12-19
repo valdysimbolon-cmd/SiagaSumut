@@ -18,7 +18,7 @@
     "test:regions": "node --test tests/regions.test.js",
     "test:dibi": "node --test tests/dibi.test.js",
     "test:region-profile": "node --test tests/region-profile.test.js",
-    "test:api-client": "node --test tests/risk-api.test.js"
+    "test:api-client": "node --test tests/risk-api.test.js tests/forecast-risk-data.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

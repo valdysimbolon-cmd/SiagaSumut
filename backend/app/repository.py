@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PROFILE_PATH = BACKEND_DIR / "data" / "processed" / "region-profiles-2015-2025-glo30.json"
 RISK_SAMPLE_PATH = BACKEND_DIR / "data" / "samples" / "risk-forecasts.json"
+CACHE_PATH = BACKEND_DIR / "data" / "cache" / "forecast-results.json"
 
 
 class DataSourceUnavailable(RuntimeError):
@@ -28,6 +29,16 @@ def _read_local_profile() -> list[dict[str, Any]]:
 @lru_cache(maxsize=1)
 def _read_local_risk_sample() -> list[dict[str, Any]]:
     return json.loads(RISK_SAMPLE_PATH.read_text(encoding="utf-8"))
+
+
+def _read_cached_risks() -> list[dict[str, Any]] | None:
+    if not CACHE_PATH.exists():
+        return None
+    data = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+    rows = data.get("riskRecords")
+    if not isinstance(rows, list):
+        raise ValueError("Cached forecast file does not contain a riskRecords list.")
+    return rows
 
 
 class Repository:
@@ -120,16 +131,39 @@ class Repository:
                 params.append(("forecast_date", f"eq.{forecast_date.isoformat()}"))
             if hazard_type:
                 params.append(("hazard_type", f"eq.{hazard_type}"))
-            rows = await self._remote_get("risk_forecasts", params)
-            return [self._normalize_risk(row) for row in rows]
+            try:
+                rows = await self._remote_get("risk_forecasts", params)
+            except DataSourceUnavailable:
+                cached = _read_cached_risks()
+                if cached is None:
+                    raise
+                fallback = [self._normalize_risk(row) for row in cached]
+                return self._filter_risks(
+                    self._with_status(fallback, "fallback"),
+                    forecast_date,
+                    hazard_type,
+                )
+            if rows:
+                return [self._normalize_risk(row) for row in rows]
+            cached = _read_cached_risks()
+            if cached is None:
+                return []
+            fallback = [self._normalize_risk(row) for row in cached]
+            return self._filter_risks(
+                self._with_status(fallback, "fallback"),
+                forecast_date,
+                hazard_type,
+            )
 
-        rows = _read_local_risk_sample()
-        return [
-            row
-            for row in rows
-            if (forecast_date is None or row["forecastDate"] == forecast_date.isoformat())
-            and (hazard_type is None or row["hazardType"] == hazard_type)
-        ]
+        cached = _read_cached_risks()
+        if cached is not None:
+            fallback = [self._normalize_risk(row) for row in cached]
+            return self._filter_risks(
+                self._with_status(fallback, "fallback"),
+                forecast_date,
+                hazard_type,
+            )
+        return self._filter_risks(_read_local_risk_sample(), forecast_date, hazard_type)
 
     async def list_model_metadata(self) -> list[dict[str, Any]]:
         if self.is_remote:
@@ -146,7 +180,9 @@ class Repository:
             relation = relation[0] if relation else None
         return {
             "region_code": row["region_code"],
-            "region_name": relation.get("name") if isinstance(relation, dict) else None,
+            "region_name": row.get("region_name") or (
+                relation.get("name") if isinstance(relation, dict) else None
+            ),
             "forecast_date": row["forecast_date"],
             "hazard_type": row["hazard_type"],
             "score": row["score"],
@@ -157,6 +193,7 @@ class Repository:
             "rainfall_3d_mm": row["rainfall_3d_mm"],
             "rainfall_7d_mm": row["rainfall_7d_mm"],
             "rain_probability_max": row["rain_probability_max"],
+            "weather_source": row.get("weather_source", "Open-Meteo Forecast API"),
             "main_factors": row["main_factors"],
             "explanation": row["explanation"],
             "actions": row["actions"],
@@ -165,3 +202,26 @@ class Repository:
             "model_version": row["model_version"],
             "generated_at": row["generated_at"],
         }
+
+    @staticmethod
+    def _with_status(rows: list[dict[str, Any]], status: str) -> list[dict[str, Any]]:
+        return [{**row, "data_status": status} for row in rows]
+
+    @staticmethod
+    def _filter_risks(
+        rows: list[dict[str, Any]],
+        forecast_date: date | None,
+        hazard_type: str | None,
+    ) -> list[dict[str, Any]]:
+        return [
+            row
+            for row in rows
+            if (
+                forecast_date is None
+                or row.get("forecast_date", row.get("forecastDate")) == forecast_date.isoformat()
+            )
+            and (
+                hazard_type is None
+                or row.get("hazard_type", row.get("hazardType")) == hazard_type
+            )
+        ]

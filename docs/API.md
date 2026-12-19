@@ -1,6 +1,6 @@
 # API SiagaSumut
 
-Backend FastAPI menyediakan kontrak data wilayah dan risiko untuk frontend. Sampai sumber cuaca dan skor Paket Kerja 3 terintegrasi, data risiko lokal tetap **Mode Simulasi** dan bukan peringatan resmi.
+Backend FastAPI menyediakan kontrak data wilayah dan risiko untuk frontend. Skor formula Paket Kerja 3 sudah terhubung; jika memakai cache lokal, API/UI menandainya **fallback**. Data simulasi hanya digunakan bila prakiraan lengkap belum tersedia dan bukan peringatan resmi.
 
 ## Menjalankan
 
@@ -43,7 +43,7 @@ Kode selain empat digit menghasilkan 422; kode yang tidak ditemukan menghasilkan
 
 ### `GET /risks?date=YYYY-MM-DD&hazard=flood`
 
-Filter tanggal dan/atau jenis bahaya (`flood`, `landslide`). Dalam mode lokal tersedia satu fixture Kota Medan pada 20 Desember 2026 untuk menguji kontrak. Angka dan faktor fixture bersifat contoh simulasi, `mlScore` bernilai `null`, dan `dataStatus` selalu `"simulation"`. Filter yang tidak cocok menghasilkan array kosong. Fixture tidak digunakan sebagai data risiko aplikasi.
+Filter tanggal dan/atau jenis bahaya (`flood`, `landslide`). Jika hasil Supabase kosong atau remote gagal, API memakai cache pipeline terbaru bila tersedia dan menandainya `dataStatus: "fallback"`. Tanpa cache, kegagalan remote menghasilkan 503. Dalam mode lokal tanpa cache tersedia satu fixture Kota Medan untuk menguji kontrak; nilainya berstatus `"simulation"` dan tidak digunakan sebagai hasil risiko.
 
 Contoh objek:
 
@@ -61,6 +61,7 @@ Contoh objek:
   "rainfall3dMm": 128.0,
   "rainfall7dMm": 176.0,
   "rainProbabilityMax": 80,
+  "weatherSource": "Open-Meteo Forecast API",
   "mainFactors": ["SIMULASI: input hujan harian 64.5 mm"],
   "explanation": "Contoh simulasi untuk memverifikasi kontrak API; ini bukan prakiraan banjir aktual.",
   "actions": ["Periksa pembaruan resmi BNPB dan pemerintah daerah."],
@@ -85,7 +86,7 @@ Endpoint disiapkan dengan header `X-Admin-Token`. Token yang hilang menghasilkan
 
 ## Supabase, keamanan, dan batasan
 
-Migration membuat tabel `regions`, `weather_forecasts`, `risk_forecasts`, `historical_events`, dan `model_metadata`; semua mengaktifkan RLS. Kebijakan anon/authenticated hanya memberi SELECT, sedangkan penulisan tidak dibuka ke browser. Migration menggunakan `region_type` serta JSONB `dem_stats`/`dibi_history` untuk mempertahankan profil sumber, alih-alih menghitung skor riwayat yang belum tervalidasi. Nilai history-score dibiarkan nullable.
+Migration membuat tabel `regions`, `weather_forecasts`, `risk_forecasts`, `historical_events`, dan `model_metadata`; semua mengaktifkan RLS. Kebijakan anon/authenticated hanya memberi SELECT, sedangkan penulisan tidak dibuka ke browser. Migration menggunakan `region_type` serta JSONB `dem_stats`/`dibi_history` untuk mempertahankan profil sumber. Migration tambahan Paket Kerja 3 menambahkan `weather_source` ke `risk_forecasts` dan sudah diterapkan pada proyek aktif. Publish terverifikasi menyimpan 99 baris cuaca dan 198 baris risiko.
 
 Seed idempoten untuk tepat 33 wilayah dibuat dari profil gabungan dengan:
 
@@ -95,6 +96,6 @@ python pipeline/generate_supabase_seed.py
 python pipeline/generate_supabase_seed.py --check
 ```
 
-Migration dan seed telah diterapkan ke proyek Supabase pemilik workspace, lalu diverifikasi melalui backend: 33 wilayah unik tersedia dan permintaan anon untuk menulis ditolak. Kredensial tetap lokal di `backend/.env` dan tidak masuk Git. Konfigurasi CORS menolak wildcard dan default hanya mengizinkan localhost port Vite. Ganti `CORS_ORIGINS` dengan origin frontend production sebelum konfigurasi hosting. Kegagalan koneksi Supabase dikembalikan sebagai 503; API tidak diam-diam berpindah ke data lokal jika Supabase telah dikonfigurasi.
+Migration dan seed Paket 2 telah diterapkan ke proyek Supabase pemilik workspace, lalu diverifikasi melalui backend: 33 wilayah unik tersedia dan permintaan anon untuk menulis ditolak. Migration Paket 3 belum diterapkan; skor hasil pipeline belum dipublikasikan. Kredensial tetap lokal di `backend/.env` dan tidak masuk Git. Konfigurasi CORS menolak wildcard dan default hanya mengizinkan localhost port Vite. Ganti `CORS_ORIGINS` dengan origin frontend production sebelum konfigurasi hosting. Kegagalan koneksi Supabase dikembalikan sebagai 503; bila cache skor tersedia, hasil diberi status `fallback`.
 
-Frontend memiliki helper `src/services/riskApi.js` untuk mengambil kontrak risiko ini. Peta dan panel saat ini belum mengganti mock dengan API; integrasi tampilan/skor tetap harus menjaga label Mode Simulasi dan dilakukan pada paket integrasi berikutnya.
+Pipeline skor dapat dijalankan dari folder `backend` dengan `python -m pipeline.run_forecasts`; dry-run membuat cache, sedangkan `--publish` memerlukan `SUPABASE_SERVICE_ROLE_KEY` backend-only setelah migration Paket 3. Frontend memakai API dan menampilkan status data, hujan, sumber, lima wilayah teratas, serta tren tiga hari. Cache berstatus `fallback`; jangan menganggapnya sudah tersimpan di Supabase.

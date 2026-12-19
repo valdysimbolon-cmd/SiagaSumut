@@ -12,6 +12,7 @@
     "rainfall3dMm": 128.0,
     "rainfall7dMm": 176.0,
     "rainProbabilityMax": 80,
+    "weatherSource": "Simulasi lokal",
     "mainFactors": [
       "SIMULASI: input hujan harian 64.5 mm",
       "SIMULASI: indeks DEM-only bukan probabilitas banjir terkalibrasi"

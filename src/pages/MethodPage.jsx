@@ -6,34 +6,38 @@ export default function MethodPage() {
   // State untuk Simulator Skenario (What-If Simulator)
   const [simType, setSimType] = useState('flood') // 'flood' | 'landslide'
   const [simRain, setSimRain] = useState(65) // mm/hari
+  const [simRain3d, setSimRain3d] = useState(130)
+  const [simRain7d, setSimRain7d] = useState(180)
   const [simTerrain, setSimTerrain] = useState(60) // kerentanan lereng / dataran rendah (0-100)
-  const [simHistory, setSimHistory] = useState(6) // jumlah kejadian 2 tahun terakhir (0-15)
+  const [simHistoryScore, setSimHistoryScore] = useState(50)
 
   const simResult = useMemo(() => {
-    // Rumus berbobot transparan untuk simulasi (0-100)
-    const rainScore = Math.min(100, (simRain / 120) * 100)
-    const historyScore = Math.min(100, (simHistory / 12) * 100)
+    const rainTodayScore = Math.min(100, simRain)
+    const rain3dScore = Math.min(100, (simRain3d / 180) * 100)
+    const rain7dScore = Math.min(100, (simRain7d / 300) * 100)
 
     const rawScore =
       simType === 'flood'
-        ? rainScore * 0.55 + simTerrain * 0.25 + historyScore * 0.2
-        : rainScore * 0.45 + simTerrain * 0.4 + historyScore * 0.15
+        ? rainTodayScore * 0.4 + rain3dScore * 0.25 + rain7dScore * 0.1
+          + simTerrain * 0.15 + simHistoryScore * 0.1
+        : rainTodayScore * 0.3 + rain3dScore * 0.3 + rain7dScore * 0.15
+          + simTerrain * 0.2 + simHistoryScore * 0.05
 
-    const score = Math.max(5, Math.min(99, Math.round(rawScore)))
+    const score = Math.max(0, Math.min(100, Math.round(rawScore)))
     const meta = getRiskMeta(score)
     const labelBencana = simType === 'flood' ? 'banjir' : 'tanah longsor'
 
     const explanation =
       score >= 76
-        ? `Skenario simulasi menunjukkan risiko ${labelBencana} sangat tinggi. Nilai hujan contoh ${simRain} mm, kerentanan ${simTerrain}%, dan riwayat contoh ${simHistory} kali.`
+        ? `Skenario simulasi menunjukkan indeks ${labelBencana} sangat tinggi. Hujan harian ${simRain} mm, akumulasi 3 hari ${simRain3d} mm, dan kerentanan ${simTerrain}%.`
         : score >= 51
-          ? `Skenario simulasi menunjukkan risiko ${labelBencana} tinggi. Nilai hujan contoh ${simRain} mm dan kerentanan ${simTerrain}%.`
+          ? `Skenario simulasi menunjukkan indeks ${labelBencana} tinggi. Hujan harian ${simRain} mm dan akumulasi 3 hari ${simRain3d} mm.`
           : score >= 26
-            ? `Skenario simulasi menunjukkan risiko ${labelBencana} sedang. Nilai hujan contoh ${simRain} mm.`
-            : `Skenario simulasi menunjukkan risiko ${labelBencana} rendah berdasarkan nilai masukan contoh.`
+            ? `Skenario simulasi menunjukkan indeks ${labelBencana} sedang berdasarkan hujan dan indeks wilayah contoh.`
+            : `Skenario simulasi menunjukkan indeks ${labelBencana} rendah berdasarkan nilai masukan contoh.`
 
     return { score, meta, explanation }
-  }, [simType, simRain, simTerrain, simHistory])
+  }, [simType, simRain, simRain3d, simRain7d, simTerrain, simHistoryScore])
 
   return (
     <div className="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
@@ -42,8 +46,9 @@ export default function MethodPage() {
         <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
           <h2 className="text-2xl font-bold text-slate-900">Tentang Metode &amp; Transparansi AI</h2>
           <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-            Versi saat ini adalah prototipe simulasi. Skor pada peta dan simulator belum memakai prakiraan
-            cuaca langsung, data topografi terolah, atau riwayat bencana yang terintegrasi.
+            Peta menggunakan skor formula jika prakiraan dari backend tersedia; bila tidak, peta tetap
+            menampilkan simulasi secara eksplisit. Skor formula adalah indeks indikatif, bukan probabilitas
+            terkalibrasi atau peringatan resmi.
           </p>
         </div>
 
@@ -58,8 +63,8 @@ export default function MethodPage() {
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
               <strong>Belum aktif.</strong> Random Forest dan model pembanding masih berupa rencana.
-              Proyek belum memiliki dataset pelatihan, evaluasi, atau inference. Perhitungan yang
-              tersedia di bawah ini hanya simulator frontend, bukan skor produksi.
+              Proyek belum memiliki dataset pelatihan, evaluasi, atau inference. Skor yang tersedia
+              berasal dari rumus berbobot, bukan machine learning.
             </p>
           </div>
 
@@ -157,15 +162,45 @@ export default function MethodPage() {
 
               <div>
                 <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
-                  <span>Riwayat Kejadian (contoh, 2 Tahun)</span>
-                  <span className="font-bold text-purple-600">{simHistory} kali</span>
+                  <span>Indeks Riwayat DIBI (simulasi)</span>
+                  <span className="font-bold text-purple-600">{simHistoryScore}/100</span>
                 </div>
                 <input
                   type="range"
                   min="0"
-                  max="15"
-                  value={simHistory}
-                  onChange={(e) => setSimHistory(Number(e.target.value))}
+                  max="100"
+                  value={simHistoryScore}
+                  onChange={(e) => setSimHistoryScore(Number(e.target.value))}
+                  className="w-full accent-slate-900 cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
+                  <span>Akumulasi hujan 3 hari</span>
+                  <span className="font-bold text-blue-600">{simRain3d} mm</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="360"
+                  value={simRain3d}
+                  onChange={(e) => setSimRain3d(Number(e.target.value))}
+                  className="w-full accent-slate-900 cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
+                  <span>Akumulasi hujan 7 hari</span>
+                  <span className="font-bold text-blue-600">{simRain7d} mm</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="600"
+                  value={simRain7d}
+                  onChange={(e) => setSimRain7d(Number(e.target.value))}
                   className="w-full accent-slate-900 cursor-pointer"
                 />
               </div>
@@ -191,8 +226,28 @@ export default function MethodPage() {
                 />
               </div>
               <p className="text-sm text-slate-700 leading-relaxed">{simResult.explanation}</p>
+              <p className="text-xs text-slate-500">
+                Rumus sama dengan pipeline Paket 3; masukan slider tetap skenario, bukan prakiraan.
+              </p>
             </div>
           </div>
+        </div>
+
+        <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-3">
+          <h3 className="font-bold text-slate-900">Rumus indeks risiko formula v1</h3>
+          <p className="text-sm text-slate-600">
+            Hujan dinormalisasi dengan ambang 100 mm (harian), 180 mm (3 hari), dan 300 mm (7 hari),
+            dibatasi pada 0–100. Riwayat DIBI memakai indeks logaritmik relatif terhadap jumlah tertinggi
+            antardaerah untuk bahaya yang sama: 100 × ln(1 + jumlah wilayah) / ln(1 + maksimum).
+          </p>
+          <pre className="overflow-x-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+{`Banjir   = 0.40 Hujan1h + 0.25 Hujan3h + 0.10 Hujan7h + 0.15 DEM + 0.10 DIBI
+Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
+          </pre>
+          <p className="text-xs text-amber-800">
+            DIBI tanpa catatan bukan bukti bahwa kejadian tidak pernah terjadi. Indeks DEM-only dan riwayat
+            belum dikalibrasi menjadi probabilitas; nilai ini tidak menggantikan peringatan BMKG/BPBD.
+          </p>
         </div>
 
         <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
@@ -206,9 +261,10 @@ export default function MethodPage() {
             <div className="flex items-start gap-2 rounded-xl bg-emerald-50 border border-emerald-200 p-4">
               <CircleCheck className="w-5 h-5 text-emerald-700 shrink-0" />
               <div>
-                <p className="text-sm font-bold text-emerald-950">Aktif: simulasi frontend</p>
+                <p className="text-sm font-bold text-emerald-950">Aktif: rumus formula dan simulasi skenario</p>
                 <p className="text-sm text-emerald-900 mt-1">
-                  Slider menghitung contoh skenario dengan rumus lokal. Hasilnya bukan prakiraan wilayah.
+                  Backend menghitung skor dari prakiraan Open-Meteo dan profil wilayah saat data tersedia.
+                  Slider di atas tetap simulasi what-if.
                 </p>
               </div>
             </div>
@@ -238,7 +294,7 @@ export default function MethodPage() {
                   <a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">
                     Open-Meteo Forecast API
                   </a>{' '}
-                  — akses 33 titik teruji, belum dipakai skor peta
+                  — prakiraan per titik dipakai pipeline skor formula
                 </strong>
               </li>
               <li>
@@ -247,16 +303,16 @@ export default function MethodPage() {
                   <a href="https://dibi.bnpb.go.id/" target="_blank" rel="noreferrer">
                     DIBI BNPB
                   </a>{' '}
-                  — dashboard terakses, dataset belum diverifikasi atau diimpor
+                  — ekspor 2015–2025 teragregasi; kelengkapan/pelaporan tetap terbatas
                 </strong>
               </li>
               <li>
                 Elevasi:{' '}
                 <strong>
-                  <a href="https://open-meteo.com/en/docs/elevation-api" target="_blank" rel="noreferrer">
-                    Copernicus DEM GLO-90 melalui Open-Meteo
+                  <a href="https://copernicus-dem-30m.s3.amazonaws.com/" target="_blank" rel="noreferrer">
+                    Copernicus DEM GLO-30
                   </a>{' '}
-                  — sampel titik, bukan data kemiringan lereng
+                  — statistik elevasi dan slope agregat; indeks DEM-only belum terkalibrasi
                 </strong>
               </li>
               <li>

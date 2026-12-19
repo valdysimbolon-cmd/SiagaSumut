@@ -1,8 +1,18 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
 import { ShieldAlert, Map, BookOpen, Info } from 'lucide-react'
 import HomePage from './pages/HomePage'
-import MitigationPage from './pages/MitigationPage'
-import MethodPage from './pages/MethodPage'
+
+const MitigationPage = lazy(() => import('./pages/MitigationPage'))
+const MethodPage = lazy(() => import('./pages/MethodPage'))
+
+function PageLoading() {
+  return (
+    <main className="flex-1 flex items-center justify-center bg-slate-50 text-sm text-slate-600">
+      Memuat halaman...
+    </main>
+  )
+}
 
 function App() {
   const navClass = ({ isActive }) =>
@@ -48,8 +58,22 @@ function App() {
         {/* Konten Halaman */}
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/panduan" element={<MitigationPage />} />
-          <Route path="/metode" element={<MethodPage />} />
+          <Route
+            path="/panduan"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <MitigationPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/metode"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <MethodPage />
+              </Suspense>
+            }
+          />
         </Routes>
       </div>
     </BrowserRouter>

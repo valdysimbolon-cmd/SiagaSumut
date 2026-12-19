@@ -493,6 +493,8 @@ Frontend belum mengganti sumber skor peta: Mode Simulasi harus tetap terlihat sa
 
 **Tujuan:** demo live pertama yang dapat dipertanggungjawabkan sebelum ML masuk. Ini mengikuti strategi aman pada konsep.
 
+**Status: SELESAI — 20 Desember 2026.** Migration tambahan diterapkan, pipeline dipublish ke Supabase, dan API mengembalikan data live. Cache tetap disiapkan sebagai fallback bila tabel atau koneksi remote tidak tersedia.
+
 ### Faktor
 
 - Hujan hari target.
@@ -537,17 +539,15 @@ Simulator yang sudah ada memakai bobot berbeda. Samakan simulator dan pipeline, 
 
 ### Tugas
 
-- [ ] Ambil cuaca 33 wilayah dari Open-Meteo.
-- [ ] Hitung skor banjir dan longsor untuk tiga tanggal.
-- [ ] Tentukan level dari skor.
-- [ ] Pilih tiga faktor pendorong dari kontribusi komponen terbesar.
-- [ ] Buat penjelasan template dari faktor aktual.
-- [ ] Simpan hasil ke Supabase.
-- [ ] Frontend mengganti mock dengan API.
-- [ ] Tampilkan tanggal prakiraan, hujan, akumulasi, sumber, dan waktu update.
-- [ ] Tambahkan daftar lima wilayah risiko tertinggi.
-- [ ] Tambahkan tren skor Hari Ini → Besok → Lusa.
-- [ ] Siapkan fallback JSON hasil terakhir.
+- [x] Ambil prakiraan Open-Meteo untuk 33 wilayah, tiga tanggal (`Asia/Jakarta`).
+- [x] Hitung skor banjir/longsor, level, tiga faktor kontribusi utama, dan penjelasan template.
+- [x] Terapkan indeks riwayat DIBI logaritmik yang dipilih pengguna.
+- [x] Jalankan migration `20261220000000_add_weather_source_to_risk_forecasts.sql` pada Supabase.
+- [x] Simpan 99 baris cuaca dan 198 baris risiko ke Supabase menggunakan secret backend-only.
+- [x] Frontend membaca API; menggunakan skor formula saat pasangan bahaya lengkap dan tetap menandai simulasi bila data belum tersedia.
+- [x] Tampilkan tanggal, hujan 1/3/7 hari, probabilitas hujan, sumber, waktu pembaruan, dan status data.
+- [x] Tambahkan daftar lima wilayah tertinggi dan tren tiga hari.
+- [x] Siapkan cache fallback runtime; respons cache ditandai `fallback`.
 
 ### Uji wajib
 
@@ -557,6 +557,14 @@ Simulator yang sudah ada memakai bobot berbeda. Samakan simulator dan pipeline, 
 - Hujan ekstrem di wilayah datar tidak otomatis membuat longsor sangat tinggi.
 - Distribusi 33 wilayah masuk akal, tidak semuanya merah atau hijau.
 - API gagal menghasilkan fallback berlabel, bukan halaman kosong.
+
+### Verifikasi lokal 20 Desember 2026
+
+Pipeline berhasil mengambil 33 lokasi dan membentuk 99 baris cuaca serta 198 skor (33 wilayah × 3 tanggal × 2 bahaya). Untuk 20 Desember, banjir: 15 Rendah/18 Sedang; longsor: 23 Rendah/10 Sedang; tidak ada skor Tinggi/Sangat Tinggi pada snapshot tersebut. Publish berhasil: Supabase memuat 99 baris `weather_forecasts` dan 198 baris `risk_forecasts`. Verifikasi REST mengembalikan kedua jumlah tersebut, sementara API `/health` melaporkan `dataSource=supabase` dan `/risks` mengembalikan 198 record dengan `dataStatus=live`. Pengujian aturan mencakup hujan nol, perbedaan topografi curam/datar, dan kelengkapan data.
+
+### Yang diperlukan untuk menutup sisa Paket 3
+
+Jalankan migration tambahan di SQL Editor Supabase, lalu tambahkan `SUPABASE_SERVICE_ROLE_KEY` sebagai secret di `backend/.env` lokal (jangan kirim nilainya). Setelah itu jalankan `python -m pipeline.run_forecasts --publish` dari folder `backend`, verifikasi 198 baris risiko melalui API berstatus `live`, dan ulangi pemeriksaan peta.
 
 ### Selesai bila
 

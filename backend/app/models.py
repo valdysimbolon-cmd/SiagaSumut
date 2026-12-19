@@ -42,6 +42,7 @@ class RiskForecastResponse(ApiModel):
     rainfall_3d_mm: float | None = None
     rainfall_7d_mm: float | None = None
     rain_probability_max: float | None = None
+    weather_source: str | None = None
     main_factors: list[str]
     explanation: str
     actions: list[str]

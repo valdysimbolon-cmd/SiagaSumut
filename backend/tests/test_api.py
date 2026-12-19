@@ -1,5 +1,7 @@
+import tempfile
 import httpx
 import unittest
+from pathlib import Path
 from httpx import ASGITransport
 from unittest.mock import patch
 
@@ -10,12 +12,19 @@ from app.repository import Repository
 
 class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.cache_patcher = patch(
+            "app.repository.CACHE_PATH",
+            Path(self.temporary_directory.name) / "missing-cache.json",
+        )
+        self.cache_patcher.start()
         self.repository_patcher = patch(
             "app.main.repository",
             Repository(
                 Settings(
                     supabase_url=None,
                     supabase_anon_key=None,
+                    supabase_service_role_key=None,
                     admin_refresh_token=None,
                     cors_origins=("http://localhost:5173",),
                 )
@@ -30,6 +39,8 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.client.aclose()
         self.repository_patcher.stop()
+        self.cache_patcher.stop()
+        self.temporary_directory.cleanup()
 
     async def test_health_reports_local_profile_and_33_regions(self):
         response = await self.client.get("/health")

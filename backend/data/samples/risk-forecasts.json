@@ -1,0 +1,29 @@
+[
+  {
+    "regionCode": "1275",
+    "regionName": "Kota Medan",
+    "forecastDate": "2026-12-20",
+    "hazardType": "flood",
+    "score": 68,
+    "level": "Tinggi",
+    "formulaScore": 68,
+    "mlScore": null,
+    "rainfallMm": 64.5,
+    "rainfall3dMm": 128.0,
+    "rainfall7dMm": 176.0,
+    "rainProbabilityMax": 80,
+    "mainFactors": [
+      "SIMULASI: input hujan harian 64.5 mm",
+      "SIMULASI: indeks DEM-only bukan probabilitas banjir terkalibrasi"
+    ],
+    "explanation": "Contoh simulasi untuk memverifikasi kontrak API; ini bukan prakiraan banjir aktual.",
+    "actions": [
+      "Periksa pembaruan resmi BNPB dan pemerintah daerah.",
+      "Jangan gunakan contoh ini sebagai dasar peringatan atau evakuasi."
+    ],
+    "dataStatus": "simulation",
+    "explanationSource": "template",
+    "modelVersion": "demo-simulation-v1",
+    "generatedAt": "2026-12-19T16:00:00Z"
+  }
+]

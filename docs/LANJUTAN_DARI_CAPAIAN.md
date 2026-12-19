@@ -348,6 +348,8 @@ Kalibrasi indeks terhadap hidrologi/kejadian historis tetap pekerjaan Paket Kerj
 
 **Tujuan:** arsitektur konsep benar-benar berjalan, bukan hanya disebut di halaman Metode.
 
+**Status: SELESAI — 20 Desember 2026.** Backend lokal terhubung ke Supabase remote. Migration dan seed telah dijalankan oleh pemilik proyek; pemeriksaan API mengonfirmasi 33 kode BPS unik.
+
 ### 6.1 Skema Supabase
 
 #### `regions`
@@ -461,20 +463,29 @@ Respons risiko minimal:
 
 ### Tugas
 
-- [ ] Buat aplikasi FastAPI dan endpoint `/health`.
-- [ ] Buat konfigurasi environment tanpa secret di repo.
-- [ ] Buat skema Supabase dan seed 33 wilayah.
-- [ ] Buat endpoint regions dan risks.
-- [ ] Tambahkan validasi input dan pesan error yang aman.
-- [ ] Tambahkan CORS hanya untuk domain frontend dan localhost pengembangan.
-- [ ] Dokumentasikan API di `docs/API.md`.
-- [ ] Buat perintah menjalankan backend di README backend.
+- [x] Buat aplikasi FastAPI dan endpoint `/health`; pemeriksaan mensyaratkan tepat 33 wilayah.
+- [x] Buat konfigurasi environment tanpa secret di repo.
+- [x] Buat skema Supabase dengan RLS dan generator seed idempoten untuk 33 wilayah.
+- [x] Buat endpoint wilayah, risiko, dan metadata model.
+- [x] Tambahkan validasi input, respons 404/422, serta kegagalan sumber remote yang eksplisit.
+- [x] Tambahkan CORS dengan allowlist eksplisit untuk localhost dan origin konfigurasi.
+- [x] Dokumentasikan API di `docs/API.md`.
+- [x] Buat perintah menjalankan backend di `backend/README.md`.
+- [x] Tambahkan helper frontend untuk meminta respons risiko; UI peta tetap menggunakan mock sampai integrasi skor Paket Kerja 3.
+- [x] Migration dan seed dijalankan di Supabase; backend remote mengembalikan tepat 33 wilayah/kode unik.
+- [x] Verifikasi RLS dengan publishable key: baca wilayah berhasil (HTTP 200), uji INSERT tanpa kode BPS valid ditolak (HTTP 401 / PostgreSQL `42501`), dan jumlah/kode wilayah tetap 33.
 
 ### Selesai bila
 
-- Backend lokal menjawab `/health`, `/regions`, dan `/risks`.
-- Supabase berisi 33 wilayah.
-- Frontend dapat membaca satu respons risiko contoh dari API.
+- Backend lokal menjawab `/health`, `/regions`, `/risks`, dan `/models/metadata` melalui Supabase.
+- Supabase berisi 33 wilayah; RLS mengizinkan pembacaan publik namun menolak uji penulisan anon.
+- Frontend helper dapat membaca respons risiko simulasi ketika backend memakai mode lokal.
+
+### Hasil dan batas
+
+Uji remote pada 20 Desember 2026: `/health` melaporkan `dataSource=supabase` dan 33 wilayah; `/regions` menghasilkan 33 baris dengan kode unik; `/risks` berhasil dengan array kosong; `/models/metadata` melaporkan `not-trained`. Array risiko kosong dan belum adanya model adalah kondisi yang diharapkan sebelum Paket Kerja 3. Uji INSERT anon ditolak dan data tetap tidak berubah.
+
+Frontend belum mengganti sumber skor peta: Mode Simulasi harus tetap terlihat sampai cuaca dan skor Paket Kerja 3 dihasilkan serta divalidasi. Paket ini tidak mendaftarkan key Supabase atau `.env` ke Git.
 
 ---
 

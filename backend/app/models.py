@@ -1,0 +1,68 @@
+from datetime import date, datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict
+
+
+def to_camel(value: str) -> str:
+    first, *rest = value.split("_")
+    return first + "".join(part.capitalize() for part in rest)
+
+
+class ApiModel(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+        extra="ignore",
+    )
+
+
+class RegionResponse(ApiModel):
+    code: str
+    name: str
+    type: str
+    latitude: float
+    longitude: float
+    flood_susceptibility: float
+    landslide_susceptibility: float
+    dem: dict[str, float]
+    dibi_history: dict[str, Any]
+
+
+class RiskForecastResponse(ApiModel):
+    region_code: str
+    region_name: str | None = None
+    forecast_date: date
+    hazard_type: Literal["flood", "landslide"]
+    score: float
+    level: str
+    formula_score: float
+    ml_score: float | None = None
+    rainfall_mm: float | None = None
+    rainfall_3d_mm: float | None = None
+    rainfall_7d_mm: float | None = None
+    rain_probability_max: float | None = None
+    main_factors: list[str]
+    explanation: str
+    actions: list[str]
+    data_status: Literal["live", "fallback", "simulation"]
+    explanation_source: str
+    model_version: str
+    generated_at: datetime
+
+
+class ModelMetadataItem(ApiModel):
+    model_version: str
+    model_name: str
+    model_type: str
+    status: str
+    training_period_start: date | None = None
+    training_period_end: date | None = None
+    metrics: dict[str, Any]
+    created_at: datetime
+
+
+class ModelMetadataResponse(ApiModel):
+    items: list[ModelMetadataItem]
+    status: Literal["available", "not-trained"]
+    message: str | None = None

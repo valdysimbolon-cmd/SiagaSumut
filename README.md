@@ -15,9 +15,21 @@ Tes dan build:
 npm run test:regions
 npm run test:dibi
 npm run test:region-profile
+npm run test:api-client
 npm run lint
 npm run build
 ```
+
+## Menjalankan backend lokal
+
+```powershell
+cd backend
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, setup Supabase, konfigurasi, dan kontrak endpoint, lihat [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).
 
 ## Data dan atribusi
 

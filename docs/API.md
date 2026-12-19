@@ -1,0 +1,100 @@
+# API SiagaSumut
+
+Backend FastAPI menyediakan kontrak data wilayah dan risiko untuk frontend. Sampai sumber cuaca dan skor Paket Kerja 3 terintegrasi, data risiko lokal tetap **Mode Simulasi** dan bukan peringatan resmi.
+
+## Menjalankan
+
+Ikuti [backend/README.md](../backend/README.md). Alamat lokal default `http://127.0.0.1:8000`; OpenAPI UI tersedia di `/docs`. Frontend dapat diarahkan dengan `VITE_API_BASE_URL` pada `.env` root, misalnya `http://127.0.0.1:8000`.
+
+## Endpoint
+
+### `GET /health`
+
+Memeriksa sumber data dan kesiapan 33 wilayah. Mengembalikan HTTP 503 jika Supabase terkonfigurasi tetapi belum dapat diakses atau jumlah wilayah bukan 33.
+
+```json
+{
+  "status": "ok",
+  "dataSource": "local-profile",
+  "regionCount": 33,
+  "supabaseConfigured": false
+}
+```
+
+### `GET /regions` dan `GET /regions/{code}`
+
+Daftar/rekaman wilayah dengan kode BPS, koordinat representatif, riwayat DIBI, statistik DEM, dan indeks topografi. Properti angka dalam `dem` adalah nilai terolah GLO-30; susceptibility tetap indeks DEM-only, bukan probabilitas terkalibrasi.
+
+```json
+{
+  "code": "1275",
+  "name": "Kota Medan",
+  "type": "Kota",
+  "latitude": 3.5952,
+  "longitude": 98.6722,
+  "floodSusceptibility": 35.269,
+  "landslideSusceptibility": 0.0062,
+  "dem": {},
+  "dibiHistory": {}
+}
+```
+
+Kode selain empat digit menghasilkan 422; kode yang tidak ditemukan menghasilkan 404.
+
+### `GET /risks?date=YYYY-MM-DD&hazard=flood`
+
+Filter tanggal dan/atau jenis bahaya (`flood`, `landslide`). Dalam mode lokal tersedia satu fixture Kota Medan pada 20 Desember 2026 untuk menguji kontrak. Angka dan faktor fixture bersifat contoh simulasi, `mlScore` bernilai `null`, dan `dataStatus` selalu `"simulation"`. Filter yang tidak cocok menghasilkan array kosong. Fixture tidak digunakan sebagai data risiko aplikasi.
+
+Contoh objek:
+
+```json
+{
+  "regionCode": "1275",
+  "regionName": "Kota Medan",
+  "forecastDate": "2026-12-20",
+  "hazardType": "flood",
+  "score": 68,
+  "level": "Tinggi",
+  "formulaScore": 68,
+  "mlScore": null,
+  "rainfallMm": 64.5,
+  "rainfall3dMm": 128.0,
+  "rainfall7dMm": 176.0,
+  "rainProbabilityMax": 80,
+  "mainFactors": ["SIMULASI: input hujan harian 64.5 mm"],
+  "explanation": "Contoh simulasi untuk memverifikasi kontrak API; ini bukan prakiraan banjir aktual.",
+  "actions": ["Periksa pembaruan resmi BNPB dan pemerintah daerah."],
+  "dataStatus": "simulation",
+  "explanationSource": "template",
+  "modelVersion": "demo-simulation-v1",
+  "generatedAt": "2026-12-19T16:00:00Z"
+}
+```
+
+### `GET /risks/{code}?days=3&hazard=flood`
+
+Membatasi hasil risiko pada satu kode BPS; `days` dibatasi 1–7. Jumlah tersebut adalah batas jumlah rekaman yang dikembalikan, bukan pembuatan prakiraan baru.
+
+### `GET /models/metadata`
+
+Mengembalikan metadata model atau `status: "not-trained"` dengan `items: []` jika belum ada model terlatih. Backend tidak mengklaim bahwa ML sudah aktif.
+
+### `POST /admin/refresh`
+
+Endpoint disiapkan dengan header `X-Admin-Token`. Token yang hilang menghasilkan 503 dan token salah 403. Walaupun token valid, endpoint merespons 501 secara eksplisit karena pipeline refresh belum dikerjakan; endpoint ini belum mengubah data.
+
+## Supabase, keamanan, dan batasan
+
+Migration membuat tabel `regions`, `weather_forecasts`, `risk_forecasts`, `historical_events`, dan `model_metadata`; semua mengaktifkan RLS. Kebijakan anon/authenticated hanya memberi SELECT, sedangkan penulisan tidak dibuka ke browser. Migration menggunakan `region_type` serta JSONB `dem_stats`/`dibi_history` untuk mempertahankan profil sumber, alih-alih menghitung skor riwayat yang belum tervalidasi. Nilai history-score dibiarkan nullable.
+
+Seed idempoten untuk tepat 33 wilayah dibuat dari profil gabungan dengan:
+
+```powershell
+cd backend
+python pipeline/generate_supabase_seed.py
+python pipeline/generate_supabase_seed.py --check
+```
+
+Migration dan seed telah diterapkan ke proyek Supabase pemilik workspace, lalu diverifikasi melalui backend: 33 wilayah unik tersedia dan permintaan anon untuk menulis ditolak. Kredensial tetap lokal di `backend/.env` dan tidak masuk Git. Konfigurasi CORS menolak wildcard dan default hanya mengizinkan localhost port Vite. Ganti `CORS_ORIGINS` dengan origin frontend production sebelum konfigurasi hosting. Kegagalan koneksi Supabase dikembalikan sebagai 503; API tidak diam-diam berpindah ke data lokal jika Supabase telah dikonfigurasi.
+
+Frontend memiliki helper `src/services/riskApi.js` untuk mengambil kontrak risiko ini. Peta dan panel saat ini belum mengganti mock dengan API; integrasi tampilan/skor tetap harus menjaga label Mode Simulasi dan dilakukan pada paket integrasi berikutnya.

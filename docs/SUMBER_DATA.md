@@ -1,0 +1,158 @@
+# Sumber Data SiagaSumut
+
+**Terakhir diverifikasi:** 19 Desember 2026
+**Cakupan dokumen:** sumber data dan profil gabungan Paket Kerja 1. Sumber yang sudah diproses tidak otomatis berarti sudah dipakai untuk menghitung risiko pada aplikasi.
+
+## Status ringkas
+
+| Sumber | Status saat ini | Data yang dipakai |
+|---|---|---|
+| Batas ADM2 Sumatera Utara | **Aktif sebagai data peta lokal** | 33 geometri dari GeoBoundaries, dipadankan ke kode BPS. |
+| Open-Meteo Forecast API | **Akses diuji; belum terhubung ke skor aplikasi** | Snapshot 33 lokasi tersedia sebagai fixture untuk pengujian offline. |
+| Open-Meteo Geocoding API / GeoNames | **Dipakai untuk mencari koordinat representatif** | 29 lokasi permukiman; hasil dipertahankan hanya bila titik berada di geometri wilayah. |
+| Open-Meteo Elevation API / Copernicus GLO-90 | **Sampel elevasi titik tersedia** | Elevasi untuk 33 titik representatif; bukan elevasi rata-rata wilayah atau kemiringan lereng. |
+| Copernicus DEM GLO-30 Public | **Raster diproses** | 18 tile yang beririsan dengan poligon; elevasi dan slope diagregasi untuk 33 kode BPS. Indeks DEM-only belum digunakan aplikasi. |
+| BNPB/DIBI | **Ekspor lokal sudah divalidasi dan diagregasi** | 785 catatan banjir dan 118 catatan longsor untuk 2015–2025 dipetakan ke 33 kode BPS; belum dipakai menghitung skor risiko. |
+| Kerentanan DEM-only | **Indeks awal tersedia** | Indeks elevasi rendah dan kemiringan ada di hasil olahan; belum dikalibrasi atau dihubungkan dengan `regions.js`/skor peta. |
+
+Karena sebagian faktor penting belum tersedia, profil ini belum dapat digunakan untuk mengklaim skor risiko berbasis data lengkap. Aplikasi peta tetap harus diberi label simulasi sampai pipeline risiko Paket Kerja 3 selesai.
+
+## Profil wilayah
+
+Satu sumber kebenaran untuk kode, nama, tipe, koordinat, elevasi titik, dan field risiko yang belum diketahui ada di [regions.js](../src/data/regions.js).
+
+- Ada 33 kode BPS (`CC_2`) unik, sama dengan 33 fitur pada file peta GeoBoundaries.
+- `name` dan `type` menjadi nama/tipologi tampilan yang dipakai aplikasi.
+- Titik kota/kecamatan yang dapat dipadankan dipakai sebagai titik cuaca representatif; setiap titik diuji berada di daratan (nilai sampel GLO-30 positif) dan di dalam geometri ADM2 terkait.
+- Peninjauan manual 19 Desember 2026 memperbarui titik kode `1202` ke Panyabungan dan `1225` ke Lahomi. Alasan dan koordinat sebelum/sesudah dicatat pada bagian “Tinjauan koordinat representatif”.
+- Untuk `1201` Nias, titik interior dipertahankan: kandidat geocoding Gido yang ditemukan mengarah ke Kota Gunungsitoli, bukan Kabupaten Nias; titik terpilih tetap berada di geometri Nias dan memiliki sampel elevasi darat GLO-30 44,8 m.
+- Untuk `1274` Tebing Tinggi, titik interior tetap dipakai karena berada di pusat wilayah administratif dan berjarak sekitar 0,3 km dari pusat kota hasil pencarian OSM; elevasi sampel GLO-30 24,9 m.
+- Titik dan elevasi GLO-90 tetap merupakan sampel satu lokasi, bukan statistik atau prakiraan mewakili seluruh wilayah luas/kepulauan.
+- Profil gabungan [region-profiles-2015-2025-glo30.json](../backend/data/processed/region-profiles-2015-2025-glo30.json) berisi kode BPS, nama/tipe, koordinat, riwayat DIBI, metrik DEM GLO-30, serta indeks `floodSusceptibility` dan `landslideSusceptibility` untuk seluruh 33 wilayah. Field kosong/coverage nol membuat proses build gagal.
+- `regions.js` tetap menjadi profil koordinat dan identitas yang digunakan frontend; nilai risiko di frontend tetap simulasi sampai integrasi paket berikutnya.
+
+Jalankan validasi profil dan geometri dengan:
+
+```powershell
+npm run test:regions
+```
+
+Tes `npm run test:regions` memeriksa 33 kode, kode unik/cocok antara profil dan GeoJSON serta koordinat di dalam geometri. `npm run test:region-profile` memeriksa profil gabungan dan field metrik lintas sumber.
+
+### Tinjauan koordinat representatif
+
+Pemeriksaan dilakukan 19 Desember 2026 dengan menggabungkan pemeriksaan nama tempat, point-in-polygon pada GeoBoundaries, sampel daratan Copernicus GLO-30, dan pemeriksaan hasil pencarian OpenStreetMap Nominatim. Dua titik interior yang tidak berlabel permukiman diganti dengan pusat permukiman yang lebih masuk akal untuk query cuaca:
+
+| Kode BPS | Sebelum (lat, lon) | Sesudah (lat, lon) | Alasan |
+|---|---|---|---|
+| `1202` Mandailing Natal | `0.735690, 99.325350` | `0.8612873, 99.5611905` | Mengganti titik interior generik dengan Panyabungan, pusat permukiman di Mandailing Natal yang terverifikasi berada di poligon wilayah. Sampel elevasi darat GLO-30 224,6 m; Open-Meteo Elevation API memberi 223 m. |
+| `1225` Nias Barat | `1.017940, 97.467950` | `0.9969804, 97.4956798` | Mengganti titik interior generik dengan Lahomi, pusat permukiman Nias Barat yang terverifikasi berada di poligon wilayah. Sampel elevasi GLO-30 103,6 m; Open-Meteo Elevation API memberi 106 m. |
+
+Titik lain tidak diubah. Seluruh 33 koordinat lolos pemeriksaan berada di geometri dan memiliki elevasi raster positif; termasuk titik pulau Nias, Nias Selatan, Nias Utara, Nias Barat, Samosir, dan Gunungsitoli. Koordinat `1274` yang dipertahankan berjarak sekitar 0,3 km dari lokasi pusat administratif Kota Tebing Tinggi yang ditemukan OSM. Atribusi koordinat hasil OSM: © OpenStreetMap contributors, ODbL 1.0 (<https://www.openstreetmap.org/copyright>).
+
+## Batas administrasi
+
+- **Dataset:** geoBoundaries, Indonesia ADM2, geometri sederhana (`simplifiedGeometryGeoJSON`).
+- **Metadata/API:** <https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/>
+- **Boundary ID tetap:** `IDN-ADM2-22746128` (gbOpen/IDN/ADM2); skrip menolak perubahan boundary ID, tahun, lisensi, atau URL snapshot tanpa peninjauan.
+- **Snapshot GeoJSON yang digunakan:** <https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson>
+- **Sumber batas yang tercantum metadata:** Badan Pusat Statistik (BPS), World Food Programme, dan OCHA ROAP.
+- **Tahun batas:** 2020.
+- **Lisensi pada metadata:** Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO).
+- **Teks lisensi:** <https://creativecommons.org/licenses/by/3.0/igo/>.
+- **Tanggal akses metadata/snapshot:** 19 Desember 2026.
+- **Pengolahan:** tepat 33 unit ADM2 Sumatera Utara dipilih berdasarkan nama unit dan dipadankan ke kode BPS dalam `regions.js`. Properti keluaran mempertahankan `CC_2`, `NAME_2`, dan `TYPE_2`; `shapeID` menyimpan ID fitur GeoBoundaries asli. Semua geometri berasal dari satu snapshot GeoBoundaries yang dipin; tidak ada geometri lama GADM atau fitur sumber tambahan yang masuk ke subset.
+- **File aplikasi:** [sumut-kabkota.geojson](../public/data/sumut-kabkota.geojson).
+- **Validasi:** kode `CC_2` harus unik dan sama dengan 33 kode BPS pada profil; geometri harus Polygon/MultiPolygon yang valid dan tidak kosong. Tes juga menolak nama fitur Danau/WaterBody. Skema frontend tetap menggunakan `CC_2`, `NAME_2`, dan `TYPE_2`; tidak ada perubahan konsumen peta.
+- **Ukuran subset tersimpan:** 400.801 byte (sekitar 391,4 KiB) untuk `public/data/sumut-kabkota.geojson`, 33 fitur hasil simplifikasi.
+
+File batas sebelumnya berasal dari GADM. Ketentuan GADM yang diperiksa membatasi data untuk penggunaan akademik/nonkomersial dan melarang redistribusi tanpa izin. Untuk menghindari menaruh data GADM dalam repo/demo publik tanpa izin tertulis, batas lokal diganti dengan GeoBoundaries berlisensi CC BY 3.0 IGO.
+
+Untuk membangun ulang hasil turunan dari metadata dan batas GeoBoundaries terkini:
+
+```powershell
+npm run data:boundaries
+```
+
+Script berhenti dengan error jika lisensi API berubah, geometri yang dipetakan tidak ditemukan, atau jumlah/kode hasil tidak tepat 33. Tinjau perubahan data dan lisensinya sebelum commit hasil pembaruan.
+
+**Atribusi yang disarankan:** “Administrative boundaries: geoBoundaries (source: BPS, World Food Programme, OCHA ROAP), Indonesia ADM2, boundary ID IDN-ADM2-22746128, 2020; adapted and crosswalked to BPS codes; CC BY 3.0 IGO.”
+
+## Open-Meteo Forecast API
+
+- **Endpoint:** <https://api.open-meteo.com/v1/forecast>
+- **Dokumentasi:** <https://open-meteo.com/en/docs>
+- **Ketentuan penggunaan:** <https://open-meteo.com/en/terms>
+- **Lisensi data API:** CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>); pengguna harus memberi atribusi yang sesuai. Free API hanya untuk penggunaan nonkomersial dan memiliki batas panggilan yang dicantumkan pada ketentuan layanan (saat diperiksa: 10.000/hari, 5.000/jam, 600/menit).
+- **Permintaan yang diuji:** 33 pasang koordinat dalam satu permintaan; `daily=precipitation_sum,precipitation_probability_max`, `past_days=7`, `forecast_days=3`, `timezone=Asia/Jakarta`.
+- **Makna variabel:** `precipitation_sum` dalam mm adalah total presipitasi, bukan statistik curah hujan yang diagregasikan untuk seluruh kabupaten/kota; `precipitation_probability_max` dalam persen adalah probabilitas maksimum harian.
+- Parameter `past_days=7` pada fixture memberikan deret hari lampau dari Forecast API; perlakukan sebagai nilai model/penyedia API, bukan pengamatan stasiun BMKG. Dataset historis untuk pelatihan harus memakai sumber historis yang didokumentasikan terpisah.
+- **Hasil uji:** satu koordinat Medan dan satu batch 33 koordinat mengembalikan respons. Zona waktu respons adalah `Asia/Jakarta`; tiap lokasi menyediakan deret tanggal dan variabel harian.
+- **Fixture offline:** [open-meteo-forecast-sample.json](../tests/fixtures/open-meteo-forecast-sample.json), diambil ulang setelah peninjauan koordinat pada 19 Desember 2026. Nilai di file adalah snapshot bertanggal, bukan data terkini untuk deployment dan bukan fallback operasional.
+- **Cara merekam ulang fixture:** `npm run data:weather-sample`.
+
+Permintaan prakiraan belum dipanggil oleh frontend dan belum menentukan warna peta. Sebelum digunakan untuk skor, backend perlu melakukan caching, validasi status/kelengkapan data, dan mencatat waktu pembaruan agar browser tidak membuat permintaan berulang untuk setiap pengunjung.
+
+## Koordinat: Geocoding API
+
+- **Endpoint:** <https://geocoding-api.open-meteo.com/v1/search>
+- **Dokumentasi:** <https://open-meteo.com/en/docs/geocoding-api>
+- Geocoding API mengembalikan nama lokasi, koordinat, tipe fitur, serta administrasi jika tersedia.
+- Open-Meteo menyebut database lokasi GeoNames sebagai sumber dan mengaitkannya dengan CC BY. Atribusi Open-Meteo/GeoNames harus dipertahankan.
+- Hasil pencarian tidak otomatis dianggap benar: 33 titik diperiksa terhadap geometri ADM2. Dua lokasi OSM Nominatim dipakai untuk mengganti titik interior generik pada Panyabungan dan Lahomi, dengan atribusi OSM/ODbL sebagaimana dicatat di atas.
+- Koordinat representatif satu titik per wilayah tidak menangkap variasi hujan/topografi di seluruh wilayah, terutama kabupaten yang luas dan kepulauan.
+
+## Elevasi titik: Copernicus DEM GLO-90
+
+- **Endpoint elevasi:** <https://api.open-meteo.com/v1/elevation>
+- **Dokumentasi API:** <https://open-meteo.com/en/docs/elevation-api>
+- **Model elevasi:** Copernicus DEM 2021 release GLO-90, resolusi 90 meter.
+- **Data elevation API:** satu respons multi-koordinat untuk 33 titik berhasil diuji; nilainya disimpan pada `elevationM` di profil wilayah.
+- **Lisensi/sumber:** dokumentasi Open-Meteo menyebut DEM tersedia dengan lisensi bebas dan meminta atribusi Copernicus serta Open-Meteo. Referensi Copernicus DEM: <https://doi.org/10.5270/ESA-c5d3d65>.
+- **Batasan:** nilai ini tetap hanya elevasi satu titik per wilayah; bukan input analisis lereng raster. Analisis topografi regional sekarang menggunakan GLO-30 di bawah.
+
+## Topografi raster: Copernicus DEM GLO-30 Public
+
+- **Sumber:** AWS Open Data Registry <https://registry.opendata.aws/copernicus-dem/> dan bucket publik <https://copernicus-dem-30m.s3.amazonaws.com/>.
+- **Dokumentasi tile/COG:** <https://copernicus-dem-30m.s3.amazonaws.com/readme.html>.
+- **Lisensi dan kutipan resmi:** tersedia gratis untuk publik dengan syarat lisensi Copernicus DEM <https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM>. Untuk komunikasi/distribusi data publik, sumber meminta atribusi “© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved”. Untuk data yang diadaptasi, gunakan pemberitahuan “Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.”
+- **Produk:** GLO-30 Public, Copernicus DEM 2021 release, 1 arc-second (sekitar 30 m), GeoTIFF COG berpetak 1° × 1°. Raster memakai CRS horizontal EPSG:4326, satuan elevasi meter dan datum vertikal EGM2008.
+- **Jenis permukaan:** Copernicus DEM adalah DSM (permukaan termasuk vegetasi/bangunan), bukan DTM bare-earth. Slope dapat merefleksikan objek permukaan dan tidak merupakan survei lereng lapangan.
+- **Pemilihan tile:** batas tile dihitung dari bounding box 33 fitur GeoJSON, lalu tile hanya dipilih bila tile 1° memiliki irisan area dengan poligon wilayah. Tile bernama `N`/`S` dan `E`/`W` dibuat oleh skrip; tile HTTP 404 dilewati dan dicatat.
+- **Hasil pemilihan:** bounding box GeoJSON aktual `97.059082, -0.6387605, 100.4257797, 4.3014918`; dari 24 tile kandidat bbox, 18 beririsan dengan poligon. Semua 18 mengembalikan HTTP 200; tidak ada 404 yang dilewati. Ukuran total unduhan **459.215.438 byte**.
+- **Tile yang dipakai:** `S01_00_E097`, `S01_00_E098`; `N00_00_E097`, `N00_00_E098`, `N00_00_E099`, `N00_00_E100`; `N01_00_E097`, `N01_00_E098`, `N01_00_E099`, `N01_00_E100`; `N02_00_E097`, `N02_00_E098`, `N02_00_E099`, `N02_00_E100`; `N03_00_E097`, `N03_00_E098`, `N03_00_E099`; `N04_00_E098` (prefix lengkap `Copernicus_DSM_COG_10_`, suffix `_00_DEM`).
+- **Metadata tile diperiksa:** 3600 × 3600 piksel, `float32`, EPSG:4326, pixel size `0.0002777778°`, blok COG 1024 × 1024, overview faktor 2/4/8. Tile tidak memiliki nilai nodata metadata; nilai 0 dipertahankan sebagai nilai sumber, sedangkan area tanpa sumber tile pada hasil merge memakai sentinel nodata terpisah.
+- **Pengambilan:** file COG jarak jauh tidak dapat dibaca streaming melalui GDAL pada mesin ini karena validasi pencabutan sertifikat TLS Windows (`schannel`) gagal. Sesuai opsi yang diizinkan, skrip mengunduh hanya 18 tile yang beririsan; semua GeoTIFF mentah disimpan lokal di `backend/data/dem/raw/` dan diabaikan Git.
+- **Pemrosesan:** tile per wilayah digabungkan pada grid sumber, kemudian dipotong menggunakan poligon BPS. Elevasi direproject ke UTM 47N / EPSG:32647 pada resolusi 30 m sebelum slope dihitung dengan beda tengah (central difference): `atan(sqrt((dz/dx)^2 + (dz/dy)^2))`, dalam derajat. Zonal statistics menggunakan pixel valid dengan pusat pixel di dalam poligon (`all_touched=False`); output menyimpan persentase coverage agar area nodata terlihat.
+- **Ambang dan indeks DEM-only:** “elevasi rendah” ditetapkan sementara sebagai elevasi `<=10 m`; `floodSusceptibility = persentase piksel DEM valid <=10 m`. `landslideSusceptibility = 0.5 × persentase area slope 15–25° + 1.0 × persentase area slope >25°`. Keduanya indeks penyaringan topografi 0–100, **bukan probabilitas banjir/longsor**, tidak dikalibrasi dengan kejadian historis, dan tidak memasukkan hujan, sungai, tata guna lahan, drainase, maupun faktor sosial. Karena tidak ada water mask terpisah, nilai laut/air yang terekam 0 dalam poligon dapat memengaruhi persentase elevasi rendah.
+- **Hasil per wilayah:** [dem-susceptibility-glo30.json](../backend/data/processed/dem-susceptibility-glo30.json) memuat metrik elevasi/slope, persentase area, indeks DEM-only, coverage, daftar tile per wilayah, ukuran dan SHA-256 tiap tile.
+- **Pemeriksaan kewajaran contoh:** Medan memiliki elevasi median 22.19 m dan slope median 1.15°; Karo 1,050.36 m / 12.12°; Dairi 926.47 m / 10.11°; Tapanuli Utara 1,084.97 m / 12.30°. Coverage rasterisasi tercatat 100% untuk 33 poligon; ini coverage raster terhadap pixel mask, bukan validasi bahwa semua pixel adalah daratan.
+- **Kode dan dependensi:** [build_dem_susceptibility.py](../backend/pipeline/build_dem_susceptibility.py), [requirements.txt](../backend/requirements.txt), dan [test_dem_pipeline.py](../backend/tests/test_dem_pipeline.py). Diuji dengan Python 3.14.3, NumPy 2.5.5, Rasterio 1.5.2, Shapely 2.2.0. Instalasi: `python -m pip install -r backend/requirements.txt`; proses: `python backend/pipeline/build_dem_susceptibility.py`; tes: `python -m unittest discover -s backend/tests -v`.
+- **Tanggal akses dan daftar tile:** tercatat di metadata hasil JSON saat skrip dijalankan.
+
+## BNPB/DIBI
+
+- **Portal yang diuji:** <https://dibi.bnpb.go.id/>
+- **Sumber/URL:** Portal DIBI BNPB <https://dibi.bnpb.go.id/> (dashboard: <https://dibi.bnpb.go.id/superset/dashboard/1/?standalone=0&expand_filters=0>). Ekspor CSV difilter dan diberikan pengguna; file bukan unduhan otomatis pipeline.
+- **File ekspor:** `backend/data/raw/dibi_banjir_sumut_2015_2025.csv` dan `backend/data/raw/dibi_tanah_longsor_sumut_2015_2025.csv`.
+- **Tanggal unduh/diterima:** 19 Desember 2026. Timestamp file lokal yang tercatat: banjir 22:40:45 WIB dan tanah longsor 22:45:12 WIB. CSV tidak menyertakan metadata waktu ekspor, jadi timestamp lokal ini adalah bukti tanggal unduh yang tersedia, bukan timestamp yang diterbitkan DIBI.
+- **Filter ekspor:** Provinsi `Sumatera Utara`; jenis kejadian `Banjir` dan `Tanah Longsor` (file terpisah); rentang tahun `2015–2025`.
+- **Lisensi ekspor:** Open Data Commons Attribution License (ODC-By) v1.0, teks resmi <https://opendatacommons.org/licenses/by/1-0/>. Persyaratan atribusi diverifikasi terhadap teks lisensi. CSV tidak menyematkan file lisensi; metadata ekspor dan instruksi pengguna menyatakan ODC-By. Pertahankan tautan lisensi dan atribusi saat membagikan dataset turunan.
+- **Atribusi wajib:** “Data kejadian: Badan Nasional Penanggulangan Bencana (BNPB), Data dan Informasi Bencana Indonesia (DIBI); ekspor terfilter 2015–2025, diakses 19 Desember 2026; dilisensikan di bawah ODC-By 1.0.”
+- **Rentang catatan aktual:** 2015-01-08 sampai 2025-12-20, dalam rentang filter ekspor 2015–2025.
+- **Cakupan:** 785 baris banjir dan 118 baris longsor; total 903 ID unik. Banjir mencakup 33 nama wilayah, longsor 25. Delapan wilayah tanpa baris longsor pada ekspor tidak boleh dianggap pasti bebas kejadian.
+- **Validasi isi:** seluruh baris bertanda `is_bencana=True`; kolom wajib dan kolom dampak tersedia serta numerik; tanggal konsisten dengan kolom tahun/bulan; kategori sesuai file; ID unik di kedua ekspor. Pemeriksaan ini tidak membuktikan kelengkapan pencatatan.
+- **Crosswalk wilayah:** `Kode Kabupaten` DIBI **bukan** kode BPS aplikasi. Contohnya kode DIBI `12.01` berpasangan dengan Tapanuli Tengah (kode BPS `1204`), sedangkan `12.04` berpasangan dengan Nias (kode BPS `1201`). Pemroses mencocokkan nama wilayah ter-normalisasi ke profil BPS dan memakai alias eksplisit untuk Toba/Toba Samosir serta Kota Padang Sidempuan/Padangsidimpuan.
+- Kolom `Jumlah Kejadian` berupa pecahan `0.5` pada 18 baris banjir dan 2 baris longsor. Karena itu ringkasan melaporkan dua hal terpisah: jumlah baris/record (785 dan 118) serta jumlah dari kolom tersebut (776 dan 117). Baris hanya dianggap duplikat bila ID sama; catatan bertanggal/wilayah sama tidak dihapus otomatis.
+- **Agregat yang dapat direproduksi:** [dibi-region-history-2015-2025.json](../backend/data/processed/dibi-region-history-2015-2025.json), berisi jumlah baris dan `Jumlah Kejadian` tahunan per kode BPS beserta jumlah dampak. File sumber mentah diabaikan Git; simpan lokal pada path di atas lalu jalankan `npm run data:dibi` untuk membangunnya ulang.
+- Halaman DIBI menjelaskan database dikompilasi dari BPBD dan diverifikasi, tetapi proses rekonsiliasi triwulanan dapat mengubah catatan dan data tahun berjalan dapat bersifat sementara. Status rekonsiliasi ekspor ini tidak tertera.
+- Dataset kejadian saja belum cukup untuk label ML harian: belum ada pasangan cuaca historis dan definisi hari-wilayah tanpa kejadian; bias pelaporan, duplikasi lintas ID, dan granularitas dampak juga perlu dikaji sebelum pelatihan.
+- Agregat mencatat atribusi BNPB/DIBI dan ODC-By 1.0; file CSV mentah tetap diabaikan Git.
+
+## Keterbatasan penggunaan saat ini
+
+1. DEM GLO-30 dan agregat riwayat BNPB/DIBI tersedia lokal; indeks DEM-only belum divalidasi terhadap hidrologi/kejadian historis dan belum digunakan sebagai risiko operasional.
+2. Sumber dan koordinat yang terdokumentasi belum mengubah skor peta: aplikasi masih memakai data simulasi.
+3. Fixture prakiraan cepat menjadi kedaluwarsa; gunakan hanya untuk tes offline.
+4. Nilai elevasi titik tidak boleh ditafsirkan sebagai skor risiko.
+5. Atribusi semua sumber harus tetap terlihat di aplikasi dan proposal; lisensi sumber perlu diperiksa ulang sebelum rilis publik atau penggunaan komersial.

@@ -1,0 +1,1065 @@
+# Lanjutan Pengembangan SiagaSumut
+
+> Dokumen ini adalah panduan kerja untuk melanjutkan SiagaSumut dari capaian per **19 Desember 2026** menuju target pada `Konsep_SiagaSumut.txt`.
+>
+> **Batas pengumpulan:** 28 Desember 2026
+> **Capaian awal:** sekitar **46% terhadap MVP konsep**
+> **Sikap pengerjaan:** optimis mengikuti konsep. Fitur inti dan dua lapisan AI dikejar penuh, sedangkan fitur tambahan dikerjakan setelah checkpoint fitur inti tercapai.
+>
+> Dokumen pendamping:
+> - `Konsep_SiagaSumut.txt` — target produk.
+> - `STATUS_CAPAIAN_SIAGASUMUT.md` — bukti capaian dan gap per 19 Desember 2026.
+> - `docs/RENCANA_PENGEMBANGAN.md` — referensi web serupa dan rencana umum.
+
+---
+
+## 1. Titik berangkat: jangan mengulang yang sudah jadi
+
+### Capaian yang sudah nyata
+
+| Kelompok target konsep | Capaian | Bukti |
+|---|---:|---|
+| Peta interaktif 33 kabupaten/kota | 75% | GeoJSON 33 wilayah, choropleth, pencarian, klik, tooltip, filter banjir/longsor, tab hari, legenda, panel detail |
+| Prakiraan Hari Ini/Besok/Lusa | 30% | Tab dan perubahan nilai sudah ada, tetapi masih delta tetap dari data mock |
+| Machine Learning | 0% | Belum ada dataset, kode pelatihan, model, evaluasi, atau inference |
+| Penjelasan risiko | 45% | Panel “Kenapa risikonya segini?” dan saran tindakan sudah ada, tetapi berbasis template dan skor contoh |
+| Panduan mitigasi | 100% | Banjir/longsor, sebelum/saat/sesudah, nomor darurat |
+| Metode, dokumentasi, kesiapan rilis | 25% | Halaman metode, simulator, disclaimer; README/proposal/deploy belum selesai |
+| **Total** | **±46%** | Rata-rata sederhana enam kelompok target |
+
+### Fondasi teknis yang dipertahankan
+
+- React + Vite.
+- React Router.
+- Tailwind CSS.
+- Leaflet + React-Leaflet.
+- Recharts.
+- Lucide React.
+- GeoJSON 33 wilayah dengan kode BPS `CC_2`.
+- Struktur halaman Peta, Panduan, dan Metode.
+- Panel detail responsif.
+- Simulator rumus berbobot di halaman Metode.
+
+### Gap terbesar yang harus ditutup
+
+1. Sampel Open-Meteo sudah diuji, tetapi hujan belum diintegrasikan ke skor aplikasi.
+2. Skor belum dihitung dari faktor aktual.
+3. Riwayat DIBI dan statistik DEM GLO-30 kini tersedia sebagai agregat lokal, tetapi keduanya belum dipakai skor frontend.
+4. Backend dan database belum berjalan.
+5. ML belum dilatih dan belum dievaluasi.
+6. LLM belum terintegrasi.
+7. Feature importance masih angka statis.
+8. README, proposal, live demo, dan video belum selesai.
+9. Lint masih gagal dua error.
+10. Tampilan awal peta masih terlalu jauh keluar pada layar lebar.
+
+### Aturan kejujuran selama pengembangan
+
+- Selama data masih mock, label **Mode Simulasi** harus terlihat jelas.
+- Halaman Metode tidak boleh menyebut ML/LLM seolah-olah sudah aktif sebelum benar-benar terhubung.
+- Skor disebut **estimasi tingkat risiko**, bukan prediksi pasti.
+- SiagaSumut bukan pengganti peringatan resmi BMKG/BPBD.
+- Setiap angka yang tampil harus dapat ditelusuri ke sumber, rumus, atau model.
+
+---
+
+## 2. Target akhir sesuai konsep
+
+### Fitur inti wajib
+
+1. Peta risiko interaktif 33 kabupaten/kota Sumatera Utara.
+2. Prakiraan Hari Ini, Besok, dan Lusa mengikuti prakiraan curah hujan.
+3. Skor 0–100 dengan level hijau, kuning, oranye, merah.
+4. Penjelasan “Kenapa risikonya tinggi?” untuk setiap wilayah.
+5. Panduan mitigasi sebelum, saat, dan sesudah banjir/longsor.
+6. Halaman Tentang Metode: sumber data, cara hitung, hasil evaluasi, dan keterbatasan.
+
+### Dua lapisan AI utama
+
+1. **Machine Learning** mengestimasi risiko banjir dan longsor dari hujan, topografi, lokasi, dan riwayat bencana.
+2. **LLM** mengubah hasil model dan faktor-faktornya menjadi penjelasan awam serta saran tindakan, dengan template sebagai fallback.
+
+### Fitur tambahan sesuai urutan konsep
+
+Dikerjakan hanya setelah fitur inti stabil:
+
+1. Laporan warga dengan lokasi, jenis kejadian, keterangan, foto, dan verifikasi admin.
+2. Notifikasi Telegram saat risiko naik di wilayah pilihan.
+3. Chatbot asisten kebencanaan dengan RAG sederhana.
+4. Riwayat kejadian per wilayah.
+5. Klasifikasi foto laporan.
+
+Urutan praktis boleh menukar riwayat kejadian ke lebih awal karena datanya juga dibutuhkan ML. Klasifikasi foto tetap terakhir.
+
+### Subtema
+
+Ikuti konsep: **Lingkungan dan Keberlanjutan**, dengan irisan manfaat pelayanan publik. Karena guidebook meminta satu subtema, proposal dan presentasi harus konsisten memakai subtema tersebut.
+
+---
+
+## 3. Arsitektur yang akan dibangun
+
+```text
+Open-Meteo ───────┐
+BNPB/DIBI ────────┤
+Copernicus GLO-30 ┼─> Backend FastAPI + Pipeline Python
+Batas wilayah ────┘        │
+                           ├─ ambil dan validasi data
+                           ├─ hitung skor rumus berbobot
+                           ├─ inference model ML
+                           ├─ buat penjelasan template/LLM
+                           └─ simpan hasil dan metadata
+                                      │
+                                      v
+                                  Supabase
+                                      │
+                                      v
+                              API risiko publik
+                                      │
+                                      v
+                       React + Vite + Leaflet
+                                      │
+                    ┌─────────────────┴─────────────────┐
+                    v                                   v
+              Live demo publik                 Telegram Bot opsional
+```
+
+### Keputusan implementasi
+
+- **Backend:** FastAPI, karena pipeline data dan ML memakai Python.
+- **Database:** Supabase/PostgreSQL.
+- **Frontend:** React + Vite yang sudah ada; jangan migrasi ke Next.js di tengah jalan.
+- **ML:** Python, pandas, scikit-learn.
+- **LLM:** Gemini atau Groq free tier, dipilih setelah uji kuota dan latensi.
+- **Peta:** Leaflet + OpenStreetMap.
+- **Deploy frontend:** Vercel atau Netlify.
+- **Deploy backend:** Render, Hugging Face Spaces, atau Railway free tier yang paling stabil saat diuji.
+- **Fallback demo:** hasil risiko terakhir disimpan sebagai JSON dan video demo disiapkan.
+
+Backend tidak boleh menjadi titik gagal tunggal. Jika backend tidur atau API eksternal gagal, frontend menampilkan hasil terakhir dari Supabase/JSON beserta waktu pembaruannya.
+
+### Struktur repo target
+
+```text
+SiagaSumut/
+├─ README.md
+├─ docs/
+│  ├─ LANJUTAN_DARI_CAPAIAN.md
+│  ├─ RENCANA_PENGEMBANGAN.md
+│  ├─ SUMBER_DATA.md
+│  └─ API.md
+├─ public/
+│  └─ data/
+│     └─ sumut-kabkota.geojson
+├─ src/
+│  ├─ components/
+│  ├─ data/
+│  │  ├─ regions.js
+│  │  └─ fallbackRiskData.js
+│  ├─ pages/
+│  ├─ services/
+│  │  ├─ riskApi.js
+│  │  └─ supabaseClient.js
+│  └─ utils/
+│     ├─ riskHelpers.js
+│     └─ riskScoring.js
+├─ backend/
+│  ├─ README.md
+│  ├─ requirements.txt
+│  ├─ app/
+│  │  ├─ main.py
+│  │  ├─ config.py
+│  │  ├─ models.py
+│  │  ├─ services/
+│  │  │  ├─ weather.py
+│  │  │  ├─ scoring.py
+│  │  │  ├─ explanation.py
+│  │  │  └─ repository.py
+│  │  └─ routers/
+│  │     ├─ regions.py
+│  │     ├─ risks.py
+│  │     └─ health.py
+│  ├─ pipeline/
+│  │  ├─ fetch_weather.py
+│  │  ├─ build_region_profiles.py
+│  │  ├─ import_history.py
+│  │  └─ publish_forecasts.py
+│  └─ ml/
+│     ├─ build_dataset.py
+│     ├─ train_models.py
+│     ├─ evaluate_models.py
+│     └─ artifacts/
+└─ supabase/
+   └─ schema.sql
+```
+
+Artefak model besar dan dataset mentah besar tidak wajib masuk Git. Yang wajib masuk adalah kode untuk membangun ulang, metadata hasil, dan instruksi memperoleh data.
+
+---
+
+## 4. Paket kerja 0 — Bereskan fondasi frontend
+
+**Tujuan:** prototipe yang sudah ada bersih, jujur, dan dapat dideploy sebelum data live masuk.
+
+### Tugas
+
+- [x] Perbaiki dua error `no-useless-assignment` di `mockRiskData.js` dan `MethodPage.jsx`.
+- [x] Jalankan `npm run lint` sampai bersih.
+- [x] Jalankan `npm run build` sampai berhasil.
+- [x] Peta awal memakai `fitBounds` ke Sumatera Utara.
+- [x] Tambahkan `minZoom`, `maxBounds`, kontrol zoom, dan tombol reset tampilan.
+- [x] Label **Mode Simulasi** terlihat di peta dan panel detail.
+- [x] Ubah klaim halaman Metode menjadi status yang benar: aktif, simulasi, atau rencana.
+- [x] Ganti judul browser menjadi `SiagaSumut — Peta Risiko Banjir & Longsor Sumatera Utara`.
+- [x] Ubah bahasa HTML menjadi `id`.
+- [x] Ganti nama package dari `frontend` menjadi `siagasumut`.
+- [x] Tambahkan `.env*` ke `.gitignore`, kecuali `.env.example`.
+- [x] Hapus aset template Vite yang tidak dipakai (`react.svg` dan `vite.svg`).
+- [x] Tambahkan konfigurasi fallback SPA Vercel.
+- [ ] Deploy preview publik; route `/panduan` dan `/metode` telah diuji pada production preview lokal, tetapi akun/domain deployment tidak tersedia di workspace.
+- [x] Uji responsivitas dan keberadaan kontrol pada HP, tablet, laptop, dan monitor lebar; tidak ditemukan horizontal overflow.
+- [x] Selaraskan metadata engine Node dan `.nvmrc` dengan dependency Supabase (Node `>=22.12.0`); lingkungan pemeriksaan saat ini masih Node 20.
+
+**Status paket:** seluruh perubahan lokal Paket Kerja 0 sudah diterapkan dan diverifikasi. Satu hal yang belum dapat diselesaikan adalah deployment preview publik: workspace tidak memiliki akses akun/proyek Vercel atau domain. Production preview lokal dan navigasi langsung ke `/panduan` serta `/metode` sudah diuji.
+
+### Selesai bila
+
+- Link preview dapat dibuka tanpa login.
+- Peta langsung fokus ke Sumatera Utara.
+- Tidak ada klaim data live/ML yang belum benar.
+- Lint dan build bersih.
+
+---
+
+## 5. Paket kerja 1 — Kunci data wilayah dan sumber eksternal
+
+**Tujuan:** semua sumber data yang disebut konsep terbukti dapat diakses dan dipetakan ke 33 kode BPS.
+
+**Status: SELESAI untuk keluaran data dan provenance Paket Kerja 1.** Kalibrasi indeks DEM-only dan integrasi skor aplikasi adalah pekerjaan paket berikutnya, bukan syarat penutupan paket ini. Mode Simulasi tetap wajib terlihat sampai integrasi dan validasi operasional selesai.
+
+### 5.1 Profil 33 wilayah
+
+Buat satu sumber kebenaran profil wilayah:
+
+```json
+{
+  "code": "1275",
+  "name": "Kota Medan",
+  "type": "Kota",
+  "latitude": 3.5952,
+  "longitude": 98.6722,
+  "coordinates": { "latitude": 3.5952, "longitude": 98.6722 },
+  "dibiHistory": { "flood": {}, "landslide": {} },
+  "dem": { "elevationMedianM": 22.19, "slopeMedianDeg": 1.15 },
+  "floodSusceptibility": 35.269,
+  "landslideSusceptibility": 0.0062
+}
+```
+
+Tugas:
+
+- [x] Isi 33 kode BPS, nama, dan tipe wilayah.
+- [x] Tentukan koordinat representatif: 29 titik GeoNames/Open-Meteo, 2 titik pusat permukiman hasil tinjauan OSM Nominatim, dan 2 titik interior yang dipertahankan setelah review manual.
+- [x] Tinjau manual koordinat wilayah kepulauan dan kabupaten luas. Perbarui `1202` ke Panyabungan dan `1225` ke Lahomi; seluruh 33 titik berada di poligon dan sampel GLO-30 menunjukkan daratan. Bukti/reason perubahan ada di `docs/SUMBER_DATA.md`.
+- [x] Cocokkan kode profil dengan seluruh `CC_2` GeoJSON.
+- [x] Buat validasi otomatis: tepat 33 wilayah, tidak ada kode ganda, tidak ada kode hilang, serta koordinat di dalam geometri.
+- [x] Bangun profil gabungan 33 wilayah berisi kode BPS, nama/tipe, koordinat, riwayat DIBI, statistik DEM GLO-30, dan indeks susceptibility di `backend/data/processed/region-profiles-2015-2025-glo30.json`.
+
+### 5.2 Open-Meteo
+
+- [x] Uji endpoint prakiraan untuk satu koordinat.
+- [x] Uji permintaan banyak koordinat untuk 33 wilayah dalam satu request.
+- [x] Ambil presipitasi harian untuk cakupan Hari Ini, Besok, dan Lusa.
+- [x] Ambil data hari sebelumnya untuk akumulasi 3 dan 7 hari (tersedia dalam fixture untuk pipeline berikutnya).
+- [x] Ambil probabilitas hujan harian.
+- [x] Tetapkan zona waktu `Asia/Jakarta`.
+- [x] Simpan respons contoh untuk pengujian tanpa jaringan di `tests/fixtures/open-meteo-forecast-sample.json`.
+- [x] Dokumentasikan variabel, satuan, lisensi/ketentuan, atribusi, dan keterbatasan di `docs/SUMBER_DATA.md`.
+
+Catatan: Open-Meteo telah diuji dan fixture tersedia, tetapi aplikasi belum meminta data tersebut atau menggunakannya untuk menentukan skor/warna peta.
+
+### 5.3 BNPB/DIBI
+
+- [x] Gunakan ekspor lokal `backend/data/raw/dibi_banjir_sumut_2015_2025.csv` dan `backend/data/raw/dibi_tanah_longsor_sumut_2015_2025.csv` (2015–2025).
+- [x] Periksa kolom tanggal, kabupaten/kota, jenis bencana, jumlah kejadian, dan dampak; 785 baris banjir dan 118 baris longsor lolos validasi kolom dan tipe.
+- [x] Petakan wilayah ke kode BPS berdasarkan nama; jangan menganggap `Kode Kabupaten` DIBI sebagai kode BPS (mis. `12.01` Tapanuli Tengah -> `1204`).
+- [x] Hitung jumlah record, nilai `Jumlah Kejadian`, dan dampak per kode BPS/per tahun di `backend/data/processed/dibi-region-history-2015-2025.json`.
+- [x] Nilai kecukupan untuk label ML harian: ekspor kejadian saja belum menyediakan contoh negatif harian maupun pasangan fitur cuaca historis.
+- [x] Simpan catatan kualitas: seluruh ID unik, 18/2 nilai `Jumlah Kejadian` pecahan `0.5`, delapan wilayah tidak memiliki catatan longsor pada ekspor, dan kelengkapan/revisi data belum terverifikasi.
+- [x] Catat lisensi ekspor ODC-By 1.0, URL sumber/lisensi, tanggal unduh berdasarkan timestamp file, filter, rentang, dan atribusi BNPB/DIBI di `README.md` dan `docs/SUMBER_DATA.md`.
+
+Regenerasi agregat setelah file sumber diperbarui:
+
+```powershell
+npm run data:dibi
+npm run test:dibi
+```
+
+Bangun dan validasi profil gabungan setelah DIBI/DEM/profil koordinat diperbarui:
+
+```powershell
+npm run data:region-profile
+npm run test:region-profile
+```
+
+### 5.4 DEM dan kerentanan wilayah
+
+- [x] Gunakan Copernicus DEM GLO-30 Public (1 arc-second, sekitar 30 m); GLO-90 titik tetap menjadi sampel terpisah, bukan pengganti raster.
+- [x] Tentukan proxy banjir DEM-only: persentase pixel elevasi `<=10 m`; kedekatan sungai dan tata guna lahan belum tersedia.
+- [x] Tentukan proxy longsor dari kelas slope `>15°` dan `>25°`.
+- [x] Tentukan tile secara otomatis dari bounding box GeoJSON dan irisan aktual poligon: 24 kandidat bbox, 18 tile beririsan.
+- [x] Unduh 18 tile publik yang diperlukan (459,215,438 byte); semua HTTP 200, tidak ada tile 404.
+- [x] Gabungkan tile per wilayah, potong dengan poligon `CC_2`, reproject ke EPSG:32647 / 30 m, hitung slope, dan agregasikan untuk 33 kode BPS.
+- [x] Simpan hasil lengkap elevasi, slope, persentase area, coverage, dan indeks DEM-only ke `backend/data/processed/dem-susceptibility-glo30.json`.
+- [x] Dokumentasikan lisensi, atribusi, metode, rumus, sumber, resolusi, dan keterbatasan di `docs/SUMBER_DATA.md`.
+- [x] Periksa kewajaran: Medan (median elevasi 22.19 m; median slope 1.15°) dibandingkan Karo (1,050.36 m; 12.12°), Dairi (926.47 m; 10.11°), dan Tapanuli Utara (1,084.97 m; 12.30°).
+- [x] Tetapkan validasi indeks DEM-only terhadap kejadian terverifikasi/faktor hidrologi sebagai tugas Paket Kerja 3–4, bukan penghalang Paket Kerja 1. Indeks belum boleh dipakai sebagai skor operasional.
+
+Jalankan pemrosesan ulang setelah memasang dependensi `backend/requirements.txt`:
+
+```powershell
+python backend/pipeline/build_dem_susceptibility.py
+python -m unittest discover -s backend/tests -v
+```
+
+### 5.5 Batas wilayah dan lisensi
+
+GeoJSON sebelumnya berasal dari GADM. Lisensi GADM yang diperiksa membatasi redistribusi tanpa izin; geometri lokal kini diganti dengan subset GeoBoundaries ADM2 dari sumber BPS/WFP/OCHA.
+
+- [x] mengganti batas wilayah dengan sumber berlisensi terbuka yang jelas; atau
+- [ ] memperoleh izin redistribusi tertulis.
+
+Skema pengganti mempertahankan `CC_2`, `NAME_2`, dan `TYPE_2`; 33 fitur hanya memakai geometri GeoBoundaries dari snapshot yang dipin.
+
+### Selesai bila
+
+- [x] Data batas, profil wilayah, geocoding, sampel prakiraan, dan elevasi titik dapat dipadankan melalui kode BPS.
+- [x] `docs/SUMBER_DATA.md` menjelaskan sumber yang diuji, tanggal akses, variabel, lisensi/atribusi, serta keterbatasan.
+- [x] Ekspor kejadian DIBI tersedia, tervalidasi secara struktural, dipetakan ke 33 kode BPS, dan diagregasi.
+- [x] DEM GLO-30 diproses menjadi statistik elevasi/slope dan indeks DEM-only untuk 33 kode BPS.
+- [x] Lisensi dan atribusi DIBI dicatat; CSV mentah tidak masuk repository.
+- [x] Profil gabungan dan tes validasi 33 wilayah tersedia.
+
+Kalibrasi indeks terhadap hidrologi/kejadian historis tetap pekerjaan Paket Kerja 3–4. Integrasi skor ke peta tetap pekerjaan Paket Kerja 2, 3, dan 6. Sampai itu selesai, label Mode Simulasi harus terlihat dan indeks topografi tidak disebut risiko operasional.
+
+---
+
+## 6. Paket kerja 2 — Backend, database, dan API
+
+**Tujuan:** arsitektur konsep benar-benar berjalan, bukan hanya disebut di halaman Metode.
+
+### 6.1 Skema Supabase
+
+#### `regions`
+
+- `code` text primary key
+- `name` text
+- `type` text
+- `latitude` double precision
+- `longitude` double precision
+- `flood_susceptibility` numeric
+- `landslide_susceptibility` numeric
+- `flood_history_score` numeric
+- `landslide_history_score` numeric
+- `updated_at` timestamptz
+
+#### `weather_forecasts`
+
+- `id` bigint identity primary key
+- `region_code` text references `regions(code)`
+- `forecast_date` date
+- `rainfall_mm` numeric
+- `rainfall_3d_mm` numeric
+- `rainfall_7d_mm` numeric
+- `rain_probability_max` numeric
+- `source` text
+- `fetched_at` timestamptz
+- unique: `(region_code, forecast_date, source)`
+
+#### `risk_forecasts`
+
+- `id` bigint identity primary key
+- `region_code` text references `regions(code)`
+- `forecast_date` date
+- `hazard_type` text: `flood` atau `landslide`
+- `score` numeric
+- `level` text
+- `formula_score` numeric
+- `ml_score` numeric nullable
+- `main_factors` jsonb
+- `explanation` text
+- `actions` jsonb
+- `explanation_source` text: `template` atau nama LLM
+- `model_version` text
+- `data_status` text: `live`, `fallback`, atau `simulation`
+- `generated_at` timestamptz
+- unique: `(region_code, forecast_date, hazard_type, model_version)`
+
+#### `historical_events`
+
+- `id` bigint identity primary key
+- `region_code` text references `regions(code)`
+- `event_date` date nullable
+- `event_year` integer
+- `hazard_type` text
+- `description` text nullable
+- `impact` jsonb nullable
+- `source` text
+
+#### `model_metadata`
+
+- `id` bigint identity primary key
+- `hazard_type` text
+- `model_name` text
+- `model_version` text
+- `trained_at` timestamptz
+- `dataset_description` text
+- `metrics` jsonb
+- `feature_importance` jsonb
+- `limitations` text
+
+Aktifkan Row Level Security. Publik hanya membaca data yang memang ditampilkan. Penulisan pipeline memakai kredensial server di environment variable, tidak pernah di repo atau bundle frontend.
+
+### 6.2 Endpoint FastAPI
+
+```text
+GET  /health
+GET  /regions
+GET  /regions/{code}
+GET  /risks?date=YYYY-MM-DD&hazard=flood
+GET  /risks/{code}?days=3
+GET  /models/metadata
+POST /admin/refresh        (terlindungi, untuk pipeline)
+```
+
+Respons risiko minimal:
+
+```json
+{
+  "regionCode": "1275",
+  "regionName": "Kota Medan",
+  "forecastDate": "2026-12-20",
+  "hazardType": "flood",
+  "score": 72,
+  "level": "Tinggi",
+  "formulaScore": 68,
+  "mlScore": 76,
+  "rainfallMm": 64.5,
+  "rainfall3dMm": 128.0,
+  "rainfall7dMm": 176.0,
+  "mainFactors": [
+    "Prakiraan hujan lebat",
+    "Akumulasi hujan 3 hari tinggi",
+    "Kerentanan banjir wilayah tinggi"
+  ],
+  "explanation": "Risiko banjir Kota Medan diperkirakan tinggi karena...",
+  "actions": ["...", "..."],
+  "dataStatus": "live",
+  "generatedAt": "2026-12-19T14:45:00Z"
+}
+```
+
+### Tugas
+
+- [ ] Buat aplikasi FastAPI dan endpoint `/health`.
+- [ ] Buat konfigurasi environment tanpa secret di repo.
+- [ ] Buat skema Supabase dan seed 33 wilayah.
+- [ ] Buat endpoint regions dan risks.
+- [ ] Tambahkan validasi input dan pesan error yang aman.
+- [ ] Tambahkan CORS hanya untuk domain frontend dan localhost pengembangan.
+- [ ] Dokumentasikan API di `docs/API.md`.
+- [ ] Buat perintah menjalankan backend di README backend.
+
+### Selesai bila
+
+- Backend lokal menjawab `/health`, `/regions`, dan `/risks`.
+- Supabase berisi 33 wilayah.
+- Frontend dapat membaca satu respons risiko contoh dari API.
+
+---
+
+## 7. Paket kerja 3 — Skor rumus end-to-end
+
+**Tujuan:** demo live pertama yang dapat dipertanggungjawabkan sebelum ML masuk. Ini mengikuti strategi aman pada konsep.
+
+### Faktor
+
+- Hujan hari target.
+- Akumulasi hujan 3 hari.
+- Akumulasi hujan 7 hari.
+- Kerentanan wilayah sesuai jenis bahaya.
+- Riwayat kejadian sesuai jenis bahaya.
+
+### Normalisasi awal
+
+```text
+rainTodayScore = min(100, rainToday / 100 * 100)
+rain3dScore    = min(100, rain3d / 180 * 100)
+rain7dScore    = min(100, rain7d / 300 * 100)
+```
+
+Ambang ini adalah titik awal indeks relatif. Jika diubah setelah melihat distribusi data, catat alasan dan nilai barunya di halaman Metode.
+
+### Rumus banjir
+
+```text
+floodScore =
+  0.40 * rainTodayScore +
+  0.25 * rain3dScore +
+  0.10 * rain7dScore +
+  0.15 * floodSusceptibility +
+  0.10 * floodHistoryScore
+```
+
+### Rumus longsor
+
+```text
+landslideScore =
+  0.30 * rainTodayScore +
+  0.30 * rain3dScore +
+  0.15 * rain7dScore +
+  0.20 * landslideSusceptibility +
+  0.05 * landslideHistoryScore
+```
+
+Simulator yang sudah ada memakai bobot berbeda. Samakan simulator dan pipeline, atau jelaskan secara eksplisit mengapa keduanya berbeda. Untuk kepercayaan juri, pilihan terbaik adalah **satu rumus yang sama** di simulator, backend, proposal, dan presentasi.
+
+### Tugas
+
+- [ ] Ambil cuaca 33 wilayah dari Open-Meteo.
+- [ ] Hitung skor banjir dan longsor untuk tiga tanggal.
+- [ ] Tentukan level dari skor.
+- [ ] Pilih tiga faktor pendorong dari kontribusi komponen terbesar.
+- [ ] Buat penjelasan template dari faktor aktual.
+- [ ] Simpan hasil ke Supabase.
+- [ ] Frontend mengganti mock dengan API.
+- [ ] Tampilkan tanggal prakiraan, hujan, akumulasi, sumber, dan waktu update.
+- [ ] Tambahkan daftar lima wilayah risiko tertinggi.
+- [ ] Tambahkan tren skor Hari Ini → Besok → Lusa.
+- [ ] Siapkan fallback JSON hasil terakhir.
+
+### Uji wajib
+
+- Hujan nol tidak menghasilkan risiko sangat tinggi hanya karena riwayat.
+- Hujan lebat di dataran rendah menaikkan skor banjir.
+- Hujan berhari-hari di wilayah curam menaikkan skor longsor.
+- Hujan ekstrem di wilayah datar tidak otomatis membuat longsor sangat tinggi.
+- Distribusi 33 wilayah masuk akal, tidak semuanya merah atau hijau.
+- API gagal menghasilkan fallback berlabel, bukan halaman kosong.
+
+### Selesai bila
+
+Warna peta dan panel detail berubah karena prakiraan hujan aktual, bukan delta mock.
+
+---
+
+## 8. Paket kerja 4 — Machine Learning
+
+**Tujuan:** memenuhi lapisan AI inti pada konsep dengan model yang dapat dijelaskan dan dievaluasi.
+
+### 8.1 Bentuk dataset
+
+Buat dua dataset/model terpisah:
+
+1. Banjir: apakah banjir tercatat di wilayah pada tanggal target?
+2. Longsor: apakah longsor tercatat di wilayah pada tanggal target?
+
+Satu baris adalah satu wilayah pada satu tanggal dengan fitur:
+
+- kode wilayah;
+- bulan;
+- hujan hari target;
+- akumulasi hujan 3 dan 7 hari;
+- hujan maksimum beberapa hari sebelumnya;
+- kerentanan banjir/longsor;
+- jumlah kejadian sejenis sebelum tanggal target;
+- label kejadian pada tanggal target.
+
+### 8.2 Aturan kualitas dataset
+
+- Fitur riwayat hanya memakai kejadian sebelum tanggal target.
+- Jangan memakai informasi dampak kejadian untuk memprediksi kejadian yang sama.
+- Pisahkan data latih dan uji berdasarkan waktu.
+- Catat rentang tahun, jumlah baris, jumlah positif, dan data hilang.
+- Tangani kelas tidak seimbang secara eksplisit.
+- Jika label harian tidak tersedia, jangan mengarang label. Gunakan granularitas yang benar-benar didukung data dan jelaskan keterbatasannya.
+
+### 8.3 Model dan evaluasi
+
+Latih dan bandingkan:
+
+1. Logistic Regression sebagai baseline ML.
+2. Random Forest.
+3. Gradient Boosting bila waktu dan data memungkinkan.
+4. Skor rumus sebagai baseline non-ML.
+
+Laporkan:
+
+- precision;
+- recall;
+- F1;
+- PR-AUC;
+- confusion matrix;
+- jumlah kejadian positif pada data uji;
+- feature importance model terpilih.
+
+Akurasi boleh ditampilkan, tetapi tidak boleh menjadi satu-satunya metrik karena kejadian bencana adalah kelas langka.
+
+### 8.4 Integrasi model
+
+- [ ] Simpan artefak model dan versi model.
+- [ ] Backend memuat model saat startup.
+- [ ] Inference menghasilkan `mlScore` untuk banjir dan longsor.
+- [ ] Simpan `formulaScore` dan `mlScore` secara terpisah.
+- [ ] Tentukan skor tampil berdasarkan hasil evaluasi.
+- [ ] Simpan metrik dan feature importance ke `model_metadata`.
+- [ ] Halaman Metode membaca metadata asli, bukan angka statis.
+- [ ] Tampilkan perbandingan ML vs rumus.
+- [ ] Dokumentasikan cara melatih ulang dari awal.
+
+### Checkpoint ML
+
+ML menjadi skor utama bila dataset, evaluasi temporal, dan inference dapat dijelaskan serta hasilnya masuk akal dibanding rumus. Jika belum, ML tetap ditampilkan sebagai pembanding eksperimen dan skor rumus menjadi skor utama, sesuai strategi aman konsep.
+
+### Selesai bila
+
+Juri dapat melihat dataset, cara pelatihan, metrik, feature importance, dan pengaruh model terhadap skor yang tampil.
+
+---
+
+## 9. Paket kerja 5 — LLM penjelasan otomatis
+
+**Tujuan:** penjelasan terasa manusiawi tanpa mengorbankan kebenaran data.
+
+### Alur
+
+```text
+Fakta terstruktur
+  ├─ wilayah, tanggal, jenis bahaya
+  ├─ skor dan level
+  ├─ hujan hari target, 3 hari, 7 hari
+  ├─ faktor pendorong
+  └─ saran tindakan yang diizinkan
+          │
+          v
+       LLM
+          │
+          v
+Penjelasan awam 2–4 kalimat
+```
+
+### Aturan prompt dan keamanan
+
+- LLM hanya boleh memakai fakta yang diberikan.
+- LLM tidak boleh mengubah skor, level, angka hujan, atau nama wilayah.
+- LLM tidak boleh menyatakan bencana pasti terjadi.
+- LLM tidak boleh memberi instruksi evakuasi spesifik yang tidak berasal dari panduan resmi.
+- Output dibatasi panjangnya.
+- Hasil disimpan/cache agar tidak memanggil LLM setiap pengguna membuka panel.
+- Jika API gagal, timeout, atau output tidak lolos validasi, gunakan template.
+- API key hanya berada di backend.
+
+### Tugas
+
+- [ ] Pilih Gemini atau Groq berdasarkan uji nyata.
+- [ ] Buat prompt terstruktur.
+- [ ] Buat validator output sederhana.
+- [ ] Buat fallback template.
+- [ ] Simpan `explanation_source`.
+- [ ] Uji wilayah risiko rendah, sedang, tinggi, dan sangat tinggi.
+- [ ] Uji banjir dan longsor secara terpisah.
+- [ ] Pastikan penjelasan panel dan halaman Metode konsisten.
+
+### Selesai bila
+
+Penjelasan berubah mengikuti faktor aktual, tetap akurat, dan website tetap berfungsi saat LLM dimatikan.
+
+---
+
+## 10. Paket kerja 6 — Integrasi frontend final
+
+**Tujuan:** seluruh capaian backend, data, ML, dan LLM terlihat sebagai satu produk yang mudah didemokan.
+
+### Halaman Peta
+
+- [ ] Ambil data dari API/Supabase, bukan `mockRiskData.js`.
+- [ ] Tampilkan status `Live`, `Fallback`, atau `Simulasi`.
+- [ ] Tampilkan waktu pembaruan dalam WIB.
+- [ ] Tab memakai tanggal nyata.
+- [ ] Filter Banjir dan Longsor menjadi mode utama.
+- [ ] Mode Semua diberi label jelas, misalnya **Risiko Tertinggi**.
+- [ ] Daftar lima wilayah perlu diwaspadai.
+- [ ] Keadaan loading, kosong, dan error yang ramah.
+- [ ] Tombol reset tampilan Sumatera Utara.
+
+### Panel detail
+
+- [ ] Skor banjir dan longsor.
+- [ ] Level dengan teks dan warna.
+- [ ] Hujan hari target, akumulasi 3 hari, akumulasi 7 hari.
+- [ ] Tren skor tiga hari.
+- [ ] Tiga faktor pendorong.
+- [ ] Penjelasan LLM/template.
+- [ ] Saran tindakan.
+- [ ] Riwayat kejadian wilayah bila tersedia.
+- [ ] Sumber data dan waktu update.
+- [ ] Tautan panduan dan rujukan resmi BMKG/BPBD.
+
+### Halaman Metode
+
+- [ ] Diagram alur data.
+- [ ] Rumus yang sama dengan pipeline.
+- [ ] Simulator memakai rumus final.
+- [ ] Penjelasan ML dan dataset.
+- [ ] Metrik evaluasi asli.
+- [ ] Feature importance asli.
+- [ ] Perbandingan ML vs rumus.
+- [ ] Penjelasan peran LLM dan fallback template.
+- [ ] Sumber data, lisensi, atribusi, dan keterbatasan.
+- [ ] Disclaimer bukan pengganti BMKG/BPBD.
+
+### Performa dan aksesibilitas
+
+- [ ] Lazy-load halaman Panduan dan Metode.
+- [ ] Pisahkan chunk Leaflet/Recharts bila memungkinkan.
+- [ ] Target sentuh cukup besar di HP.
+- [ ] Warna selalu disertai label dan angka.
+- [ ] Fokus keyboard terlihat.
+- [ ] Alternatif daftar wilayah untuk pengguna yang sulit memakai peta.
+
+### Selesai bila
+
+Pengguna baru dapat membuka website, menemukan wilayahnya, memahami risiko tiga hari, membaca alasannya, dan membuka panduan tanpa diarahkan.
+
+---
+
+## 11. Paket kerja 7 — Fitur tambahan setelah checkpoint inti
+
+Fitur tambahan hanya dimulai bila peta live, skor, ML/pembanding, penjelasan, deploy, dan fallback sudah stabil.
+
+### Prioritas tambahan
+
+1. **Riwayat kejadian per wilayah**
+   - Daftar/timeline kejadian dari data yang sudah diimpor.
+   - Filter banjir/longsor dan tahun.
+
+2. **Notifikasi Telegram**
+   - Pengguna memilih wilayah.
+   - Bot mengirim pesan saat level naik ke Tinggi/Sangat Tinggi.
+   - Pesan berisi skor, tanggal, alasan ringkas, dan tautan website.
+   - Sediakan perintah berhenti berlangganan.
+
+3. **Laporan warga**
+   - Form lokasi, jenis kejadian, keterangan, foto.
+   - Status awal `menunggu verifikasi`.
+   - Admin menyetujui/menolak sebelum tampil.
+   - Batasi ukuran file dan jenis file.
+   - Jangan tampilkan data pribadi pelapor.
+
+4. **Chatbot RAG sederhana**
+   - Basis pengetahuan hanya dari panduan mitigasi dan halaman metode.
+   - Jawaban menyertakan rujukan bagian panduan.
+   - Pertanyaan di luar cakupan diarahkan ke BMKG/BPBD.
+
+5. **Klasifikasi foto laporan**
+   - Hanya bila laporan warga dan moderasi sudah stabil.
+   - Hasil klasifikasi membantu admin, bukan menentukan kebenaran laporan secara otomatis.
+
+### Aturan penghentian
+
+Jika fitur tambahan menimbulkan error pada fungsi utama, fitur tambahan dimatikan dari demo. Fungsionalitas website bernilai 30% pada penilaian penyisihan.
+
+---
+
+## 12. Jadwal kerja 20–28 Desember 2026
+
+Konsep awal memakai rencana 14 hari. Karena frontend sudah jadi dan batas pengumpulan tinggal sembilan hari, urutannya dipadatkan tanpa membuang target inti.
+
+### 20 Desember — Fondasi dan data
+
+- Bereskan lint, label simulasi, zoom peta, README awal, dan deploy preview.
+- Kunci profil 33 wilayah dan koordinat.
+- Uji Open-Meteo, BNPB/DIBI, Copernicus DEM GLO-30, dan lisensi batas wilayah.
+- Buat skema Supabase.
+
+**Checkpoint:** preview publik aktif dan semua sumber data terbukti dapat diakses.
+
+### 21 Desember — Backend dan cuaca live
+
+- FastAPI `/health`, `/regions`, `/risks`.
+- Seed Supabase.
+- Ingestion Open-Meteo.
+- Frontend membaca API untuk data hujan.
+
+**Checkpoint:** panel wilayah menampilkan hujan aktual dan waktu update.
+
+### 22 Desember — Skor rumus end-to-end
+
+- Kerentanan dan riwayat wilayah masuk.
+- Skor banjir/longsor tiga hari dihitung backend.
+- Faktor pendorong dan penjelasan template.
+- Peta tidak lagi memakai delta mock.
+- Fallback JSON.
+
+**Checkpoint:** demo live pertama selesai dan dapat ditunjukkan ke orang lain.
+
+### 23 Desember — Dataset ML
+
+- Bangun dataset historis banjir dan longsor.
+- Periksa label, kebocoran data, dan pembagian waktu.
+- Latih baseline Logistic Regression dan Random Forest.
+- Evaluasi awal.
+
+**Checkpoint:** diketahui apakah ML layak menjadi skor utama atau pembanding.
+
+### 24 Desember — Integrasi ML
+
+- Pilih model.
+- Simpan metrik dan feature importance asli.
+- Backend inference.
+- Halaman Metode membaca metadata model.
+- Perbandingan ML vs rumus.
+
+**Checkpoint:** tidak ada lagi feature importance placeholder.
+
+### 25 Desember — LLM dan polish produk
+
+- Integrasi LLM dengan fallback template.
+- Panel detail final.
+- Daftar wilayah risiko tertinggi dan tren tiga hari.
+- Polish mobile dan aksesibilitas.
+- Fitur tambahan hanya bila checkpoint inti aman.
+
+**Checkpoint:** alur demo utama lengkap dari peta sampai panduan.
+
+### 26 Desember — Deploy final dan QA
+
+- Deploy frontend, backend, dan database final.
+- Uji API gagal, backend tidur, data kosong, dan refresh rute.
+- Uji HP dan laptop.
+- Minta orang di luar tim mencoba.
+- Perbaiki bug fungsi utama.
+
+**Checkpoint:** live demo stabil dan video cadangan dapat direkam dari versi yang sama.
+
+### 27 Desember — Proposal, README, dan presentasi
+
+- Proposal PDF enam bagian.
+- README final.
+- Video demo cadangan.
+- Naskah presentasi 10 menit.
+- Latihan tanya jawab 5 menit.
+- Periksa nama file dan administrasi pendaftaran.
+
+**Checkpoint:** proposal, repo, demo, dan video menceritakan produk yang sama.
+
+### 28 Desember — Pengumpulan
+
+- Submit pagi/siang.
+- Buka proposal, repo, demo, dan video dalam mode incognito.
+- Simpan bukti pengumpulan.
+- Setelah deadline, jangan ubah source code tanpa persetujuan panitia.
+
+---
+
+## 13. Pembagian kerja
+
+### Orang 1 — Frontend dan peta
+
+- Paket kerja 0 dan 6.
+- Deploy frontend.
+- Pengujian mobile/responsif.
+- Video demo bersama Orang 3.
+
+### Orang 2 — Backend, database, integrasi data
+
+- Paket kerja 1, 2, dan 3.
+- Open-Meteo, BNPB/DIBI, Copernicus DEM GLO-30.
+- Supabase, FastAPI, fallback, deploy backend.
+
+### Orang 3 — Model risiko, proposal, README
+
+- Paket kerja 4 dan 5 bersama Orang 2.
+- Evaluasi ML dan halaman metode.
+- Proposal, README, naskah presentasi, bank pertanyaan juri.
+- Telegram hanya bila fitur inti stabil.
+
+Setiap orang wajib memahami alur keseluruhan. Review silang dilakukan sebelum pengumpulan karena final menilai pemahaman teknis dan tanya jawab.
+
+### Cara kerja Git
+
+- Branch kecil per paket kerja.
+- Satu pull request untuk satu perubahan yang dapat diuji.
+- Jangan commit `.env`, API key, token Telegram, atau service-role key.
+- Sebelum merge frontend: `npm run lint` dan `npm run build`.
+- Sebelum merge backend: jalankan tes dan uji endpoint utama.
+- Commit message menjelaskan hasil perubahan.
+- Tag atau catat commit versi pengumpulan.
+
+---
+
+## 14. Deploy dan kesiapan demo
+
+### Environment variable frontend
+
+```text
+VITE_API_BASE_URL=
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+```
+
+Hanya kunci publik/anon yang boleh masuk frontend, dengan Row Level Security yang benar.
+
+### Environment variable backend
+
+```text
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+LLM_API_KEY=
+TELEGRAM_BOT_TOKEN=
+ADMIN_REFRESH_TOKEN=
+```
+
+Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
+
+### Checklist deploy
+
+- [ ] Frontend dapat dibuka tanpa login.
+- [ ] Refresh `/panduan` dan `/metode` tidak 404.
+- [ ] Backend `/health` menjawab.
+- [ ] CORS hanya mengizinkan domain yang diperlukan.
+- [ ] Data risiko terbaru tampil.
+- [ ] Fallback tampil bila backend/API gagal.
+- [ ] Website diuji dari jaringan dan perangkat berbeda.
+- [ ] Video demo direkam dari versi pengumpulan.
+- [ ] Repo publik dapat di-clone dan dijalankan mengikuti README.
+
+---
+
+## 15. Proposal, README, dan presentasi
+
+### Proposal PDF enam bagian
+
+1. **Pendahuluan** — latar belakang dan identifikasi masalah.
+2. **Solusi dan Nilai Inovasi** — peta lokal, penjelasan transparan, dua lapisan AI.
+3. **Target Pengguna dan Fitur Utama** — warga, relawan/perangkat desa, admin.
+4. **Arsitektur Sistem dan Spesifikasi Teknologi** — data, FastAPI, Supabase, ML, LLM, React/Leaflet.
+5. **Petunjuk Penggunaan dan Hasil Implementasi** — screenshot, alur demo, metrik model, status data.
+6. **Potensi Pengembangan** — kecamatan/desa, IoT, notifikasi, laporan warga, kerja sama BPBD, ekspansi provinsi.
+
+### README wajib berisi
+
+- Deskripsi SiagaSumut.
+- Screenshot atau tautan live demo.
+- Fitur yang benar-benar aktif.
+- Arsitektur.
+- Cara menjalankan frontend.
+- Cara menjalankan backend/pipeline.
+- Environment variable tanpa nilai secret.
+- Sumber data dan atribusi.
+- Cara melatih ulang model.
+- Keterbatasan dan disclaimer.
+- Anggota tim.
+
+### Alur demo 10 menit
+
+1. Masalah dan pengguna sasaran.
+2. Buka peta dan tunjukkan wilayah risiko tertinggi.
+3. Pilih satu wilayah.
+4. Jelaskan skor, hujan, faktor pendorong, dan saran tindakan.
+5. Ganti Hari Ini/Besok/Lusa dan Banjir/Longsor.
+6. Buka halaman Metode: data, rumus, ML, metrik, feature importance.
+7. Tunjukkan simulator skenario.
+8. Buka panduan mitigasi.
+9. Jelaskan keterbatasan dan potensi pengembangan.
+10. Tutup dengan nilai inovasi lokal dan transparansi.
+
+### Pertanyaan juri yang harus siap dijawab
+
+- Apa bedanya dengan InaRISK, BMKG, dan PetaBencana?
+- Data apa yang dipakai dan seberapa sering diperbarui?
+- Bagaimana skor 0–100 dihitung?
+- Mengapa banjir dan longsor dipisah?
+- Dataset ML berasal dari mana?
+- Bagaimana mencegah kebocoran data saat pelatihan?
+- Mengapa precision/recall/PR-AUC penting?
+- Apa peran LLM dan bagaimana mencegah halusinasi?
+- Apa yang terjadi jika API atau backend gagal?
+- Mengapa resolusinya kabupaten/kota, bukan desa?
+- Bagaimana lisensi data dan peta dipenuhi?
+- Apa keterbatasan terbesar sistem?
+
+---
+
+## 16. Checklist akhir sebelum submit
+
+### Produk
+
+- [ ] Peta 33 wilayah tampil dan fokus ke Sumatera Utara.
+- [ ] Data hujan live atau fallback berlabel.
+- [ ] Skor banjir/longsor berasal dari pipeline.
+- [ ] Faktor pendorong sesuai data.
+- [ ] Penjelasan dan saran tindakan tampil.
+- [ ] Panduan mitigasi lengkap.
+- [ ] Halaman metode jujur dan lengkap.
+- [ ] ML dan metrik asli, atau status pembanding dijelaskan.
+- [ ] LLM memiliki fallback template.
+- [ ] Tidak ada mock/placeholder yang diklaim sebagai hasil akhir.
+
+### Teknis
+
+- [ ] Lint bersih.
+- [ ] Build berhasil.
+- [ ] Backend health check berhasil.
+- [ ] Tidak ada secret di repo.
+- [ ] README dapat diikuti orang lain.
+- [ ] Live demo aktif.
+- [ ] Video cadangan dapat diputar.
+- [ ] Repo publik.
+
+### Administrasi
+
+- [ ] Tim dan ketua sesuai guidebook.
+- [ ] KTM siap.
+- [ ] Screenshot follow Instagram panitia siap.
+- [ ] Biaya dan bukti pembayaran siap.
+- [ ] Subtema konsisten: Lingkungan dan Keberlanjutan.
+- [ ] Nama file mengikuti format guidebook.
+- [ ] Proposal PDF, link demo/video, dan repo terkumpul sebelum 28 Desember 2026.
+
+---
+
+## 17. Instruksi untuk AI/coding agent
+
+```text
+Kamu melanjutkan SiagaSumut dari capaian 46% menuju target
+Konsep_SiagaSumut.txt.
+
+Baca Konsep_SiagaSumut.txt, STATUS_CAPAIAN_SIAGASUMUT.md, dan
+docs/LANJUTAN_DARI_CAPAIAN.md sebelum mengubah kode.
+
+Frontend peta, panel detail, panduan, dan simulator sudah ada. Jangan
+membangun ulang dari nol. Fokus pada data live, backend, Supabase, skor
+rumus, ML, LLM, integrasi frontend, deploy, README, dan proposal.
+
+Aturan:
+1. Optimis mengikuti konsep, tetapi fitur tambahan hanya setelah inti stabil.
+2. Jangan mengklaim mock sebagai live atau placeholder sebagai hasil ML.
+3. Skor adalah estimasi tingkat risiko, bukan prediksi pasti.
+4. LLM hanya memparafrase fakta terstruktur dan wajib memiliki fallback.
+5. Jangan commit secret atau .env.
+6. Setiap perubahan harus diuji dan dijelaskan cara verifikasinya.
+7. Dokumentasikan sumber data, lisensi, metrik, dan keterbatasan.
+8. Jaga fungsi utama tetap stabil di HP dan laptop.
+
+Kerjakan satu paket kerja dalam satu waktu dan laporkan:
+- file yang diubah;
+- perilaku baru;
+- perintah pengujian;
+- hasil pengujian;
+- risiko atau pekerjaan lanjutan.
+```
+
+### Definition of done
+
+Tugas selesai bila perilaku dapat didemokan, pengujian lulus, error state ditangani, dokumentasi diperbarui, tidak ada secret, tidak ada klaim menyesatkan, dan anggota tim lain dapat menjalankan serta menjelaskan perubahan tersebut.

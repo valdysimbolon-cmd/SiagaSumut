@@ -1,21 +1,32 @@
 import { useState, useEffect, useMemo } from 'react'
-import { MapContainer, TileLayer, GeoJSON, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, GeoJSON, ZoomControl, useMap } from 'react-leaflet'
 import L from 'leaflet'
-import { Calendar, Search } from 'lucide-react'
+import { Calendar, LocateFixed, Search } from 'lucide-react'
 import { getRiskMeta } from '../utils/riskHelpers'
 import { getRegionRisk, formatGeoName } from '../data/mockRiskData'
 import RegionDetailPanel from '../components/RegionDetailPanel'
 
-function MapZoomController({ targetFeature }) {
+function MapViewportController({ geoData, targetFeature }) {
   const map = useMap()
   useEffect(() => {
-    if (targetFeature) {
-      const bounds = L.geoJSON(targetFeature).getBounds()
-      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 10 })
+    const feature = targetFeature || geoData
+    if (!feature) return
+
+    const bounds = L.geoJSON(feature).getBounds()
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, {
+        padding: targetFeature ? [50, 50] : [36, 36],
+        maxZoom: targetFeature ? 10 : 9,
+      })
     }
-  }, [targetFeature, map])
+  }, [geoData, targetFeature, map])
   return null
 }
+
+const sumutBounds = L.latLngBounds(
+  L.latLng(-1.2, 96.5),
+  L.latLng(5, 101)
+)
 
 export default function HomePage() {
   const sumutCenter = [2.1154, 99.5451]
@@ -45,7 +56,7 @@ export default function HomePage() {
     if (!geoData?.features) return []
     return [...geoData.features]
       .map((f) => ({
-        code: f.properties?.CC_2 || f.properties?.GID_2,
+        code: f.properties?.CC_2,
         name: formatGeoName(f.properties),
         feature: f,
       }))
@@ -64,8 +75,7 @@ export default function HomePage() {
     const { color } = getRiskMeta(score)
     const isSelected =
       selectedFeature &&
-      (selectedFeature.properties?.CC_2 || selectedFeature.properties?.GID_2) ===
-        (feature.properties?.CC_2 || feature.properties?.GID_2)
+      selectedFeature.properties?.CC_2 === feature.properties?.CC_2
 
     return {
       fillColor: color,
@@ -122,7 +132,7 @@ export default function HomePage() {
           <Search className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
           <select
             className="bg-transparent text-xs sm:text-sm text-slate-700 font-medium w-full focus:outline-none cursor-pointer"
-            value={selectedFeature?.properties?.CC_2 || selectedFeature?.properties?.GID_2 || ''}
+            value={selectedFeature?.properties?.CC_2 || ''}
             onChange={(e) => {
               const found = regionOptions.find((r) => r.code === e.target.value)
               if (found) setSelectedFeature(found.feature)
@@ -136,6 +146,17 @@ export default function HomePage() {
             ))}
           </select>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setSelectedFeature(null)}
+          className="pointer-events-auto bg-white/95 backdrop-blur px-3 py-2 rounded-full shadow-lg border border-slate-200 flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          aria-label="Kembali ke tampilan Sumatera Utara"
+          title="Kembali ke tampilan Sumatera Utara"
+        >
+          <LocateFixed className="w-4 h-4" />
+          <span>Reset peta</span>
+        </button>
 
         {/* Tab Hari */}
         <div className="pointer-events-auto bg-white/95 backdrop-blur px-1.5 py-1 rounded-full shadow-lg border border-slate-200 flex items-center gap-1">
@@ -186,8 +207,8 @@ export default function HomePage() {
           <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-orange-500 inline-block" /> Tinggi (51–75)</div>
           <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-red-600 inline-block" /> Sangat Tinggi (76–100)</div>
         </div>
-        <p className="text-[10px] text-slate-400 mt-2 pt-1.5 border-t border-slate-100">
-          Mode Simulasi • Klik wilayah untuk detail
+        <p className="text-[10px] text-amber-800 mt-2 pt-1.5 border-t border-slate-100">
+          MODE SIMULASI • Angka bukan prakiraan aktual
         </p>
       </div>
 
@@ -205,9 +226,14 @@ export default function HomePage() {
         zoom={7}
         className="h-full w-full z-10"
         zoomControl={false}
+        minZoom={6}
+        maxZoom={12}
+        maxBounds={sumutBounds}
+        maxBoundsViscosity={0.85}
       >
+        <ZoomControl position="bottomright" />
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> | Boundaries: <a href="https://www.geoboundaries.org/">geoBoundaries</a> (BPS, WFP, OCHA ROAP), CC BY 3.0 IGO'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         {geoData && (
@@ -218,7 +244,7 @@ export default function HomePage() {
             onEachFeature={onEachFeature}
           />
         )}
-        <MapZoomController targetFeature={selectedFeature} />
+        <MapViewportController geoData={geoData} targetFeature={selectedFeature} />
       </MapContainer>
     </div>
   )

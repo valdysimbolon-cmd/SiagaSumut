@@ -1,24 +1,6 @@
 import { useState, useMemo } from 'react'
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  Cell,
-} from 'recharts'
-import { Cpu, Database, Sliders, BarChart3, Info, Sparkles } from 'lucide-react'
+import { Cpu, Database, Sliders, Info, Sparkles, CircleCheck, CircleDashed } from 'lucide-react'
 import { getRiskMeta } from '../utils/riskHelpers'
-
-// Data placeholder metrik & bobot fitur (nanti diambil dari tabel model_metadata di Supabase)
-const FEATURE_IMPORTANCE = [
-  { name: 'Akumulasi Hujan 3 Hari', weight: 42, color: '#2563eb' },
-  { name: 'Curah Hujan Harian', weight: 26, color: '#3b82f6' },
-  { name: 'Topografi (Lereng / Dataran)', weight: 20, color: '#f97316' },
-  { name: 'Riwayat Kejadian (DIBI)', weight: 12, color: '#8b5cf6' },
-]
 
 export default function MethodPage() {
   // State untuk Simulator Skenario (What-If Simulator)
@@ -41,16 +23,14 @@ export default function MethodPage() {
     const meta = getRiskMeta(score)
     const labelBencana = simType === 'flood' ? 'banjir' : 'tanah longsor'
 
-    let explanation = ''
-    if (score >= 76) {
-      explanation = `Skenario menunjukkan risiko ${labelBencana} SANGAT TINGGI. Hujan lebat (${simRain} mm) berpadu dengan kondisi wilayah rentan (${simTerrain}%) dan riwayat ${simHistory} kali kejadian.`
-    } else if (score >= 51) {
-      explanation = `Skenario menunjukkan risiko ${labelBencana} TINGGI. Curah hujan ${simRain} mm cukup signifikan memicu genangan atau pergerakan tanah di area dengan kerentanan ${simTerrain}%.`
-    } else if (score >= 26) {
-      explanation = `Skenario menunjukkan risiko ${labelBencana} SEDANG. Waspada potensi gangguan lokal apabila hujan (${simRain} mm) berlangsung terus-menerus.`
-    } else {
-      explanation = `Skenario menunjukkan risiko ${labelBencana} RENDAH. Curah hujan (${simRain} mm) dan faktor wilayah masih dalam batas aman.`
-    }
+    const explanation =
+      score >= 76
+        ? `Skenario simulasi menunjukkan risiko ${labelBencana} sangat tinggi. Nilai hujan contoh ${simRain} mm, kerentanan ${simTerrain}%, dan riwayat contoh ${simHistory} kali.`
+        : score >= 51
+          ? `Skenario simulasi menunjukkan risiko ${labelBencana} tinggi. Nilai hujan contoh ${simRain} mm dan kerentanan ${simTerrain}%.`
+          : score >= 26
+            ? `Skenario simulasi menunjukkan risiko ${labelBencana} sedang. Nilai hujan contoh ${simRain} mm.`
+            : `Skenario simulasi menunjukkan risiko ${labelBencana} rendah berdasarkan nilai masukan contoh.`
 
     return { score, meta, explanation }
   }, [simType, simRain, simTerrain, simHistory])
@@ -62,8 +42,8 @@ export default function MethodPage() {
         <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
           <h2 className="text-2xl font-bold text-slate-900">Tentang Metode &amp; Transparansi AI</h2>
           <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-            SiagaSumut menggabungkan data prakiraan cuaca, kondisi topografi, dan riwayat bencana terbuka
-            untuk menghasilkan skor risiko 0–100 yang mudah dipahami masyarakat awam.
+            Versi saat ini adalah prototipe simulasi. Skor pada peta dan simulator belum memakai prakiraan
+            cuaca langsung, data topografi terolah, atau riwayat bencana yang terintegrasi.
           </p>
         </div>
 
@@ -74,12 +54,12 @@ export default function MethodPage() {
               <div className="p-2 rounded-lg bg-blue-100 text-blue-700">
                 <Cpu className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-slate-900">Lapisan 1: Machine Learning &amp; Rumus</h3>
+              <h3 className="font-bold text-slate-900">Lapisan 1: Machine Learning</h3>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Model <strong>Random Forest</strong> dilatih dari kombinasi data curah hujan historis dan
-              catatan kejadian bencana Sumatera Utara untuk mengestimasi probabilitas risiko banjir dan
-              longsor secara terpisah, disertai model cadangan berbasis skor berbobot.
+              <strong>Belum aktif.</strong> Random Forest dan model pembanding masih berupa rencana.
+              Proyek belum memiliki dataset pelatihan, evaluasi, atau inference. Perhitungan yang
+              tersedia di bawah ini hanya simulator frontend, bukan skor produksi.
             </p>
           </div>
 
@@ -91,9 +71,9 @@ export default function MethodPage() {
               <h3 className="font-bold text-slate-900">Lapisan 2: Penjelasan Otomatis (LLM)</h3>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Angka probabilitas dan faktor pemicunya diterjemahkan menjadi bahasa sehari-hari yang
-              menjawab <em>&ldquo;Kenapa risikonya tinggi?&rdquo;</em> serta saran tindakan praktis, dengan
-              template cadangan otomatis agar sistem selalu andal.
+              <strong>Belum aktif.</strong> Penjelasan peta saat ini menggunakan template lokal atas
+              skor simulasi. Integrasi LLM baru dapat dilakukan setelah tersedia data terverifikasi;
+              template akan menjadi fallback, bukan bukti bahwa LLM sudah berjalan.
             </p>
           </div>
         </div>
@@ -138,7 +118,7 @@ export default function MethodPage() {
             <div className="space-y-4">
               <div>
                 <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
-                  <span>Prakiraan Curah Hujan</span>
+                  <span>Curah Hujan Skenario</span>
                   <span className="font-bold text-blue-600">{simRain} mm/hari</span>
                 </div>
                 <input
@@ -160,8 +140,8 @@ export default function MethodPage() {
                 <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
                   <span>
                     {simType === 'flood'
-                      ? 'Kerentanan Dataran Rendah / Dekat Sungai'
-                      : 'Kemiringan Lereng / Tebing'}
+                      ? 'Kerentanan Dataran Rendah / Dekat Sungai (contoh)'
+                      : 'Kemiringan Lereng / Tebing (contoh)'}
                   </span>
                   <span className="font-bold text-orange-600">{simTerrain}%</span>
                 </div>
@@ -177,7 +157,7 @@ export default function MethodPage() {
 
               <div>
                 <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
-                  <span>Riwayat Kejadian di Wilayah (2 Tahun)</span>
+                  <span>Riwayat Kejadian (contoh, 2 Tahun)</span>
                   <span className="font-bold text-purple-600">{simHistory} kali</span>
                 </div>
                 <input
@@ -215,38 +195,32 @@ export default function MethodPage() {
           </div>
         </div>
 
-        {/* Grafik Feature Importance & Metrik Evaluasi ML */}
         <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-purple-100 text-purple-700">
-              <BarChart3 className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900">Pengaruh Faktor Risiko (Feature Importance)</h3>
-              <p className="text-xs text-slate-500">
-                Kontribusi relatif setiap variabel dalam estimasi model risiko *(akan disinkronkan dari pelatihan ML)*
-              </p>
-            </div>
+          <div>
+            <h3 className="font-bold text-slate-900">Status implementasi metode</h3>
+            <p className="text-sm text-slate-600 mt-1">
+              Bagian yang belum aktif ditampilkan sebagai rencana agar tidak tertukar dengan hasil sistem.
+            </p>
           </div>
-
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={FEATURE_IMPORTANCE}
-                layout="vertical"
-                margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" domain={[0, 50]} unit="%" tick={{ fontSize: 12 }} />
-                <YAxis type="category" dataKey="name" width={170} tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(val) => [`${val}%`, 'Bobot Pengaruh']} />
-                <Bar dataKey="weight" radius={[0, 6, 6, 0]} barSize={26}>
-                  {FEATURE_IMPORTANCE.map((entry, index) => (
-                    <Cell key={index} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex items-start gap-2 rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+              <CircleCheck className="w-5 h-5 text-emerald-700 shrink-0" />
+              <div>
+                <p className="text-sm font-bold text-emerald-950">Aktif: simulasi frontend</p>
+                <p className="text-sm text-emerald-900 mt-1">
+                  Slider menghitung contoh skenario dengan rumus lokal. Hasilnya bukan prakiraan wilayah.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <CircleDashed className="w-5 h-5 text-slate-500 shrink-0" />
+              <div>
+                <p className="text-sm font-bold text-slate-900">Rencana: ML dan LLM</p>
+                <p className="text-sm text-slate-600 mt-1">
+                  Belum ada hasil pelatihan, metrik evaluasi, feature importance model, ataupun panggilan LLM.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -258,10 +232,50 @@ export default function MethodPage() {
               <h3 className="font-bold text-slate-900">Sumber Data Terbuka</h3>
             </div>
             <ul className="text-sm text-slate-600 space-y-1.5 list-disc list-inside">
-              <li>Prakiraan &amp; histori curah hujan: <strong>Open-Meteo API</strong></li>
-              <li>Riwayat kejadian bencana: <strong>DIBI BNPB</strong></li>
-              <li>Data elevasi &amp; lereng: <strong>SRTM Topografi</strong></li>
-              <li>Peta dasar &amp; batas wilayah: <strong>OpenStreetMap &amp; GADM</strong></li>
+              <li>
+                Prakiraan hujan:{' '}
+                <strong>
+                  <a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">
+                    Open-Meteo Forecast API
+                  </a>{' '}
+                  — akses 33 titik teruji, belum dipakai skor peta
+                </strong>
+              </li>
+              <li>
+                Riwayat bencana:{' '}
+                <strong>
+                  <a href="https://dibi.bnpb.go.id/" target="_blank" rel="noreferrer">
+                    DIBI BNPB
+                  </a>{' '}
+                  — dashboard terakses, dataset belum diverifikasi atau diimpor
+                </strong>
+              </li>
+              <li>
+                Elevasi:{' '}
+                <strong>
+                  <a href="https://open-meteo.com/en/docs/elevation-api" target="_blank" rel="noreferrer">
+                    Copernicus DEM GLO-90 melalui Open-Meteo
+                  </a>{' '}
+                  — sampel titik, bukan data kemiringan lereng
+                </strong>
+              </li>
+              <li>
+                Batas wilayah:{' '}
+                <strong>
+                  <a href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer">
+                    GeoBoundaries ADM2
+                  </a>{' '}
+                  (IDN-ADM2-22746128, 2020; sumber BPS, WFP, OCHA ROAP; CC BY 3.0 IGO)
+                </strong>
+              </li>
+              <li>
+                Peta dasar: <strong>OpenStreetMap</strong>; lokasi referensi:{' '}
+                <strong>
+                  <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noreferrer">
+                    Open-Meteo Geocoding / GeoNames
+                  </a>
+                </strong>
+              </li>
             </ul>
           </div>
 

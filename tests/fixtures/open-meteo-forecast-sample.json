@@ -1,0 +1,1698 @@
+{
+  "source": "Open-Meteo Forecast API",
+  "fetchedAt": "2026-12-19T16:35:36.914Z",
+  "request": {
+    "daily": [
+      "precipitation_sum",
+      "precipitation_probability_max"
+    ],
+    "pastDays": 7,
+    "forecastDays": 3,
+    "timezone": "Asia/Jakarta"
+  },
+  "locations": [
+    {
+      "code": "1201",
+      "name": "Kab. Nias",
+      "latitude": 1.06024,
+      "longitude": 97.75244,
+      "timezone": "Asia/Jakarta",
+      "elevation": 51,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          10.4,
+          16.2,
+          9,
+          4.3,
+          25.3,
+          28.9,
+          4.1,
+          28,
+          27.4,
+          31.2
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          98,
+          84,
+          100,
+          100,
+          90,
+          100,
+          100,
+          98
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1202",
+      "name": "Kab. Mandailing Natal",
+      "latitude": 0.8612873,
+      "longitude": 99.5611905,
+      "timezone": "Asia/Jakarta",
+      "elevation": 223,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          16.8,
+          5.3,
+          5.7,
+          2,
+          29.4,
+          30.9,
+          20.7,
+          17.9,
+          16.7,
+          6.1
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          73,
+          100,
+          100,
+          100,
+          100,
+          100,
+          90
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1203",
+      "name": "Kab. Tapanuli Selatan",
+      "latitude": 1.60248,
+      "longitude": 99.27377,
+      "timezone": "Asia/Jakarta",
+      "elevation": 924,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          15.2,
+          10.6,
+          10.1,
+          0.7,
+          13.7,
+          13.6,
+          9.6,
+          17,
+          24.2,
+          27.3
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          47,
+          100,
+          100,
+          100,
+          100,
+          100,
+          99
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1204",
+      "name": "Kab. Tapanuli Tengah",
+      "latitude": 1.6838,
+      "longitude": 98.822,
+      "timezone": "Asia/Jakarta",
+      "elevation": 6,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          13.6,
+          17.8,
+          12.3,
+          4,
+          20.1,
+          25.6,
+          10,
+          20.4,
+          13.9,
+          11.2
+        ],
+        "precipitation_probability_max": [
+          100,
+          98,
+          100,
+          97,
+          100,
+          99,
+          100,
+          100,
+          99,
+          97
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1205",
+      "name": "Kab. Tapanuli Utara",
+      "latitude": 2.01467,
+      "longitude": 98.96548,
+      "timezone": "Asia/Jakarta",
+      "elevation": 948,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          11.5,
+          7.7,
+          5.2,
+          0.4,
+          13.5,
+          10.5,
+          7.8,
+          16.9,
+          21.1,
+          14.5
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          29,
+          100,
+          96,
+          100,
+          100,
+          100,
+          97
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1206",
+      "name": "Kab. Toba",
+      "latitude": 2.3328,
+      "longitude": 99.0657,
+      "timezone": "Asia/Jakarta",
+      "elevation": 915,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          9.8,
+          7.6,
+          1.7,
+          1.3,
+          7.1,
+          2.8,
+          7.9,
+          8.9,
+          8.7,
+          10.6
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          47,
+          100,
+          86,
+          100,
+          100,
+          100,
+          96
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1207",
+      "name": "Kab. Labuhanbatu",
+      "latitude": 2.3321,
+      "longitude": 100.05205,
+      "timezone": "Asia/Jakarta",
+      "elevation": 9,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          28.3,
+          5.3,
+          5.8,
+          4.8,
+          20.6,
+          8.4,
+          9.8,
+          40.1,
+          19.8,
+          25
+        ],
+        "precipitation_probability_max": [
+          92,
+          92,
+          76,
+          66,
+          98,
+          93,
+          91,
+          100,
+          99,
+          96
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1208",
+      "name": "Kab. Asahan",
+      "latitude": 2.9845,
+      "longitude": 99.6158,
+      "timezone": "Asia/Jakarta",
+      "elevation": 22,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          21.7,
+          17.4,
+          11.9,
+          6.1,
+          34.8,
+          5.4,
+          7.1,
+          13.3,
+          19.4,
+          19.7
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          92,
+          100,
+          99,
+          99,
+          88,
+          100,
+          85,
+          93
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1209",
+      "name": "Kab. Simalungun",
+      "latitude": 2.9658,
+      "longitude": 98.8473,
+      "timezone": "Asia/Jakarta",
+      "elevation": 1012,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          13.6,
+          12.7,
+          13.6,
+          1.4,
+          9.5,
+          8.6,
+          6.3,
+          8.4,
+          7.4,
+          10.4
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          98,
+          100,
+          91,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1210",
+      "name": "Kab. Dairi",
+      "latitude": 2.74899,
+      "longitude": 98.3127,
+      "timezone": "Asia/Jakarta",
+      "elevation": 1068,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          24.9,
+          18.2,
+          11.5,
+          4,
+          21.2,
+          12,
+          16.5,
+          28.9,
+          15.4,
+          27
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1211",
+      "name": "Kab. Karo",
+      "latitude": 3.1001,
+      "longitude": 98.4908,
+      "timezone": "Asia/Jakarta",
+      "elevation": 1197,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          14.6,
+          12.6,
+          6.6,
+          0.9,
+          8.5,
+          5.3,
+          9.4,
+          13.3,
+          13.8,
+          11.3
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          74,
+          100,
+          88,
+          99,
+          100,
+          100,
+          100
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1212",
+      "name": "Kab. Deli Serdang",
+      "latitude": 3.5592,
+      "longitude": 98.8733,
+      "timezone": "Asia/Jakarta",
+      "elevation": 17,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          28.6,
+          16.1,
+          27.7,
+          10.7,
+          37.4,
+          8.4,
+          7.3,
+          30.1,
+          12.4,
+          16.4
+        ],
+        "precipitation_probability_max": [
+          100,
+          98,
+          86,
+          91,
+          97,
+          100,
+          88,
+          100,
+          82,
+          90
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1213",
+      "name": "Kab. Langkat",
+      "latitude": 3.73335,
+      "longitude": 98.45025,
+      "timezone": "Asia/Jakarta",
+      "elevation": 14,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          20.5,
+          9.9,
+          14.8,
+          3.6,
+          13.4,
+          25.3,
+          3.5,
+          29.8,
+          13.3,
+          7.8
+        ],
+        "precipitation_probability_max": [
+          100,
+          96,
+          89,
+          94,
+          98,
+          100,
+          82,
+          100,
+          77,
+          90
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1214",
+      "name": "Kab. Nias Selatan",
+      "latitude": 0.5729,
+      "longitude": 97.8034,
+      "timezone": "Asia/Jakarta",
+      "elevation": 26,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          11.4,
+          8.2,
+          10.2,
+          1.1,
+          31.6,
+          57.4,
+          3.1,
+          7.2,
+          28.4,
+          32.8
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          80,
+          100,
+          100,
+          97
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1215",
+      "name": "Kab. Humbang Hasundutan",
+      "latitude": 2.2588,
+      "longitude": 98.7501,
+      "timezone": "Asia/Jakarta",
+      "elevation": 1404,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          8.5,
+          3.7,
+          7.8,
+          0.9,
+          9,
+          4.1,
+          29.3,
+          16.4,
+          5.4,
+          6
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          25,
+          100,
+          96,
+          100,
+          100,
+          100,
+          98
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1216",
+      "name": "Kab. Pakpak Bharat",
+      "latitude": 2.5566,
+      "longitude": 98.3235,
+      "timezone": "Asia/Jakarta",
+      "elevation": 881,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          24.7,
+          22,
+          15.3,
+          7.1,
+          20.1,
+          24.8,
+          16.9,
+          26.7,
+          19.4,
+          27.7
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1217",
+      "name": "Kab. Samosir",
+      "latitude": 2.6081,
+      "longitude": 98.6961,
+      "timezone": "Asia/Jakarta",
+      "elevation": 912,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          11.9,
+          12.6,
+          3.8,
+          3.8,
+          11.1,
+          4.7,
+          19.6,
+          28.3,
+          7.5,
+          6.2
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          99,
+          100,
+          100,
+          90,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1218",
+      "name": "Kab. Serdang Bedagai",
+      "latitude": 3.4845,
+      "longitude": 99.1366,
+      "timezone": "Asia/Jakarta",
+      "elevation": 7,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          20.2,
+          26.7,
+          15.6,
+          10.4,
+          30.5,
+          4.1,
+          5.3,
+          13.1,
+          24.4,
+          24
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          78,
+          100,
+          100,
+          100,
+          98,
+          100,
+          100,
+          97
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1219",
+      "name": "Kab. Batu Bara",
+      "latitude": 3.1689,
+      "longitude": 99.4175,
+      "timezone": "Asia/Jakarta",
+      "elevation": 31,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          14.6,
+          21.9,
+          12.2,
+          4.1,
+          25.3,
+          7.9,
+          5.3,
+          21.1,
+          18.8,
+          16.8
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          95,
+          100,
+          99,
+          100,
+          92,
+          100,
+          100,
+          96
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1220",
+      "name": "Kab. Padang Lawas Utara",
+      "latitude": 1.51274,
+      "longitude": 99.62628,
+      "timezone": "Asia/Jakarta",
+      "elevation": 106,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          13.8,
+          3.6,
+          6.8,
+          3.1,
+          21.3,
+          19.2,
+          7.7,
+          24.9,
+          13.8,
+          16.2
+        ],
+        "precipitation_probability_max": [
+          98,
+          92,
+          94,
+          69,
+          100,
+          100,
+          100,
+          100,
+          85,
+          80
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1221",
+      "name": "Kab. Padang Lawas",
+      "latitude": 1.05387,
+      "longitude": 99.73018,
+      "timezone": "Asia/Jakarta",
+      "elevation": 154,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          8.3,
+          1,
+          8.6,
+          5,
+          29.5,
+          16.2,
+          7,
+          25.3,
+          10.5,
+          15.4
+        ],
+        "precipitation_probability_max": [
+          100,
+          99,
+          98,
+          43,
+          100,
+          100,
+          100,
+          100,
+          95,
+          79
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1222",
+      "name": "Kab. Labuhanbatu Selatan",
+      "latitude": 1.89076,
+      "longitude": 100.09211,
+      "timezone": "Asia/Jakarta",
+      "elevation": 23,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          25.6,
+          6.8,
+          8.9,
+          1.5,
+          31.4,
+          7.8,
+          5.5,
+          27.8,
+          28.4,
+          22.4
+        ],
+        "precipitation_probability_max": [
+          97,
+          94,
+          84,
+          59,
+          100,
+          100,
+          100,
+          100,
+          93,
+          98
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1223",
+      "name": "Kab. Labuhanbatu Utara",
+      "latitude": 2.5704,
+      "longitude": 99.6534,
+      "timezone": "Asia/Jakarta",
+      "elevation": 32,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          18.7,
+          6.1,
+          7.8,
+          3,
+          20.3,
+          8.8,
+          6.1,
+          16,
+          18.6,
+          22.4
+        ],
+        "precipitation_probability_max": [
+          99,
+          94,
+          78,
+          84,
+          98,
+          87,
+          92,
+          100,
+          100,
+          94
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1224",
+      "name": "Kab. Nias Utara",
+      "latitude": 1.4299,
+      "longitude": 97.35365,
+      "timezone": "Asia/Jakarta",
+      "elevation": 13,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          11.7,
+          9.4,
+          13.8,
+          9,
+          16.2,
+          26.1,
+          7.7,
+          41.8,
+          23.4,
+          46
+        ],
+        "precipitation_probability_max": [
+          100,
+          98,
+          100,
+          100,
+          100,
+          100,
+          84,
+          98,
+          96,
+          93
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1225",
+      "name": "Kab. Nias Barat",
+      "latitude": 0.9969804,
+      "longitude": 97.4956798,
+      "timezone": "Asia/Jakarta",
+      "elevation": 106,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          8.5,
+          11.7,
+          5.7,
+          6.2,
+          15.1,
+          29,
+          3.7,
+          42.5,
+          38.7,
+          36
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          79,
+          100,
+          99,
+          94
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1271",
+      "name": "Kota Sibolga",
+      "latitude": 1.74016,
+      "longitude": 98.78117,
+      "timezone": "Asia/Jakarta",
+      "elevation": 8,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          23.1,
+          8.9,
+          11.4,
+          1.9,
+          25.2,
+          24.5,
+          11.8,
+          22.1,
+          6.8,
+          13.9
+        ],
+        "precipitation_probability_max": [
+          100,
+          98,
+          100,
+          97,
+          100,
+          99,
+          100,
+          100,
+          99,
+          97
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1272",
+      "name": "Kota Tanjungbalai",
+      "latitude": 2.96667,
+      "longitude": 99.8,
+      "timezone": "Asia/Jakarta",
+      "elevation": 4,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          14.2,
+          12.1,
+          10.9,
+          6.4,
+          22.7,
+          5.9,
+          6.2,
+          21.4,
+          17.6,
+          16.2
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          92,
+          98,
+          100,
+          99,
+          88,
+          100,
+          97,
+          100
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1273",
+      "name": "Kota Pematangsiantar",
+      "latitude": 2.9595,
+      "longitude": 99.0687,
+      "timezone": "Asia/Jakarta",
+      "elevation": 388,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          14.5,
+          13.2,
+          8.8,
+          2.1,
+          15.1,
+          13.2,
+          8.8,
+          9.8,
+          10.5,
+          7.2
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          96,
+          86,
+          100,
+          95,
+          100,
+          100,
+          90,
+          83
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1274",
+      "name": "Kota Tebing Tinggi",
+      "latitude": 3.32703,
+      "longitude": 99.16524,
+      "timezone": "Asia/Jakarta",
+      "elevation": 27,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          18.4,
+          26.6,
+          16.4,
+          5.4,
+          34.3,
+          5,
+          6.2,
+          16.5,
+          28.9,
+          14.5
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          88,
+          100,
+          96,
+          98,
+          94,
+          100,
+          85,
+          94
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1275",
+      "name": "Kota Medan",
+      "latitude": 3.58333,
+      "longitude": 98.66667,
+      "timezone": "Asia/Jakarta",
+      "elevation": 28,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          36,
+          14.6,
+          19,
+          10.2,
+          19.9,
+          7.4,
+          5.9,
+          19.7,
+          7.8,
+          19.2
+        ],
+        "precipitation_probability_max": [
+          100,
+          98,
+          86,
+          91,
+          97,
+          100,
+          88,
+          100,
+          82,
+          90
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1276",
+      "name": "Kota Binjai",
+      "latitude": 3.6001,
+      "longitude": 98.4854,
+      "timezone": "Asia/Jakarta",
+      "elevation": 35,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          29.5,
+          9.5,
+          7.2,
+          9.4,
+          18.2,
+          12.8,
+          5.9,
+          23.3,
+          4.9,
+          13.6
+        ],
+        "precipitation_probability_max": [
+          100,
+          95,
+          84,
+          96,
+          98,
+          100,
+          88,
+          100,
+          74,
+          86
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1277",
+      "name": "Kota Padangsidimpuan",
+      "latitude": 1.37952,
+      "longitude": 99.27146,
+      "timezone": "Asia/Jakarta",
+      "elevation": 314,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          14.5,
+          5.4,
+          5.6,
+          0.1,
+          15.1,
+          11.5,
+          6.4,
+          21.9,
+          15.8,
+          16.9
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          47,
+          100,
+          100,
+          100,
+          100,
+          100,
+          99
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    },
+    {
+      "code": "1278",
+      "name": "Kota Gunungsitoli",
+      "latitude": 1.2888,
+      "longitude": 97.6143,
+      "timezone": "Asia/Jakarta",
+      "elevation": 11,
+      "daily": {
+        "time": [
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "precipitation_sum": [
+          8.9,
+          10.6,
+          17.4,
+          2.2,
+          13.5,
+          29.5,
+          5.9,
+          26.1,
+          40.8,
+          24.8
+        ],
+        "precipitation_probability_max": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          86,
+          100,
+          99,
+          94
+        ]
+      },
+      "dailyUnits": {
+        "time": "iso8601",
+        "precipitation_sum": "mm",
+        "precipitation_probability_max": "%"
+      }
+    }
+  ]
+}

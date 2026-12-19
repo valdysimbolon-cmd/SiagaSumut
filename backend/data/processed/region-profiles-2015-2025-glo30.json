@@ -1,0 +1,3686 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-19T16:41:02.139Z",
+  "sources": {
+    "bpsProfiles": "src/data/regions.js (BPS codes, display names/types, representative points)",
+    "geoBoundaries": {
+      "source": "geoBoundaries",
+      "metadataUrl": "https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/",
+      "sourceUrl": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson",
+      "boundaryID": "IDN-ADM2-22746128",
+      "boundaryType": "ADM2",
+      "sourceName": "Badan Pusat Statistik (BPS - Statistics Indonesia), World Food Programme, OCHA ROAP",
+      "boundarySourceURL": "https://data.humdata.org/dataset/indonesia-administrative-boundary-polygons-lines-and-places-levels-0-4b",
+      "boundaryYear": "2020",
+      "boundaryYearRepresented": "2020",
+      "sourceDataUpdateDate": "Thu Jan 19 07:31:04 2023",
+      "buildDate": "Nov 02, 2026",
+      "accessedAt": "2026-12-19T16:24:04.514Z",
+      "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)"
+    },
+    "dibiHistory": {
+      "source": "BNPB Data Informasi Bencana Indonesia (DIBI), user-provided filtered exports",
+      "sourceUrl": "https://dibi.bnpb.go.id/",
+      "period": {
+        "requested": "2015-2025",
+        "observedFrom": "2015-01-08",
+        "observedThrough": "2025-12-20"
+      },
+      "sourceFiles": [
+        {
+          "fileName": "dibi_banjir_sumut_2015_2025.csv",
+          "disasterType": "Banjir",
+          "recordCount": 785,
+          "sha256": "722050cbf1c3a7299a3cc6cb90c36a8cbbcd52f65014cbf25a3d515890054742"
+        },
+        {
+          "fileName": "dibi_tanah_longsor_sumut_2015_2025.csv",
+          "disasterType": "Longsor",
+          "recordCount": 118,
+          "sha256": "812993ac8cfb7f0c6c4673cd96930f3bb148b687f5fb9c91eb007214e2a5296d"
+        }
+      ],
+      "quality": {
+        "uniqueRecordIds": 903,
+        "sourceCodeCount": 33,
+        "fractionalReportedCountRows": {
+          "flood": {
+            "fractionalReportedCountRows": 18,
+            "sourceCodeCount": 33
+          },
+          "landslide": {
+            "fractionalReportedCountRows": 2,
+            "sourceCodeCount": 25
+          }
+        },
+        "notes": [
+          "Each record is retained by its unique DIBI id; identical date/district records are not automatically deduplicated.",
+          "recordCount counts exported rows; reportedEventCount sums the DIBI \"Jumlah Kejadian\" field, including fractional values.",
+          "A zero count means no matching row in these exports, not proof that no disaster occurred.",
+          "The exports alone do not establish completeness, reporting bias, or suitability as daily ML labels."
+        ]
+      },
+      "license": {
+        "name": "Open Data Commons Attribution License (ODC-By) v1.0",
+        "url": "https://opendatacommons.org/licenses/by/1-0/",
+        "attribution": "Badan Nasional Penanggulangan Bencana (BNPB), Data dan Informasi Bencana Indonesia (DIBI)."
+      },
+      "filters": {
+        "province": "Sumatera Utara",
+        "disasterTypes": [
+          "Banjir",
+          "Tanah Longsor"
+        ],
+        "yearRange": [
+          2015,
+          2025
+        ]
+      },
+      "downloadDate": "2026-12-19"
+    },
+    "dem": {
+      "source": "Copernicus DEM GLO-30 Public, Copernicus DEM 2021 release, AWS Open Data S3 COG tiles",
+      "sourceUrl": "https://copernicus-dem-30m.s3.amazonaws.com/",
+      "accessedAtUtc": "2026-12-19T16:16:41.514452+00:00",
+      "license": "Free for the general public under the Copernicus DEM licence; see docs/SUMBER_DATA.md.",
+      "processingCrs": "EPSG:32647",
+      "nominalResolution": "Copernicus DEM GLO-30 (~30 m)",
+      "susceptibilityMethod": {
+        "interpretation": "DEM-only screening indices; not calibrated flood or landslide probabilities.",
+        "floodSusceptibility": "Percent of valid DEM pixels at or below 10 m elevation.",
+        "landslideSusceptibility": "0.5 * percent area with slope >15 and <=25 degrees + percent area with slope >25 degrees."
+      }
+    }
+  },
+  "regions": [
+    {
+      "code": "1201",
+      "name": "Kab. Nias",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 1.06024,
+        "longitude": 97.75244,
+        "label": "Titik representatif dalam batas wilayah",
+        "method": "polygon-interior",
+        "pointElevationM": 51
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 13,
+          "reportedEventCount": 13,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2022": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 4,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 21042,
+            "homesHeavilyDamaged": 6,
+            "homesModeratelyDamaged": 8,
+            "homesSlightlyDamaged": 15,
+            "homesFlooded": 1002,
+            "educationFacilitiesDamaged": 741,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 4
+          }
+        },
+        "landslide": {
+          "recordCount": 2,
+          "reportedEventCount": 2,
+          "annual": {
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 1,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 119.93,
+        "elevationMedianM": 95.98,
+        "elevationMinimumM": 0,
+        "elevationMaximumM": 656.58,
+        "lowElevationAreaPercent": 5.9353,
+        "slopeMeanDeg": 8.84,
+        "slopeMedianDeg": 7.32,
+        "slopeOver15AreaPercent": 18.7084,
+        "slopeOver25AreaPercent": 2.9393,
+        "floodSusceptibility": 5.9353,
+        "landslideSusceptibility": 10.8238,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 5.9353,
+      "landslideSusceptibility": 10.8238
+    },
+    {
+      "code": "1202",
+      "name": "Kab. Mandailing Natal",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 0.8612873,
+        "longitude": 99.5611905,
+        "label": "Panyabungan",
+        "method": "osm-nominatim-settlement",
+        "pointElevationM": 223
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 30,
+          "reportedEventCount": 30,
+          "annual": {
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2018": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2021": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2024": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            },
+            "2025": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            }
+          },
+          "impacts": {
+            "fatalities": 27,
+            "missing": 3,
+            "injuredOrIll": 22,
+            "affectedOrDisplaced": 40610,
+            "homesHeavilyDamaged": 242,
+            "homesModeratelyDamaged": 20,
+            "homesSlightlyDamaged": 219,
+            "homesFlooded": 5494,
+            "educationFacilitiesDamaged": 26,
+            "worshipFacilitiesDamaged": 5,
+            "healthFacilitiesDamaged": 1,
+            "officesDamaged": 4,
+            "bridgesDamaged": 22
+          }
+        },
+        "landslide": {
+          "recordCount": 4,
+          "reportedEventCount": 4,
+          "annual": {
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 1440,
+            "homesHeavilyDamaged": 1,
+            "homesModeratelyDamaged": 1,
+            "homesSlightlyDamaged": 2,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 500.86,
+        "elevationMedianM": 297.05,
+        "elevationMinimumM": -0.95,
+        "elevationMaximumM": 2189.14,
+        "lowElevationAreaPercent": 9.6873,
+        "slopeMeanDeg": 14.88,
+        "slopeMedianDeg": 13.38,
+        "slopeOver15AreaPercent": 45.6222,
+        "slopeOver25AreaPercent": 21.0181,
+        "floodSusceptibility": 9.6873,
+        "landslideSusceptibility": 33.3202,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 9.6873,
+      "landslideSusceptibility": 33.3202
+    },
+    {
+      "code": "1203",
+      "name": "Kab. Tapanuli Selatan",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 1.60248,
+        "longitude": 99.27377,
+        "label": "Sipirok",
+        "method": "geocoded-settlement",
+        "pointElevationM": 924
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 40,
+          "reportedEventCount": 40,
+          "annual": {
+            "2015": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2016": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2017": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2018": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2022": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2023": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2024": {
+              "recordCount": 8,
+              "reportedEventCount": 8
+            },
+            "2025": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            }
+          },
+          "impacts": {
+            "fatalities": 96,
+            "missing": 8,
+            "injuredOrIll": 253,
+            "affectedOrDisplaced": 308470,
+            "homesHeavilyDamaged": 2256,
+            "homesModeratelyDamaged": 142,
+            "homesSlightlyDamaged": 496,
+            "homesFlooded": 4201,
+            "educationFacilitiesDamaged": 32,
+            "worshipFacilitiesDamaged": 17,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 18
+          }
+        },
+        "landslide": {
+          "recordCount": 5,
+          "reportedEventCount": 5,
+          "annual": {
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 7,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 12,
+            "homesHeavilyDamaged": 2,
+            "homesModeratelyDamaged": 2,
+            "homesSlightlyDamaged": 2,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 1,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 608.2,
+        "elevationMedianM": 574.68,
+        "elevationMinimumM": -3.27,
+        "elevationMaximumM": 2009.08,
+        "lowElevationAreaPercent": 3.0812,
+        "slopeMeanDeg": 15.78,
+        "slopeMedianDeg": 14.66,
+        "slopeOver15AreaPercent": 48.8493,
+        "slopeOver25AreaPercent": 20.843,
+        "floodSusceptibility": 3.0812,
+        "landslideSusceptibility": 34.8461,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 3.0812,
+      "landslideSusceptibility": 34.8461
+    },
+    {
+      "code": "1204",
+      "name": "Kab. Tapanuli Tengah",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 1.6838,
+        "longitude": 98.822,
+        "label": "Pandan",
+        "method": "geocoded-settlement",
+        "pointElevationM": 6
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 12,
+          "reportedEventCount": 12,
+          "annual": {
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2025": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            }
+          },
+          "impacts": {
+            "fatalities": 145,
+            "missing": 34,
+            "injuredOrIll": 33,
+            "affectedOrDisplaced": 316237,
+            "homesHeavilyDamaged": 2265,
+            "homesModeratelyDamaged": 2082,
+            "homesSlightlyDamaged": 4700,
+            "homesFlooded": 3956,
+            "educationFacilitiesDamaged": 31,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 5
+          }
+        },
+        "landslide": {
+          "recordCount": 1,
+          "reportedEventCount": 1,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 218.57,
+        "elevationMedianM": 102.17,
+        "elevationMinimumM": -3.57,
+        "elevationMaximumM": 1270.89,
+        "lowElevationAreaPercent": 20.2619,
+        "slopeMeanDeg": 12.33,
+        "slopeMedianDeg": 10.09,
+        "slopeOver15AreaPercent": 35.027,
+        "slopeOver25AreaPercent": 13.585,
+        "floodSusceptibility": 20.2619,
+        "landslideSusceptibility": 24.306,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 20.2619,
+      "landslideSusceptibility": 24.306
+    },
+    {
+      "code": "1205",
+      "name": "Kab. Tapanuli Utara",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.01467,
+        "longitude": 98.96548,
+        "label": "Tarutung",
+        "method": "geocoded-settlement",
+        "pointElevationM": 948
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 7,
+          "reportedEventCount": 7,
+          "annual": {
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2024": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2025": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 36,
+            "missing": 2,
+            "injuredOrIll": 3,
+            "affectedOrDisplaced": 16011,
+            "homesHeavilyDamaged": 192,
+            "homesModeratelyDamaged": 111,
+            "homesSlightlyDamaged": 498,
+            "homesFlooded": 233,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 1,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 25
+          }
+        },
+        "landslide": {
+          "recordCount": 9,
+          "reportedEventCount": 9,
+          "annual": {
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 7,
+            "missing": 0,
+            "injuredOrIll": 15,
+            "affectedOrDisplaced": 8,
+            "homesHeavilyDamaged": 3,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 1,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 1
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 1049.99,
+        "elevationMedianM": 1084.97,
+        "elevationMinimumM": 46.4,
+        "elevationMaximumM": 2050.24,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 13.99,
+        "slopeMedianDeg": 12.3,
+        "slopeOver15AreaPercent": 40.5577,
+        "slopeOver25AreaPercent": 14.9217,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 27.7397,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 27.7397
+    },
+    {
+      "code": "1206",
+      "name": "Kab. Toba",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.3328,
+        "longitude": 99.0657,
+        "label": "Balige",
+        "method": "geocoded-settlement",
+        "pointElevationM": 915
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 5,
+          "reportedEventCount": 5,
+          "annual": {
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2022": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 1,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 714,
+            "homesHeavilyDamaged": 1,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 143,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 1
+          }
+        },
+        "landslide": {
+          "recordCount": 4,
+          "reportedEventCount": 4,
+          "annual": {
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 9,
+            "missing": 1,
+            "injuredOrIll": 10,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 7,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 1046.05,
+        "elevationMedianM": 1084.56,
+        "elevationMinimumM": 41.43,
+        "elevationMaximumM": 2287.42,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 15.85,
+        "slopeMedianDeg": 13.14,
+        "slopeOver15AreaPercent": 44.6903,
+        "slopeOver25AreaPercent": 23.1844,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 33.9374,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 33.9374
+    },
+    {
+      "code": "1207",
+      "name": "Kab. Labuhanbatu",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.3321,
+        "longitude": 100.05205,
+        "label": "Rantau Prapat",
+        "method": "geocoded-settlement",
+        "pointElevationM": 9
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 14,
+          "reportedEventCount": 14,
+          "annual": {
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2018": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2024": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 1,
+            "missing": 1,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 27384,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 9721,
+            "educationFacilitiesDamaged": 27,
+            "worshipFacilitiesDamaged": 36,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        },
+        "landslide": {
+          "recordCount": 0,
+          "reportedEventCount": 0,
+          "annual": {},
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 27.74,
+        "elevationMedianM": 10.61,
+        "elevationMinimumM": 0,
+        "elevationMaximumM": 458.27,
+        "lowElevationAreaPercent": 46.5002,
+        "slopeMeanDeg": 3,
+        "slopeMedianDeg": 1.29,
+        "slopeOver15AreaPercent": 3.4693,
+        "slopeOver25AreaPercent": 0.9319,
+        "floodSusceptibility": 46.5002,
+        "landslideSusceptibility": 2.2006,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 46.5002,
+      "landslideSusceptibility": 2.2006
+    },
+    {
+      "code": "1208",
+      "name": "Kab. Asahan",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.9845,
+        "longitude": 99.6158,
+        "label": "Kisaran",
+        "method": "geocoded-settlement",
+        "pointElevationM": 22
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 58,
+          "reportedEventCount": 56,
+          "annual": {
+            "2017": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2018": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2019": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2020": {
+              "recordCount": 8,
+              "reportedEventCount": 8
+            },
+            "2021": {
+              "recordCount": 8,
+              "reportedEventCount": 8
+            },
+            "2022": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2023": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2024": {
+              "recordCount": 8,
+              "reportedEventCount": 8
+            },
+            "2025": {
+              "recordCount": 10,
+              "reportedEventCount": 8
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 131705,
+            "homesHeavilyDamaged": 4,
+            "homesModeratelyDamaged": 1,
+            "homesSlightlyDamaged": 12,
+            "homesFlooded": 38482,
+            "educationFacilitiesDamaged": 20,
+            "worshipFacilitiesDamaged": 24,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 4,
+            "bridgesDamaged": 15
+          }
+        },
+        "landslide": {
+          "recordCount": 3,
+          "reportedEventCount": 3,
+          "annual": {
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 6,
+            "missing": 0,
+            "injuredOrIll": 2,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 2
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 157.21,
+        "elevationMedianM": 38.82,
+        "elevationMinimumM": 0,
+        "elevationMaximumM": 2187.56,
+        "lowElevationAreaPercent": 22.5417,
+        "slopeMeanDeg": 6.05,
+        "slopeMedianDeg": 3,
+        "slopeOver15AreaPercent": 11.2943,
+        "slopeOver25AreaPercent": 3.8721,
+        "floodSusceptibility": 22.5417,
+        "landslideSusceptibility": 7.5832,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 22.5417,
+      "landslideSusceptibility": 7.5832
+    },
+    {
+      "code": "1209",
+      "name": "Kab. Simalungun",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.9658,
+        "longitude": 98.8473,
+        "label": "Pematang Raya",
+        "method": "geocoded-settlement",
+        "pointElevationM": 1012
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 17,
+          "reportedEventCount": 17,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2025": {
+              "recordCount": 8,
+              "reportedEventCount": 8
+            }
+          },
+          "impacts": {
+            "fatalities": 5,
+            "missing": 0,
+            "injuredOrIll": 2,
+            "affectedOrDisplaced": 8303,
+            "homesHeavilyDamaged": 56,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 32,
+            "homesFlooded": 1661,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 2
+          }
+        },
+        "landslide": {
+          "recordCount": 7,
+          "reportedEventCount": 7,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2021": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 2,
+            "injuredOrIll": 1,
+            "affectedOrDisplaced": 340,
+            "homesHeavilyDamaged": 20,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 58,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 1,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 566.62,
+        "elevationMedianM": 397.93,
+        "elevationMinimumM": 9.31,
+        "elevationMaximumM": 2085.14,
+        "lowElevationAreaPercent": 0.0053,
+        "slopeMeanDeg": 7.72,
+        "slopeMedianDeg": 4.83,
+        "slopeOver15AreaPercent": 14.9942,
+        "slopeOver25AreaPercent": 5.0103,
+        "floodSusceptibility": 0.0053,
+        "landslideSusceptibility": 10.0023,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0.0053,
+      "landslideSusceptibility": 10.0023
+    },
+    {
+      "code": "1210",
+      "name": "Kab. Dairi",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.74899,
+        "longitude": 98.3127,
+        "label": "Sidikalang",
+        "method": "geocoded-settlement",
+        "pointElevationM": 1068
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 13,
+          "reportedEventCount": 11,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2024": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2025": {
+              "recordCount": 4,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 4,
+            "missing": 4,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 1193,
+            "homesHeavilyDamaged": 33,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 24,
+            "homesFlooded": 107,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 3
+          }
+        },
+        "landslide": {
+          "recordCount": 8,
+          "reportedEventCount": 8,
+          "annual": {
+            "2019": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 1615,
+            "homesHeavilyDamaged": 2,
+            "homesModeratelyDamaged": 1,
+            "homesSlightlyDamaged": 15,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 1,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 2
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 966.45,
+        "elevationMedianM": 926.47,
+        "elevationMinimumM": 39,
+        "elevationMaximumM": 2451.33,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 13.81,
+        "slopeMedianDeg": 10.11,
+        "slopeOver15AreaPercent": 37.8604,
+        "slopeOver25AreaPercent": 19.1102,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 28.4853,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 28.4853
+    },
+    {
+      "code": "1211",
+      "name": "Kab. Karo",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 3.1001,
+        "longitude": 98.4908,
+        "label": "Kabanjahe",
+        "method": "geocoded-settlement",
+        "pointElevationM": 1197
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 8,
+          "reportedEventCount": 8,
+          "annual": {
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            }
+          },
+          "impacts": {
+            "fatalities": 7,
+            "missing": 1,
+            "injuredOrIll": 4,
+            "affectedOrDisplaced": 520,
+            "homesHeavilyDamaged": 15,
+            "homesModeratelyDamaged": 2,
+            "homesSlightlyDamaged": 67,
+            "homesFlooded": 21,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 1
+          }
+        },
+        "landslide": {
+          "recordCount": 9,
+          "reportedEventCount": 9,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            }
+          },
+          "impacts": {
+            "fatalities": 21,
+            "missing": 3,
+            "injuredOrIll": 12,
+            "affectedOrDisplaced": 557,
+            "homesHeavilyDamaged": 20,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 4,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 1,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 1
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 1005.35,
+        "elevationMedianM": 1050.36,
+        "elevationMinimumM": 83,
+        "elevationMaximumM": 2447.88,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 14.23,
+        "slopeMedianDeg": 12.12,
+        "slopeOver15AreaPercent": 41.8288,
+        "slopeOver25AreaPercent": 18.4328,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 30.1308,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 30.1308
+    },
+    {
+      "code": "1212",
+      "name": "Kab. Deli Serdang",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 3.5592,
+        "longitude": 98.8733,
+        "label": "Lubuk Pakam",
+        "method": "geocoded-settlement",
+        "pointElevationM": 17
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 67,
+          "reportedEventCount": 65,
+          "annual": {
+            "2015": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2016": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            },
+            "2022": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2023": {
+              "recordCount": 19,
+              "reportedEventCount": 19
+            },
+            "2024": {
+              "recordCount": 15,
+              "reportedEventCount": 14
+            },
+            "2025": {
+              "recordCount": 12,
+              "reportedEventCount": 11
+            }
+          },
+          "impacts": {
+            "fatalities": 55,
+            "missing": 7,
+            "injuredOrIll": 19,
+            "affectedOrDisplaced": 477004,
+            "homesHeavilyDamaged": 31,
+            "homesModeratelyDamaged": 68,
+            "homesSlightlyDamaged": 276,
+            "homesFlooded": 90131,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 1,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 3
+          }
+        },
+        "landslide": {
+          "recordCount": 17,
+          "reportedEventCount": 16,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2021": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2023": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2024": {
+              "recordCount": 3,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 16,
+            "missing": 0,
+            "injuredOrIll": 34,
+            "affectedOrDisplaced": 96,
+            "homesHeavilyDamaged": 29,
+            "homesModeratelyDamaged": 1,
+            "homesSlightlyDamaged": 18,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 2,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 212.03,
+        "elevationMedianM": 61.71,
+        "elevationMinimumM": 0,
+        "elevationMaximumM": 2205.63,
+        "lowElevationAreaPercent": 21.9683,
+        "slopeMeanDeg": 6.24,
+        "slopeMedianDeg": 2.76,
+        "slopeOver15AreaPercent": 13.4239,
+        "slopeOver25AreaPercent": 4.2143,
+        "floodSusceptibility": 21.9683,
+        "landslideSusceptibility": 8.8191,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 21.9683,
+      "landslideSusceptibility": 8.8191
+    },
+    {
+      "code": "1213",
+      "name": "Kab. Langkat",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 3.73335,
+        "longitude": 98.45025,
+        "label": "Stabat",
+        "method": "geocoded-settlement",
+        "pointElevationM": 14
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 65,
+          "reportedEventCount": 64,
+          "annual": {
+            "2015": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2016": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2017": {
+              "recordCount": 8,
+              "reportedEventCount": 8
+            },
+            "2018": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2019": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2020": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            },
+            "2021": {
+              "recordCount": 5,
+              "reportedEventCount": 4
+            },
+            "2022": {
+              "recordCount": 11,
+              "reportedEventCount": 11
+            },
+            "2023": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            },
+            "2024": {
+              "recordCount": 8,
+              "reportedEventCount": 8
+            },
+            "2025": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            }
+          },
+          "impacts": {
+            "fatalities": 19,
+            "missing": 0,
+            "injuredOrIll": 11,
+            "affectedOrDisplaced": 723563,
+            "homesHeavilyDamaged": 720,
+            "homesModeratelyDamaged": 706,
+            "homesSlightlyDamaged": 2006,
+            "homesFlooded": 58226,
+            "educationFacilitiesDamaged": 4,
+            "worshipFacilitiesDamaged": 2,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 15
+          }
+        },
+        "landslide": {
+          "recordCount": 6,
+          "reportedEventCount": 6,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 4,
+            "missing": 0,
+            "injuredOrIll": 2,
+            "affectedOrDisplaced": 1730,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 328.47,
+        "elevationMedianM": 75.29,
+        "elevationMinimumM": -2.64,
+        "elevationMaximumM": 2814.05,
+        "lowElevationAreaPercent": 17.7499,
+        "slopeMeanDeg": 11.74,
+        "slopeMedianDeg": 6.56,
+        "slopeOver15AreaPercent": 28.7897,
+        "slopeOver25AreaPercent": 18.3041,
+        "floodSusceptibility": 17.7499,
+        "landslideSusceptibility": 23.5469,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 17.7499,
+      "landslideSusceptibility": 23.5469
+    },
+    {
+      "code": "1214",
+      "name": "Kab. Nias Selatan",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 0.5729,
+        "longitude": 97.8034,
+        "label": "Teluk Dalam",
+        "method": "geocoded-settlement",
+        "pointElevationM": 26
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 10,
+          "reportedEventCount": 10,
+          "annual": {
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2025": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 70412,
+            "homesHeavilyDamaged": 120,
+            "homesModeratelyDamaged": 17,
+            "homesSlightlyDamaged": 42,
+            "homesFlooded": 6840,
+            "educationFacilitiesDamaged": 9,
+            "worshipFacilitiesDamaged": 3,
+            "healthFacilitiesDamaged": 8,
+            "officesDamaged": 0,
+            "bridgesDamaged": 6
+          }
+        },
+        "landslide": {
+          "recordCount": 2,
+          "reportedEventCount": 2,
+          "annual": {
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 1,
+            "missing": 6,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 65,
+            "homesHeavilyDamaged": 2,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 7,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 138.87,
+        "elevationMedianM": 71.15,
+        "elevationMinimumM": -5.53,
+        "elevationMaximumM": 856.04,
+        "lowElevationAreaPercent": 6.3132,
+        "slopeMeanDeg": 9.61,
+        "slopeMedianDeg": 7.96,
+        "slopeOver15AreaPercent": 19.774,
+        "slopeOver25AreaPercent": 3.8801,
+        "floodSusceptibility": 6.3132,
+        "landslideSusceptibility": 11.8271,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 6.3132,
+      "landslideSusceptibility": 11.8271
+    },
+    {
+      "code": "1215",
+      "name": "Kab. Humbang Hasundutan",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.2588,
+        "longitude": 98.7501,
+        "label": "Dolok Sanggul",
+        "method": "geocoded-settlement",
+        "pointElevationM": 1404
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 6,
+          "reportedEventCount": 6,
+          "annual": {
+            "2023": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2024": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            }
+          },
+          "impacts": {
+            "fatalities": 12,
+            "missing": 11,
+            "injuredOrIll": 1,
+            "affectedOrDisplaced": 8513,
+            "homesHeavilyDamaged": 200,
+            "homesModeratelyDamaged": 34,
+            "homesSlightlyDamaged": 147,
+            "homesFlooded": 164,
+            "educationFacilitiesDamaged": 2,
+            "worshipFacilitiesDamaged": 4,
+            "healthFacilitiesDamaged": 2,
+            "officesDamaged": 0,
+            "bridgesDamaged": 6
+          }
+        },
+        "landslide": {
+          "recordCount": 3,
+          "reportedEventCount": 3,
+          "annual": {
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 0,
+            "injuredOrIll": 23,
+            "affectedOrDisplaced": 240,
+            "homesHeavilyDamaged": 2,
+            "homesModeratelyDamaged": 2,
+            "homesSlightlyDamaged": 10,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 2
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 1054.99,
+        "elevationMedianM": 1123.42,
+        "elevationMinimumM": 28.82,
+        "elevationMaximumM": 2039.75,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 13.64,
+        "slopeMedianDeg": 9.96,
+        "slopeOver15AreaPercent": 35.3736,
+        "slopeOver25AreaPercent": 17.9863,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 26.6799,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 26.6799
+    },
+    {
+      "code": "1216",
+      "name": "Kab. Pakpak Bharat",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.5566,
+        "longitude": 98.3235,
+        "label": "Salak",
+        "method": "geocoded-settlement",
+        "pointElevationM": 881
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 2,
+          "reportedEventCount": 2,
+          "annual": {
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 1835,
+            "homesHeavilyDamaged": 2,
+            "homesModeratelyDamaged": 6,
+            "homesSlightlyDamaged": 9,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 1
+          }
+        },
+        "landslide": {
+          "recordCount": 5,
+          "reportedEventCount": 5,
+          "annual": {
+            "2021": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2024": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 0,
+            "injuredOrIll": 1,
+            "affectedOrDisplaced": 1130,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 1,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 708.37,
+        "elevationMedianM": 661.65,
+        "elevationMinimumM": 16.5,
+        "elevationMaximumM": 1834.55,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 18.46,
+        "slopeMedianDeg": 16.4,
+        "slopeOver15AreaPercent": 53.6944,
+        "slopeOver25AreaPercent": 30.6602,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 42.1773,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 42.1773
+    },
+    {
+      "code": "1217",
+      "name": "Kab. Samosir",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.6081,
+        "longitude": 98.6961,
+        "label": "Pangururan",
+        "method": "geocoded-settlement",
+        "pointElevationM": 912
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 6,
+          "reportedEventCount": 6,
+          "annual": {
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2019": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 0,
+            "injuredOrIll": 101,
+            "affectedOrDisplaced": 842,
+            "homesHeavilyDamaged": 11,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 10,
+            "homesFlooded": 115,
+            "educationFacilitiesDamaged": 3,
+            "worshipFacilitiesDamaged": 2,
+            "healthFacilitiesDamaged": 2,
+            "officesDamaged": 1,
+            "bridgesDamaged": 7
+          }
+        },
+        "landslide": {
+          "recordCount": 2,
+          "reportedEventCount": 2,
+          "annual": {
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 1,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 10,
+            "homesHeavilyDamaged": 2,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 2
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 1400.26,
+        "elevationMedianM": 1392.18,
+        "elevationMinimumM": 901,
+        "elevationMaximumM": 2152.09,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 11.53,
+        "slopeMedianDeg": 7.62,
+        "slopeOver15AreaPercent": 26.2316,
+        "slopeOver25AreaPercent": 12.8669,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 19.5492,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 19.5492
+    },
+    {
+      "code": "1218",
+      "name": "Kab. Serdang Bedagai",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 3.4845,
+        "longitude": 99.1366,
+        "label": "Sei Rampah",
+        "method": "geocoded-settlement",
+        "pointElevationM": 7
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 52,
+          "reportedEventCount": 52,
+          "annual": {
+            "2015": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2017": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2020": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2021": {
+              "recordCount": 11,
+              "reportedEventCount": 11
+            },
+            "2022": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            },
+            "2023": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2024": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2025": {
+              "recordCount": 15,
+              "reportedEventCount": 15
+            }
+          },
+          "impacts": {
+            "fatalities": 1,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 388403,
+            "homesHeavilyDamaged": 17,
+            "homesModeratelyDamaged": 8,
+            "homesSlightlyDamaged": 24,
+            "homesFlooded": 83826,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 6
+          }
+        },
+        "landslide": {
+          "recordCount": 2,
+          "reportedEventCount": 2,
+          "annual": {
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 10780,
+            "homesHeavilyDamaged": 1,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 62.58,
+        "elevationMedianM": 36.35,
+        "elevationMinimumM": -0.32,
+        "elevationMaximumM": 1236.3,
+        "lowElevationAreaPercent": 20.7933,
+        "slopeMeanDeg": 4,
+        "slopeMedianDeg": 2.38,
+        "slopeOver15AreaPercent": 3.8793,
+        "slopeOver25AreaPercent": 0.5514,
+        "floodSusceptibility": 20.7933,
+        "landslideSusceptibility": 2.2153,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 20.7933,
+      "landslideSusceptibility": 2.2153
+    },
+    {
+      "code": "1219",
+      "name": "Kab. Batu Bara",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 3.1689,
+        "longitude": 99.4175,
+        "label": "Limapuluh",
+        "method": "geocoded-settlement",
+        "pointElevationM": 31
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 45,
+          "reportedEventCount": 45,
+          "annual": {
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 13,
+              "reportedEventCount": 13
+            },
+            "2021": {
+              "recordCount": 10,
+              "reportedEventCount": 10
+            },
+            "2022": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2023": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2024": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 10,
+              "reportedEventCount": 10
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 315083,
+            "homesHeavilyDamaged": 12,
+            "homesModeratelyDamaged": 13,
+            "homesSlightlyDamaged": 24,
+            "homesFlooded": 78053,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 4
+          }
+        },
+        "landslide": {
+          "recordCount": 0,
+          "reportedEventCount": 0,
+          "annual": {},
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 12.11,
+        "elevationMedianM": 8.68,
+        "elevationMinimumM": -0.3,
+        "elevationMaximumM": 84.18,
+        "lowElevationAreaPercent": 56.9835,
+        "slopeMeanDeg": 2.16,
+        "slopeMedianDeg": 1.55,
+        "slopeOver15AreaPercent": 0.1403,
+        "slopeOver25AreaPercent": 0.0096,
+        "floodSusceptibility": 56.9835,
+        "landslideSusceptibility": 0.0749,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 56.9835,
+      "landslideSusceptibility": 0.0749
+    },
+    {
+      "code": "1220",
+      "name": "Kab. Padang Lawas Utara",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 1.51274,
+        "longitude": 99.62628,
+        "label": "Gunung Tua",
+        "method": "geocoded-settlement",
+        "pointElevationM": 106
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 7,
+          "reportedEventCount": 7,
+          "annual": {
+            "2023": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2025": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 2210,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 470,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 2
+          }
+        },
+        "landslide": {
+          "recordCount": 2,
+          "reportedEventCount": 2,
+          "annual": {
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 75,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 1
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 238.22,
+        "elevationMedianM": 123.75,
+        "elevationMinimumM": 17.64,
+        "elevationMaximumM": 1591.78,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 11.18,
+        "slopeMedianDeg": 7.72,
+        "slopeOver15AreaPercent": 27.8239,
+        "slopeOver25AreaPercent": 11.2969,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 19.5604,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 19.5604
+    },
+    {
+      "code": "1221",
+      "name": "Kab. Padang Lawas",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 1.05387,
+        "longitude": 99.73018,
+        "label": "Sibuhuan",
+        "method": "geocoded-settlement",
+        "pointElevationM": 154
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 27,
+          "reportedEventCount": 27,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2024": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            },
+            "2025": {
+              "recordCount": 10,
+              "reportedEventCount": 10
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 18403,
+            "homesHeavilyDamaged": 150,
+            "homesModeratelyDamaged": 66,
+            "homesSlightlyDamaged": 467,
+            "homesFlooded": 4057,
+            "educationFacilitiesDamaged": 9,
+            "worshipFacilitiesDamaged": 2,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 14
+          }
+        },
+        "landslide": {
+          "recordCount": 1,
+          "reportedEventCount": 1,
+          "annual": {
+            "2024": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 4,
+            "missing": 0,
+            "injuredOrIll": 1,
+            "affectedOrDisplaced": 23,
+            "homesHeavilyDamaged": 2,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 308.98,
+        "elevationMedianM": 153.34,
+        "elevationMinimumM": 31.5,
+        "elevationMaximumM": 2195.18,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 10.97,
+        "slopeMedianDeg": 7.25,
+        "slopeOver15AreaPercent": 27.3167,
+        "slopeOver25AreaPercent": 12.5243,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 19.9205,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 19.9205
+    },
+    {
+      "code": "1222",
+      "name": "Kab. Labuhanbatu Selatan",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 1.89076,
+        "longitude": 100.09211,
+        "label": "Kota Pinang",
+        "method": "geocoded-settlement",
+        "pointElevationM": 23
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 17,
+          "reportedEventCount": 15,
+          "annual": {
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            },
+            "2024": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2025": {
+              "recordCount": 6,
+              "reportedEventCount": 4
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 39972,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 7882,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        },
+        "landslide": {
+          "recordCount": 0,
+          "reportedEventCount": 0,
+          "annual": {},
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 52.84,
+        "elevationMedianM": 43.84,
+        "elevationMinimumM": 2,
+        "elevationMaximumM": 462.43,
+        "lowElevationAreaPercent": 10.3839,
+        "slopeMeanDeg": 4.32,
+        "slopeMedianDeg": 3.07,
+        "slopeOver15AreaPercent": 3.0698,
+        "slopeOver25AreaPercent": 0.6267,
+        "floodSusceptibility": 10.3839,
+        "landslideSusceptibility": 1.8483,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 10.3839,
+      "landslideSusceptibility": 1.8483
+    },
+    {
+      "code": "1223",
+      "name": "Kab. Labuhanbatu Utara",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 2.5704,
+        "longitude": 99.6534,
+        "label": "Aek Kanopan",
+        "method": "geocoded-settlement",
+        "pointElevationM": 32
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 28,
+          "reportedEventCount": 28,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 10,
+              "reportedEventCount": 10
+            },
+            "2021": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2022": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2025": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            }
+          },
+          "impacts": {
+            "fatalities": 3,
+            "missing": 2,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 54426,
+            "homesHeavilyDamaged": 29,
+            "homesModeratelyDamaged": 320,
+            "homesSlightlyDamaged": 33,
+            "homesFlooded": 12459,
+            "educationFacilitiesDamaged": 8,
+            "worshipFacilitiesDamaged": 7,
+            "healthFacilitiesDamaged": 1,
+            "officesDamaged": 0,
+            "bridgesDamaged": 7
+          }
+        },
+        "landslide": {
+          "recordCount": 1,
+          "reportedEventCount": 1,
+          "annual": {
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 1,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 146.2,
+        "elevationMedianM": 25.83,
+        "elevationMinimumM": 0,
+        "elevationMaximumM": 1897.73,
+        "lowElevationAreaPercent": 26.7611,
+        "slopeMeanDeg": 8.38,
+        "slopeMedianDeg": 2.8,
+        "slopeOver15AreaPercent": 22.2215,
+        "slopeOver25AreaPercent": 12.2776,
+        "floodSusceptibility": 26.7611,
+        "landslideSusceptibility": 17.2496,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 26.7611,
+      "landslideSusceptibility": 17.2496
+    },
+    {
+      "code": "1224",
+      "name": "Kab. Nias Utara",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 1.4299,
+        "longitude": 97.35365,
+        "label": "Lotu",
+        "method": "geocoded-settlement",
+        "pointElevationM": 13
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 17,
+          "reportedEventCount": 17,
+          "annual": {
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2021": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2025": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 56900,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 8479,
+            "educationFacilitiesDamaged": 8,
+            "worshipFacilitiesDamaged": 2,
+            "healthFacilitiesDamaged": 1,
+            "officesDamaged": 0,
+            "bridgesDamaged": 2
+          }
+        },
+        "landslide": {
+          "recordCount": 0,
+          "reportedEventCount": 0,
+          "annual": {},
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 65.75,
+        "elevationMedianM": 49.85,
+        "elevationMinimumM": -4.5,
+        "elevationMaximumM": 405.43,
+        "lowElevationAreaPercent": 6.2169,
+        "slopeMeanDeg": 7.04,
+        "slopeMedianDeg": 5.82,
+        "slopeOver15AreaPercent": 8.587,
+        "slopeOver25AreaPercent": 0.6188,
+        "floodSusceptibility": 6.2169,
+        "landslideSusceptibility": 4.6029,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 6.2169,
+      "landslideSusceptibility": 4.6029
+    },
+    {
+      "code": "1225",
+      "name": "Kab. Nias Barat",
+      "type": "Kabupaten",
+      "coordinates": {
+        "latitude": 0.9969804,
+        "longitude": 97.4956798,
+        "label": "Lahomi",
+        "method": "osm-nominatim-settlement",
+        "pointElevationM": 106
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 10,
+          "reportedEventCount": 10,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2025": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 13939,
+            "homesHeavilyDamaged": 23,
+            "homesModeratelyDamaged": 21,
+            "homesSlightlyDamaged": 39,
+            "homesFlooded": 2817,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 2
+          }
+        },
+        "landslide": {
+          "recordCount": 1,
+          "reportedEventCount": 1,
+          "annual": {
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 98.25,
+        "elevationMedianM": 71.76,
+        "elevationMinimumM": -0.74,
+        "elevationMaximumM": 546.67,
+        "lowElevationAreaPercent": 7.2916,
+        "slopeMeanDeg": 7.63,
+        "slopeMedianDeg": 7.12,
+        "slopeOver15AreaPercent": 7.5708,
+        "slopeOver25AreaPercent": 0.76,
+        "floodSusceptibility": 7.2916,
+        "landslideSusceptibility": 4.1654,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 7.2916,
+      "landslideSusceptibility": 4.1654
+    },
+    {
+      "code": "1271",
+      "name": "Kota Sibolga",
+      "type": "Kota",
+      "coordinates": {
+        "latitude": 1.74016,
+        "longitude": 98.78117,
+        "label": "Sibolga",
+        "method": "geocoded-settlement",
+        "pointElevationM": 8
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 5,
+          "reportedEventCount": 5,
+          "annual": {
+            "2018": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 60,
+            "missing": 0,
+            "injuredOrIll": 72,
+            "affectedOrDisplaced": 93695,
+            "homesHeavilyDamaged": 402,
+            "homesModeratelyDamaged": 75,
+            "homesSlightlyDamaged": 198,
+            "homesFlooded": 463,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 7
+          }
+        },
+        "landslide": {
+          "recordCount": 13,
+          "reportedEventCount": 13,
+          "annual": {
+            "2015": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2023": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            }
+          },
+          "impacts": {
+            "fatalities": 4,
+            "missing": 0,
+            "injuredOrIll": 6,
+            "affectedOrDisplaced": 45,
+            "homesHeavilyDamaged": 25,
+            "homesModeratelyDamaged": 2,
+            "homesSlightlyDamaged": 17,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 63.41,
+        "elevationMedianM": 40.82,
+        "elevationMinimumM": -0.46,
+        "elevationMaximumM": 321.84,
+        "lowElevationAreaPercent": 33.024,
+        "slopeMeanDeg": 13.31,
+        "slopeMedianDeg": 12.11,
+        "slopeOver15AreaPercent": 42.7175,
+        "slopeOver25AreaPercent": 17.2908,
+        "floodSusceptibility": 33.024,
+        "landslideSusceptibility": 30.0041,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 33.024,
+      "landslideSusceptibility": 30.0041
+    },
+    {
+      "code": "1272",
+      "name": "Kota Tanjungbalai",
+      "type": "Kota",
+      "coordinates": {
+        "latitude": 2.96667,
+        "longitude": 99.8,
+        "label": "Tanjungbalai",
+        "method": "geocoded-settlement",
+        "pointElevationM": 4
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 15,
+          "reportedEventCount": 15,
+          "annual": {
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2025": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            }
+          },
+          "impacts": {
+            "fatalities": 1,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 202960,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 54435,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        },
+        "landslide": {
+          "recordCount": 0,
+          "reportedEventCount": 0,
+          "annual": {},
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 5.64,
+        "elevationMedianM": 5.06,
+        "elevationMinimumM": 0,
+        "elevationMaximumM": 19.41,
+        "lowElevationAreaPercent": 91.4683,
+        "slopeMeanDeg": 1.81,
+        "slopeMedianDeg": 1.39,
+        "slopeOver15AreaPercent": 0,
+        "slopeOver25AreaPercent": 0,
+        "floodSusceptibility": 91.4683,
+        "landslideSusceptibility": 0,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 91.4683,
+      "landslideSusceptibility": 0
+    },
+    {
+      "code": "1273",
+      "name": "Kota Pematangsiantar",
+      "type": "Kota",
+      "coordinates": {
+        "latitude": 2.9595,
+        "longitude": 99.0687,
+        "label": "Pematangsiantar",
+        "method": "geocoded-settlement",
+        "pointElevationM": 388
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 12,
+          "reportedEventCount": 12,
+          "annual": {
+            "2015": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2024": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 3,
+            "missing": 0,
+            "injuredOrIll": 18,
+            "affectedOrDisplaced": 5357,
+            "homesHeavilyDamaged": 36,
+            "homesModeratelyDamaged": 27,
+            "homesSlightlyDamaged": 99,
+            "homesFlooded": 914,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        },
+        "landslide": {
+          "recordCount": 0,
+          "reportedEventCount": 0,
+          "annual": {},
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 397.35,
+        "elevationMedianM": 397.69,
+        "elevationMinimumM": 243.76,
+        "elevationMaximumM": 583.32,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 4.05,
+        "slopeMedianDeg": 3.1,
+        "slopeOver15AreaPercent": 1.2113,
+        "slopeOver25AreaPercent": 0.052,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 0.6317,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 0.6317
+    },
+    {
+      "code": "1274",
+      "name": "Kota Tebing Tinggi",
+      "type": "Kota",
+      "coordinates": {
+        "latitude": 3.32703,
+        "longitude": 99.16524,
+        "label": "Titik representatif dalam batas wilayah",
+        "method": "polygon-interior",
+        "pointElevationM": 27
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 29,
+          "reportedEventCount": 29,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2021": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2022": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2025": {
+              "recordCount": 11,
+              "reportedEventCount": 11
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 186687,
+            "homesHeavilyDamaged": 2,
+            "homesModeratelyDamaged": 1,
+            "homesSlightlyDamaged": 33,
+            "homesFlooded": 49892,
+            "educationFacilitiesDamaged": 1,
+            "worshipFacilitiesDamaged": 2,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        },
+        "landslide": {
+          "recordCount": 0,
+          "reportedEventCount": 0,
+          "annual": {},
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 24.26,
+        "elevationMedianM": 23.11,
+        "elevationMinimumM": 10.71,
+        "elevationMaximumM": 50.4,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 2.69,
+        "slopeMedianDeg": 1.98,
+        "slopeOver15AreaPercent": 0.1532,
+        "slopeOver25AreaPercent": 0,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 0.0766,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 0.0766
+    },
+    {
+      "code": "1275",
+      "name": "Kota Medan",
+      "type": "Kota",
+      "coordinates": {
+        "latitude": 3.58333,
+        "longitude": 98.66667,
+        "label": "Medan",
+        "method": "geocoded-settlement",
+        "pointElevationM": 28
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 81,
+          "reportedEventCount": 81,
+          "annual": {
+            "2015": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2016": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2017": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2018": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            },
+            "2019": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2020": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2021": {
+              "recordCount": 13,
+              "reportedEventCount": 13
+            },
+            "2022": {
+              "recordCount": 16,
+              "reportedEventCount": 16
+            },
+            "2023": {
+              "recordCount": 8,
+              "reportedEventCount": 8
+            },
+            "2024": {
+              "recordCount": 10,
+              "reportedEventCount": 10
+            },
+            "2025": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            }
+          },
+          "impacts": {
+            "fatalities": 20,
+            "missing": 1,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 974169,
+            "homesHeavilyDamaged": 75,
+            "homesModeratelyDamaged": 68,
+            "homesSlightlyDamaged": 99,
+            "homesFlooded": 216089,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        },
+        "landslide": {
+          "recordCount": 1,
+          "reportedEventCount": 1,
+          "annual": {
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 5,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 21.39,
+        "elevationMedianM": 22.19,
+        "elevationMinimumM": 0,
+        "elevationMaximumM": 85.28,
+        "lowElevationAreaPercent": 35.269,
+        "slopeMeanDeg": 1.56,
+        "slopeMedianDeg": 1.15,
+        "slopeOver15AreaPercent": 0.0124,
+        "slopeOver25AreaPercent": 0,
+        "floodSusceptibility": 35.269,
+        "landslideSusceptibility": 0.0062,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 35.269,
+      "landslideSusceptibility": 0.0062
+    },
+    {
+      "code": "1276",
+      "name": "Kota Binjai",
+      "type": "Kota",
+      "coordinates": {
+        "latitude": 3.6001,
+        "longitude": 98.4854,
+        "label": "Binjai",
+        "method": "geocoded-settlement",
+        "pointElevationM": 35
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 30,
+          "reportedEventCount": 30,
+          "annual": {
+            "2015": {
+              "recordCount": 5,
+              "reportedEventCount": 5
+            },
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2017": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2021": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2022": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2023": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2024": {
+              "recordCount": 4,
+              "reportedEventCount": 4
+            },
+            "2025": {
+              "recordCount": 7,
+              "reportedEventCount": 7
+            }
+          },
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 110595,
+            "homesHeavilyDamaged": 25,
+            "homesModeratelyDamaged": 15,
+            "homesSlightlyDamaged": 329,
+            "homesFlooded": 28279,
+            "educationFacilitiesDamaged": 5,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        },
+        "landslide": {
+          "recordCount": 0,
+          "reportedEventCount": 0,
+          "annual": {},
+          "impacts": {
+            "fatalities": 0,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 0,
+            "homesHeavilyDamaged": 0,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 0,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 37.13,
+        "elevationMedianM": 35.01,
+        "elevationMinimumM": 16.33,
+        "elevationMaximumM": 83.58,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 2.05,
+        "slopeMedianDeg": 1.38,
+        "slopeOver15AreaPercent": 0.0316,
+        "slopeOver25AreaPercent": 0,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 0.0158,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 0.0158
+    },
+    {
+      "code": "1277",
+      "name": "Kota Padangsidimpuan",
+      "type": "Kota",
+      "coordinates": {
+        "latitude": 1.37952,
+        "longitude": 99.27146,
+        "label": "Padangsidempuan",
+        "method": "geocoded-settlement",
+        "pointElevationM": 314
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 23,
+          "reportedEventCount": 23,
+          "annual": {
+            "2017": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2018": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2019": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2020": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2021": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2023": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2025": {
+              "recordCount": 9,
+              "reportedEventCount": 9
+            }
+          },
+          "impacts": {
+            "fatalities": 10,
+            "missing": 3,
+            "injuredOrIll": 4,
+            "affectedOrDisplaced": 20310,
+            "homesHeavilyDamaged": 750,
+            "homesModeratelyDamaged": 526,
+            "homesSlightlyDamaged": 441,
+            "homesFlooded": 2307,
+            "educationFacilitiesDamaged": 14,
+            "worshipFacilitiesDamaged": 20,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 3
+          }
+        },
+        "landslide": {
+          "recordCount": 7,
+          "reportedEventCount": 7,
+          "annual": {
+            "2015": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2016": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2021": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            }
+          },
+          "impacts": {
+            "fatalities": 7,
+            "missing": 0,
+            "injuredOrIll": 6,
+            "affectedOrDisplaced": 65,
+            "homesHeavilyDamaged": 1,
+            "homesModeratelyDamaged": 1,
+            "homesSlightlyDamaged": 1,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 414.68,
+        "elevationMedianM": 384.42,
+        "elevationMinimumM": 227.5,
+        "elevationMaximumM": 1086.44,
+        "lowElevationAreaPercent": 0,
+        "slopeMeanDeg": 8.41,
+        "slopeMedianDeg": 6.06,
+        "slopeOver15AreaPercent": 18.0672,
+        "slopeOver25AreaPercent": 3.9525,
+        "floodSusceptibility": 0,
+        "landslideSusceptibility": 11.0099,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 0,
+      "landslideSusceptibility": 11.0099
+    },
+    {
+      "code": "1278",
+      "name": "Kota Gunungsitoli",
+      "type": "Kota",
+      "coordinates": {
+        "latitude": 1.2888,
+        "longitude": 97.6143,
+        "label": "Gunungsitoli",
+        "method": "geocoded-settlement",
+        "pointElevationM": 11
+      },
+      "dibiHistory": {
+        "flood": {
+          "recordCount": 14,
+          "reportedEventCount": 14,
+          "annual": {
+            "2021": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2023": {
+              "recordCount": 3,
+              "reportedEventCount": 3
+            },
+            "2024": {
+              "recordCount": 2,
+              "reportedEventCount": 2
+            },
+            "2025": {
+              "recordCount": 6,
+              "reportedEventCount": 6
+            }
+          },
+          "impacts": {
+            "fatalities": 2,
+            "missing": 0,
+            "injuredOrIll": 2,
+            "affectedOrDisplaced": 17886,
+            "homesHeavilyDamaged": 22,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 5,
+            "homesFlooded": 5172,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        },
+        "landslide": {
+          "recordCount": 3,
+          "reportedEventCount": 3,
+          "annual": {
+            "2022": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2023": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            },
+            "2025": {
+              "recordCount": 1,
+              "reportedEventCount": 1
+            }
+          },
+          "impacts": {
+            "fatalities": 1,
+            "missing": 0,
+            "injuredOrIll": 0,
+            "affectedOrDisplaced": 26,
+            "homesHeavilyDamaged": 8,
+            "homesModeratelyDamaged": 0,
+            "homesSlightlyDamaged": 2,
+            "homesFlooded": 0,
+            "educationFacilitiesDamaged": 0,
+            "worshipFacilitiesDamaged": 0,
+            "healthFacilitiesDamaged": 0,
+            "officesDamaged": 0,
+            "bridgesDamaged": 0
+          }
+        }
+      },
+      "dem": {
+        "elevationMeanM": 109.2,
+        "elevationMedianM": 100.67,
+        "elevationMinimumM": 0,
+        "elevationMaximumM": 424.26,
+        "lowElevationAreaPercent": 6.4561,
+        "slopeMeanDeg": 9.45,
+        "slopeMedianDeg": 8.66,
+        "slopeOver15AreaPercent": 17.4286,
+        "slopeOver25AreaPercent": 1.7708,
+        "floodSusceptibility": 6.4561,
+        "landslideSusceptibility": 9.5997,
+        "validDemCoveragePercent": 100,
+        "validSlopeCoveragePercent": 100
+      },
+      "floodSusceptibility": 6.4561,
+      "landslideSusceptibility": 9.5997
+    }
+  ]
+}

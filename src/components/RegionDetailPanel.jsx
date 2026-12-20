@@ -72,9 +72,16 @@ export default function RegionDetailPanel({
   const resolvedHazard = hazardType === 'all'
     ? (regionData.dominant === 'banjir' ? 'flood' : 'landslide')
     : hazardType
+  const regionCode = regionData.code || regionData.regionCode
+  const hasVerifiedCamera = PUBLIC_CAMERA_REGISTRY.cameras.some(
+    (camera) => camera.regionCode === regionCode,
+  )
+  const officialCameraPortal = PUBLIC_CAMERA_REGISTRY.portals.find(
+    (portal) => portal.regionCode === regionCode,
+  )
   const riskShare = buildRiskShare({
     origin: window.location.origin,
-    regionCode: regionData.code || regionData.regionCode,
+    regionCode,
     regionName: regionData.name,
     date: regionData.forecastDate,
     hazardType: resolvedHazard,
@@ -310,11 +317,35 @@ export default function RegionDetailPanel({
               hidden={!showLiveFallback}
               className="mt-2 space-y-2 text-xs text-slate-700"
             >
-              {PUBLIC_CAMERA_REGISTRY.cameras.some(
-                (camera) => camera.regionCode === (regionData.code || regionData.regionCode),
-              )
+              {hasVerifiedCamera
                 ? <p>Kamera publik tersedia di registri terkurasi.</p>
-                : <p>Kamera publik belum tersedia atau belum terverifikasi untuk wilayah ini.</p>}
+                : officialCameraPortal
+                  ? (
+                    <>
+                      <p>
+                        Portal CCTV publik Kota Medan dipublikasikan Pemko Medan. SiagaSumut belum dapat
+                        memverifikasi kamera individual, koordinat, status feed, atau izin penanamannya.
+                      </p>
+                      <p>Sumber/atribusi: {officialCameraPortal.attribution}</p>
+                      <a
+                        href={officialCameraPortal.officialUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-11 items-center font-semibold text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+                      >
+                        Buka portal CCTV Kota Medan · sumber resmi
+                      </a>
+                      <p>Status portal: {officialCameraPortal.status}</p>
+                      <p>Verifikasi sumber: {officialCameraPortal.lastVerifiedAt}</p>
+                    </>
+                  )
+                  : <p>Kamera publik belum tersedia atau belum terverifikasi untuk wilayah ini.</p>}
+              {!hasVerifiedCamera && (
+                <p>
+                  Tidak ada feed kamera individual yang dapat ditampilkan; jarak, status, dan waktu pembaruan
+                  kamera tidak tersedia.
+                </p>
+              )}
               <p>
                 Kamera lalu lintas, bila tersedia, hanya menunjukkan titik kamera dan tidak membuktikan
                 kondisi seluruh wilayah, sungai, atau lereng.

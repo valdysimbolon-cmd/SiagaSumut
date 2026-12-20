@@ -17,6 +17,14 @@
 
 Skor formula telah tersedia melalui pipeline dan API, tetapi belum menjadi probabilitas terkalibrasi atau peringatan resmi. Data historis belum memadai untuk validasi risiko harian; karena itu eksperimen ML tahunan di bawah tidak menggantikan skor formula.
 
+## Kamera publik dan radar cuaca
+
+- **Portal CCTV Kota Medan:** [MedanHub CCTV](https://medanhub.medan.go.id/cctv) adalah halaman HTTPS milik Pemko Medan yang memperkenalkan jaringan kamera CCTV terintegrasi kota. Host ITS Kota Medan `atcsdishub.medan.go.id` menyebut akses publik/live streaming pada halaman HTTP; HTTPS untuk host ATCS gagal diverifikasi pada pemeriksaan 20 Desember 2026, jadi aplikasi hanya menautkan halaman HTTPS MedanHub dan tidak menanamkan stream.
+- **Kepemilikan ITS:** [berita resmi Pemko Medan](https://portal.medan.go.id/berita/hadirnya-cc-room-its-wujudkan-medan-sebagai-smart-city__read4068.html) menyatakan CC Room ITS dimiliki Dinas Perhubungan Kota Medan. Berita itu menjelaskan kegunaan kamera lalu lintas dan pemantauan, tetapi bukan direktori kamera publik.
+- **Batas data kamera:** halaman publik yang terverifikasi tidak menyediakan daftar individual yang dapat diperiksa dengan koordinat, kode wilayah, status online, waktu pembaruan, dan ketentuan embed. Endpoint streaming langsung hanya menampilkan status “Memuat daftar kamera...” pada pemeriksaan; tidak dicoba untuk diakali atau diambil melalui jalur lain. Karena itu registri kamera per titik SiagaSumut tetap kosong; MedanHub ditampilkan sebagai tautan portal, bukan kamera terdekat. Jarak, status feed, waktu pembaruan, dan playback tidak diklaim.
+- **Cakupan:** tautan portal Medan bukan bukti kamera tersedia untuk 33 kabupaten/kota. Kamera lalu lintas hanya menunjukkan bidang pandang titik kamera, bukan kondisi semua wilayah, sungai, atau lereng.
+- **Radar BMKG:** [Radar Cuaca BMKG](https://www.bmkg.go.id/cuaca/radar) adalah peta radar resmi BMKG yang menjelaskan atribusi wajib; aplikasi hanya menautkan halaman sumber dan tidak meng-crop atau menyematkan gambarnya.
+
 ## Profil wilayah
 
 Satu sumber kebenaran untuk kode, nama, tipe, koordinat, elevasi titik, dan field risiko yang belum diketahui ada di [regions.js](../src/data/regions.js).

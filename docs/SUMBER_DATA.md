@@ -110,13 +110,25 @@ Script berhenti dengan error jika lisensi API berubah, geometri yang dipetakan t
 - Terdapat 455 `KDCPUM` valid. Geometri kecamatan merupakan union desa/kelurahan berdasarkan `KDCPUM`, sesuai deskripsi katalog BIG. Data sektoral Sumut 2025 menyebut 455 kecamatan, 5.417 desa, dan 693 kelurahan (6.110 total); selisih dua unit geometri BIG tetap dicatat.
 - `KDPKAB`, `KDCPUM`, `KDEPUM` adalah **kode PUM BIG**, bukan kode BPS. Contoh `KDPKAB=12.01` bernama Tapanuli Tengah, sedangkan kode BPS aplikasi `1204`. Skrip mencocokkan 33 nama wilayah ke kode BPS satu-ke-satu; kode PUM tetap disimpan sebagai atribut.
 - Geometri keluaran disederhanakan untuk tampilan peta dengan toleransi `0.0001°` dan `preserve_topology`; fitur sumber yang invalid diperbaiki secara eksplisit dengan `make_valid` dan jumlah perbaikannya dicatat dalam metadata output. Data turunan bukan salinan koordinat tanpa perubahan.
-- Berkas `public/data/sumut-big/<kode-BPS-kabkota>.geojson` memuat kecamatan dan desa/kelurahan untuk satu kabupaten/kota. Browser hanya meminta berkas kabupaten/kota yang dipilih; skor tingkat kecamatan/desa belum tersedia sehingga warna peta anak hanya menunjukkan batas.
+- Berkas `public/data/sumut-big/<kode-BPS-kabkota>.geojson` memuat kecamatan dan desa/kelurahan untuk satu kabupaten/kota. Browser hanya meminta berkas kabupaten/kota yang dipilih; skor lokal dimuat dari berkas `sumut-big-risk` yang terpisah.
 - Snapshot yang dibangun pada audit ini terdiri dari 33 berkas berukuran total 31.040.144 byte; dua geometri sumber yang invalid diperbaiki dengan `make_valid`.
 - Untuk membangun ulang, gunakan lingkungan backend yang sudah memasang `httpx` dan `shapely`:
 
   ```powershell
   & .\backend\.venv\Scripts\python.exe .\backend\pipeline\build_big_sumut_boundaries.py
   ```
+
+### Skor lokal kecamatan dan desa/kelurahan Paket 7.5
+
+- **Snapshot:** `public/data/sumut-big-risk/<kode-BPS-kabkota>.json`, 33 berkas berukuran total 19.472.998 byte.
+- **Cakupan:** 455 kecamatan dan 6.108 desa/kelurahan; tiga tanggal 20–22 Desember 2026.
+- **Titik representatif:** `shapely.representative_point()` pada geometri BIG. Titik diuji berada di dalam poligon dan disimpan bersama koordinat.
+- **DEM:** Copernicus DEM GLO-30 Public, 2021 release, grid pemrosesan 30 m. Untuk setiap poligon, elevasi mean/median/min/max, persentase elevasi <=10 m, persentase kemiringan <=5°, slope mean/median, persentase slope >15° dan >25°, serta cakupan pixel valid dihitung. Banjir: `0.7 × elevasi-rendah + 0.3 × dataran-landai`. Longsor: `0.5 × (15°–25°) + 1 × (>25°)`.
+- **Cuaca:** Open-Meteo Forecast API, 7 hari lampau + 3 hari target, timezone `Asia/Jakarta`. Permintaan dilakukan bertahap 50 titik per batch dengan cache; tidak meminta seluruh 6.108 desa setiap kali peta dibuka.
+- **Formula:** `formula-local-v1`: banjir `45% hujan hari target + 30% akumulasi 3 hari + 10% akumulasi 7 hari + 15% kerentanan DEM`; longsor `35% + 35% + 15% + 15%`. Riwayat DIBI sengaja tidak dipakai karena data kejadian belum dipetakan dengan aman ke desa/kelurahan.
+- **Kepercayaan:** tinggi bila titik di dalam poligon dan cakupan DEM/slope >=95%; sedang bila cakupan >=80%; rendah bila tidak memenuhi ambang. Nilai ini bukan probabilitas atau validasi lapangan.
+- **Keterbatasan:** satu titik cuaca per wilayah, agregat DEM per poligon, tidak ada sungai/drainase/tata guna lahan/paparan sosial, dan snapshot bukan live atau peringatan resmi.
+- **Pembangunan ulang:** `npm run data:local-risk` menjalankan `backend/pipeline/build_local_risk_data.py`; script memakai `backend/data/cache/local-open-meteo-weather.json` dan data GLO-30 lokal.
 
 ## Open-Meteo Forecast API
 

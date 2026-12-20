@@ -26,6 +26,7 @@ S3_BASE_URL = 'https://copernicus-dem-30m.s3.amazonaws.com'
 TARGET_CRS = 'EPSG:32647'
 TARGET_RESOLUTION_M = 30.0
 LOW_ELEVATION_THRESHOLD_M = 10.0
+LOW_SLOPE_THRESHOLD_DEG = 5.0
 MERGE_NODATA = -9999.0
 DOWNLOAD_WORKERS = 4
 DOWNLOAD_CHUNK_BYTES = 1024 * 1024
@@ -306,6 +307,9 @@ def regional_statistics(region: dict, tile_sources: list[tuple[dict, rasterio.io
     low_elevation_percent = 100 * np.count_nonzero(
         elevations <= LOW_ELEVATION_THRESHOLD_M,
     ) / valid_dem_count
+    flat_area_percent = 100 * np.count_nonzero(
+        region_slopes <= LOW_SLOPE_THRESHOLD_DEG,
+    ) / valid_slope_count
     slope_over_15_percent = 100 * np.count_nonzero(region_slopes > 15) / valid_slope_count
     slope_over_25_percent = 100 * np.count_nonzero(region_slopes > 25) / valid_slope_count
     flood_score, landslide_score = susceptibility_scores(
@@ -325,6 +329,8 @@ def regional_statistics(region: dict, tile_sources: list[tuple[dict, rasterio.io
         'elevationMaximumM': round_value(np.max(elevations)),
         'lowElevationThresholdM': LOW_ELEVATION_THRESHOLD_M,
         'lowElevationAreaPercent': round_value(low_elevation_percent, 4),
+        'flatSlopeThresholdDeg': LOW_SLOPE_THRESHOLD_DEG,
+        'flatAreaPercent': round_value(flat_area_percent, 4),
         'slopeMeanDeg': round_value(np.mean(region_slopes)),
         'slopeMedianDeg': round_value(np.median(region_slopes)),
         'slopeOver15AreaPercent': round_value(slope_over_15_percent, 4),

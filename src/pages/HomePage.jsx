@@ -22,6 +22,7 @@ import {
 } from '../utils/userPreferences'
 import { findRegionAtCoordinates } from '../utils/regionLocation'
 import RegionDetailPanel from '../components/RegionDetailPanel'
+import AdministrativeDetailPanel from '../components/AdministrativeDetailPanel'
 
 function getJakartaDate(offset = 0) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -109,6 +110,11 @@ export default function HomePage() {
   const [adminGeoLoading, setAdminGeoLoading] = useState(false)
   const [adminGeoError, setAdminGeoError] = useState(null)
   const [adminGeoRetryCount, setAdminGeoRetryCount] = useState(0)
+  const [localRiskData, setLocalRiskData] = useState(null)
+  const [localRiskLoading, setLocalRiskLoading] = useState(false)
+  const [localRiskError, setLocalRiskError] = useState(null)
+  const [localRiskRetryCount, setLocalRiskRetryCount] = useState(0)
+  const [adminSearchTerm, setAdminSearchTerm] = useState('')
   const [linkMessage] = useState(() => (
     (requestedRegionCode && !REGIONS.some((region) => region.code === requestedRegionCode))
     || (requestedDate && !isValidDateParam(requestedDate))
@@ -318,11 +324,56 @@ export default function HomePage() {
     }
   }, [mapAdminLevel, selectedRegionCode, adminGeoData?.metadata?.bpsRegionCode, adminGeoRetryCount])
 
+  useEffect(() => {
+    if (mapAdminLevel === 'kabkota' || !selectedRegionCode) return undefined
+    if (localRiskData?.bpsRegionCode === selectedRegionCode) return undefined
+
+    const controller = new AbortController()
+    let cancelled = false
+    fetch(`/data/sumut-big-risk/${selectedRegionCode}.json`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return response.json()
+      })
+      .then((data) => {
+        if (
+          data.schemaVersion !== 1
+          || data.bpsRegionCode !== selectedRegionCode
+          || data.dataStatus !== 'snapshot'
+          || !Array.isArray(data.features)
+        ) {
+          throw new Error('Struktur skor lokal tidak sesuai.')
+        }
+        if (!cancelled) setLocalRiskData(data)
+      })
+      .catch((error) => {
+        if (!cancelled && error.name !== 'AbortError') {
+          setLocalRiskError(`Skor lokal gagal dimuat (${error.message}).`)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLocalRiskLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+      controller.abort()
+    }
+  }, [
+    mapAdminLevel,
+    selectedRegionCode,
+    localRiskData?.bpsRegionCode,
+    localRiskRetryCount,
+  ])
+
   const selectRegion = (regionCode) => {
     setSelectedRegionCode(regionCode)
     setMapAdminLevel('kabkota')
     setSelectedKecamatanCode(null)
     setSelectedDesaCode(null)
+    setLocalRiskData(null)
+    setLocalRiskError(null)
+    setAdminSearchTerm('')
   }
 
   const returnToParentMap = () => {
@@ -347,9 +398,18 @@ export default function HomePage() {
     setAdminGeoRetryCount((count) => count + 1)
   }
 
+  const retryLocalRisk = () => {
+    setLocalRiskData(null)
+    setLocalRiskLoading(true)
+    setLocalRiskError(null)
+    setLocalRiskRetryCount((count) => count + 1)
+  }
+
   const openAdminMap = () => {
     setAdminGeoLoading(adminGeoData?.metadata?.bpsRegionCode !== selectedRegionCode)
+    setLocalRiskLoading(localRiskData?.bpsRegionCode !== selectedRegionCode)
     setAdminGeoError(null)
+    setLocalRiskError(null)
     setMapAdminLevel('kecamatan')
   }
 
@@ -392,6 +452,50 @@ export default function HomePage() {
     : mapAdminLevel === 'kecamatan'
       ? selectedKecamatanFeature || selectedFeature
       : selectedFeature
+  const localRiskByCode = useMemo(() => {
+    if (!localRiskData) return new Map()
+    return new Map(localRiskData.features.map((feature) => [feature.code, feature]))
+  }, [localRiskData])
+  const selectedLocalFeature = useMemo(() => {
+    if (!localRiskData) return null
+    const code = selectedDesaCode || selectedKecamatanCode
+    return localRiskByCode.get(code) || null
+  }, [localRiskData, localRiskByCode, selectedDesaCode, selectedKecamatanCode])
+  const selectedLocalForecast = useMemo(() => (
+    selectedLocalFeature?.forecasts.find(
+      (forecast) => forecast.forecastDate === activeForecastDate,
+    ) || null
+  ), [selectedLocalFeature, activeForecastDate])
+  const adminSearchResults = useMemo(() => {
+    if (!localRiskData || adminSearchTerm.trim().length < 2) return []
+    const query = adminSearchTerm.trim().toLowerCase()
+    return localRiskData.features
+      .filter((feature) => (
+        feature.name.toLowerCase().includes(query)
+        || feature.parentKecamatanName?.toLowerCase().includes(query)
+      ))
+      .slice(0, 12)
+  }, [localRiskData, adminSearchTerm])
+
+  const getLocalForecastForFeature = (feature) => {
+    const code = feature.properties?.level === 'kecamatan'
+      ? feature.properties.PUM_KEC_CODE
+      : feature.properties.PUM_DESA_CODE
+    const localFeature = localRiskByCode.get(code)
+    return {
+      feature: localFeature,
+      forecast: localFeature?.forecasts.find(
+        (forecast) => forecast.forecastDate === activeForecastDate,
+      ) || null,
+    }
+  }
+
+  const selectAdminSearchResult = (feature) => {
+    setSelectedKecamatanCode(feature.parentKecamatanCode)
+    setSelectedDesaCode(feature.level === 'desa' ? feature.code : null)
+    setMapAdminLevel('desa')
+    setAdminSearchTerm('')
+  }
 
   useEffect(() => {
     const nextParams = new URLSearchParams()
@@ -475,12 +579,21 @@ export default function HomePage() {
         ? feature.properties?.PUM_KEC_CODE
         : feature.properties?.PUM_DESA_CODE
       const isSelected = selectedCode && selectedCode === featureCode
+      const { forecast } = getLocalForecastForFeature(feature)
+      const score = forecast
+        ? hazardType === 'flood'
+          ? forecast.floodScore
+          : hazardType === 'landslide'
+            ? forecast.landslideScore
+            : Math.max(forecast.floodScore, forecast.landslideScore)
+        : null
+      const fillColor = score == null ? '#f8fafc' : getRiskMeta(score).color
       return {
-        fillColor: isSelected ? '#bfdbfe' : '#f8fafc',
+        fillColor: isSelected ? '#bfdbfe' : fillColor,
         weight: isSelected ? 2 : 0.8,
         opacity: 1,
         color: isSelected ? '#1d4ed8' : '#475569',
-        fillOpacity: isSelected ? 0.6 : 0.2,
+        fillOpacity: isSelected ? 0.6 : score == null ? 0.2 : 0.58,
       }
     }
 
@@ -514,13 +627,20 @@ export default function HomePage() {
         ? properties.NAME_3
         : `${properties.unitType || 'Desa/kelurahan'} ${properties.NAME_4 || ''}`.trim()
       const code = isSubdistrict ? properties.PUM_KEC_CODE : properties.PUM_DESA_CODE
+      const { forecast } = getLocalForecastForFeature(feature)
       const tooltip = document.createElement('div')
       const title = document.createElement('strong')
       title.textContent = name
       const codeText = document.createElement('div')
       codeText.textContent = `Kode PUM BIG: ${code}`
       const riskText = document.createElement('div')
-      riskText.textContent = 'Skor risiko khusus tingkat ini belum tersedia.'
+      riskText.textContent = forecast
+        ? `Estimasi lokal: ${hazardType === 'flood'
+          ? `${forecast.floodScore}/100 · ${forecast.floodLevel}`
+          : hazardType === 'landslide'
+            ? `${forecast.landslideScore}/100 · ${forecast.landslideLevel}`
+            : `${Math.max(forecast.floodScore, forecast.landslideScore)}/100 · snapshot`}`
+        : 'Skor risiko lokal belum tersedia.'
       tooltip.append(title, codeText, riskText)
       layer.bindTooltip(tooltip, { sticky: true })
       layer.on({
@@ -1006,7 +1126,10 @@ export default function HomePage() {
             </button>
           </div>
           <p className="mt-2 text-slate-700">
-            Batas: BIG, BATAS_DESAKEL_AR Edisi Juni 2026. Skor risiko lokal belum tersedia; warna hanya menandai batas.
+            Batas: BIG, BATAS_DESAKEL_AR Edisi Juni 2026.
+            {localRiskData
+              ? ' Warna menunjukkan estimasi risiko lokal snapshot.'
+              : ' Skor risiko lokal belum tersedia.'}
             {' '}
             <a
               className="font-semibold underline"
@@ -1020,6 +1143,9 @@ export default function HomePage() {
           {adminGeoLoading && mapAdminLevel !== 'kabkota' && (
             <p className="mt-2 text-slate-600" role="status">Memuat subset batas wilayah…</p>
           )}
+          {localRiskLoading && (
+            <p className="mt-2 text-slate-600" role="status">Memuat skor lokal…</p>
+          )}
           {adminGeoError && mapAdminLevel !== 'kabkota' && (
             <div className="mt-2 text-red-800" role="alert">
               <p>{adminGeoError}</p>
@@ -1030,6 +1156,52 @@ export default function HomePage() {
               >
                 Coba lagi
               </button>
+            </div>
+          )}
+          {localRiskError && (
+            <div className="mt-2 text-red-800" role="alert">
+              <p>{localRiskError}</p>
+              <button
+                type="button"
+                onClick={retryLocalRisk}
+                className="mt-1 min-h-11 rounded-md border border-red-300 px-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              >
+                Coba lagi skor lokal
+              </button>
+            </div>
+          )}
+          {localRiskData && (
+            <div className="mt-3 border-t border-slate-200 pt-3">
+              <label htmlFor="local-admin-search" className="block font-semibold text-slate-800">
+                Cari kecamatan/desa
+              </label>
+              <input
+                id="local-admin-search"
+                type="search"
+                value={adminSearchTerm}
+                onChange={(event) => setAdminSearchTerm(event.target.value)}
+                placeholder="Nama kecamatan atau desa..."
+                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+              />
+              {adminSearchResults.length > 0 && (
+                <ul className="mt-2 max-h-48 overflow-y-auto rounded-lg border border-slate-200">
+                  {adminSearchResults.map((feature) => (
+                    <li key={feature.code}>
+                      <button
+                        type="button"
+                        onClick={() => selectAdminSearchResult(feature)}
+                        className="min-h-11 w-full border-b border-slate-100 px-3 text-left hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+                      >
+                        <span className="block font-semibold text-slate-900">{feature.name}</span>
+                        <span className="block text-[10px] text-slate-600">
+                          {feature.level === 'kecamatan' ? 'Kecamatan' : feature.unitType}
+                          {feature.parentKecamatanName ? ` · ${feature.parentKecamatanName}` : ''}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>
@@ -1053,6 +1225,22 @@ export default function HomePage() {
         onViewAdministrativeDetail={openAdminMap}
         onClose={() => selectRegion(null)}
       />}
+
+      {mapAdminLevel !== 'kabkota' && selectedLocalFeature && selectedLocalForecast && (
+        <AdministrativeDetailPanel
+          feature={selectedLocalFeature}
+          forecast={selectedLocalForecast}
+          hazardType={hazardType}
+          onClose={() => {
+            if (mapAdminLevel === 'desa' && selectedDesaCode) {
+              setSelectedDesaCode(null)
+            } else {
+              setMapAdminLevel('kecamatan')
+              setSelectedKecamatanCode(null)
+            }
+          }}
+        />
+      )}
 
       {/* Peta Leaflet */}
       <MapContainer

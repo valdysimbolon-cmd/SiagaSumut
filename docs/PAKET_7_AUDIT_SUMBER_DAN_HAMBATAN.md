@@ -34,8 +34,9 @@
 
 - Skrip pembentukan subset: `backend/pipeline/build_big_sumut_boundaries.py`.
 - Data hasil subset: `public/data/sumut-big/<kode-BPS-kabkota>.geojson`; setiap berkas berisi kecamatan hasil agregasi dan desa/kelurahan untuk satu kabupaten/kota, bukan seluruh geometri Sumut.
-- Di peta, pengguna dapat membuka **Telusuri batas kecamatan dan desa/kelurahan**, memilih kecamatan, lalu melihat desa/kelurahan. Warna tingkat bawah hanya membedakan batas/seleksi, **bukan skor risiko**. Skor kecamatan/desa, faktor lokal, titik cuaca, dan pemetaan DIBI pada granularitas tersebut belum tersedia; jangan menafsirkan skor kabupaten/kota sebagai skor setempat.
-- Uji browser pada desktop berhasil memuat kecamatan dan desa untuk Kota Toba, memilih kecamatan, menampilkan data sumber, dan kembali ke tingkat sebelumnya. Emulasi viewport 390 × 844 tidak memiliki overflow horizontal. Intersepsi HTTP 503 menampilkan alasan spesifik dan tombol coba lagi.
+- Di peta, pengguna dapat membuka **Telusuri batas kecamatan dan desa/kelurahan**, mencari nama kecamatan/desa, memilih kecamatan, lalu melihat desa/kelurahan. Warna tingkat bawah sekarang memakai estimasi risiko lokal snapshot; skor kabupaten/kota tidak dipakai sebagai skor setempat.
+- Snapshot lokal berisi 455 kecamatan dan 6.108 desa/kelurahan dengan tiga tanggal (20–22 Desember 2026), titik representatif di dalam poligon, statistik DEM GLO-30, dan skor `formula-local-v1`. DIBI tidak dipetakan ke tingkat lokal.
+- Uji browser desktop berhasil memuat skor lokal Kota Toba, mencari `Balige I`, menampilkan score/level, hujan/akumulasi, faktor, kepercayaan, resolusi, dan atribusi. Uji viewport emulasi ponsel tidak memiliki overflow horizontal. Intersepsi HTTP 503 menampilkan alasan spesifik dan tombol coba lagi.
 - Batas kabupaten/kota yang telah ada tetap memakai sumber geoBoundaries. Data BIG digunakan untuk tingkat kecamatan/desa dengan atribusi terpisah.
 - Snapshot berisi 33 berkas, total 31.040.144 byte setelah generalisasi visual `0.0001°`; dua geometri sumber invalid diperbaiki menggunakan `make_valid` dan jumlahnya disimpan dalam metadata setiap subset.
 
@@ -121,7 +122,7 @@ WHATSAPP_API_VERSION
 
 | Paket | Keputusan per audit |
 |---|---|
-| 7.5 | Integrasi batas BIG Sumut dengan atribusi dilakukan. Peta tingkat kecamatan/desa aktif dan subset dimuat per kabupaten/kota. Skor risiko lokal dan faktor lokal tetap terbuka karena sumber/analisis lokal belum cukup. |
+| 7.5 | Integrasi batas BIG Sumut dengan atribusi dan skor lokal snapshot selesai. Peta tingkat kecamatan/desa aktif, subset dimuat per kabupaten/kota, dan formula local-v1 menjelaskan batas sumber. Riwayat DIBI lokal tetap terbuka karena pemetaan granularitas belum didukung. |
 | 7.7 | Tidak menampilkan stasiun/pembacaan. Menunggu API/CSV/telemetri resmi dan metadata minimum. |
 | 7.8 | Tidak menampilkan titik evakuasi. Menunggu registri/dokumen resmi dengan lokasi dan status verifikasi. |
 | 7.10 classifier | Tidak mengaktifkan classifier. Kandidat yang diperiksa belum memenuhi lisensi dataset dan/atau modality/kelas target. |

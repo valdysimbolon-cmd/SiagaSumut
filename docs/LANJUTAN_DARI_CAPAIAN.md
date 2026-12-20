@@ -840,14 +840,15 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [x] Periksa sumber resmi BIG, edisi Juni 2026, metadata penggunaan, atribusi, batas redistribusi, jumlah administratif, dan query subset; keputusan penggunaan bernilai tambah dengan atribusi dan tanpa penjualan ulang data mentah dicatat di audit.
 - [x] Ambil subset Sumut saja dari `KDPPUM='12'`; simpan per kabupaten/kota dan tampilkan atribusi BIG pada peta.
 - [x] Validasi 33 kabupaten/kota, 455 `KDCPUM`, 6.108 fitur desa/kelurahan berkode, kode PUM, crosswalk nama ke kode BPS, dan geometri. Empat belas fitur `TIPADM=999` dikecualikan; dua geometri sumber yang tidak valid diperbaiki secara eksplisit.
-- [ ] Hitung kerentanan DEM dan faktor lokal yang tersedia pada tingkat kecamatan/desa.
+- [x] Hitung statistik DEM GLO-30 dan kerentanan lokal untuk 455 kecamatan serta 6.108 desa/kelurahan. Banjir memakai elevasi rendah dan dataran landai; longsor memakai kemiringan >15° dan >25°.
 - [ ] Petakan riwayat DIBI hanya sejauh granularitas sumber mendukung.
-- [ ] Hitung skor kecamatan/desa dari cuaca titik representatif dan faktor lokal; tampilkan resolusi serta tingkat kepercayaan data. Sampai tersedia, peta anak tidak menampilkan skor.
+- [x] Hitung skor `formula-local-v1` untuk Hari Ini, Besok, dan Lusa dari titik representatif, hujan Open-Meteo, dan kerentanan DEM. Riwayat DIBI sengaja tidak dipetakan ke tingkat lokal karena granularitas sumber tidak mendukung.
 - [x] Peta kabupaten/kota tetap menjadi ringkasan; pengguna dapat membuka kecamatan/desa, dan browser hanya memuat berkas kabupaten/kota yang dipilih.
-- [x] Tambahkan navigasi balik, pesan status/error/retry, atribusi sumber, dan gaya netral yang menyatakan batas/warna tidak menunjukkan risiko.
-- [x] Uji pemilihan wilayah, panel detail, drilldown kecamatan/desa, atribusi, dan fallback HTTP gagal di browser desktop; emulasi viewport 390 px tidak meluber horizontal.
+- [x] Tampilkan warna risiko, skor/level, hujan target/akumulasi, faktor utama, waktu snapshot, resolusi, kepercayaan, serta atribusi BIG/Open-Meteo/DEM.
+- [x] Tambahkan pencarian kecamatan/desa dengan nama induk, navigasi balik, status loading/error/retry, dan pesan batas penggunaan.
+- [x] Uji pemilihan wilayah, pencarian, panel detail, drilldown kecamatan/desa, atribusi, fallback HTTP gagal, dan overflow di browser desktop; viewport emulasi ponsel tidak memiliki overflow horizontal.
 
-**Status:** batas tingkat kecamatan/desa dan drilldown peta telah diimplementasikan dengan atribusi BIG. Katalog menandai data “Terbuka” dan tidak menunjukkan larangan dataset-spesifik atas pemanfaatan/produk turunan; penggunaan dibatasi pada aplikasi bernilai tambah dan data mentah tidak dijual ulang. Jumlah geometri BIG berbeda dari statistik administratif 2025 (6.108 vs 6.110 desa/kelurahan); selisih dan 14 area tidak terdefinisi dicatat. Subpaket 7.5 **belum seluruhnya ditutup** karena perhitungan kerentanan, pemetaan DIBI, dan skor cuaca di tingkat lokal belum tersedia. Rujuk [`docs/PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md`](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md) dan [`docs/SUMBER_DATA.md`](SUMBER_DATA.md).
+**Status:** skor lokal Paket 7.5 telah diimplementasikan untuk 455 kecamatan dan 6.108 desa/kelurahan. Data DEM GLO-30 diaggregasi per poligon; titik cuaca Open-Meteo memakai titik representatif yang berada di dalam geometri. Formula lokal eksplisit tidak memakai DIBI karena pemetaan kejadian ke desa tidak didukung. Data adalah snapshot 20–22 Desember 2026, bukan live atau peringatan resmi. Peta lokal hanya dimuat per kabupaten/kota. Rujuk [`docs/PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md`](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md) dan [`docs/SUMBER_DATA.md`](SUMBER_DATA.md).
 
 ### 7.6 Laporan warga dengan moderasi
 

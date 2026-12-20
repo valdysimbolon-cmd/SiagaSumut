@@ -833,7 +833,7 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [ ] Integrasi WhatsApp Business memakai Graph API dan template resmi, tetapi akun/token/nomor/template yang disetujui belum tersedia untuk konfigurasi atau uji live.
 - [x] Tes mock mencakup kenaikan, level tetap/turun, deduplikasi, provider gagal, tiga percobaan, dan status delivery. Uji kanal live serta alur berhenti melalui provider tertunda.
 
-**Status: implementasi backend/UI dan tes mock tersedia; aktivasi operasional diblokir oleh dependensi akun resmi.** Pemeriksaan environment lokal hanya memastikan variabel Telegram dan kredensial WhatsApp kosong (nilai rahasia tidak dibaca atau dicatat). `NOTIFICATIONS_ENABLED` default `false`; migration Supabase Paket 7.4 belum diterapkan; endpoint pendaftaran menolak fitur/provider yang belum dikonfigurasi, sehingga tidak ada pengiriman sukses palsu. Lanjutkan verifikasi live setelah tim mengisi `backend/.env`, menerapkan migration, dan mendaftarkan webhook resmi.
+**Status: implementasi backend/UI dan tes mock tersedia; aktivasi operasional diblokir oleh dependensi akun resmi.** Query Supabase live pada 20 Desember 2026 mengembalikan `notification_subscriptions` dan `notification_deliveries` sebagai `NULL`, sehingga migration belum diterapkan. `NOTIFICATIONS_ENABLED` default `false`; endpoint pendaftaran menolak fitur/provider yang belum dikonfigurasi. Tidak ada nilai rahasia yang dibaca atau dicatat. Lanjutkan verifikasi live setelah tim mengisi `backend/.env`, menerapkan migration, dan mendaftarkan webhook resmi. Langkah dan query ada di [`docs/PAKET_7_NOTIFIKASI_LIVE.md`](PAKET_7_NOTIFIKASI_LIVE.md).
 
 ### 7.5 Resolusi kecamatan dan desa
 

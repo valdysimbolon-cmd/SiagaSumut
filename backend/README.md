@@ -117,6 +117,29 @@ WHATSAPP_TEMPLATE_LANGUAGE=id
 WHATSAPP_API_VERSION=v22.0
 ```
 
+Setelah migration dijalankan, verifikasi tabel/RLS/hak tabel melalui SQL Editor:
+
+```sql
+select
+  to_regclass('public.notification_subscriptions') as subscriptions_table,
+  to_regclass('public.notification_deliveries') as deliveries_table;
+
+select c.relname, c.relrowsecurity, c.relforcerowsecurity
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in ('notification_subscriptions', 'notification_deliveries')
+order by c.relname;
+
+select tablename, policyname, roles, cmd, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename in ('notification_subscriptions', 'notification_deliveries')
+order by tablename, policyname;
+```
+
+Kedua tabel harus ada dan RLS aktif. Jangan memberi policy baca/tulis publik; `service_role` adalah hak server-side yang dibutuhkan.
+
 Daftarkan URL callback `https://alamat-backend-resmi.example/webhooks/telegram` di Bot API dengan secret token yang sama; daftarkan `/webhooks/whatsapp` di Meta/provider resmi memakai verify token dan app secret yang sama. Jangan kirim kredensial melalui frontend atau commit `.env`. Gunakan template WhatsApp Business yang sudah disetujui dengan sembilan parameter body teks berurutan: wilayah, bahaya, skor, level, tanggal, faktor, saran, waktu pembaruan, dan URL aplikasi.
 
 Fitur backend mati secara default. Aktifkan `NOTIFICATIONS_ENABLED=true` hanya setelah migration, bot/webhook/provider resmi, template, dan URL HTTPS siap. UI juga dapat disembunyikan independen lewat `VITE_ENABLE_NOTIFICATIONS=false`.

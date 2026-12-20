@@ -1,10 +1,11 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
-import { ShieldAlert, Map, BookOpen, Info } from 'lucide-react'
+import { ShieldAlert, Map, BookOpen, Info, MessageCircle } from 'lucide-react'
 import HomePage from './pages/HomePage'
 
 const MitigationPage = lazy(() => import('./pages/MitigationPage'))
 const MethodPage = lazy(() => import('./pages/MethodPage'))
+const AssistantPage = lazy(() => import('./pages/AssistantPage'))
 const AdminReportsPage = lazy(() => import('./pages/AdminReportsPage'))
 
 function PageLoading() {
@@ -35,7 +36,7 @@ function App() {
       >
         Lewati ke konten utama
       </a>
-      <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50">
+      <div className="flex h-screen w-full flex-col overflow-hidden bg-slate-50">
         {/* Header */}
         <header className="h-16 bg-slate-900 text-white px-4 md:px-6 flex items-center justify-between shadow-md z-20 shrink-0">
           <NavLink to="/" className="flex items-center gap-2.5">
@@ -53,15 +54,19 @@ function App() {
           <nav aria-label="Navigasi utama" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
             <NavLink to="/" className={navClass}>
               <Map className="w-4 h-4" />
-              <span>Peta</span>
+              <span className="sr-only sm:not-sr-only">Peta</span>
             </NavLink>
             <NavLink to="/panduan" className={navClass}>
               <BookOpen className="w-4 h-4" />
-              <span>Panduan</span>
+              <span className="sr-only sm:not-sr-only">Panduan</span>
             </NavLink>
             <NavLink to="/metode" className={navClass}>
               <Info className="w-4 h-4" />
-              <span>Metode</span>
+              <span className="sr-only sm:not-sr-only">Metode</span>
+            </NavLink>
+            <NavLink to="/asisten" className={navClass}>
+              <MessageCircle className="w-4 h-4" />
+              <span className="sr-only sm:not-sr-only">Asisten</span>
             </NavLink>
           </nav>
         </header>
@@ -83,6 +88,14 @@ function App() {
               element={
                 <Suspense fallback={<PageLoading />}>
                   <MethodPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/asisten"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <AssistantPage />
                 </Suspense>
               }
             />

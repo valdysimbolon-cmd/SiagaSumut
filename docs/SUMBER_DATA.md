@@ -137,6 +137,25 @@ Untuk konteks jumlah administratif (bukan hitungan fitur geometri BIG), dataset 
 
 Pipeline backend mengambil prakiraan untuk seluruh 33 koordinat sekali per eksekusi, bukan satu request per pengunjung. Respons divalidasi untuk 7 hari sebelumnya dan 3 hari target; cache runtime memiliki waktu pengambilan dan dipakai sebagai fallback eksplisit. Akses terbaru untuk uji skor formula: 20 Desember 2026. Data periode `past_days` adalah keluaran Forecast API, bukan pengamatan stasiun BMKG.
 
+## Cuaca historis harian untuk eksperimen ML Paket 7.9
+
+- **Endpoint:** <https://archive-api.open-meteo.com/v1/archive>
+- **Dokumentasi:** <https://open-meteo.com/en/docs/historical-weather-api>
+- **Model yang dipakai:** ERA5 reanalysis, 0,25° (sekitar 25 km), untuk konsistensi periode; `daily=precipitation_sum`, `timezone=Asia/Jakarta`.
+- **Rentang snapshot:** 2015-01-08 sampai 2025-12-20, diambil 20 Desember 2026 untuk 33 koordinat representatif kabupaten/kota. Dataset hasil subset tersimpan di `backend/data/source/open-meteo-era5-historical-sumut.json`.
+- **Subset tanpa mengunduh seluruh Indonesia:** API menerima banyak `latitude`/`longitude` terpisah koma. Gunakan hanya 33 titik dari profil SiagaSumut, `start_date`/`end_date` di atas, `daily=precipitation_sum`, dan `models=era5`; satu permintaan menghasilkan seri lokal per koordinat. Skrip `python -m pipeline.fetch_daily_weather` memvalidasi tepat 33 seri, rentang tanggal tanpa celah, dan nilai hujan yang tidak null sebelum menyimpan snapshot.
+- **Makna/keterbatasan:** ERA5 adalah reanalisis yang menggabungkan observasi dengan model, bukan penakar hujan BMKG atau pengukuran di lokasi kejadian. Resolusi 0,25° dan satu titik representatif per kabupaten/kota tidak menangkap variasi lokal. Tanggal DIBI tidak mencantumkan zona waktu; eksperimen menyelaraskan tanggal kalender sumber dengan agregat harian `Asia/Jakarta`, bukan menebak jam kejadian.
+- Untuk menghitung hujan tertinggal 7 hari hanya dari data sebelum target, tujuh hari kalender pertama dari rentang sumber tidak memiliki fitur lengkap dan dikeluarkan dari baris wilayah-hari yang dilatih/dievaluasi.
+- **Lisensi dan ketentuan:** Open-Meteo menyatakan data API berlisensi CC BY 4.0, tetapi layanan API gratis dibatasi untuk penggunaan nonkomersial; pendidikan termasuk contoh yang diizinkan. Aplikasi dengan iklan/langganan atau penggunaan komersial perlu mematuhi paket berbayar yang berlaku. Periksa ulang [lisensi](https://open-meteo.com/en/licence) dan [ketentuan](https://open-meteo.com/en/terms) sebelum penggunaan selain eksperimen pendidikan.
+- **Atribusi:** “Weather data by Open-Meteo.com; ERA5 reanalysis; CC BY 4.0.” Sertakan tautan ke Open-Meteo dan lisensi serta nyatakan bahwa koordinat/tanggal disubset dan nilai digunakan sebagai fitur historis.
+- **Tidak ada lisensi data mentah penuh yang disalin:** snapshot hanya memuat variabel hujan harian untuk titik Sumut yang diperlukan, bukan grid global ERA5.
+
+## Sumber tinggi muka air dan titik evakuasi (Paket 7.7–7.8)
+
+- **BPBD Sumatera Utara:** <https://bpbd.sumutprov.go.id/> adalah portal resmi yang dapat diakses dan memuat berita/peringatan, termasuk <https://bpbd.sumutprov.go.id/peringatan-dini-kesiapsiagaan-menghadapi-ancaman-bencana-hidrometeorologis-di-provinsi-sumatera-utara/2026/>. Halaman yang diperiksa tidak menyediakan feed tinggi muka air/stasiun sensor maupun unduhan registri titik evakuasi dengan koordinat, status aktif, tanggal verifikasi, dan kapasitas.
+- **Batas kesimpulan:** pemeriksaan situs yang tersedia bukan bukti bahwa data tersebut tidak dimiliki BPBD/PUPR. Tidak ada API station yang hak pakai, schema, freshness, koordinat, ambang status, dan metode autentikasinya dapat diverifikasi untuk integrasi ini. Tidak ada endpoint perangkat atau broker sensor dari tim. Tidak ada daftar koordinat evakuasi resmi yang diserahkan untuk diverifikasi.
+- **Kebijakan produk:** portal berita tidak diperlakukan sebagai data sensor; lokasi crowdsourcing atau peta komersial tidak diberi label resmi. Fitur 7.7–7.8 tetap menunggu data/dokumen resmi atau telemetri perangkat nyata beserta izin penggunaan.
+
 ## Koordinat: Geocoding API
 
 - **Endpoint:** <https://geocoding-api.open-meteo.com/v1/search>
@@ -171,7 +190,12 @@ Pipeline backend mengambil prakiraan untuk seluruh 33 koordinat sekali per eksek
 - **Ambang dan indeks DEM-only:** “elevasi rendah” ditetapkan sementara sebagai elevasi `<=10 m`; `floodSusceptibility = persentase piksel DEM valid <=10 m`. `landslideSusceptibility = 0.5 × persentase area slope 15–25° + 1.0 × persentase area slope >25°`. Keduanya indeks penyaringan topografi 0–100, **bukan probabilitas banjir/longsor**, tidak dikalibrasi dengan kejadian historis, dan tidak memasukkan hujan, sungai, tata guna lahan, drainase, maupun faktor sosial. Karena tidak ada water mask terpisah, nilai laut/air yang terekam 0 dalam poligon dapat memengaruhi persentase elevasi rendah.
 - **Hasil per wilayah:** [dem-susceptibility-glo30.json](../backend/data/processed/dem-susceptibility-glo30.json) memuat metrik elevasi/slope, persentase area, indeks DEM-only, coverage, daftar tile per wilayah, ukuran dan SHA-256 tiap tile.
 - **Pemeriksaan kewajaran contoh:** Medan memiliki elevasi median 22.19 m dan slope median 1.15°; Karo 1,050.36 m / 12.12°; Dairi 926.47 m / 10.11°; Tapanuli Utara 1,084.97 m / 12.30°. Coverage rasterisasi tercatat 100% untuk 33 poligon; ini coverage raster terhadap pixel mask, bukan validasi bahwa semua pixel adalah daratan.
-- **Kode dan dependensi:** [build_dem_susceptibility.py](../backend/pipeline/build_dem_susceptibility.py), [requirements.txt](../backend/requirements.txt), dan [test_dem_pipeline.py](../backend/tests/test_dem_pipeline.py). Diuji dengan Python 3.14.3, NumPy 2.5.5, Rasterio 1.5.2, Shapely 2.2.0. Instalasi: `python -m pip install -r backend/requirements.txt`; proses: `python backend/pipeline/build_dem_susceptibility.py`; tes: `python -m unittest discover -s backend/tests -v`.
+- **Kode dan dependensi:** [build_dem_susceptibility.py](../backend/pipeline/build_dem_susceptibility.py), [requirements.txt](../backend/requirements.txt), dan [test_dem_pipeline.py](../backend/tests/test_dem_pipeline.py). Diuji dengan Python 3.14.3, NumPy 2.5.5, Rasterio 1.5.2, Shapely 2.2.0. Instalasi: `python -m pip install -r backend/requirements.txt`; proses: `python backend/pipeline/build_dem_susceptibility.py`; tes dari PowerShell di root repository:
+
+  ```powershell
+  $env:PYTHONPATH = (Resolve-Path .\backend).Path
+  & .\backend\.venv\Scripts\python.exe -m unittest discover -s .\backend\tests -v
+  ```
 - **Tanggal akses dan daftar tile:** tercatat di metadata hasil JSON saat skrip dijalankan.
 
 ## BNPB/DIBI
@@ -191,7 +215,7 @@ Pipeline backend mengambil prakiraan untuk seluruh 33 koordinat sekali per eksek
 - **Agregat yang dapat direproduksi:** [dibi-region-history-2015-2025.json](../backend/data/processed/dibi-region-history-2015-2025.json), berisi jumlah baris dan `Jumlah Kejadian` tahunan per kode BPS beserta jumlah dampak. File sumber mentah diabaikan Git; simpan lokal pada path di atas lalu jalankan `npm run data:dibi` untuk membangunnya ulang.
 - **Record bertanggal untuk panel wilayah:** [dibi-events-2015-2025.json](../backend/data/processed/dibi-events-2015-2025.json) mempertahankan 903 baris ekspor dengan ID dan teks tanggal/waktu sumber, kode BPS hasil crosswalk, jenis bahaya, dan `Jumlah Kejadian`. Zona waktu pada teks sumber tidak dinyatakan; record tidak dideduplikasi hanya karena tanggal/lokasi sama. Endpoint `GET /regions/{code}/history` menyajikan record dan atribusi. Berkas terproses dibangun ulang bersama agregat dengan `npm run data:dibi`.
 - Halaman DIBI menjelaskan database dikompilasi dari BPBD dan diverifikasi, tetapi proses rekonsiliasi triwulanan dapat mengubah catatan dan data tahun berjalan dapat bersifat sementara. Status rekonsiliasi ekspor ini tidak tertera.
-- Model harian mungkin dibuat secara teknis, tetapi pasangan cuaca historis belum tersedia dan label DIBI hanya menunjukkan kejadian tercatat/tidak tercatat, bukan kejadian aktual yang tervalidasi. Karena itu label harian belum cukup andal untuk skor live. Eksperimen non-operasional memakai granularitas tahunan dan melabeli tahun tanpa baris sebagai “tidak ada catatan pada ekspor”.
+- Cuaca historis ERA5 untuk titik representatif kini tersedia dan dipasangkan dengan tanggal DIBI. Label tetap hanya menunjukkan adanya record ekspor, bukan validasi kejadian aktual; baris tanpa record bukan bukti kejadian nihil. Eksperimen harian 7.9 karenanya non-operasional dan hanya mengukur pola pencatatan.
 - Agregat mencatat atribusi BNPB/DIBI dan ODC-By 1.0; file CSV mentah tetap diabaikan Git.
 
 ### Eksperimen ML tahunan non-operasional
@@ -199,6 +223,14 @@ Pipeline backend mengambil prakiraan untuk seluruh 33 koordinat sekali per eksek
 Dataset model dibuat dari agregat tahunan di profil gabungan: 33 wilayah × 11 tahun (2015–2025) untuk setiap bahaya. Target adalah ada/tidaknya record DIBI pada tahun target; nol tidak boleh ditafsirkan sebagai bukti tidak ada kejadian. Fitur riwayat hanya memakai tahun sebelum target. Tidak ada input dampak kejadian atau hujan historis.
 
 Model Logistic Regression dan Random Forest dilatih pada 2015–2022, diuji pada 2023–2025, dan dibandingkan dengan baseline persistensi catatan tiga tahun. Laporan aktual ada di [ml-annual-reported-events-evaluation.json](../public/data/ml-annual-reported-events-evaluation.json) dan ditampilkan pada halaman Metode. Hasilnya belum layak menjadi prediksi risiko harian; artefak eksperimen tidak dimuat oleh API dan `mlScore` tetap null.
+
+### Eksperimen ML harian non-operasional Paket 7.9
+
+Skrip `backend/pipeline/build_daily_dataset.py` membentuk satu baris per kabupaten/kota-hari untuk banjir dan longsor. Deduplikasi memakai ID record DIBI; target 1 berarti setidaknya satu record pada tanggal tersebut, sedangkan target 0 berarti tidak ada record pada ekspor. Fitur hujan ERA5 hanya memakai hari sebelum target (1/3/7 hari), ditambah kerentanan DEM, riwayat catatan DIBI sebelum target, dan musiman. Split temporal: fit 2015–2019, kalibrasi sigmoid 2020–2021, uji 2022–2025 sampai 20 Desember 2025. Tidak ada input dampak atau fitur dari tanggal sesudah target.
+
+Laporan metrik aktual [ml-daily-reported-events-evaluation.json](../public/data/ml-daily-reported-events-evaluation.json) dan tabel ringkasnya ditampilkan pada halaman Metode. Setiap bahaya menghasilkan 131.769 baris (2015-01-15–2025-12-20); tujuh hari pertama sumber dikeluarkan agar fitur hujan trailing tidak memakai data yang tidak tersedia, menyisakan 780 record banjir dan 117 record longsor untuk dataset harian. Banjir: 709 hari positif pada seluruh rentang, 402 positif dari 47.850 baris uji; longsor: 113 hari positif seluruh rentang, 46 positif uji. Pada threshold probabilitas 0,5, kedua model menghasilkan nol true positive di uji untuk kedua bahaya. PR-AUC Logistic Regression/Random Forest masing-masing 0,0273/0,0219 untuk catatan banjir dan 0,0023/0,0021 untuk catatan longsor. Formula baseline memakai bobot formula-v1 dengan hujan ERA5 historis trailing dan threshold indeks 26/100, bukan arsip prakiraan historis; karena itu pembanding tersebut bukan replikasi forecast operasional.
+
+Kalibrasi, confusion matrix, feature importance, model version, jumlah positif, dan batasan tersimpan dalam laporan. Model artifacts lokal dibuat di `backend/data/models/` dan tidak dimuat API. Label negatif yang lemah, jumlah positif longsor yang rendah, reanalisis grid kasar, dan presisi/recall operasional yang gagal menjadi alasan terukur untuk tetap mempertahankan formula-v1; `mlScore` tidak diaktifkan.
 
 ## Skor formula dan cache prakiraan
 

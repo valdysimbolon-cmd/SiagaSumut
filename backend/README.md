@@ -41,9 +41,21 @@ Perintah default mengambil prakiraan untuk 33 titik, menghitung skor tiga hari, 
 
 Jalankan backend API dari folder `backend` sesudah pipeline. Jika remote belum memiliki hasil atau sedang tidak tersedia, API memakai cache terakhir dengan `dataStatus: "fallback"`; tanpa cache hasilnya tetap kosong atau 503, bukan data sukses rekaan.
 
+## Eksperimen machine learning harian
+
+Eksperimen Paket 7.9 menggunakan record DIBI 2015–2025 dan cuaca historis ERA5 (Open-Meteo) pada 33 titik representatif. Pengambilan hanya meminta variabel hujan untuk koordinat tersebut, bukan data global:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pipeline.fetch_daily_weather
+.\.venv\Scripts\python.exe -m pipeline.train_daily_models
+```
+
+Snapshot di `data/source/` mencatat sumber, model, periode, koordinat yang diminta/dikembalikan, dan lisensi. Periksa [docs/SUMBER_DATA.md](../docs/SUMBER_DATA.md) untuk atribusi, resolusi, batas penggunaan nonkomersial, dan keterbatasan. Model memakai hujan/riwayat sebelum hari target; fit 2015–2019, kalibrasi 2020–2021, uji 2022–2025. Target hanya “record DIBI tercatat/tidak tercatat”, bukan kejadian terverifikasi. Hasil non-operasional dipublikasikan di `public/data/ml-daily-reported-events-evaluation.json`; artefak lokal tidak dimuat API dan `mlScore` tetap null.
+
 ## Eksperimen machine learning tahunan
 
-Dataset tahunan eksperimen menggunakan record DIBI 2015–2025 pada granularitas wilayah-tahun. Label nol hanya berarti tidak ada record pada ekspor, bukan bukti tidak ada kejadian. Model harian memungkinkan secara teknis, tetapi label DIBI harian hanya menyatakan kejadian tercatat/tidak tercatat dan belum tervalidasi sebagai kejadian aktual; pasangan cuaca historis juga belum tersedia. Model harian karena itu belum layak menjadi skor live, dan eksperimen tahunan tidak mengisi `mlScore`.
+Dataset tahunan eksperimen menggunakan record DIBI 2015–2025 pada granularitas wilayah-tahun. Label nol hanya berarti tidak ada record pada ekspor, bukan bukti tidak ada kejadian. Eksperimen harian telah dibuat sebagai pembanding setelah cuaca ERA5 historis tersedia. Label DIBI harian hanya menyatakan record tercatat/tidak tercatat dan belum tervalidasi sebagai kejadian aktual; model harian karena itu belum layak menjadi skor live. Eksperimen tahunan juga tidak mengisi `mlScore`.
 
 Bangun ulang dataset, evaluasi temporal, laporan UI, dan artefak lokal dari folder `backend`:
 

@@ -93,7 +93,7 @@ Membatasi hasil risiko pada satu kode BPS; `days` dibatasi 1–7. Jumlah tersebu
 
 ### `GET /models/metadata`
 
-Mengembalikan metadata model yang terdaftar di Supabase atau `status: "not-trained"` dengan `items: []` jika belum ada metadata terdaftar. Eksperimen ML tahunan yang non-operasional dilaporkan di halaman Metode, tidak terdaftar sebagai model inferensi API dan tidak mengisi `mlScore`.
+Mengembalikan metadata model yang terdaftar di Supabase atau `status: "not-trained"` dengan `items: []` jika belum ada metadata terdaftar. Eksperimen ML tahunan dan harian yang non-operasional dilaporkan di halaman Metode, tidak terdaftar sebagai model inferensi API dan tidak mengisi `mlScore`.
 
 ### Laporan warga dan moderasi
 

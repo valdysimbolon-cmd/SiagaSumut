@@ -43,10 +43,10 @@
 
 ### Gap terbesar yang harus ditutup
 
-1. Model harian memungkinkan secara teknis, tetapi label DIBI harian hanya menyatakan kejadian tercatat/tidak tercatat; Paket 7.9 wajib memvalidasi label dan pasangan cuaca historis sebelum ML harian dipakai sebagai skor live.
+1. Eksperimen 7.9 sudah memasangkan DIBI harian dengan ERA5 historis, tetapi label hanya menyatakan record tercatat/tidak tercatat dan belum memvalidasi kejadian aktual; model harian tetap non-operasional.
 2. Skor formula aktif, tetapi belum dikalibrasi sebagai probabilitas atau divalidasi terhadap hidrologi/kejadian historis.
 3. Integrasi provider LLM sudah tersedia di pipeline; uji provider nyata dan pilihan provider final masih harus ditutup. Tanpa provider aktif, penjelasan memakai template berbasis faktor.
-4. Paket 7 pengembangan penuh, deployment publik, proposal final, administrasi, dan video demo masih harus diselesaikan sebelum pengumpulan.
+4. Integrasi Paket 7 yang bergantung pada izin/sumber eksternal tetap tertunda; lihat status per subpaket sebelum menyatakan semuanya selesai.
 
 ### Aturan kejujuran selama pengembangan
 
@@ -80,8 +80,8 @@
 
 ### Dua lapisan AI utama
 
-1. **Machine Learning** mengestimasi risiko banjir dan longsor dari hujan, topografi, lokasi, dan riwayat bencana. Eksperimen tahunan yang sudah ada dilanjutkan menjadi model harian tervalidasi pada Paket 7.9.
-2. **LLM** mengubah hasil model dan faktor-faktornya menjadi penjelasan awam serta saran tindakan, dengan validator, cache, dan template sebagai fallback.
+1. **Machine Learning** mengevaluasi catatan banjir/longsor tahunan dan harian dari DIBI, cuaca, topografi, lokasi, dan riwayat. Kedua eksperimen belum menjadi model risiko operasional karena label laporan tidak membuktikan kejadian aktual.
+2. **LLM** adalah opsi pada pipeline penjelasan, tetapi provider nyata belum diuji. Halaman `/asisten` saat ini memakai panduan dan aturan deterministik bersumber, bukan LLM.
 
 Tidak ada fitur di atas yang dikategorikan sebagai pekerjaan setelah lomba. Ketergantungan eksternal—akses WhatsApp resmi, data BPBD, data tinggi muka air, sensor terpasang, batas kecamatan/desa berlisensi, dan kamera terverifikasi—harus dipenuhi atau dilaporkan apa adanya; data dan status live tidak boleh dikarang.
 
@@ -315,8 +315,9 @@ npm run test:region-profile
 Jalankan pemrosesan ulang setelah memasang dependensi `backend/requirements.txt`:
 
 ```powershell
-python backend/pipeline/build_dem_susceptibility.py
-python -m unittest discover -s backend/tests -v
+$env:PYTHONPATH = (Resolve-Path .\backend).Path
+& .\backend\.venv\Scripts\python.exe .\backend\pipeline\build_dem_susceptibility.py
+& .\backend\.venv\Scripts\python.exe -m unittest discover -s .\backend\tests -v
 ```
 
 ### 5.5 Batas wilayah dan lisensi
@@ -573,7 +574,7 @@ Warna peta dan panel detail berubah karena prakiraan hujan aktual, bukan delta m
 
 **Tujuan:** memenuhi lapisan AI inti pada konsep dengan model yang dapat dijelaskan dan dievaluasi.
 
-**Status: SELESAI sebagai eksperimen/pembanding — bukan model operasional.** Model risiko harian tidak mustahil secara teknis. Namun label harian dari DIBI hanya dapat berarti “kejadian tercatat/tidak tercatat” pada tanggal tersebut; label itu belum sama dengan label kejadian terverifikasi, dan ketiadaan record bukan bukti kejadian nihil. Pasangan cuaca historis dan validasi label yang memadai belum tersedia, jadi model berlabel proxy tersebut belum layak menjadi skor live. Eksperimen yang saat ini dapat direproduksi memakai agregat tahunan dan tidak mengisi `mlScore`; skor live utama tetap `formula-v1` selama `mlScore` null.
+**Status: SELESAI sebagai eksperimen/pembanding — bukan model operasional.** Paket 7.9 kini memasangkan record DIBI harian dengan subset reanalisis ERA5 historis untuk 33 titik. Target tetap “tercatat/tidak tercatat”; label itu bukan kejadian terverifikasi dan ketiadaan record bukan bukti kejadian nihil. Metrik uji dan kalibrasi belum mendukung inference yang dapat dipakai sebagai risiko bencana. Eksperimen tahunan dan harian tidak mengisi `mlScore`; skor live utama tetap `formula-v1`.
 
 ### 8.1 Bentuk dataset
 
@@ -582,7 +583,7 @@ Target konsep yang diinginkan tetap dua model harian:
 1. Banjir: apakah banjir tercatat di wilayah pada tanggal target?
 2. Longsor: apakah longsor tercatat di wilayah pada tanggal target?
 
-Pemodelan harian secara teknis dapat dibuat, tetapi data cuaca historis berpasangan dan validasi untuk menafsirkan label DIBI sebagai kejadian aktual belum tersedia. Label harian “tercatat/tidak tercatat” berisiko mempelajari cakupan pelaporan, sehingga belum layak mendasari skor live. Eksperimen yang dapat direproduksi saat ini memakai satu baris per wilayah-tahun (2015–2025), dengan target “ada catatan DIBI pada tahun itu”. Ketiadaan record, pada granularitas tahunan maupun harian, bukan bukti kejadian nihil. Fitur yang tersedia:
+Eksperimen tahunan terdahulu memakai satu baris per wilayah-tahun (2015–2025), dengan target “ada catatan DIBI pada tahun itu”. Paket 7.9 menambah eksperimen satu baris per wilayah-hari yang menyelaraskan tanggal ekspor DIBI dengan hujan harian ERA5; hasil dan metode baru dijelaskan pada subpaket 7.9. Ketiadaan record, pada granularitas tahunan maupun harian, bukan bukti kejadian nihil. Fitur eksperimen tahunan meliputi:
 
 - kode wilayah dan tahun;
 - indeks kerentanan DEM banjir dan longsor;
@@ -599,7 +600,7 @@ Dataset banjir dan longsor masing-masing berisi 363 baris (33 wilayah × 11 tahu
 - [x] Pemisahan waktu: latih 2015–2022, uji 2023–2025.
 - [x] Catat rentang tahun, jumlah baris, jumlah positif, dan tahun tanpa record sumber.
 - [x] Tangani ketidakseimbangan kelas dengan `class_weight="balanced"` pada classifier.
-- [x] Saat label harian tidak tersedia, gunakan granularitas tahunan dan dokumentasikan keterbatasannya.
+- [x] Pertahankan eksperimen tahunan sebagai pembanding; eksperimen harian tersedia terpisah di Paket 7.9 dan keterbatasan label didokumentasikan.
 
 ### 8.3 Model dan evaluasi
 
@@ -608,7 +609,7 @@ Bandingkan:
 1. Logistic Regression.
 2. Random Forest.
 3. Persistensi catatan 3 tahun sebagai baseline data historis yang tersedia.
-4. Baseline skor formula belum dapat dihitung pada split historis karena input hujan historis tidak tersedia.
+4. Baseline formula-v1 dengan hujan observasi ERA5 trailing tersedia pada eksperimen 7.9, tetapi bukan pengulangan persis forecast operasional karena arsip prakiraan historis tidak digunakan.
 
 Hasil holdout eksperimen (99 wilayah-tahun uji per bahaya; threshold klasifikasi 0,5):
 
@@ -644,7 +645,7 @@ Akurasi boleh ditampilkan, tetapi tidak boleh menjadi satu-satunya metrik karena
 - [x] Simpan metrik dan feature importance pada laporan evaluasi generator.
 - [ ] Daftarkan eksperimen ke Supabase `model_metadata` — ditahan karena model bukan inferensi risiko yang siap digunakan.
 - [x] Halaman Metode menampilkan laporan eksperimen aktual.
-- [x] Bandingkan dengan persistensi; baseline formula ditandai tidak tersedia.
+- [x] Bandingkan eksperimen harian dengan persistensi dan baseline bobot formula-v1 yang memakai hujan historis trailing; batas perbandingan dicatat.
 - [x] Dokumentasikan cara membangun dataset dan melatih ulang.
 
 Perintah dari folder `backend`:
@@ -657,7 +658,7 @@ Perintah menghasilkan dataset JSON pada `backend/data/processed/`, laporan evalu
 
 ### Checkpoint ML
 
-ML hanya boleh menjadi skor utama setelah tersedia data historis hujan yang disejajarkan dengan tanggal kejadian, label negatif yang tervalidasi, evaluasi temporal yang kuat, dan evaluasi sebanding dengan rumus. Sampai itu tersedia, eksperimen tahunan tetap non-operasional dan skor rumus menjadi skor aplikasi.
+ML hanya boleh menjadi skor utama setelah label kejadian/ketiadaan tervalidasi, sampel positif memadai, dan evaluasi forecast operasional yang kuat. Data ERA5 kini tersedia untuk eksperimen historis, tetapi model hanya mengukur catatan DIBI dan gagal mendeteksi positif pada threshold 0,5; karena itu eksperimen tahunan maupun harian tetap non-operasional dan skor rumus menjadi skor aplikasi.
 
 ### Selesai bila
 
@@ -879,6 +880,8 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [ ] Sensor yang belum terpasang atau belum mengirim data dinyatakan apa adanya; jangan membuat pembacaan simulasi yang tampak nyata.
 - [ ] Uji data terlambat, sensor offline, nilai di luar rentang, autentikasi perangkat, dan kegagalan broker/API.
 
+**Status: tertunda, bukan data simulasi.** Belum ada identitas stasiun/API resmi beserta izin, skema, satuan, ambang, koordinat, dan waktu pembaruan yang dapat diverifikasi; tim juga belum memberi endpoint perangkat/broker sensor yang benar-benar aktif. Jangan tampilkan nilai contoh sebagai pengukuran. Portal resmi BPBD Sumut yang diperiksa memuat berita/peringatan, bukan feed tinggi muka air atau registri sensor yang dapat dipakai langsung.
+
 ### 7.8 Titik evakuasi resmi terverifikasi BPBD
 
 - [ ] Registri titik evakuasi hanya berasal dari data/dokumen resmi BPBD atau instansi berwenang.
@@ -887,24 +890,30 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [ ] Titik yang belum terverifikasi tidak ditampilkan sebagai titik resmi.
 - [ ] Uji wilayah dengan titik, tanpa titik, titik tidak aktif, dan data yang tanggal verifikasinya sudah lama.
 
+**Status: tertunda.** Situs resmi BPBD Sumatera Utara dapat diakses, tetapi sumber yang diperiksa tidak menyediakan registri titik dengan koordinat, status aktif, tanggal verifikasi, dan metadata penggunaan yang dibutuhkan. Tidak ada daftar evakuasi hasil crowdsourcing yang akan dipromosikan sebagai lokasi resmi.
+
 ### 7.9 Model ML harian tervalidasi
 
-- [ ] Bangun dataset wilayah-tanggal dari label DIBI dan cuaca historis yang sejajar waktunya.
-- [ ] Bedakan label “tercatat” dan “tidak tercatat”; lakukan deduplikasi, pemeriksaan tanggal/wilayah, validasi label, dan dokumentasi keterbatasan.
-- [ ] Gunakan fitur cuaca sebelum/pada target tanpa kebocoran masa depan, kerentanan DEM, dan riwayat sebelum target.
-- [ ] Evaluasi temporal melawan formula-v1 dan baseline persistensi dengan precision, recall, F1, PR-AUC, kalibrasi, confusion matrix, dan jumlah positif uji.
-- [ ] Simpan artefak/model version, metadata, feature importance asli, dan prosedur pelatihan ulang.
-- [ ] ML harian hanya menggantikan atau mendampingi skor live bila evaluasi dan kalibrasi mendukung. Bila tidak, tampilkan sebagai pembanding dengan alasan terukur dan pertahankan formula-v1.
-- [ ] Perbarui halaman Metode, proposal, dan README agar tidak mengklaim probabilitas atau performa yang tidak terbukti.
+- [x] Bangun dataset wilayah-hari DIBI dan hujan ERA5 yang tanggalnya sejajar.
+- [x] Deduplicasi ID sumber, validasi wilayah/tanggal/nilai, serta bedakan record tercatat dari tanggal tanpa record; dokumentasikan bahwa negatif bukan ketiadaan kejadian.
+- [x] Gunakan hujan 1/3/7 hari sebelum target, riwayat DIBI sebelum target, kerentanan DEM, dan fitur musiman tanpa kebocoran tanggal target/masa depan.
+- [x] Fit 2015–2019, kalibrasi sigmoid 2020–2021, uji 2022–2025; bandingkan dengan persistensi 7 hari serta bobot formula-v1 dengan observasi trailing.
+- [x] Laporkan precision, recall, F1, PR-AUC, Brier/calibration bins, confusion matrix, positif uji, dan feature importance; artefak/model version dibuat ulang lewat pipeline.
+- [x] Pertahankan `mlScore` null dan formula-v1 operasional karena hasil threshold 0,5 tidak mendeteksi positif dan target bukan kejadian terverifikasi.
+- [x] Halaman Metode, README, `backend/README.md`, dan `docs/SUMBER_DATA.md` menjelaskan hasil, lisensi/atribusi, reproduksi, dan batasan.
+
+**Hasil uji aktual:** 131.769 baris per bahaya. Banjir: 709 hari positif keseluruhan; 402 positif dari 47.850 baris uji. Longsor: 113 hari positif keseluruhan; 46 positif uji. Di threshold 0,5, Logistic Regression dan Random Forest sama-sama menghasilkan 0 true positive untuk kedua bahaya. PR-AUC Logistic/Random Forest: banjir 0,0273/0,0219; longsor 0,0023/0,0021. Formula-v1 trailing (threshold 26/100) punya recall 0,3955 banjir dan 0,4130 longsor, namun precision hanya 0,0231 dan 0,0035. Lihat confusion matrix dan Brier aktual di [laporan evaluasi](../public/data/ml-daily-reported-events-evaluation.json).
 
 ### 7.10 Chatbot mitigasi dan klasifikasi foto moderator
 
-- [ ] Chatbot menjawab dari panduan mitigasi, halaman metode, dan data risiko terkini dengan rujukan bagian sumber.
-- [ ] Pertanyaan di luar cakupan atau keadaan darurat diarahkan ke BMKG/BPBD/nomor darurat.
-- [ ] Chatbot tidak menentukan skor, tidak mengarang data wilayah, dan memiliki fallback bila LLM/provider gagal.
+- [x] Asisten deterministik `/asisten` menjawab dari bagian panduan, halaman metode, serta record risiko API yang diminta saat pertanyaan; tiap jawaban menyertakan tautan sumber.
+- [x] Pertanyaan di luar cakupan/evakuasi diarahkan ke BPBD/BMKG; keadaan darurat disarankan menghubungi petugas, dan 112 hanya disebut bila layanan tersedia di wilayah.
+- [x] Tidak memakai LLM/provider, tidak menghitung skor, menolak simulasi sebagai kondisi aktual, dan memberi fallback transparan saat API gagal atau hanya tersedia cache.
 - [ ] Klasifikasi foto membantu moderator menandai dugaan banjir/longsor/bukan kejadian beserta tingkat keyakinan.
-- [ ] Keputusan publikasi laporan tetap oleh admin; hasil klasifikasi tidak otomatis menyatakan laporan benar.
-- [ ] Uji pertanyaan dalam/luar cakupan, data risiko berubah, provider gagal, foto invalid, dan foto yang menyesatkan.
+- [x] Keputusan publikasi tetap pada admin; asisten menyatakan belum ada klasifikasi foto otomatis dan tidak menyatakan laporan valid.
+- [x] Tes helper mencakup panduan per bahaya/fase, darurat, data risiko fallback/simulasi, API gagal, registry evakuasi yang belum tersedia, dan klasifikasi foto yang belum tersedia.
+
+**Status: chatbot selesai secara deterministik; klasifikasi foto belum tersedia.** Tidak ada dataset foto berlabel dan model yang tervalidasi untuk banjir/longsor/bukan kejadian. Jangan mengunggah foto laporan ke provider pihak ketiga atau menampilkan tebakan confidence sebagai hasil moderasi; perlukan dataset berizin, evaluasi moderator, dan persetujuan privasi terlebih dahulu.
 
 ### Ketergantungan eksternal yang harus dipenuhi tim
 
@@ -915,7 +924,9 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - Data tinggi muka air resmi atau perangkat sensor IoT yang benar-benar terpasang dan mengirim data.
 - Akun admin/moderator dan penyimpanan foto yang aman.
 - Provider LLM final dan API key untuk uji nyata.
-- Validasi label harian dan cuaca historis untuk ML.
+- Konfirmasi tertulis BIG mengenai hak pakai/produk turunan/redistribusi batas wilayah.
+- Data foto berlabel dengan hak penggunaan dan persetujuan privasi untuk classifier moderator.
+- Validasi kejadian/ketiadaan harian di luar record DIBI; pasangan cuaca ERA5 historis sudah disiapkan untuk eksperimen, tetapi tidak mengatasi label negatif yang lemah.
 
 ### Aturan penyelesaian Paket 7
 

@@ -12,6 +12,8 @@ export default function MethodPage() {
   const [simHistoryScore, setSimHistoryScore] = useState(50)
   const [mlReport, setMlReport] = useState(null)
   const [mlReportError, setMlReportError] = useState(false)
+  const [dailyMlReport, setDailyMlReport] = useState(null)
+  const [dailyMlReportError, setDailyMlReportError] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -23,6 +25,20 @@ export default function MethodPage() {
       .then(setMlReport)
       .catch((error) => {
         if (error.name !== 'AbortError') setMlReportError(true)
+      })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/data/ml-daily-reported-events-evaluation.json', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Eksperimen ML harian belum tersedia.')
+        return response.json()
+      })
+      .then(setDailyMlReport)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setDailyMlReportError(true)
       })
     return () => controller.abort()
   }, [])
@@ -101,8 +117,8 @@ export default function MethodPage() {
               <strong>Eksperimen tersedia, belum aktif sebagai skor peta.</strong> Model tahunan
               mempelajari catatan DIBI per wilayah, bukan risiko harian atau skor utama. Skor live
               tetap memakai <code>formula-v1</code> saat <code>mlScore</code> null; eksperimen ini
-              hanya pembanding. Model harian mungkin dibuat secara teknis, tetapi label DIBI
-              tercatat/tidak tercatat belum tervalidasi sebagai kejadian aktual untuk skor live.
+              hanya pembanding. Eksperimen harian juga tersedia, tetapi label DIBI tercatat/tidak
+              tercatat belum tervalidasi sebagai kejadian aktual untuk skor live.
             </p>
           </div>
 
@@ -122,6 +138,110 @@ export default function MethodPage() {
             </p>
           </div>
         </div>
+
+        <section id="daily-ml" className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <h3 className="font-bold text-slate-900">Evaluasi eksperimen ML harian</h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Target adalah catatan DIBI per wilayah-hari. Cuaca ERA5 dan riwayat yang dipakai sebagai
+              fitur hanya berasal dari hari sebelum target; pemisahan waktu dan kalibrasi juga dilakukan
+              sebelum pengujian.
+            </p>
+          </div>
+          {dailyMlReportError && (
+            <p className="text-sm text-red-700" role="status">Laporan evaluasi ML harian tidak tersedia.</p>
+          )}
+          {!dailyMlReport && !dailyMlReportError && (
+            <p className="text-sm text-slate-500" role="status">Memuat laporan evaluasi harian...</p>
+          )}
+          {dailyMlReport && Object.entries(dailyMlReport.hazards).map(([hazard, result]) => {
+            const label = hazard === 'flood' ? 'Banjir' : 'Longsor'
+            const comparisonRows = [
+              { name: result.baseline.name, metrics: result.baseline.metrics },
+              { name: result.formulaBaseline.name, metrics: result.formulaBaseline.metrics },
+              ...Object.entries(result.models).map(([model, data]) => ({
+                name: model === 'random_forest' ? 'Random Forest' : 'Logistic Regression',
+                metrics: data.metrics,
+                calibration: true,
+              })),
+            ]
+            return (
+              <div key={hazard} className="rounded-xl border border-slate-200 p-4 space-y-3">
+                <div>
+                  <h4 className="font-semibold text-slate-900">{label}</h4>
+                  <p className="text-xs text-slate-600">
+                    {dailyMlReport.datasetQuality[hazard].rows} baris wilayah-hari;
+                    {' '}{dailyMlReport.datasetQuality[hazard].positiveReportedEventDays} hari positif
+                    ({dailyMlReport.datasetQuality[hazard].reportedEventRecords} record DIBI).
+                    {' '}Fit {result.fitRows} baris, kalibrasi {result.calibrationRows}, uji
+                    {' '}{result.testRows} baris dengan {result.testPositiveRows} hari positif
+                    ({result.testPeriod.startYear}–{result.testPeriod.endYear}).
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[700px] text-left text-xs">
+                    <caption className="sr-only">Perbandingan eksperimen harian {label}</caption>
+                    <thead className="border-b text-slate-500">
+                      <tr>
+                        <th className="py-2 pr-3 font-medium">Pembanding</th>
+                        <th className="px-2 py-2 font-medium">Precision</th>
+                        <th className="px-2 py-2 font-medium">Recall</th>
+                        <th className="px-2 py-2 font-medium">F1</th>
+                        <th className="px-2 py-2 font-medium">PR-AUC</th>
+                        <th className="px-2 py-2 font-medium">Brier</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {comparisonRows.map(({ name, metrics, calibration }) => (
+                        <tr key={name} className="border-b last:border-0 text-slate-700">
+                          <th className="py-2 pr-3 font-medium">{name}</th>
+                          <td className="px-2 py-2">{metrics.precision}</td>
+                          <td className="px-2 py-2">{metrics.recall}</td>
+                          <td className="px-2 py-2">{metrics.f1}</td>
+                          <td className="px-2 py-2">{metrics.prAuc}</td>
+                          <td className="px-2 py-2">{calibration ? metrics.brierScore : '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <details className="text-xs text-slate-600">
+                  <summary className="cursor-pointer font-medium">Confusion matrix dan kalibrasi</summary>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {comparisonRows.map(({ name, metrics, calibration }) => (
+                      <div key={name} className="rounded-lg bg-slate-50 p-3">
+                        <p className="font-semibold text-slate-800">{name}</p>
+                        <p>
+                          TN {metrics.confusionMatrix.trueNegative} · FP {metrics.confusionMatrix.falsePositive}
+                        </p>
+                        <p>
+                          FN {metrics.confusionMatrix.falseNegative} · TP {metrics.confusionMatrix.truePositive}
+                        </p>
+                        {calibration && (
+                          <p className="mt-1">
+                            Prediksi/teramati per bin:{' '}
+                            {metrics.calibrationBins.map((bin) => (
+                              `${bin.meanPredictedReportedRate}/${bin.observedReportedRate} (n=${bin.rows})`
+                            )).join('; ')}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              </div>
+            )
+          })}
+          {dailyMlReport && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              Model harian tetap non-operasional: label “tidak tercatat” bukan bukti tidak ada bencana,
+              dan skor model hanya mengukur catatan DIBI. ERA5 adalah reanalisis 0,25°, bukan pembacaan
+              penakar hujan lokal. `mlScore` tetap null dan formula-v1 tetap dipakai di peta.
+              {' '}Sumber: <a className="underline" href="https://dibi.bnpb.go.id/" target="_blank" rel="noreferrer">BNPB/DIBI</a>
+              {' '}dan <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo (CC BY 4.0)</a>.
+            </p>
+          )}
+        </section>
 
         <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
           <div>
@@ -217,9 +337,7 @@ export default function MethodPage() {
           {mlReport && (
             <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
               Model ini adalah eksperimen tahunan untuk catatan DIBI, bukan prediksi risiko harian;
-              `mlScore` tetap null dan skor live utama tetap formula-v1. Pembandingan metrik langsung
-              dengan formula-v1 tidak tersedia karena hujan historis yang diperlukan untuk menghitung
-              ulang formula pada split uji belum ada.
+              `mlScore` tetap null dan skor live utama tetap formula-v1.
             </p>
           )}
         </section>
@@ -381,7 +499,7 @@ export default function MethodPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-3">
+        <div id="formula-v1" className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-3">
           <h3 className="font-bold text-slate-900">Rumus indeks risiko formula v1</h3>
           <p className="text-sm text-slate-600">
             Hujan dinormalisasi dengan ambang 100 mm (harian), 180 mm (3 hari), dan 300 mm (7 hari),

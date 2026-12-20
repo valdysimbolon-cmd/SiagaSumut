@@ -1,0 +1,549 @@
+{
+  "schemaVersion": 1,
+  "experimentVersion": "daily-dibi-reported-event-one-day-lead-v1",
+  "generatedAt": "2026-12-20T09:27:09.822404+00:00",
+  "pythonVersion": "3.14.3",
+  "scikitLearnVersion": "1.10.0",
+  "sources": [
+    {
+      "name": "BNPB/DIBI",
+      "url": "https://dibi.bnpb.go.id/",
+      "license": {
+        "name": "Open Data Commons Attribution License (ODC-By) v1.0",
+        "url": "https://opendatacommons.org/licenses/by/1-0/",
+        "attribution": "Badan Nasional Penanggulangan Bencana (BNPB), Data dan Informasi Bencana Indonesia (DIBI)."
+      },
+      "attribution": "Badan Nasional Penanggulangan Bencana (BNPB), Data dan Informasi Bencana Indonesia (DIBI)."
+    },
+    {
+      "name": "Open-Meteo Historical Weather API (ERA5 reanalysis)",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Weather data by Open-Meteo.com; ERA5 reanalysis."
+      },
+      "model": "ERA5, 0.25 degree",
+      "timezone": "Asia/Jakarta",
+      "attribution": "Weather data by Open-Meteo.com; ERA5 reanalysis."
+    }
+  ],
+  "rowGranularity": "region-calendar-day",
+  "targetDefinition": "1 means at least one distinct DIBI record on that region/date; 0 means no matching record in the supplied export, not verified absence.",
+  "featureNames": [
+    "region_code",
+    "rain_previous_1d_mm",
+    "rain_previous_3d_mm",
+    "rain_previous_7d_mm",
+    "hazard-specific DEM susceptibility",
+    "prior DIBI record counts (7/30/365 days)",
+    "day-of-year seasonality"
+  ],
+  "datasetQuality": {
+    "flood": {
+      "rows": 131769,
+      "positiveReportedEventDays": 709,
+      "reportedEventRecords": 780,
+      "regions": 33,
+      "startDate": "2015-01-15",
+      "endDate": "2025-12-20",
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    "landslide": {
+      "rows": 131769,
+      "positiveReportedEventDays": 113,
+      "reportedEventRecords": 117,
+      "regions": 33,
+      "startDate": "2015-01-15",
+      "endDate": "2025-12-20",
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    }
+  },
+  "limitations": [
+    "The target is a reported DIBI record, not independently verified occurrence or absence.",
+    "Event timestamps do not declare a timezone; the source calendar date is matched to ERA5 daily values in Asia/Jakarta.",
+    "ERA5 is 0.25-degree reanalysis, not a local rain gauge or observation at the incident site.",
+    "One representative coordinate per kabupaten/kota cannot capture local rainfall or terrain variation.",
+    "A no-record day is a weak negative label and may include unreported disasters.",
+    "Metrics and calibration describe DIBI reporting patterns only, not probabilities of an actual flood or landslide.",
+    "Models are research comparisons and are not eligible to populate operational mlScore."
+  ],
+  "temporalEvaluation": {
+    "fit": "2015–2019",
+    "calibration": "2020–2021",
+    "test": "2022–2025 (through source end date)",
+    "probabilityThreshold": 0.5,
+    "modelCalibration": "Sigmoid calibration on the held-out 2020–2021 period."
+  },
+  "hazards": {
+    "flood": {
+      "target": "at least one DIBI record for region-calendar-day; 0 means no matching export record",
+      "fitPeriod": {
+        "startYear": 2015,
+        "endYear": 2019
+      },
+      "calibrationPeriod": {
+        "startYear": 2020,
+        "endYear": 2021
+      },
+      "testPeriod": {
+        "startYear": 2022,
+        "endYear": 2025
+      },
+      "fitRows": 59796,
+      "fitPositiveRows": 146,
+      "calibrationRows": 24123,
+      "calibrationPositiveRows": 161,
+      "testRows": 47850,
+      "testPositiveRows": 402,
+      "baseline": {
+        "name": "seven-day reported-event persistence",
+        "threshold": "at least one DIBI record in the previous 7 days",
+        "metrics": {
+          "precision": 0.0315,
+          "recall": 0.199,
+          "f1": 0.0544,
+          "prAuc": 0.0139,
+          "threshold": 0.5,
+          "confusionMatrix": {
+            "trueNegative": 44989,
+            "falsePositive": 2459,
+            "falseNegative": 322,
+            "truePositive": 80
+          },
+          "testRows": 47850,
+          "testPositiveRows": 402
+        }
+      },
+      "formulaBaseline": {
+        "name": "formula-v1 weights with observed trailing rainfall",
+        "threshold": "formula-v1 Moderate band (score >= 26/100)",
+        "metrics": {
+          "precision": 0.0231,
+          "recall": 0.3955,
+          "f1": 0.0437,
+          "prAuc": 0.0206,
+          "threshold": 0.26,
+          "confusionMatrix": {
+            "trueNegative": 40733,
+            "falsePositive": 6715,
+            "falseNegative": 243,
+            "truePositive": 159
+          },
+          "testRows": 47850,
+          "testPositiveRows": 402
+        },
+        "limitations": [
+          "Uses ERA5 historical rainfall rather than archived forecasts.",
+          "Uses rainfall from days before the target, so this is a retrospective one-day-lead comparison."
+        ]
+      },
+      "models": {
+        "logistic_regression": {
+          "modelVersion": "flood-daily-dibi-reported-event-one-day-lead-v1-logistic_regression",
+          "metrics": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "prAuc": 0.0273,
+            "threshold": 0.5,
+            "confusionMatrix": {
+              "trueNegative": 47445,
+              "falsePositive": 3,
+              "falseNegative": 402,
+              "truePositive": 0
+            },
+            "testRows": 47850,
+            "testPositiveRows": 402,
+            "brierScore": 0.0084,
+            "calibrationBins": [
+              {
+                "lowerBound": 0.0,
+                "upperBound": 0.2,
+                "rows": 47817,
+                "meanPredictedReportedRate": 0.0074,
+                "observedReportedRate": 0.0084
+              },
+              {
+                "lowerBound": 0.2,
+                "upperBound": 0.4,
+                "rows": 24,
+                "meanPredictedReportedRate": 0.266,
+                "observedReportedRate": 0.0
+              },
+              {
+                "lowerBound": 0.4,
+                "upperBound": 0.6,
+                "rows": 7,
+                "meanPredictedReportedRate": 0.456,
+                "observedReportedRate": 0.0
+              },
+              {
+                "lowerBound": 0.6,
+                "upperBound": 0.8,
+                "rows": 1,
+                "meanPredictedReportedRate": 0.6223,
+                "observedReportedRate": 0.0
+              },
+              {
+                "lowerBound": 0.8,
+                "upperBound": 1.0,
+                "rows": 1,
+                "meanPredictedReportedRate": 0.8898,
+                "observedReportedRate": 0.0
+              }
+            ]
+          },
+          "featureImportanceMethod": "Absolute standardized Logistic Regression coefficient.",
+          "featureImportance": [
+            {
+              "feature": "region_code (one-hot)",
+              "importance": 11.875095
+            },
+            {
+              "feature": "rain_previous_7d_mm",
+              "importance": 0.598688
+            },
+            {
+              "feature": "season_cos",
+              "importance": 0.384436
+            },
+            {
+              "feature": "rain_previous_1d_mm",
+              "importance": 0.369042
+            },
+            {
+              "feature": "rain_previous_3d_mm",
+              "importance": 0.22108
+            },
+            {
+              "feature": "susceptibility",
+              "importance": 0.127897
+            },
+            {
+              "feature": "prior_7d_reported_event_count",
+              "importance": 0.127348
+            },
+            {
+              "feature": "season_sin",
+              "importance": 0.112818
+            },
+            {
+              "feature": "prior_30d_reported_event_count",
+              "importance": 0.033461
+            },
+            {
+              "feature": "prior_365d_reported_event_count",
+              "importance": 0.023054
+            }
+          ]
+        },
+        "random_forest": {
+          "modelVersion": "flood-daily-dibi-reported-event-one-day-lead-v1-random_forest",
+          "metrics": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "prAuc": 0.0219,
+            "threshold": 0.5,
+            "confusionMatrix": {
+              "trueNegative": 47448,
+              "falsePositive": 0,
+              "falseNegative": 402,
+              "truePositive": 0
+            },
+            "testRows": 47850,
+            "testPositiveRows": 402,
+            "brierScore": 0.0083,
+            "calibrationBins": [
+              {
+                "lowerBound": 0.0,
+                "upperBound": 0.2,
+                "rows": 47850,
+                "meanPredictedReportedRate": 0.0085,
+                "observedReportedRate": 0.0084
+              }
+            ]
+          },
+          "featureImportanceMethod": "Random Forest impurity importance; region one-hot values grouped.",
+          "featureImportance": [
+            {
+              "feature": "region_code (one-hot)",
+              "importance": 0.161715
+            },
+            {
+              "feature": "rain_previous_3d_mm",
+              "importance": 0.135343
+            },
+            {
+              "feature": "prior_365d_reported_event_count",
+              "importance": 0.130962
+            },
+            {
+              "feature": "rain_previous_1d_mm",
+              "importance": 0.120385
+            },
+            {
+              "feature": "season_cos",
+              "importance": 0.117192
+            },
+            {
+              "feature": "season_sin",
+              "importance": 0.115338
+            },
+            {
+              "feature": "rain_previous_7d_mm",
+              "importance": 0.114442
+            },
+            {
+              "feature": "susceptibility",
+              "importance": 0.059107
+            },
+            {
+              "feature": "prior_30d_reported_event_count",
+              "importance": 0.035568
+            },
+            {
+              "feature": "prior_7d_reported_event_count",
+              "importance": 0.00995
+            }
+          ]
+        }
+      },
+      "operational": false
+    },
+    "landslide": {
+      "target": "at least one DIBI record for region-calendar-day; 0 means no matching export record",
+      "fitPeriod": {
+        "startYear": 2015,
+        "endYear": 2019
+      },
+      "calibrationPeriod": {
+        "startYear": 2020,
+        "endYear": 2021
+      },
+      "testPeriod": {
+        "startYear": 2022,
+        "endYear": 2025
+      },
+      "fitRows": 59796,
+      "fitPositiveRows": 33,
+      "calibrationRows": 24123,
+      "calibrationPositiveRows": 34,
+      "testRows": 47850,
+      "testPositiveRows": 46,
+      "baseline": {
+        "name": "seven-day reported-event persistence",
+        "threshold": "at least one DIBI record in the previous 7 days",
+        "metrics": {
+          "precision": 0.0129,
+          "recall": 0.087,
+          "f1": 0.0225,
+          "prAuc": 0.002,
+          "threshold": 0.5,
+          "confusionMatrix": {
+            "trueNegative": 47499,
+            "falsePositive": 305,
+            "falseNegative": 42,
+            "truePositive": 4
+          },
+          "testRows": 47850,
+          "testPositiveRows": 46
+        }
+      },
+      "formulaBaseline": {
+        "name": "formula-v1 weights with observed trailing rainfall",
+        "threshold": "formula-v1 Moderate band (score >= 26/100)",
+        "metrics": {
+          "precision": 0.0035,
+          "recall": 0.413,
+          "f1": 0.0069,
+          "prAuc": 0.0027,
+          "threshold": 0.26,
+          "confusionMatrix": {
+            "trueNegative": 42325,
+            "falsePositive": 5479,
+            "falseNegative": 27,
+            "truePositive": 19
+          },
+          "testRows": 47850,
+          "testPositiveRows": 46
+        },
+        "limitations": [
+          "Uses ERA5 historical rainfall rather than archived forecasts.",
+          "Uses rainfall from days before the target, so this is a retrospective one-day-lead comparison."
+        ]
+      },
+      "models": {
+        "logistic_regression": {
+          "modelVersion": "landslide-daily-dibi-reported-event-one-day-lead-v1-logistic_regression",
+          "metrics": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "prAuc": 0.0023,
+            "threshold": 0.5,
+            "confusionMatrix": {
+              "trueNegative": 47804,
+              "falsePositive": 0,
+              "falseNegative": 46,
+              "truePositive": 0
+            },
+            "testRows": 47850,
+            "testPositiveRows": 46,
+            "brierScore": 0.001,
+            "calibrationBins": [
+              {
+                "lowerBound": 0.0,
+                "upperBound": 0.2,
+                "rows": 47850,
+                "meanPredictedReportedRate": 0.0014,
+                "observedReportedRate": 0.001
+              }
+            ]
+          },
+          "featureImportanceMethod": "Absolute standardized Logistic Regression coefficient.",
+          "featureImportance": [
+            {
+              "feature": "region_code (one-hot)",
+              "importance": 33.220967
+            },
+            {
+              "feature": "susceptibility",
+              "importance": 0.837537
+            },
+            {
+              "feature": "rain_previous_1d_mm",
+              "importance": 0.590408
+            },
+            {
+              "feature": "prior_30d_reported_event_count",
+              "importance": 0.37863
+            },
+            {
+              "feature": "rain_previous_3d_mm",
+              "importance": 0.29911
+            },
+            {
+              "feature": "prior_365d_reported_event_count",
+              "importance": 0.272629
+            },
+            {
+              "feature": "prior_7d_reported_event_count",
+              "importance": 0.235806
+            },
+            {
+              "feature": "rain_previous_7d_mm",
+              "importance": 0.155322
+            },
+            {
+              "feature": "season_cos",
+              "importance": 0.088486
+            },
+            {
+              "feature": "season_sin",
+              "importance": 0.037506
+            }
+          ]
+        },
+        "random_forest": {
+          "modelVersion": "landslide-daily-dibi-reported-event-one-day-lead-v1-random_forest",
+          "metrics": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "prAuc": 0.0021,
+            "threshold": 0.5,
+            "confusionMatrix": {
+              "trueNegative": 47804,
+              "falsePositive": 0,
+              "falseNegative": 46,
+              "truePositive": 0
+            },
+            "testRows": 47850,
+            "testPositiveRows": 46,
+            "brierScore": 0.001,
+            "calibrationBins": [
+              {
+                "lowerBound": 0.0,
+                "upperBound": 0.2,
+                "rows": 47850,
+                "meanPredictedReportedRate": 0.0015,
+                "observedReportedRate": 0.001
+              }
+            ]
+          },
+          "featureImportanceMethod": "Random Forest impurity importance; region one-hot values grouped.",
+          "featureImportance": [
+            {
+              "feature": "rain_previous_3d_mm",
+              "importance": 0.188564
+            },
+            {
+              "feature": "region_code (one-hot)",
+              "importance": 0.165202
+            },
+            {
+              "feature": "susceptibility",
+              "importance": 0.148472
+            },
+            {
+              "feature": "rain_previous_1d_mm",
+              "importance": 0.143853
+            },
+            {
+              "feature": "rain_previous_7d_mm",
+              "importance": 0.115027
+            },
+            {
+              "feature": "season_sin",
+              "importance": 0.097241
+            },
+            {
+              "feature": "season_cos",
+              "importance": 0.089981
+            },
+            {
+              "feature": "prior_365d_reported_event_count",
+              "importance": 0.048171
+            },
+            {
+              "feature": "prior_7d_reported_event_count",
+              "importance": 0.001974
+            },
+            {
+              "feature": "prior_30d_reported_event_count",
+              "importance": 0.001516
+            }
+          ]
+        }
+      },
+      "operational": false
+    }
+  },
+  "operational": false
+}

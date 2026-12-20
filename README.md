@@ -16,6 +16,7 @@ npm run test:regions
 npm run test:dibi
 npm run test:region-profile
 npm run test:api-client
+npm run test:assistant
 npm run lint
 npm run build
 ```
@@ -37,8 +38,9 @@ Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, 
 - **Batas ADM2:** geoBoundaries Indonesia ADM2, boundary ID `IDN-ADM2-22746128`, tahun batas 2020; sumber BPS, World Food Programme, dan OCHA ROAP. Lisensi CC BY 3.0 IGO. Atribusi lengkap, versi, dan URL snapshot ada di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
 - **Koordinat permukiman:** Open-Meteo/GeoNames dan, untuk dua titik yang ditinjau manual, OpenStreetMap Nominatim. Atribusi peta: © OpenStreetMap contributors, <https://www.openstreetmap.org/copyright>.
 - **Topografi:** Copernicus DEM GLO-30, dengan syarat lisensi/atribusi Copernicus yang dicatat di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
+- **Cuaca historis eksperimen:** Open-Meteo Historical Weather API, ERA5 reanalysis (33 titik Sumatera Utara, 2015–2025), CC BY 4.0 dan ketentuan API gratis nonkomersial; atribusi dan batas penggunaan ada di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
 
-CSV mentah DIBI dan GeoTIFF mentah tidak disertakan dalam repository. Cara memperoleh, memproses ulang, lisensi, kualitas, dan keterbatasan sumber dirinci di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
+CSV mentah DIBI dan GeoTIFF mentah tidak disertakan dalam repository. Snapshot ERA5 hanya memuat subset hujan untuk 33 titik yang diperlukan. Cara memperoleh, memproses ulang, lisensi, kualitas, dan keterbatasan sumber dirinci di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
 
 ## Paket kerja
 

@@ -54,7 +54,7 @@ VITE_ENABLE_DIBI_HISTORY=false
 VITE_ENABLE_LIVE_CONDITIONS=false
 ```
 
-`Lihat Kondisi Langsung` saat ini hanya menautkan radar resmi BMKG sebagai fallback. Registri kamera publik Sumatera Utara kosong karena belum ditemukan feed dengan pemilik, akses, dan lokasi yang dapat diverifikasi. Tidak ada stream yang disematkan atau diputar.
+`Lihat Kondisi Langsung` menautkan radar resmi BMKG sebagai fallback. Portal CCTV HTTPS Pemko Medan terverifikasi di [MedanHub](https://medanhub.medan.go.id/cctv), tetapi daftar kamera per titik, koordinat, status feed, waktu pembaruan, dan izin embed tidak dapat diverifikasi. Panel hanya menautkan portal untuk Kota Medan; registri kamera individual tetap kosong dan tidak ada stream yang disematkan atau diputar.
 
 ### `GET /risks?date=YYYY-MM-DD&hazard=flood`
 

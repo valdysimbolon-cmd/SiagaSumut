@@ -13,6 +13,9 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 
 from app.config import Settings
 from app.models import (
+    CitizenReportCreate,
+    CitizenReportModeration,
+    CitizenReportResponse,
     ModelMetadataResponse,
     NotificationSubscriptionCreate,
     NotificationSubscriptionCreated,
@@ -30,11 +33,13 @@ from app.notifications import (
     provider_ready,
 )
 from app.repository import DataSourceUnavailable, Repository
+from app.reports import ReportError, ReportStore
 
 logger = logging.getLogger(__name__)
 settings = Settings.from_environment()
 repository = Repository(settings)
 notification_store = NotificationStore(settings)
+report_store = ReportStore(settings)
 
 
 async def _read_webhook_payload(request: Request) -> tuple[dict[str, Any], bytes]:
@@ -147,6 +152,71 @@ async def list_model_metadata():
         "status": "not-trained",
         "message": "Belum ada metadata model inferensi yang terdaftar.",
     }
+
+
+def _normalize_citizen_report(row: dict[str, Any]) -> dict[str, Any]:
+    relation = row.get("regions")
+    if isinstance(relation, list):
+        relation = relation[0] if relation else None
+    region_name = relation.get("name") if isinstance(relation, dict) else None
+    return {**row, "region_name": region_name}
+
+
+@app.post("/reports", response_model=CitizenReportResponse, status_code=201)
+async def create_citizen_report(payload: CitizenReportCreate, request: Request):
+    region = await repository.get_region(payload.region_code)
+    if region is None:
+        raise HTTPException(status_code=404, detail="Wilayah laporan tidak ditemukan.")
+    if payload.photo_url:
+        parsed = httpx.URL(payload.photo_url)
+        if parsed.scheme != "https" or not parsed.host:
+            raise HTTPException(status_code=422, detail="Foto harus menggunakan URL HTTPS yang sah.")
+    try:
+        row = await report_store.create_report(payload.model_dump())
+    except ReportError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return _normalize_citizen_report(row)
+
+
+@app.get("/reports", response_model=list[CitizenReportResponse])
+async def list_verified_citizen_reports():
+    try:
+        rows = await report_store.list_public_reports()
+    except ReportError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return [_normalize_citizen_report(row) for row in rows]
+
+
+@app.get("/admin/reports", response_model=list[CitizenReportResponse])
+async def list_admin_citizen_reports(x_admin_token: str | None = Header(default=None, alias="X-Admin-Token")):
+    expected = settings.admin_refresh_token
+    if not expected:
+        raise HTTPException(status_code=503, detail="ADMIN_REFRESH_TOKEN belum dikonfigurasi.")
+    if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
+        raise HTTPException(status_code=403, detail="Token admin tidak valid.")
+    try:
+        rows = await report_store.list_pending_reports()
+    except ReportError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return [_normalize_citizen_report(row) for row in rows]
+
+
+@app.patch("/admin/reports/{report_id}", response_model=CitizenReportResponse)
+async def moderate_citizen_report(
+    report_id: str,
+    payload: CitizenReportModeration,
+    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
+):
+    expected = settings.admin_refresh_token
+    if not expected:
+        raise HTTPException(status_code=503, detail="ADMIN_REFRESH_TOKEN belum dikonfigurasi.")
+    if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
+        raise HTTPException(status_code=403, detail="Token admin tidak valid.")
+    try:
+        row = await report_store.moderate_report(report_id, payload.status, payload.reason)
+    except ReportError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return _normalize_citizen_report(row)
 
 
 def _subscription_public_fields(row: dict[str, Any]) -> dict[str, Any]:

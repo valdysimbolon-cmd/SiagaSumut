@@ -7,6 +7,7 @@ import RegionUserTools from './RegionUserTools'
 import NotificationSettings from './NotificationSettings'
 import { PUBLIC_CAMERA_REGISTRY } from '../data/publicCameraRegistry'
 import { buildRiskShare } from '../utils/riskSharing'
+import CitizenReports from './CitizenReports'
 
 const showDibiHistory = import.meta.env?.VITE_ENABLE_DIBI_HISTORY !== 'false'
 const showLiveConditions = import.meta.env?.VITE_ENABLE_LIVE_CONDITIONS !== 'false'
@@ -302,6 +303,13 @@ export default function RegionDetailPanel({
           hazardType={resolvedHazard}
           isFavorite={isFavorite}
           favoriteRegions={favoriteRegions}
+        />
+
+        <CitizenReports
+          regionCode={regionCode}
+          regionName={regionData.name}
+          defaultLatitude={regionData.latitude}
+          defaultLongitude={regionData.longitude}
         />
 
         {showDibiHistory && (

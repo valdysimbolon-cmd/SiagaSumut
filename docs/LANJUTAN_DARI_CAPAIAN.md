@@ -3,8 +3,9 @@
 > Dokumen ini adalah panduan kerja untuk melanjutkan SiagaSumut dari capaian per **19 Desember 2026** menuju target pada `Konsep_SiagaSumut.txt`.
 >
 > **Batas pengumpulan:** 28 Desember 2026
-> **Capaian awal per 19 Desember 2026:** sekitar **46% terhadap MVP konsep**; paket kerja 0–3 dan eksperimen awal Paket 4 dilanjutkan setelah snapshot ini.
-> **Sikap pengerjaan:** optimis mengikuti konsep. Fitur inti dan dua lapisan AI dikejar penuh, sedangkan fitur tambahan dikerjakan setelah checkpoint fitur inti tercapai.
+> **Capaian awal per 19 Desember 2026:** sekitar **46% terhadap target konsep**; paket kerja 0–3 dan eksperimen awal Paket 4 dilanjutkan setelah snapshot ini.
+> **Keputusan cakupan 20 Desember 2026:** tidak ada lagi kategori “setelah lomba” dan tidak ada target MVP. SiagaSumut dikembangkan sebagai produk penuh melalui Paket Kerja 7, lalu difinalisasi dan dikumpulkan melalui Paket Kerja 8.
+> **Status 20 Desember 2026:** Paket Kerja 0–6 selesai secara lokal. Awal Paket Kerja 7 selesai dalam commit lokal `434e76c`: riwayat DIBI per wilayah berfungsi, sedangkan Lihat Kondisi Langsung baru menyediakan fallback radar resmi BMKG karena kamera publik Sumatera Utara belum terverifikasi. Belum ada push atau deploy.
 >
 > Dokumen pendamping:
 > - `Konsep_SiagaSumut.txt` — target produk.
@@ -42,10 +43,10 @@
 
 ### Gap terbesar yang harus ditutup
 
-1. Model harian memungkinkan secara teknis, tetapi label DIBI harian hanya menyatakan kejadian tercatat/tidak tercatat; tanpa pasangan cuaca historis dan label kejadian yang tervalidasi, belum layak menjadi skor live.
+1. Model harian memungkinkan secara teknis, tetapi label DIBI harian hanya menyatakan kejadian tercatat/tidak tercatat; Paket 7.9 wajib memvalidasi label dan pasangan cuaca historis sebelum ML harian dipakai sebagai skor live.
 2. Skor formula aktif, tetapi belum dikalibrasi sebagai probabilitas atau divalidasi terhadap hidrologi/kejadian historis.
-3. Integrasi provider LLM sudah tersedia secara opsional di pipeline; tanpa key, penjelasan tetap memakai template berbasis faktor.
-4. Deployment publik, proposal final, dan video demo masih memerlukan akses/pekerjaan lanjutan.
+3. Integrasi provider LLM sudah tersedia di pipeline; uji provider nyata dan pilihan provider final masih harus ditutup. Tanpa provider aktif, penjelasan memakai template berbasis faktor.
+4. Paket 7 pengembangan penuh, deployment publik, proposal final, administrasi, dan video demo masih harus diselesaikan sebelum pengumpulan.
 
 ### Aturan kejujuran selama pengembangan
 
@@ -59,31 +60,30 @@
 
 ## 2. Target akhir sesuai konsep
 
-### Fitur inti wajib
+### Fitur produk penuh
 
-1. Peta risiko interaktif 33 kabupaten/kota Sumatera Utara.
+1. Peta risiko interaktif 33 kabupaten/kota Sumatera Utara, diperdalam ke kecamatan dan desa.
 2. Prakiraan Hari Ini, Besok, dan Lusa mengikuti prakiraan curah hujan.
 3. Skor 0–100 dengan level hijau, kuning, oranye, merah.
 4. Penjelasan “Kenapa risikonya tinggi?” untuk setiap wilayah.
 5. Panduan mitigasi sebelum, saat, dan sesudah banjir/longsor.
 6. Halaman Tentang Metode: sumber data, cara hitung, hasil evaluasi, dan keterbatasan.
+7. Wilayah Saya, wilayah favorit, tautan bagikan risiko, checklist kesiapsiagaan yang dicentang pengguna sendiri, dan mode offline data terakhir.
+8. Riwayat kejadian DIBI per wilayah.
+9. Lihat Kondisi Langsung melalui kamera publik terverifikasi dan radar resmi BMKG.
+10. Notifikasi Telegram dan WhatsApp saat risiko wilayah favorit naik.
+11. Laporan warga dengan lokasi, jenis kejadian, keterangan, foto, dan moderasi admin.
+12. Tinggi muka air sungai dan integrasi sensor IoT.
+13. Titik evakuasi resmi terverifikasi BPBD/instansi berwenang.
+14. Chatbot asisten kebencanaan berbasis panduan, metode, dan data risiko terkini.
+15. Klasifikasi foto untuk membantu moderator.
 
 ### Dua lapisan AI utama
 
-1. **Machine Learning** mengestimasi risiko banjir dan longsor dari hujan, topografi, lokasi, dan riwayat bencana.
-2. **LLM** mengubah hasil model dan faktor-faktornya menjadi penjelasan awam serta saran tindakan, dengan template sebagai fallback.
+1. **Machine Learning** mengestimasi risiko banjir dan longsor dari hujan, topografi, lokasi, dan riwayat bencana. Eksperimen tahunan yang sudah ada dilanjutkan menjadi model harian tervalidasi pada Paket 7.9.
+2. **LLM** mengubah hasil model dan faktor-faktornya menjadi penjelasan awam serta saran tindakan, dengan validator, cache, dan template sebagai fallback.
 
-### Fitur tambahan sesuai urutan konsep
-
-Dikerjakan hanya setelah fitur inti stabil:
-
-1. Laporan warga dengan lokasi, jenis kejadian, keterangan, foto, dan verifikasi admin.
-2. Notifikasi Telegram saat risiko naik di wilayah pilihan.
-3. Chatbot asisten kebencanaan dengan RAG sederhana.
-4. Riwayat kejadian per wilayah.
-5. Klasifikasi foto laporan.
-
-Urutan praktis boleh menukar riwayat kejadian ke lebih awal karena datanya juga dibutuhkan ML. Klasifikasi foto tetap terakhir.
+Tidak ada fitur di atas yang dikategorikan sebagai pekerjaan setelah lomba. Ketergantungan eksternal—akses WhatsApp resmi, data BPBD, data tinggi muka air, sensor terpasang, batas kecamatan/desa berlisensi, dan kamera terverifikasi—harus dipenuhi atau dilaporkan apa adanya; data dan status live tidak boleh dikarang.
 
 ### Subtema
 
@@ -94,28 +94,31 @@ Ikuti konsep: **Lingkungan dan Keberlanjutan**, dengan irisan manfaat pelayanan 
 ## 3. Arsitektur yang akan dibangun
 
 ```text
-Open-Meteo ───────┐
-BNPB/DIBI ────────┤
-Copernicus GLO-30 ┼─> Backend FastAPI + Pipeline Python
-Batas wilayah ────┘        │
-                           ├─ ambil dan validasi data
-                           ├─ hitung skor rumus berbobot
-                           ├─ inference model ML
-                           ├─ buat penjelasan template/LLM
-                           └─ simpan hasil dan metadata
-                                      │
-                                      v
-                                  Supabase
-                                      │
-                                      v
-                              API risiko publik
-                                      │
-                                      v
-                       React + Vite + Leaflet
-                                      │
-                    ┌─────────────────┴─────────────────┐
-                    v                                   v
-              Live demo publik                 Telegram Bot opsional
+Open-Meteo ───────────┐
+BNPB/DIBI ────────────┤
+Copernicus GLO-30 ────┤
+Batas kab/kec/desa ───┤
+Kamera/radar resmi ───┼─> Backend FastAPI + Pipeline Python
+Tinggi muka air/IoT ──┤        │
+Titik evakuasi BPBD ──┘        ├─ ambil dan validasi data
+                               ├─ hitung skor rumus berbobot
+                               ├─ inference/evaluasi model ML
+                               ├─ buat penjelasan template/LLM
+                               ├─ moderasi laporan warga
+                               └─ simpan hasil dan metadata
+                                          │
+                                          v
+                                      Supabase
+                                          │
+                                          v
+                                  API SiagaSumut
+                                          │
+                                          v
+                           React + Vite + Leaflet
+                                          │
+              ┌───────────────────────────┼───────────────────────────┐
+              v                           v                           v
+        Live demo publik        Telegram + WhatsApp          Panel admin
 ```
 
 ### Keputusan implementasi
@@ -210,15 +213,15 @@ Artefak model besar dan dataset mentah besar tidak wajib masuk Git. Yang wajib m
 - [x] Tambahkan `.env*` ke `.gitignore`, kecuali `.env.example`.
 - [x] Hapus aset template Vite yang tidak dipakai (`react.svg` dan `vite.svg`).
 - [x] Tambahkan konfigurasi fallback SPA Vercel.
-- [ ] Deploy preview publik; route `/panduan` dan `/metode` telah diuji pada production preview lokal, tetapi akun/domain deployment tidak tersedia di workspace.
+- [x] Route `/panduan` dan `/metode` diuji pada production preview lokal. Deploy publik sengaja dilakukan terakhir pada Paket Kerja 8.
 - [x] Uji responsivitas dan keberadaan kontrol pada HP, tablet, laptop, dan monitor lebar; tidak ditemukan horizontal overflow.
 - [x] Selaraskan metadata engine Node dan `.nvmrc` dengan dependency Supabase (Node `>=22.12.0`); lingkungan pemeriksaan saat ini masih Node 20.
 
-**Status paket:** seluruh perubahan lokal Paket Kerja 0 sudah diterapkan dan diverifikasi. Satu hal yang belum dapat diselesaikan adalah deployment preview publik: workspace tidak memiliki akses akun/proyek Vercel atau domain. Production preview lokal dan navigasi langsung ke `/panduan` serta `/metode` sudah diuji.
+**Status paket:** seluruh perubahan lokal Paket Kerja 0 sudah diterapkan dan diverifikasi. Production preview lokal dan navigasi langsung ke `/panduan` serta `/metode` sudah diuji. Deploy publik dilakukan terakhir pada Paket Kerja 8.
 
 ### Selesai bila
 
-- Link preview dapat dibuka tanpa login.
+- Production preview lokal dapat dibuka dan route langsung berfungsi.
 - Peta langsung fokus ke Sumatera Utara.
 - Tidak ada klaim data live/ML yang belum benar.
 - Lint dan build bersih.
@@ -777,165 +780,276 @@ Pengguna baru dapat membuka website, memilih wilayah melalui daftar, memahami ri
 
 ---
 
-## 11. Paket kerja 7 — Fitur tambahan setelah checkpoint inti
+## 11. Paket kerja 7 — Pengembangan penuh SiagaSumut
 
-Fitur tambahan hanya dimulai bila peta live, skor, ML/pembanding, penjelasan, deploy, dan fallback sudah stabil.
+Keputusan Reski pada 20 Desember 2026: tidak ada lagi kategori “setelah lomba” dan tidak ada target MVP. Seluruh subpaket di bawah dikembangkan sekarang dan diselesaikan sebelum Paket Kerja 8. “100%” berarti setiap fitur memiliki implementasi, integrasi sumber yang sah, pengujian, dokumentasi, dan status operasional yang jujur. Data, titik evakuasi, pembacaan sensor, kamera, persetujuan WhatsApp, dan label ML tidak boleh dikarang.
 
-### Cakupan Paket 7
+### Status awal Paket 7
 
-#### Riwayat DIBI per wilayah
+Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` sudah menyelesaikan pekerjaan awal berikut:
 
-- [x] Pertahankan tanggal/ID record ekspor DIBI dan map ke kode BPS tanpa menganggap kode DIBI sebagai BPS.
-- [x] Endpoint `GET /regions/{code}/history` menyertakan tanggal sumber, jenis bahaya, jumlah record, jumlah kejadian dilaporkan, sumber, lisensi/atribusi, dan keterbatasan.
-- [x] Panel menampilkan ringkasan banjir/longsor, filter jenis dan tahun, serta membedakan record ekspor dari jumlah kejadian yang dilaporkan.
-- [x] Teks tanggal/waktu sumber dipertahankan tanpa menebak zona waktu; nol record bukan bukti tidak terjadi bencana.
-- [x] Flag `VITE_ENABLE_DIBI_HISTORY=false` mematikan panel riwayat tanpa memengaruhi peta, skor, panel utama, atau Metode.
+- **7.2 Riwayat DIBI per wilayah: selesai.** Panel menampilkan ringkasan banjir/longsor serta filter jenis dan tahun dari 903 record ekspor 2015–2025 (785 banjir dan 118 longsor). Tanggal/teks waktu sumber dipertahankan tanpa menebak zona waktu. Atribusi, lisensi, dan keterbatasan dicantumkan, termasuk bahwa tidak adanya record bukan bukti bencana tidak terjadi. Implementasi berada di `RegionHistory.jsx`; endpoint dijelaskan di `docs/API.md`; sumber dijelaskan di `docs/SUMBER_DATA.md`.
+- **7.3 Lihat Kondisi Langsung: sebagian; kamera individual tertunda.** Sumber resmi Pemko Medan mempublikasikan portal CCTV ITS, tetapi daftar kamera per titik, koordinat, status streaming, waktu pembaruan, dan izin embed tidak dapat diverifikasi. Panel hanya menautkan halaman HTTPS MedanHub untuk Kota Medan, tanpa menyematkan stream atau mengarang jarak/status. Radar resmi BMKG tetap tersedia sebagai fallback dan batas kamera lalu lintas dijelaskan. Kamera terdekat, jarak, playback, serta uji feed tersedia/offline/error tetap tertunda sampai metadata/feed resmi yang aman ditautkan tersedia.
+- Kedua fitur dapat dimatikan terpisah melalui `VITE_ENABLE_DIBI_HISTORY=false` dan `VITE_ENABLE_LIVE_CONDITIONS=false`.
+- Validasi awal: 43 tes backend dan 21 tes frontend/data lulus; lint dan build lulus. Browser diuji pada desktop 1440×900 dan ponsel 391×844, termasuk data tersedia, filter kosong, kegagalan API 503 tanpa mengganggu panel skor, fallback radar, fitur nonaktif, dan tidak ada horizontal overflow.
+- Worktree bersih; belum ada push atau deploy.
 
-#### Lihat Kondisi Langsung
+### 7.1 Wilayah Saya, favorit, bagikan risiko, checklist, dan offline
 
-- [x] Pemeriksaan menemukan radar resmi BMKG sebagai tautan fallback; atribusi BMKG disebutkan. Tidak ada embed atau pemutaran stream.
-- [x] Skema registri kamera memuat nama, koordinat, kode BPS, pemilik, jenis akses, URL resmi, status, dan atribusi. Isinya kosong: belum ditemukan kamera Sumatera Utara dengan data kepemilikan/akses/lokasi yang dapat diverifikasi.
-- [x] Panel menyatakan kamera belum tersedia/terverifikasi dan mengarahkan ke radar BMKG; batas kamera lalu lintas dijelaskan.
-- [x] Flag `VITE_ENABLE_LIVE_CONDITIONS=false` mematikan bagian ini secara mandiri.
-- [ ] Feed kamera, pemilihan kamera terdekat/jarak, satu-stream playback, dan uji kamera tersedia/offline/error ditunda. Tidak dibuat feed palsu; uji kegagalan feed tak dapat dilakukan tanpa sumber yang memenuhi syarat.
+- [x] Tombol lokasi perangkat meminta lokasi hanya setelah tindakan pengguna, mencocokkan koordinat terhadap batas lokal di perangkat, dan tidak mengirim/menyimpan koordinat mentah.
+- [x] Pengguna dapat menyimpan wilayah favorit dan melihatnya kembali setelah halaman dibuka ulang; kode wilayah lama yang tidak dikenal diabaikan dan diberi keterangan.
+- [x] Tautan risiko memulihkan wilayah/tanggal/bahaya; tombol salin tautan dan WhatsApp menyertakan wilayah, bahaya, level, skor, tanggal, dan URL.
+- [x] Checklist banjir/longsor menyesuaikan level, mencatat pilihan pengguna di perangkat, menunjukkan progres, dan menjelaskan bahwa checklist bukan penilaian admin atau pengganti arahan resmi.
+- [x] Snapshot risiko API yang valid disimpan lokal; jika request gagal/offline, data ditandai fallback dan menampilkan waktu data sumber serta waktu snapshot. Cache tidak disebut live.
+- [x] Uji penolakan izin, lokasi di luar Sumut, favorit lama, pemulihan tautan, checklist, live API (respons uji), dan fallback offline (API diblokir). Browser diuji pada desktop dan viewport ponsel 390×844; tanpa horizontal overflow.
+- Validasi Paket 7.1: tes frontend/data, lint, dan build lulus. Backend API tidak berjalan pada smoke test browser; alur live diuji dengan respons API terkontrol dan error/fallback diuji dengan request API diblokir.
 
-#### Ditunda di luar cakupan
+### 7.2 Riwayat kejadian per wilayah
 
-- [ ] Notifikasi Telegram.
-- [ ] Laporan warga.
-- [ ] Chatbot RAG.
-- [ ] Klasifikasi foto laporan.
+- [x] Ringkasan banjir/longsor, filter jenis dan tahun, atribusi, lisensi, dan keterbatasan DIBI tampil di panel wilayah.
+- [x] Tanggal/teks waktu sumber dipertahankan tanpa menebak zona waktu.
+- [x] Kegagalan API riwayat tidak mengganggu panel skor.
+- [ ] Setelah resolusi kecamatan/desa tersedia, tampilkan riwayat pada tingkat wilayah terdalam yang benar-benar didukung pemetaan DIBI; jangan mengarang pemetaan desa.
 
-#### Validasi Paket 7
+### 7.3 Lihat Kondisi Langsung
 
-- [x] Uji tanggal dan crosswalk event pada test pipeline DIBI.
-- [x] Uji endpoint riwayat, kode wilayah, atribusi, dan format event pada tes backend.
-- [x] Uji kontrak frontend riwayat API dan kondisi 503/format invalid.
-- [x] Browser desktop 1440×900 dan ponsel 391×844: record tersedia, filter kosong, kegagalan API 503, tautan radar, dan tidak ada horizontal overflow.
-- [x] Verifikasi flag kedua fitur off; skor, panel utama, dan pemilihan wilayah tetap berfungsi.
-- [x] Tes backend: 43 lulus. Tes frontend/data: 21 lulus. ESLint dan production build lulus.
-- [ ] Uji feed kamera tersedia/offline tidak dilakukan karena belum ada sumber kamera terverifikasi yang boleh ditautkan/ditanamkan.
+- [x] Fallback radar resmi BMKG dan penjelasan keterbatasan kamera tersedia.
+- [x] Skema registri kamera memuat nama, koordinat, kode wilayah, pemilik, jenis akses, URL resmi, status, dan atribusi.
+- [x] Verifikasi portal publik ITS Kota Medan dan kepemilikan oleh Dishub melalui halaman MedanHub dan berita resmi Pemko; tambahkan tautan HTTPS saja. Ini portal kota, bukan record kamera individual.
+- [ ] Verifikasi record kamera individual beserta koordinat, kode wilayah, status, waktu pembaruan, dan izin tautan/embed. Host streaming hanya menampilkan status memuat dan tidak diakses lewat endpoint lain.
+- [ ] Tampilkan kamera terdekat, jarak, pemilik/sumber, status online/offline, dan waktu pembaruan.
+- [ ] Hanya satu video diputar dalam satu waktu; uji kamera tersedia, offline, error, dan wilayah tanpa kamera.
+- [x] Jelaskan kamera lalu lintas hanya menunjukkan titik kamera, bukan kondisi seluruh wilayah, sungai, atau lereng.
+- [x] Tidak mengakses CCTV pribadi, endpoint tersembunyi, atau pembatasan penyedia; tidak menjanjikan kamera untuk 33 kabupaten/kota.
 
-**Aturan sumber kamera:** tidak menautkan/menanam feed yang kepemilikan, akses publik, atau lokasinya belum terverifikasi. Kamera lalu lintas hanya menunjukkan titik kamera, bukan kondisi semua wilayah/sungai/lereng. Fitur ini tidak menjanjikan kamera untuk seluruh 33 wilayah.
+### 7.4 Notifikasi Telegram dan WhatsApp
 
-### Aturan penghentian
+- [x] UI favorit menyediakan pilihan bahaya, ambang, kanal, dan checkbox persetujuan; aktivasi meminta pengguna memulai percakapan pada kanal resmi.
+- [x] Pipeline publish mengirim hanya saat level meningkat mencapai ambang; ada deduplikasi per langganan/event, konkurensi serial, jeda konfigurabel, dan tiga percobaan terbatas.
+- [x] Pesan memuat wilayah, bahaya, skor, level, tanggal, faktor, tindakan, waktu pembaruan, dan tautan website.
+- [x] Tersedia status, perubahan pengaturan dengan konfirmasi ulang, berhenti melalui UI, `/stop` Telegram, atau `STOP` WhatsApp.
+- [ ] Adapter Telegram memakai Bot API resmi dan token tetap di backend, tetapi username/token bot resmi tim belum tersedia untuk konfigurasi atau uji live.
+- [ ] Integrasi WhatsApp Business memakai Graph API dan template resmi, tetapi akun/token/nomor/template yang disetujui belum tersedia untuk konfigurasi atau uji live.
+- [x] Tes mock mencakup kenaikan, level tetap/turun, deduplikasi, provider gagal, tiga percobaan, dan status delivery. Uji kanal live serta alur berhenti melalui provider tertunda.
 
-Jika fitur tambahan menimbulkan error pada fungsi utama, fitur tambahan dimatikan dari demo. Fungsionalitas website bernilai 30% pada penilaian penyisihan.
+**Status: implementasi backend/UI dan tes mock tersedia; aktivasi operasional diblokir oleh dependensi akun resmi.** Pemeriksaan environment lokal hanya memastikan variabel Telegram dan kredensial WhatsApp kosong (nilai rahasia tidak dibaca atau dicatat). `NOTIFICATIONS_ENABLED` default `false`; migration Supabase Paket 7.4 belum diterapkan; endpoint pendaftaran menolak fitur/provider yang belum dikonfigurasi, sehingga tidak ada pengiriman sukses palsu. Lanjutkan verifikasi live setelah tim mengisi `backend/.env`, menerapkan migration, dan mendaftarkan webhook resmi.
+
+### 7.5 Resolusi kecamatan dan desa
+
+- [ ] Peroleh batas kecamatan dan desa Sumatera Utara dari sumber berlisensi jelas; dokumentasikan sumber, versi, lisensi, dan atribusi.
+- [ ] Validasi jumlah wilayah, kode unik, relasi kabupaten/kota–kecamatan–desa, geometri, dan koordinat representatif.
+- [ ] Hitung kerentanan DEM dan faktor lokal yang tersedia pada tingkat kecamatan/desa.
+- [ ] Petakan riwayat DIBI hanya sejauh granularitas sumber mendukung.
+- [ ] Hitung skor kecamatan/desa dari cuaca titik representatif dan faktor lokal; tampilkan resolusi serta tingkat kepercayaan data.
+- [ ] Peta kabupaten/kota tetap menjadi ringkasan provinsi; pengguna dapat memperdalam ke kecamatan/desa tanpa memuat seluruh geometri sekaligus.
+- [ ] Uji performa, pencarian, klik, panel detail, dan fallback bila data tingkat desa tidak tersedia.
+
+**Status:** belum dapat diselesaikan secara bertanggung jawab pada snapshot ini. geoBoundaries memiliki ADM2 untuk Sumatera Utara; endpoint publik `gbOpen/IDN/ADM3/` dan `ADM4` belum ditemukan pada pemeriksaan 20 Desember 2026. Geometri kecamatan/desa tidak dibuat dari sumber lain tanpa lisensi dan ketertelusuran yang jelas.
+
+### 7.6 Laporan warga dengan moderasi
+
+- [x] Form laporan berisi wilayah, lokasi, jenis kejadian, waktu, keterangan, dan URL foto HTTPS opsional.
+- [x] Status awal `menunggu verifikasi`; laporan belum tampil publik sebelum disetujui admin.
+- [x] Endpoint admin terautentikasi mendukung menyetujui, menolak, meminta perbaikan, dan mencatat alasan moderasi.
+- [x] Cegah duplikasi kasar berdasarkan wilayah, bahaya, waktu, koordinat, dan deskripsi.
+- [x] Skema publik hanya membaca laporan `approved`; UI menampilkan sumber “laporan warga terverifikasi”.
+- [ ] Unggah file langsung, batas ukuran/jenis file, penghapusan EXIF, penyimpanan foto aman, dan UI admin yang terpisah belum selesai.
+- [ ] Uji migrasi Supabase, valid/invalid, duplikat, penolakan, persetujuan, penghapusan, dan akses pengguna tanpa hak admin masih tertunda.
+
+**Status:** kerangka backend/UI tersedia secara lokal dan diuji lint/build. Migrasi [20261222000000_add_citizen_reports.sql](../backend/supabase/migrations/20261222000000_add_citizen_reports.sql) belum diterapkan; jika Supabase belum dikonfigurasi atau migration belum ada, endpoint mengembalikan 503 dan tidak ada laporan yang dikarang sebagai live. URL foto eksternal tidak diuji sebagai penyimpanan resmi.
+
+### 7.7 Tinggi muka air sungai dan sensor IoT
+
+- [ ] Integrasikan data tinggi muka air resmi yang tersedia dan/atau sensor IoT tim melalui API/MQTT yang aman.
+- [ ] Registri sensor/stasiun berisi nama, sungai, koordinat, wilayah, pemilik, satuan, ambang status, dan waktu pembaruan.
+- [ ] Tampilkan nilai terakhir, tren, status normal/waspada/siaga/awas sesuai ambang sumber, serta status online/offline.
+- [ ] Hubungkan status sungai ke penjelasan risiko banjir tanpa mengklaim hubungan yang tidak didukung data.
+- [ ] Sensor yang belum terpasang atau belum mengirim data dinyatakan apa adanya; jangan membuat pembacaan simulasi yang tampak nyata.
+- [ ] Uji data terlambat, sensor offline, nilai di luar rentang, autentikasi perangkat, dan kegagalan broker/API.
+
+### 7.8 Titik evakuasi resmi terverifikasi BPBD
+
+- [ ] Registri titik evakuasi hanya berasal dari data/dokumen resmi BPBD atau instansi berwenang.
+- [ ] Setiap titik berisi nama, alamat/koordinat, wilayah, kapasitas bila tersedia, fasilitas bila tersedia, sumber, tanggal verifikasi, dan status aktif.
+- [ ] Pengguna dapat melihat titik terdekat dari wilayah/lokasinya serta jaraknya.
+- [ ] Titik yang belum terverifikasi tidak ditampilkan sebagai titik resmi.
+- [ ] Uji wilayah dengan titik, tanpa titik, titik tidak aktif, dan data yang tanggal verifikasinya sudah lama.
+
+### 7.9 Model ML harian tervalidasi
+
+- [ ] Bangun dataset wilayah-tanggal dari label DIBI dan cuaca historis yang sejajar waktunya.
+- [ ] Bedakan label “tercatat” dan “tidak tercatat”; lakukan deduplikasi, pemeriksaan tanggal/wilayah, validasi label, dan dokumentasi keterbatasan.
+- [ ] Gunakan fitur cuaca sebelum/pada target tanpa kebocoran masa depan, kerentanan DEM, dan riwayat sebelum target.
+- [ ] Evaluasi temporal melawan formula-v1 dan baseline persistensi dengan precision, recall, F1, PR-AUC, kalibrasi, confusion matrix, dan jumlah positif uji.
+- [ ] Simpan artefak/model version, metadata, feature importance asli, dan prosedur pelatihan ulang.
+- [ ] ML harian hanya menggantikan atau mendampingi skor live bila evaluasi dan kalibrasi mendukung. Bila tidak, tampilkan sebagai pembanding dengan alasan terukur dan pertahankan formula-v1.
+- [ ] Perbarui halaman Metode, proposal, dan README agar tidak mengklaim probabilitas atau performa yang tidak terbukti.
+
+### 7.10 Chatbot mitigasi dan klasifikasi foto moderator
+
+- [ ] Chatbot menjawab dari panduan mitigasi, halaman metode, dan data risiko terkini dengan rujukan bagian sumber.
+- [ ] Pertanyaan di luar cakupan atau keadaan darurat diarahkan ke BMKG/BPBD/nomor darurat.
+- [ ] Chatbot tidak menentukan skor, tidak mengarang data wilayah, dan memiliki fallback bila LLM/provider gagal.
+- [ ] Klasifikasi foto membantu moderator menandai dugaan banjir/longsor/bukan kejadian beserta tingkat keyakinan.
+- [ ] Keputusan publikasi laporan tetap oleh admin; hasil klasifikasi tidak otomatis menyatakan laporan benar.
+- [ ] Uji pertanyaan dalam/luar cakupan, data risiko berubah, provider gagal, foto invalid, dan foto yang menyesatkan.
+
+### Ketergantungan eksternal yang harus dipenuhi tim
+
+- Token bot Telegram serta akses WhatsApp Business Platform/provider resmi.
+- Batas kecamatan/desa berlisensi jelas.
+- Kamera publik dengan pemilik, akses, lokasi, dan ketentuan yang terverifikasi.
+- Data titik evakuasi resmi BPBD/instansi dan tanggal verifikasinya.
+- Data tinggi muka air resmi atau perangkat sensor IoT yang benar-benar terpasang dan mengirim data.
+- Akun admin/moderator dan penyimpanan foto yang aman.
+- Provider LLM final dan API key untuk uji nyata.
+- Validasi label harian dan cuaca historis untuk ML.
+
+### Aturan penyelesaian Paket 7
+
+- Kerjakan subpaket dalam commit lokal terpisah dan laporkan file berubah, perilaku baru, sumber data, tes, hasil tes, commit, serta ketergantungan yang belum terpenuhi.
+- Setiap fitur diuji pada HP dan desktop serta tidak boleh merusak peta, skor, panel detail, panduan, dan halaman Metode.
+- Fitur yang menunggu data/persetujuan eksternal dibangun sampai integrasinya siap, tetapi tidak boleh diklaim live sebelum sumber nyata terhubung dan terverifikasi.
+- Jangan masuk Paket Kerja 8 sebelum seluruh subpaket selesai atau ketergantungan eksternalnya terbukti tidak tersedia dan statusnya didokumentasikan secara jujur.
+- Jangan push atau deploy selama Paket 7; deploy tetap dilakukan terakhir pada Paket Kerja 8.
+
+---
+
+## 11A. Paket kerja 8 — Finalisasi, deploy terakhir, dan pengumpulan
+
+Paket ini adalah paket terakhir setelah pengembangan penuh Paket Kerja 7.
+
+### Tugas
+
+- [ ] Bekukan fitur; hanya perbaiki bug fungsi utama.
+- [ ] Jalankan lint, build, tes backend, tes frontend, dan uji lokal menyeluruh.
+- [ ] Uji provider LLM nyata dengan batas panggilan kecil sebelum refresh penuh.
+- [ ] Deploy frontend dan backend pada tahap terakhir.
+- [ ] Uji live demo dari HP, laptop, dan mode incognito.
+- [ ] Uji refresh rute, API gagal, backend tidur, data kosong, offline, notifikasi, moderasi, dan fallback.
+- [ ] Selesaikan README final.
+- [ ] Selesaikan proposal PDF enam bagian.
+- [ ] Rekam video demo cadangan dari versi final.
+- [ ] Siapkan presentasi 10 menit dan latihan tanya jawab 5 menit.
+- [ ] Lengkapi administrasi: KTM, screenshot Instagram, pembayaran, nama kelompok, asal kampus, ketua/anggota, dan format nama file.
+- [ ] Kumpulkan proposal, link live demo/video, dan repo publik sebelum 28 Desember 2026.
+- [ ] Simpan bukti pengumpulan dan catat commit versi final.
+- [ ] Setelah deadline, jangan ubah source code tanpa persetujuan panitia.
+
+### Keputusan dan akses yang harus diisi tim
+
+- Nama kelompok, asal kampus, anggota, dan ketua tim.
+- Platform deploy final dan akses loginnya.
+- Provider LLM final dan API key.
+- Akses Telegram/WhatsApp resmi.
+- Data BPBD, kamera, tinggi muka air/sensor, dan batas kecamatan/desa.
+- Status akhir ML harian sebagai skor live, pendamping, atau pembanding berdasarkan evaluasi.
+
+### Selesai bila
+
+Seluruh fitur Paket 7 yang sumbernya tersedia berfungsi, ketergantungan eksternal yang belum tersedia dinyatakan apa adanya, live demo aktif, repo publik siap, proposal PDF dan video cadangan selesai, administrasi lengkap, dan seluruh berkas sudah terkumpul.
 
 ---
 
 ## 12. Jadwal kerja 20–28 Desember 2026
 
-Konsep awal memakai rencana 14 hari. Karena frontend sudah jadi dan batas pengumpulan tinggal sembilan hari, urutannya dipadatkan tanpa membuang target inti.
+Paket Kerja 0–6 dan awal Paket Kerja 7 sudah selesai secara lokal pada 20 Desember 2026. Sisa jadwal dipakai untuk pengembangan penuh Paket 7, administrasi paralel, lalu Paket 8. Deploy tetap terakhir.
 
-### 20 Desember — Fondasi dan data
+### 20 Desember — Kunci cakupan penuh dan mulai 7.1
 
-- Bereskan lint, label simulasi, zoom peta, README awal, dan deploy preview.
-- Kunci profil 33 wilayah dan koordinat.
-- Uji Open-Meteo, BNPB/DIBI, Copernicus DEM GLO-30, dan lisensi batas wilayah.
-- Buat skema Supabase.
+- Perbarui dokumen ini menjadi cakupan pengembangan penuh.
+- Selesaikan Wilayah Saya, favorit, bagikan risiko, checklist, dan offline.
+- Mulai pengumpulan akses/data eksternal: Telegram, WhatsApp resmi, batas kecamatan/desa, kamera, BPBD, tinggi muka air/sensor, dan provider LLM.
+- Administrasi: nama kelompok, kampus, ketua/anggota, KTM, screenshot Instagram, dan pembayaran.
 
-**Checkpoint:** preview publik aktif dan semua sumber data terbukti dapat diakses.
+**Checkpoint:** 7.1 teruji dan daftar ketergantungan eksternal memiliki penanggung jawab serta status yang jelas.
 
-### 21 Desember — Backend dan cuaca live
+### 21 Desember — Notifikasi dan resolusi wilayah
 
-- FastAPI `/health`, `/regions`, `/risks`.
-- Seed Supabase.
-- Ingestion Open-Meteo.
-- Frontend membaca API untuk data hujan.
+- Paket 7.4 notifikasi Telegram dan WhatsApp.
+- Paket 7.5 batas, kode, DEM, dan skor kecamatan/desa.
+- Lanjutkan verifikasi kamera untuk 7.3.
 
-**Checkpoint:** panel wilayah menampilkan hujan aktual dan waktu update.
+**Checkpoint:** notifikasi naik level teruji dan peta dapat diperdalam ke kecamatan/desa dengan data berlisensi.
 
-### 22 Desember — Skor rumus end-to-end
+### 22 Desember — Laporan warga dan moderasi
 
-- Kerentanan dan riwayat wilayah masuk.
-- Skor banjir/longsor tiga hari dihitung backend.
-- Faktor pendorong dan penjelasan template.
-- Peta tidak lagi memakai delta mock.
-- Fallback JSON.
+- Paket 7.6 form laporan, unggah foto aman, panel admin, dan moderasi.
+- Uji keamanan, spam, duplikasi, dan privasi pelapor.
 
-**Checkpoint:** demo live pertama selesai dan dapat ditunjukkan ke orang lain.
+**Checkpoint:** laporan hanya tampil publik setelah disetujui admin.
 
-### 23 Desember — Dataset ML
+### 23 Desember — Sungai, IoT, dan titik evakuasi
 
-- Bangun dataset historis banjir dan longsor.
-- Periksa label, kebocoran data, dan pembagian waktu.
-- Latih baseline Logistic Regression dan Random Forest.
-- Evaluasi awal.
+- Paket 7.7 tinggi muka air/sensor IoT.
+- Paket 7.8 titik evakuasi resmi BPBD/instansi.
+- Tutup verifikasi kamera 7.3 sejauh sumber nyata tersedia.
 
-**Checkpoint:** diketahui apakah ML layak menjadi skor utama atau pembanding.
+**Checkpoint:** status sungai/sensor dan titik evakuasi tampil hanya dari sumber terverifikasi.
 
-### 24 Desember — Integrasi ML
+### 24 Desember — ML harian
 
-- Pilih model.
-- Simpan metrik dan feature importance asli.
-- Backend inference.
-- Halaman Metode membaca metadata model.
-- Perbandingan ML vs rumus.
+- Paket 7.9 dataset wilayah-tanggal, validasi label, pelatihan, evaluasi temporal, kalibrasi, dan perbandingan dengan formula-v1/persistensi.
+- Tentukan status ML harian berdasarkan bukti evaluasi.
 
-**Checkpoint:** tidak ada lagi feature importance placeholder.
+**Checkpoint:** metrik, feature importance, keterbatasan, dan keputusan penggunaan ML terdokumentasi.
 
-### 25 Desember — LLM dan polish produk
+### 25 Desember — Chatbot, klasifikasi foto, dan integrasi penuh
 
-- Integrasi LLM dengan fallback template.
-- Panel detail final.
-- Daftar wilayah risiko tertinggi dan tren tiga hari.
-- Polish mobile dan aksesibilitas.
-- Fitur tambahan hanya bila checkpoint inti aman.
+- Paket 7.10 chatbot mitigasi dan klasifikasi foto moderator.
+- Integrasikan seluruh subpaket Paket 7 ke peta, panel detail, panduan, dan metode.
+- Uji HP/desktop, error state, offline, dan aksesibilitas.
 
-**Checkpoint:** alur demo utama lengkap dari peta sampai panduan.
+**Checkpoint:** seluruh fitur Paket 7 yang sumbernya tersedia dapat didemokan sebagai satu produk.
 
-### 26 Desember — Deploy final dan QA
+### 26 Desember — Paket 8: deploy terakhir dan QA
 
-- Deploy frontend, backend, dan database final.
-- Uji API gagal, backend tidur, data kosong, dan refresh rute.
-- Uji HP dan laptop.
-- Minta orang di luar tim mencoba.
-- Perbaiki bug fungsi utama.
+- Bekukan fitur.
+- Uji provider LLM nyata secara terbatas, lalu refresh penuh bila aman.
+- Deploy frontend dan backend.
+- Uji live demo, API gagal, backend tidur, refresh rute, notifikasi, moderasi, dan fallback dari perangkat/jaringan berbeda.
 
-**Checkpoint:** live demo stabil dan video cadangan dapat direkam dari versi yang sama.
+**Checkpoint:** live demo stabil dan siap direkam.
 
-### 27 Desember — Proposal, README, dan presentasi
+### 27 Desember — Proposal, README, video, dan presentasi
 
 - Proposal PDF enam bagian.
 - README final.
-- Video demo cadangan.
-- Naskah presentasi 10 menit.
-- Latihan tanya jawab 5 menit.
-- Periksa nama file dan administrasi pendaftaran.
+- Video demo cadangan dari versi pengumpulan.
+- Naskah presentasi 10 menit dan latihan tanya jawab 5 menit.
+- Periksa nama file dan seluruh administrasi.
 
 **Checkpoint:** proposal, repo, demo, dan video menceritakan produk yang sama.
 
 ### 28 Desember — Pengumpulan
 
-- Submit pagi/siang.
+- Submit pagi/siang, bukan menunggu malam.
 - Buka proposal, repo, demo, dan video dalam mode incognito.
-- Simpan bukti pengumpulan.
+- Simpan bukti pengumpulan dan commit final.
 - Setelah deadline, jangan ubah source code tanpa persetujuan panitia.
 
 ---
 
 ## 13. Pembagian kerja
 
-### Orang 1 — Frontend dan peta
+### Orang 1 — Frontend, peta, dan pengalaman pengguna
 
-- Paket kerja 0 dan 6.
-- Deploy frontend.
-- Pengujian mobile/responsif.
+- Paket Kerja 0, 6, 7.1, 7.2, 7.3, dan tampilan 7.5–7.8.
+- Deploy frontend pada Paket 8.
+- Pengujian mobile/responsif/offline.
 - Video demo bersama Orang 3.
 
-### Orang 2 — Backend, database, integrasi data
+### Orang 2 — Backend, database, notifikasi, dan integrasi data
 
-- Paket kerja 1, 2, dan 3.
-- Open-Meteo, BNPB/DIBI, Copernicus DEM GLO-30.
-- Supabase, FastAPI, fallback, deploy backend.
+- Paket Kerja 1, 2, 3, 7.4, 7.6, dan 7.7.
+- Open-Meteo, BNPB/DIBI, Copernicus DEM GLO-30, batas kecamatan/desa, kamera, tinggi muka air/IoT, dan titik evakuasi.
+- Supabase, FastAPI, moderasi, fallback, deploy backend.
 
-### Orang 3 — Model risiko, proposal, README
+### Orang 3 — Model risiko, AI, proposal, README
 
-- Paket kerja 4 dan 5 bersama Orang 2.
-- Evaluasi ML dan halaman metode.
-- Proposal, README, naskah presentasi, bank pertanyaan juri.
-- Telegram hanya bila fitur inti stabil.
+- Paket Kerja 4, 5, 7.9, dan 7.10 bersama Orang 2.
+- Evaluasi ML harian, chatbot, klasifikasi foto, dan halaman metode.
+- Proposal, README, naskah presentasi, bank pertanyaan juri, dan administrasi bersama ketua tim.
 
 Setiap orang wajib memahami alur keseluruhan. Review silang dilakukan sebelum pengumpulan karena final menilai pemahaman teknis dan tanya jawab.
 
@@ -959,6 +1073,8 @@ Setiap orang wajib memahami alur keseluruhan. Review silang dilakukan sebelum pe
 VITE_API_BASE_URL=
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
+VITE_ENABLE_DIBI_HISTORY=
+VITE_ENABLE_LIVE_CONDITIONS=
 ```
 
 Hanya kunci publik/anon yang boleh masuk frontend, dengan Row Level Security yang benar.
@@ -967,9 +1083,18 @@ Hanya kunci publik/anon yang boleh masuk frontend, dengan Row Level Security yan
 
 ```text
 SUPABASE_URL=
+SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-LLM_API_KEY=
+LLM_PROVIDER=
+GROQ_API_KEY=
+GEMINI_API_KEY=
+LLM_MODEL=
 TELEGRAM_BOT_TOKEN=
+WHATSAPP_PROVIDER_API_KEY=
+WHATSAPP_PHONE_NUMBER_ID=
+IOT_MQTT_URL=
+IOT_MQTT_USERNAME=
+IOT_MQTT_PASSWORD=
 ADMIN_REFRESH_TOKEN=
 ```
 
@@ -998,7 +1123,7 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 3. **Target Pengguna dan Fitur Utama** — warga, relawan/perangkat desa, admin.
 4. **Arsitektur Sistem dan Spesifikasi Teknologi** — data, FastAPI, Supabase, ML, LLM, React/Leaflet.
 5. **Petunjuk Penggunaan dan Hasil Implementasi** — screenshot, alur demo, metrik model, status data.
-6. **Potensi Pengembangan** — kecamatan/desa, IoT, notifikasi, laporan warga, kerja sama BPBD, ekspansi provinsi.
+6. **Potensi Pengembangan** — perluasan cakupan kamera/sensor/titik evakuasi terverifikasi, kerja sama BPBD dan pemerintah daerah, peningkatan validasi ML, serta ekspansi provinsi. Fitur Paket 7 yang sudah dibangun dijelaskan sebagai hasil implementasi, bukan potensi.
 
 ### README wajib berisi
 
@@ -1017,14 +1142,14 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 ### Alur demo 10 menit
 
 1. Masalah dan pengguna sasaran.
-2. Buka peta dan tunjukkan wilayah risiko tertinggi.
-3. Pilih satu wilayah.
-4. Jelaskan skor, hujan, faktor pendorong, dan saran tindakan.
-5. Ganti Hari Ini/Besok/Lusa dan Banjir/Longsor.
-6. Buka halaman Metode: data, rumus, ML, metrik, feature importance.
-7. Tunjukkan simulator skenario.
-8. Buka panduan mitigasi.
-9. Jelaskan keterbatasan dan potensi pengembangan.
+2. Buka peta, gunakan Wilayah Saya/favorit, dan tunjukkan wilayah risiko tertinggi.
+3. Perdalam wilayah ke kecamatan/desa dan pilih satu lokasi.
+4. Jelaskan skor, hujan, faktor pendorong, riwayat DIBI, kondisi langsung, sungai/IoT, dan saran tindakan.
+5. Ganti Hari Ini/Besok/Lusa dan Banjir/Longsor; tunjukkan checklist kesiapsiagaan dan bagikan risiko.
+6. Tunjukkan notifikasi Telegram/WhatsApp, laporan warga terverifikasi, titik evakuasi, dan chatbot.
+7. Buka halaman Metode: data, rumus, ML harian, metrik, feature importance, LLM, validator, dan fallback.
+8. Tunjukkan simulator skenario dan panduan mitigasi.
+9. Jelaskan keterbatasan sumber eksternal dan rencana perluasan cakupan terverifikasi.
 10. Tutup dengan nilai inovasi lokal dan transparansi.
 
 ### Pertanyaan juri yang harus siap dijawab
@@ -1038,7 +1163,10 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 - Mengapa precision/recall/PR-AUC penting?
 - Apa peran LLM dan bagaimana mencegah halusinasi?
 - Apa yang terjadi jika API atau backend gagal?
-- Mengapa resolusinya kabupaten/kota, bukan desa?
+- Bagaimana skor kabupaten/kota diperdalam ke kecamatan/desa dan apa tingkat kepercayaan datanya?
+- Bagaimana notifikasi Telegram/WhatsApp mencegah spam dan memperoleh persetujuan pengguna?
+- Bagaimana laporan warga dimoderasi dan privasi pelapor dilindungi?
+- Dari mana data kamera, tinggi muka air/IoT, dan titik evakuasi berasal?
 - Bagaimana lisensi data dan peta dipenuhi?
 - Apa keterbatasan terbesar sistem?
 
@@ -1048,15 +1176,21 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 
 ### Produk
 
-- [ ] Peta 33 wilayah tampil dan fokus ke Sumatera Utara.
+- [ ] Peta 33 kabupaten/kota tampil dan dapat diperdalam ke kecamatan/desa.
 - [ ] Data hujan live atau fallback berlabel.
 - [ ] Skor banjir/longsor berasal dari pipeline.
 - [ ] Faktor pendorong sesuai data.
 - [ ] Penjelasan dan saran tindakan tampil.
+- [ ] Wilayah Saya, favorit, bagikan risiko, checklist, dan offline berfungsi.
+- [ ] Riwayat DIBI dan kondisi langsung/radar berfungsi; status kamera dinyatakan apa adanya.
+- [ ] Notifikasi Telegram dan WhatsApp berfungsi melalui kanal resmi.
+- [ ] Laporan warga hanya tampil setelah moderasi.
+- [ ] Tinggi muka air/IoT dan titik evakuasi hanya berasal dari sumber terverifikasi.
 - [ ] Panduan mitigasi lengkap.
 - [ ] Halaman metode jujur dan lengkap.
-- [ ] ML dan metrik asli, atau status pembanding dijelaskan.
-- [ ] LLM memiliki fallback template.
+- [ ] ML harian dan metrik asli tersedia; status penggunaannya sesuai evaluasi.
+- [ ] LLM teruji dengan provider nyata dan memiliki fallback template.
+- [ ] Chatbot dan klasifikasi foto moderator berfungsi dengan batas yang jelas.
 - [ ] Tidak ada mock/placeholder yang diklaim sebagai hasil akhir.
 
 ### Teknis
@@ -1085,32 +1219,41 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 ## 17. Instruksi untuk AI/coding agent
 
 ```text
-Kamu melanjutkan SiagaSumut dari capaian 46% menuju target
-Konsep_SiagaSumut.txt.
+Kamu melanjutkan SiagaSumut sebagai produk penuh berdasarkan
+Konsep_SiagaSumut.txt dan docs/LANJUTAN_DARI_CAPAIAN.md.
 
-Baca Konsep_SiagaSumut.txt, STATUS_CAPAIAN_SIAGASUMUT.md, dan
-docs/LANJUTAN_DARI_CAPAIAN.md sebelum mengubah kode.
+Paket Kerja 0–6 selesai secara lokal. Awal Paket Kerja 7 selesai
+dalam commit lokal 434e76c: riwayat DIBI berfungsi dan Lihat
+Kondisi Langsung baru menyediakan fallback radar BMKG karena
+kamera publik belum terverifikasi.
 
-Frontend peta, panel detail, panduan, dan simulator sudah ada. Jangan
-membangun ulang dari nol. Fokus pada data live, backend, Supabase, skor
-rumus, ML, LLM, integrasi frontend, deploy, README, dan proposal.
+Tidak ada lagi kategori “setelah lomba” dan tidak ada target MVP.
+Selesaikan seluruh subpaket Paket Kerja 7 sebelum Paket Kerja 8.
+Deploy dilakukan terakhir pada Paket Kerja 8.
 
 Aturan:
-1. Optimis mengikuti konsep, tetapi fitur tambahan hanya setelah inti stabil.
-2. Jangan mengklaim mock sebagai live atau placeholder sebagai hasil ML.
+1. Kerjakan subpaket 7.1–7.10 dan pertahankan progres yang sudah selesai.
+2. Jangan mengklaim mock/simulasi sebagai live atau placeholder sebagai hasil ML.
 3. Skor adalah estimasi tingkat risiko, bukan prediksi pasti.
-4. LLM hanya memparafrase fakta terstruktur dan wajib memiliki fallback.
-5. Jangan commit secret atau .env.
-6. Setiap perubahan harus diuji dan dijelaskan cara verifikasinya.
-7. Dokumentasikan sumber data, lisensi, metrik, dan keterbatasan.
-8. Jaga fungsi utama tetap stabil di HP dan laptop.
+4. LLM hanya memparafrase fakta terstruktur, wajib divalidasi, dan memiliki fallback template.
+5. Jangan commit secret, token, API key, atau .env.
+6. Jangan mengarang kamera, data BPBD, titik evakuasi, pembacaan sensor, batas wilayah, label ML, atau persetujuan WhatsApp.
+7. WhatsApp harus memakai Business Platform/provider resmi; laporan warga harus dimoderasi sebelum tampil publik.
+8. Setiap perubahan harus diuji di HP dan desktop serta dijelaskan cara verifikasinya.
+9. Dokumentasikan sumber data, lisensi, metrik, status integrasi, dan keterbatasan.
+10. Jaga peta, skor, panel detail, panduan, dan metode tetap stabil.
 
-Kerjakan satu paket kerja dalam satu waktu dan laporkan:
+Kerjakan satu subpaket dalam satu waktu, buat commit lokal terpisah,
+dan laporkan:
 - file yang diubah;
 - perilaku baru;
+- sumber data dan lisensinya;
 - perintah pengujian;
 - hasil pengujian;
-- risiko atau pekerjaan lanjutan.
+- commit lokal;
+- ketergantungan eksternal dan pekerjaan lanjutan.
+
+Jangan push atau deploy selama Paket Kerja 7.
 ```
 
 ### Definition of done

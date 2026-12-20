@@ -95,6 +95,19 @@ Membatasi hasil risiko pada satu kode BPS; `days` dibatasi 1–7. Jumlah tersebu
 
 Mengembalikan metadata model yang terdaftar di Supabase atau `status: "not-trained"` dengan `items: []` jika belum ada metadata terdaftar. Eksperimen ML tahunan yang non-operasional dilaporkan di halaman Metode, tidak terdaftar sebagai model inferensi API dan tidak mengisi `mlScore`.
 
+### Laporan warga dan moderasi
+
+`POST /reports` menerima wilayah BPS, jenis kejadian, waktu kejadian, deskripsi 10–1000 karakter, koordinat lintang/bujur, dan URL foto HTTPS opsional. Laporan baru selalu berstatus `pending`; laporan serupa pada wilayah, jenis bahaya, waktu, dan koordinat yang sama ditolak sebagai duplikat. Region yang tidak dikenal menghasilkan 404. Backend belum menyediakan unggah file langsung; URL foto hanya dapat menunjuk ke penyimpanan HTTPS yang dikelola tim dan metadata foto/EXIF belum diproses oleh layanan ini.
+
+`GET /reports` hanya mengembalikan laporan berstatus `approved`. Laporan yang belum disetujui tidak dapat dibaca melalui endpoint publik. Panel wilayah menampilkan form laporan dan hanya memuat daftar laporan terverifikasi untuk wilayah aktif.
+
+Panel admin menggunakan `X-Admin-Token` dan `ADMIN_REFRESH_TOKEN` yang sama dengan endpoint admin lainnya:
+
+- `GET /admin/reports` memuat laporan `pending` dan `needs_revision`.
+- `PATCH /admin/reports/{id}` menerima `status` (`approved`, `rejected`, atau `needs_revision`) dan alasan moderasi.
+
+Moderasi menjamin keputusan publikasi tetap di tangan admin, tetapi migrasi Supabase dan akun penyimpanan foto aman tetap harus disiapkan. Terapkan `backend/supabase/migrations/20261222000000_add_citizen_reports.sql` dan konfigurasi `SUPABASE_SERVICE_ROLE_KEY` sebelum mengaktifkan penyimpanan laporan. Migrasi menyediakan RLS baca publik hanya untuk laporan `approved`; browser tidak diberi hak menulis atau memoderasi laporan.
+
 ### Notifikasi Telegram dan WhatsApp
 
 Panel favorit menyediakan `POST /notifications/subscriptions` untuk memulai langganan dengan wilayah, bahaya, ambang `Tinggi`/`Sangat Tinggi`, kanal, dan persetujuan eksplisit. Waktu dan versi teks persetujuan (`v1`) disimpan bersama preferensi. Fitur backend nonaktif secara default; `NOTIFICATIONS_ENABLED=true` wajib diatur bersama kredensial resmi. Langganan masih `pending` sampai pengguna sendiri membuka tautan resmi dan mengirim `/start <kode>` ke bot Telegram atau `AKTIFKAN <kode>` ke akun WhatsApp Business. Kode aktivasi berlaku 20 menit; tujuan pesan hanya diambil dari webhook setelah pengguna memulai percakapan. `GET`, `PATCH`, dan `DELETE /notifications/subscriptions/{id}` memerlukan token pengelolaan acak yang diberikan saat pembuatan. `STOP` di Telegram atau WhatsApp juga menghentikan langganan.

@@ -124,3 +124,34 @@ class NotificationSubscriptionCreated(ApiModel):
     management_token: str
     activation_url: str
     link_expires_at: datetime
+
+
+class CitizenReportCreate(ApiModel):
+    region_code: str = Field(pattern=r"^\d{4}$")
+    hazard_type: Literal["flood", "landslide"]
+    occurred_at: datetime
+    description: str = Field(min_length=10, max_length=1000)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    photo_url: str | None = Field(default=None, max_length=2048)
+
+
+class CitizenReportResponse(ApiModel):
+    id: str
+    region_code: str
+    region_name: str | None = None
+    hazard_type: Literal["flood", "landslide"]
+    occurred_at: datetime
+    description: str
+    latitude: float
+    longitude: float
+    photo_url: str | None = None
+    status: Literal["pending", "approved", "rejected", "needs_revision"]
+    moderation_reason: str | None = None
+    moderated_at: datetime | None = None
+    created_at: datetime
+
+
+class CitizenReportModeration(ApiModel):
+    status: Literal["approved", "rejected", "needs_revision"]
+    reason: str = Field(min_length=3, max_length=500)

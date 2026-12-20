@@ -39,7 +39,7 @@ export default function MethodPage() {
         : rainTodayScore * 0.3 + rain3dScore * 0.3 + rain7dScore * 0.15
           + simTerrain * 0.2 + simHistoryScore * 0.05
 
-    const score = Math.max(0, Math.min(100, Math.round(rawScore)))
+    const score = Math.max(0, Math.min(100, Math.round(rawScore * 100) / 100))
     const meta = getRiskMeta(score)
     const labelBencana = simType === 'flood' ? 'banjir' : 'tanah longsor'
 
@@ -67,6 +67,26 @@ export default function MethodPage() {
             terkalibrasi atau peringatan resmi.
           </p>
         </div>
+
+        <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <h3 className="font-bold text-slate-900">Alur data dan penjelasan</h3>
+          <ol className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            {[
+              ['Sumber', 'Open-Meteo, profil 33 wilayah, DEM, dan agregat DIBI'],
+              ['Pipeline', 'Validasi data dan hitung indeks formula-v1'],
+              ['Penyimpanan/API', 'Cache forecast dan Supabase; API menyajikan record terbaru'],
+              ['Tampilan', 'Peta dan panel; penjelasan LLM tervalidasi atau template'],
+            ].map(([title, detail], index) => (
+              <li key={title} className="relative rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-blue-800">
+                  Langkah {index + 1}
+                </span>
+                <h4 className="mt-1 font-semibold text-slate-900">{title}</h4>
+                <p className="mt-1 text-xs leading-relaxed text-slate-700">{detail}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         {/* Arsitektur AI 2 Lapis */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -133,8 +153,8 @@ export default function MethodPage() {
                   <p className="text-xs text-slate-500">
                     Dataset {mlReport.datasetQuality[hazard].rows} baris;{' '}
                     {mlReport.datasetQuality[hazard].rowsWithReportedEvents} positif sepanjang periode.
-                    {' '}Latih {result.trainPeriod.startYear}–{result.trainPeriod.endYear}:{' '}
-                    Latih {result.trainingRows} baris ({result.trainingPositiveRows} positif); uji{' '}
+                    {' '}Latih {result.trainPeriod.startYear}–{result.trainPeriod.endYear}: {result.trainingRows}{' '}
+                    baris ({result.trainingPositiveRows} positif); uji{' '}
                     {result.testPeriod.startYear}–{result.testPeriod.endYear}, {result.testRows} baris
                     ({result.testPositiveRows} positif).
                     {' '}{mlReport.datasetQuality[hazard].yearsWithoutSourceRecords} tahun-wilayah
@@ -143,6 +163,9 @@ export default function MethodPage() {
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[560px] text-left text-xs">
+                    <caption className="sr-only">
+                      Perbandingan metrik evaluasi klasifikasi catatan {label}
+                    </caption>
                     <thead className="text-slate-500 border-b">
                       <tr>
                         <th className="py-2 pr-3 font-medium">Model</th>
@@ -193,9 +216,10 @@ export default function MethodPage() {
           })}
           {mlReport && (
             <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
-              Model ini bukan prediksi hujan maupun estimasi risiko 1–3 hari dan tidak mengisi mlScore.
-              Cuaca historis tidak tersedia untuk menyusun fitur harian atau membandingkan hasil secara
-              sepadan dengan baseline rumus.
+              Model ini adalah eksperimen tahunan untuk catatan DIBI, bukan prediksi risiko harian;
+              `mlScore` tetap null dan skor live utama tetap formula-v1. Pembandingan metrik langsung
+              dengan formula-v1 tidak tersedia karena hujan historis yang diperlukan untuk menghitung
+              ulang formula pada split uji belum ada.
             </p>
           )}
         </section>
@@ -218,7 +242,8 @@ export default function MethodPage() {
             <div className="inline-flex bg-slate-100 p-1 rounded-xl self-start">
               <button
                 onClick={() => setSimType('flood')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                aria-pressed={simType === 'flood'}
+                className={`px-3 min-h-11 rounded-lg text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
                   simType === 'flood' ? 'bg-slate-900 text-white' : 'text-slate-600'
                 }`}
               >
@@ -226,7 +251,8 @@ export default function MethodPage() {
               </button>
               <button
                 onClick={() => setSimType('landslide')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                aria-pressed={simType === 'landslide'}
+                className={`px-3 min-h-11 rounded-lg text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
                   simType === 'landslide' ? 'bg-slate-900 text-white' : 'text-slate-600'
                 }`}
               >
@@ -248,8 +274,9 @@ export default function MethodPage() {
                   min="0"
                   max="150"
                   value={simRain}
+                  aria-label="Curah hujan harian simulasi"
                   onChange={(e) => setSimRain(Number(e.target.value))}
-                  className="w-full accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-slate-400">
                   <span>0 mm (Cerah)</span>
@@ -272,8 +299,9 @@ export default function MethodPage() {
                   min="0"
                   max="100"
                   value={simTerrain}
+                  aria-label="Indeks kerentanan simulasi"
                   onChange={(e) => setSimTerrain(Number(e.target.value))}
-                  className="w-full accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
                 />
               </div>
 
@@ -287,8 +315,9 @@ export default function MethodPage() {
                   min="0"
                   max="100"
                   value={simHistoryScore}
+                  aria-label="Indeks riwayat DIBI simulasi"
                   onChange={(e) => setSimHistoryScore(Number(e.target.value))}
-                  className="w-full accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
                 />
               </div>
 
@@ -302,8 +331,9 @@ export default function MethodPage() {
                   min="0"
                   max="360"
                   value={simRain3d}
+                  aria-label="Akumulasi hujan tiga hari simulasi"
                   onChange={(e) => setSimRain3d(Number(e.target.value))}
-                  className="w-full accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
                 />
               </div>
 
@@ -317,8 +347,9 @@ export default function MethodPage() {
                   min="0"
                   max="600"
                   value={simRain7d}
+                  aria-label="Akumulasi hujan tujuh hari simulasi"
                   onChange={(e) => setSimRain7d(Number(e.target.value))}
-                  className="w-full accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
                 />
               </div>
             </div>
@@ -464,6 +495,24 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
               kesiapsiagaan warga, <strong>bukan pengganti</strong> peringatan dini resmi dari{' '}
               <strong>BMKG</strong> maupun <strong>BPBD</strong>.
             </p>
+            <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
+              <a
+                href="https://www.bmkg.go.id/"
+                target="_blank"
+                rel="noreferrer"
+                className="min-h-11 flex items-center text-blue-900 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+              >
+                Buka BMKG
+              </a>
+              <a
+                href="https://bpbd.sumutprov.go.id/"
+                target="_blank"
+                rel="noreferrer"
+                className="min-h-11 flex items-center text-blue-900 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+              >
+                Buka BPBD Sumut
+              </a>
+            </div>
           </div>
         </div>
       </div>

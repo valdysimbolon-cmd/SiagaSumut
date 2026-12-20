@@ -82,7 +82,7 @@ export default function MitigationPage() {
           <div className="inline-flex bg-slate-100 p-1 rounded-xl self-start md:self-auto">
             <button
               onClick={() => setActiveTab('flood')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${
+              className={`flex items-center gap-2 px-4 min-h-11 rounded-lg text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
                 activeTab === 'flood'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -93,7 +93,7 @@ export default function MitigationPage() {
             </button>
             <button
               onClick={() => setActiveTab('landslide')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${
+              className={`flex items-center gap-2 px-4 min-h-11 rounded-lg text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
                 activeTab === 'landslide'
                   ? 'bg-amber-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'

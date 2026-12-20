@@ -8,15 +8,19 @@ const MethodPage = lazy(() => import('./pages/MethodPage'))
 
 function PageLoading() {
   return (
-    <main className="flex-1 flex items-center justify-center bg-slate-50 text-sm text-slate-600">
+    <div
+      className="flex-1 flex items-center justify-center bg-slate-50 text-sm text-slate-600"
+      role="status"
+      aria-live="polite"
+    >
       Memuat halaman...
-    </main>
+    </div>
   )
 }
 
 function App() {
   const navClass = ({ isActive }) =>
-    `px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition ${
+    `px-3 min-h-11 rounded-lg flex items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
       isActive
         ? 'bg-slate-800 text-orange-400 font-semibold'
         : 'text-slate-200 hover:bg-slate-800'
@@ -24,6 +28,12 @@ function App() {
 
   return (
     <BrowserRouter>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000] focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+      >
+        Lewati ke konten utama
+      </a>
       <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50">
         {/* Header */}
         <header className="h-16 bg-slate-900 text-white px-4 md:px-6 flex items-center justify-between shadow-md z-20 shrink-0">
@@ -39,7 +49,7 @@ function App() {
             </div>
           </NavLink>
 
-          <nav className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+          <nav aria-label="Navigasi utama" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
             <NavLink to="/" className={navClass}>
               <Map className="w-4 h-4" />
               <span>Peta</span>
@@ -56,25 +66,27 @@ function App() {
         </header>
 
         {/* Konten Halaman */}
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route
-            path="/panduan"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <MitigationPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/metode"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <MethodPage />
-              </Suspense>
-            }
-          />
-        </Routes>
+        <main id="main-content" className="flex flex-col flex-1 min-h-0">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route
+              path="/panduan"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <MitigationPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/metode"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <MethodPage />
+                </Suspense>
+              }
+            />
+          </Routes>
+        </main>
       </div>
     </BrowserRouter>
   )

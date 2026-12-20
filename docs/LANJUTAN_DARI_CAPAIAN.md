@@ -726,54 +726,54 @@ Penjelasan berubah mengikuti faktor aktual, tetap akurat, dan website tetap berf
 
 ### Halaman Peta
 
-- [ ] Ambil data dari API/Supabase, bukan `mockRiskData.js`.
-- [ ] Tampilkan status `Live`, `Fallback`, atau `Simulasi`.
-- [ ] Tampilkan waktu pembaruan dalam WIB.
-- [ ] Tab memakai tanggal nyata.
-- [ ] Filter Banjir dan Longsor menjadi mode utama.
-- [ ] Mode Semua diberi label jelas, misalnya **Risiko Tertinggi**.
-- [ ] Daftar lima wilayah perlu diwaspadai.
-- [ ] Keadaan loading, kosong, dan error yang ramah.
-- [ ] Tombol reset tampilan Sumatera Utara.
+- [x] Ambil data dari API/Supabase; nilai lokal hanya dipakai sebagai simulasi berlabel bila data belum tersedia.
+- [x] Tampilkan status `Live`, `Fallback`, `Simulasi`, parsial, loading, atau error.
+- [x] Tampilkan waktu pembaruan dalam WIB bila timestamp tersedia.
+- [x] Tab memakai tanggal hari ini, besok, dan lusa pada zona waktu WIB.
+- [x] Filter Banjir dan Longsor tersedia sebagai mode utama; mode gabungan berlabel **Risiko Tertinggi**.
+- [x] Daftar lima wilayah tertinggi dan daftar alternatif semua 33 wilayah dapat dipakai tanpa peta.
+- [x] Keadaan loading, kosong, dan error memiliki pesan yang jelas; kegagalan API menyediakan retry.
+- [x] Tombol reset mengembalikan tampilan Sumatera Utara.
 
 ### Panel detail
 
-- [ ] Skor banjir dan longsor.
-- [ ] Level dengan teks dan warna.
-- [ ] Hujan hari target, akumulasi 3 hari, akumulasi 7 hari.
-- [ ] Tren skor tiga hari.
-- [ ] Tiga faktor pendorong.
-- [ ] Penjelasan LLM/template.
-- [ ] Saran tindakan.
-- [ ] Riwayat kejadian wilayah bila tersedia.
-- [ ] Sumber data dan waktu update.
-- [ ] Tautan panduan dan rujukan resmi BMKG/BPBD.
+- [x] Skor banjir dan longsor.
+- [x] Level risiko dengan teks dan warna.
+- [x] Hujan hari target, akumulasi 3 hari, dan akumulasi 7 hari untuk record aktual.
+- [x] Tren skor tiga hari dengan tanggal.
+- [x] Hingga tiga faktor pendorong dari record API.
+- [x] Penjelasan menyebut sumber `LLM` atau `template` sesuai data.
+- [x] Saran tindakan dari record API.
+- [x] Menyatakan riwayat kejadian wilayah belum tersedia pada panel, tanpa mengarang data.
+- [x] Sumber cuaca dan waktu update ditampilkan; timestamp kosong disebutkan apa adanya.
+- [x] Tautan Panduan dan rujukan BMKG/BPBD.
 
 ### Halaman Metode
 
-- [ ] Diagram alur data.
-- [ ] Rumus yang sama dengan pipeline.
-- [ ] Simulator memakai rumus final.
-- [ ] Penjelasan ML dan dataset.
-- [ ] Metrik evaluasi asli.
-- [ ] Feature importance asli.
-- [ ] Perbandingan ML vs rumus.
-- [ ] Penjelasan peran LLM dan fallback template.
-- [ ] Sumber data, lisensi, atribusi, dan keterbatasan.
-- [ ] Disclaimer bukan pengganti BMKG/BPBD.
+- [x] Diagram alur data berurutan dan dapat dibaca pembaca layar.
+- [x] Rumus dan normalisasi mengikuti pipeline `formula-v1`.
+- [x] Simulator membulatkan skor ke dua desimal seperti pipeline.
+- [x] Penjelasan ML tahunan dan kualitas/label dataset.
+- [x] Metrik evaluasi asli, confusion matrix, dan feature importance asli.
+- [x] Perbandingan dengan baseline catatan tahunan; batas pembandingan terhadap formula dijelaskan.
+- [x] Penjelasan peran LLM dan template fallback.
+- [x] Sumber data, lisensi, atribusi, dan keterbatasan.
+- [x] Disclaimer serta tautan resmi BMKG/BPBD.
 
 ### Performa dan aksesibilitas
 
-- [ ] Lazy-load halaman Panduan dan Metode.
-- [ ] Pisahkan chunk Leaflet/Recharts bila memungkinkan.
-- [ ] Target sentuh cukup besar di HP.
-- [ ] Warna selalu disertai label dan angka.
-- [ ] Fokus keyboard terlihat.
-- [ ] Alternatif daftar wilayah untuk pengguna yang sulit memakai peta.
+- [x] Lazy-load halaman Panduan dan Metode.
+- [x] Pisahkan Leaflet ke chunk sendiri; Recharts tidak digunakan halaman aktif sehingga tidak menghasilkan chunk.
+- [x] Kontrol utama dan tombol daftar memiliki target sentuh minimal 44 px.
+- [x] Warna disertai label/angka dan indikator visual.
+- [x] Fokus keyboard terlihat; navigasi menyediakan tautan lewati ke konten.
+- [x] Sediakan daftar wilayah yang dapat dipakai dengan keyboard tanpa berinteraksi dengan peta.
 
 ### Selesai bila
 
-Pengguna baru dapat membuka website, menemukan wilayahnya, memahami risiko tiga hari, membaca alasannya, dan membuka panduan tanpa diarahkan.
+Pengguna baru dapat membuka website, memilih wilayah melalui daftar, memahami risiko tiga hari, membaca faktor dan sumber penjelasan, dan membuka panduan tanpa diarahkan. Alur diuji pada viewport desktop 1440×900 dan ponsel 391×844, tanpa horizontal overflow. Status Live/Fallback/Kosong/Error diuji memakai respons API mock terstruktur; error API dapat dicoba ulang dan kembali ke status Live. Panel detail serta halaman Metode/Panduan juga diperiksa pada kedua ukuran viewport.
+
+**Validasi Paket 6:** 41 tes backend (`unittest`), 19 tes Node frontend, ESLint, dan production build lulus. Browser test memakai fixture API terkontrol; bukan verifikasi terhadap provider cuaca atau database production. Deployment sengaja tidak dilakukan.
 
 ---
 

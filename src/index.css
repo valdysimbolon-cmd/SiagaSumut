@@ -4,3 +4,8 @@
 .leaflet-container {
   font-family: inherit;
 }
+
+:where(a, button, select, input, summary, [tabindex]):focus-visible {
+  outline: 3px solid #c2410c;
+  outline-offset: 2px;
+}

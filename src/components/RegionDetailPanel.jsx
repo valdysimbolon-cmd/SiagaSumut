@@ -45,13 +45,16 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
     ? 'Simulasi'
     : regionData.dataStatus === 'fallback'
       ? 'Fallback tersimpan'
-      : 'Skor formula'
+      : 'Live · formula-v1'
   const displayedRainfall = regionData.rainfallMm ?? regionData.rainfall
   const forecastDateLabel = formatForecastDate(regionData.forecastDate)
   const generatedAtLabel = formatGeneratedAt(regionData.generatedAt)
 
   return (
-    <aside className="fixed md:absolute bottom-0 md:bottom-auto md:top-4 right-0 md:right-4 z-[1100] w-full md:w-96 max-h-[75vh] md:max-h-[calc(100%-2rem)] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+    <aside
+      aria-label={`Rincian risiko ${regionData.name}`}
+      className="fixed md:absolute bottom-0 md:bottom-auto md:top-4 right-0 md:right-4 z-[1100] w-full md:w-96 max-h-[75vh] md:max-h-[calc(100%-2rem)] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+    >
       {/* Garis pegangan untuk tampilan HP */}
       <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 md:hidden" />
 
@@ -65,7 +68,7 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
         </div>
         <button
           onClick={onClose}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+          className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
           aria-label="Tutup panel"
         >
           <X className="w-5 h-5" />
@@ -135,9 +138,9 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
             <div className="rounded-xl border border-slate-200 p-3">
               <h3 className="text-xs font-bold text-slate-800 mb-2">Tren indeks 3 hari</h3>
               <div className="space-y-2">
-                {trendData.map(({ id, label, risk }) => (
-                  <div key={id} className="grid grid-cols-[48px_1fr_1fr] items-center gap-2 text-[11px]">
-                    <span className="text-slate-500">{label}</span>
+                {trendData.map(({ id, label, date, risk }) => (
+                  <div key={id} className="grid grid-cols-[76px_1fr_1fr] items-center gap-2 text-[11px]">
+                    <span className="text-slate-600">{label} {formatForecastDate(date)}</span>
                     <span className="text-blue-700">Banjir {risk.floodScore}</span>
                     <span className="text-amber-700">Longsor {risk.landslideScore}</span>
                   </div>
@@ -167,9 +170,24 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
 
         <div className="text-[11px] text-slate-500 border-t border-slate-100 pt-2">
           <p>Sumber hujan: {regionData.weatherSource || 'Simulasi lokal'}</p>
-          {generatedAtLabel && <p>Diperbarui: {generatedAtLabel} WIB</p>}
-          {regionData.modelVersion && <p>Versi rumus: {regionData.modelVersion}</p>}
+          <p>Diperbarui: {generatedAtLabel ? `${generatedAtLabel} WIB` : 'waktu tidak tersedia'}</p>
+          {regionData.modelVersion && <p>Model skor: {regionData.modelVersion}</p>}
         </div>
+
+        <section aria-labelledby="main-factors-title">
+          <h3 id="main-factors-title" className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2">
+            Faktor Pendorong Utama
+          </h3>
+          {regionData.mainFactors?.length ? (
+            <ol className="list-decimal list-inside space-y-1 text-sm text-slate-700">
+              {regionData.mainFactors.slice(0, 3).map((factor) => <li key={factor}>{factor}</li>)}
+            </ol>
+          ) : (
+            <p className="text-sm text-slate-600">
+              Rincian faktor tidak tersedia pada data simulasi ini.
+            </p>
+          )}
+        </section>
 
         {/* Penjelasan "Kenapa risikonya segini?" */}
         <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5">
@@ -181,7 +199,7 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
           {regionData.explanationSource && !isSimulation && (
             <p className="text-[11px] text-amber-800 mt-2">
               Sumber penjelasan: {regionData.explanationSource === 'template'
-                ? 'template fallback'
+                ? 'template'
                 : regionData.explanationSource === 'groq-llm'
                   ? 'LLM Groq tervalidasi'
                   : regionData.explanationSource === 'gemini-llm'
@@ -206,14 +224,36 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
           </ul>
         </div>
 
+        <p className="text-xs text-slate-600">
+          Riwayat kejadian wilayah belum tersedia pada panel ini.
+        </p>
+
         {/* Link ke Panduan */}
         <Link
           to="/panduan"
-          className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition"
+          className="flex items-center justify-center gap-2 w-full min-h-11 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
         >
           <span>Lihat Panduan Mitigasi Lengkap</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
+        <div className="flex items-center justify-center gap-4 text-xs font-semibold">
+          <a
+            href="https://www.bmkg.go.id/"
+            target="_blank"
+            rel="noreferrer"
+            className="min-h-11 flex items-center text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+          >
+            Informasi resmi BMKG
+          </a>
+          <a
+            href="https://bpbd.sumutprov.go.id/"
+            target="_blank"
+            rel="noreferrer"
+            className="min-h-11 flex items-center text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+          >
+            BPBD Sumut
+          </a>
+        </div>
       </div>
     </aside>
   )

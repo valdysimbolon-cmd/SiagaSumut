@@ -19,6 +19,7 @@ function record(hazardType, score, dataStatus = 'live') {
     rainProbabilityMax: 65,
     explanation: `Penjelasan ${hazardType}`,
     explanationSource: 'template',
+    mainFactors: ['Hujan target', 'Akumulasi hujan', 'Indeks wilayah'],
     actions: ['Ikuti informasi resmi.'],
     dataStatus,
     weatherSource: 'Open-Meteo Forecast API',
@@ -39,6 +40,7 @@ test('maps both hazard scores and uses selected hazard details', () => {
   assert.equal(risk.landslideScore, 27)
   assert.equal(risk.explanation, 'Penjelasan landslide')
   assert.equal(risk.explanationSource, 'template')
+  assert.deepEqual(risk.mainFactors, ['Hujan target', 'Akumulasi hujan', 'Indeks wilayah'])
   assert.equal(risk.dataStatus, 'live')
 })
 

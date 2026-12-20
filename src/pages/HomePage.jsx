@@ -1,13 +1,26 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { MapContainer, TileLayer, GeoJSON, ZoomControl, useMap } from 'react-leaflet'
 import L from 'leaflet'
-import { Calendar, LocateFixed, Search } from 'lucide-react'
+import { Calendar, LocateFixed, MapPin, Search, Star } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
 import { formatGeoName } from '../data/mockRiskData'
 import { REGIONS } from '../data/regions'
 import { getRegionForecastRisk } from '../data/forecastRiskData'
 import { getForecastState } from '../utils/forecastState'
 import { getRisks } from '../services/riskApi'
+import {
+  getSnapshotDates,
+  markRiskRecordsAsCached,
+  readRiskSnapshot,
+  saveRiskSnapshot,
+} from '../services/riskCache'
+import {
+  getBrowserStorage,
+  readFavoriteRegions,
+  saveFavoriteRegions,
+} from '../utils/userPreferences'
+import { findRegionAtCoordinates } from '../utils/regionLocation'
 import RegionDetailPanel from '../components/RegionDetailPanel'
 
 function getJakartaDate(offset = 0) {
@@ -40,6 +53,12 @@ function formatGeneratedAt(value) {
   }).format(new Date(value))
 }
 
+function isValidDateParam(value) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsedDate = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === value
+}
+
 function MapViewportController({ geoData, targetFeature }) {
   const map = useMap()
   useEffect(() => {
@@ -65,27 +84,71 @@ const sumutBounds = L.latLngBounds(
 
 export default function HomePage() {
   const sumutCenter = [2.1154, 99.5451]
+  const [searchParams, setSearchParams] = useSearchParams()
+  const today = getJakartaDate()
+  const requestedRegionCode = searchParams.get('region')
+  const requestedDate = searchParams.get('date')
+  const requestedHazard = searchParams.get('hazard')
   const [geoData, setGeoData] = useState(null)
   const [geoLoading, setGeoLoading] = useState(true)
   const [geoLoadError, setGeoLoadError] = useState(null)
   const [geoRetryCount, setGeoRetryCount] = useState(0)
-  const [selectedDay, setSelectedDay] = useState(0)
-  const [hazardType, setHazardType] = useState('all')
-  const [selectedFeature, setSelectedFeature] = useState(null)
-  const [riskForecasts, setRiskForecasts] = useState([])
+  const [selectedForecastDate, setSelectedForecastDate] = useState(
+    () => isValidDateParam(requestedDate) ? requestedDate : today,
+  )
+  const [hazardType, setHazardType] = useState(
+    () => ['all', 'flood', 'landslide'].includes(requestedHazard) ? requestedHazard : 'all',
+  )
+  const [selectedRegionCode, setSelectedRegionCode] = useState(
+    () => REGIONS.some((region) => region.code === requestedRegionCode) ? requestedRegionCode : null,
+  )
+  const [linkMessage] = useState(() => (
+    (requestedRegionCode && !REGIONS.some((region) => region.code === requestedRegionCode))
+    || (requestedDate && !isValidDateParam(requestedDate))
+    || (requestedHazard && !['all', 'flood', 'landslide'].includes(requestedHazard))
+      ? 'Sebagian parameter tautan tidak dikenali; tampilan memakai pilihan yang tersedia.'
+      : ''
+  ))
+  const initialRiskSnapshot = useMemo(
+    () => readRiskSnapshot(getBrowserStorage()),
+    [],
+  )
+  const [riskForecasts, setRiskForecasts] = useState(
+    () => initialRiskSnapshot.snapshot
+      ? markRiskRecordsAsCached(initialRiskSnapshot.snapshot.records)
+      : [],
+  )
   const [riskApiLoading, setRiskApiLoading] = useState(true)
   const [riskApiError, setRiskApiError] = useState(null)
   const [riskRetryCount, setRiskRetryCount] = useState(0)
-
-  const today = getJakartaDate()
-  const dayTabs = useMemo(
-    () => [
+  const [isUsingCachedData, setIsUsingCachedData] = useState(Boolean(initialRiskSnapshot.snapshot))
+  const [riskCacheSavedAt, setRiskCacheSavedAt] = useState(initialRiskSnapshot.snapshot?.savedAt || null)
+  const [riskCacheWarning, setRiskCacheWarning] = useState(initialRiskSnapshot.error)
+  const [isBrowserOnline, setIsBrowserOnline] = useState(() => navigator.onLine)
+  const [locationMessage, setLocationMessage] = useState('')
+  const [locationError, setLocationError] = useState(false)
+  const [isLocating, setIsLocating] = useState(false)
+  const [favoriteState, setFavoriteState] = useState(
+    () => readFavoriteRegions(getBrowserStorage(), REGIONS.map((region) => region.code)),
+  )
+  const cachedDates = useMemo(() => getSnapshotDates(riskForecasts), [riskForecasts])
+  const dayTabs = useMemo(() => {
+    if (isUsingCachedData && cachedDates.length > 0) {
+      return cachedDates.slice(0, 3).map((date, index) => ({
+        id: index,
+        label: `Tersimpan ${index + 1}`,
+        date,
+      }))
+    }
+    return [
       { id: 0, label: 'Hari Ini', date: today },
       { id: 1, label: 'Besok', date: getJakartaDate(1) },
       { id: 2, label: 'Lusa', date: getJakartaDate(2) },
-    ],
-    [today],
-  )
+    ]
+  }, [today, isUsingCachedData, cachedDates])
+  const selectedDay = Math.max(dayTabs.findIndex((day) => day.date === selectedForecastDate), 0)
+  const activeDayTab = dayTabs[selectedDay] || dayTabs[0]
+  const activeForecastDate = activeDayTab.date
 
   useEffect(() => {
     const controller = new AbortController()
@@ -122,12 +185,29 @@ export default function HomePage() {
       .then((records) => {
         if (cancelled) return
         setRiskForecasts(records)
+        setIsUsingCachedData(false)
         setRiskApiError(null)
+        if (records.length > 0) {
+          const result = saveRiskSnapshot(getBrowserStorage(), records)
+          setRiskCacheSavedAt(result.savedAt)
+          setRiskCacheWarning(result.error)
+        }
         setRiskApiLoading(false)
       })
       .catch((error) => {
         if (cancelled) return
-        setRiskApiError(error.message)
+        const { snapshot, error: cacheError } = readRiskSnapshot(getBrowserStorage())
+        if (snapshot) {
+          setRiskForecasts(markRiskRecordsAsCached(snapshot.records))
+          setIsUsingCachedData(true)
+          setRiskCacheSavedAt(snapshot.savedAt)
+          setRiskCacheWarning(cacheError)
+          setRiskApiError(null)
+        } else {
+          setIsUsingCachedData(false)
+          setRiskApiError(error.message)
+          setRiskCacheWarning(cacheError)
+        }
         setRiskApiLoading(false)
       })
 
@@ -136,6 +216,16 @@ export default function HomePage() {
       controller.abort()
     }
   }, [riskRetryCount])
+
+  useEffect(() => {
+    const updateOnlineStatus = () => setIsBrowserOnline(navigator.onLine)
+    window.addEventListener('online', updateOnlineStatus)
+    window.addEventListener('offline', updateOnlineStatus)
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus)
+      window.removeEventListener('offline', updateOnlineStatus)
+    }
+  }, [])
 
   const retryRiskRequest = () => {
     setRiskApiLoading(true)
@@ -171,6 +261,82 @@ export default function HomePage() {
       .sort((a, b) => a.name.localeCompare(b.name))
   }, [geoData])
 
+  const favoriteRegions = useMemo(
+    () => regionOptions.filter((region) => favoriteState.codes.includes(region.code)),
+    [regionOptions, favoriteState.codes],
+  )
+  const selectedFeature = useMemo(
+    () => regionOptions.find((region) => region.code === selectedRegionCode)?.feature || null,
+    [regionOptions, selectedRegionCode],
+  )
+
+  useEffect(() => {
+    const nextParams = new URLSearchParams()
+    if (selectedRegionCode) nextParams.set('region', selectedRegionCode)
+    if (activeForecastDate) nextParams.set('date', activeForecastDate)
+    nextParams.set('hazard', hazardType)
+    if (nextParams.toString() !== searchParams.toString()) {
+      setSearchParams(nextParams, { replace: true })
+    }
+  }, [selectedRegionCode, activeForecastDate, hazardType, searchParams, setSearchParams])
+
+  const toggleFavorite = (regionCode) => {
+    const nextCodes = favoriteState.codes.includes(regionCode)
+      ? favoriteState.codes.filter((code) => code !== regionCode)
+      : [...favoriteState.codes, regionCode]
+    const error = saveFavoriteRegions(getBrowserStorage(), nextCodes)
+    setFavoriteState({
+      codes: error ? favoriteState.codes : nextCodes,
+      removedCount: favoriteState.removedCount,
+      error,
+    })
+  }
+
+  const locateCurrentRegion = () => {
+    setLocationMessage('')
+    setLocationError(false)
+    if (!navigator.geolocation) {
+      setLocationMessage('Browser ini tidak menyediakan lokasi perangkat.')
+      setLocationError(true)
+      return
+    }
+    if (!geoData?.features?.length) {
+      setLocationMessage('Batas wilayah belum tersedia untuk menentukan lokasi secara aman.')
+      setLocationError(true)
+      return
+    }
+
+    setIsLocating(true)
+    // Coordinates are matched against local boundaries only; they are not stored or sent.
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const feature = findRegionAtCoordinates(
+          geoData.features,
+          coords.latitude,
+          coords.longitude,
+        )
+        setIsLocating(false)
+        if (!feature) {
+          setLocationMessage('Lokasi perangkat berada di luar batas Sumatera Utara.')
+          setLocationError(true)
+          return
+        }
+        setSelectedRegionCode(feature.properties?.CC_2 || null)
+        setLocationMessage(`Wilayah ditemukan: ${formatGeoName(feature.properties)}.`)
+      },
+      (error) => {
+        setIsLocating(false)
+        setLocationMessage(error.code === error.PERMISSION_DENIED
+          ? 'Izin lokasi ditolak. Anda tetap dapat memilih wilayah dari peta atau daftar.'
+          : error.code === error.TIMEOUT
+            ? 'Lokasi perangkat belum diperoleh. Silakan coba lagi.'
+            : 'Lokasi perangkat tidak tersedia. Anda tetap dapat memilih wilayah secara manual.')
+        setLocationError(true)
+      },
+      { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
+    )
+  }
+
   const getScoreByFilter = useCallback((riskObj) => {
     if (hazardType === 'flood') return riskObj.floodScore
     if (hazardType === 'landslide') return riskObj.landslideScore
@@ -181,7 +347,7 @@ export default function HomePage() {
     const risk = getRegionForecastRisk(
       riskForecasts,
       feature,
-      dayTabs[selectedDay].date,
+      activeForecastDate,
       hazardType,
       selectedDay,
     )
@@ -204,7 +370,7 @@ export default function HomePage() {
     const risk = getRegionForecastRisk(
       riskForecasts,
       feature,
-      dayTabs[selectedDay].date,
+      activeForecastDate,
       hazardType,
       selectedDay,
     )
@@ -220,7 +386,7 @@ export default function HomePage() {
     )
 
     layer.on({
-      click: () => setSelectedFeature(feature),
+      click: () => setSelectedRegionCode(feature.properties?.CC_2 || null),
       mouseover: (e) => {
         e.target.setStyle({ weight: 2.5, fillOpacity: 0.9 })
       },
@@ -235,11 +401,11 @@ export default function HomePage() {
     return getRegionForecastRisk(
       riskForecasts,
       selectedFeature,
-      dayTabs[selectedDay].date,
+      activeForecastDate,
       hazardType,
       selectedDay,
     )
-  }, [selectedFeature, selectedDay, riskForecasts, hazardType, dayTabs])
+  }, [selectedFeature, selectedDay, riskForecasts, hazardType, activeForecastDate])
 
   const topRisks = useMemo(
     () => regionOptions
@@ -248,14 +414,14 @@ export default function HomePage() {
         risk: getRegionForecastRisk(
           riskForecasts,
           region.feature,
-          dayTabs[selectedDay].date,
+          activeForecastDate,
           hazardType,
           selectedDay,
         ),
       }))
       .sort((left, right) => getScoreByFilter(right.risk) - getScoreByFilter(left.risk))
       .slice(0, 5),
-    [regionOptions, riskForecasts, selectedDay, hazardType, dayTabs, getScoreByFilter],
+    [regionOptions, riskForecasts, selectedDay, hazardType, activeForecastDate, getScoreByFilter],
   )
 
   const riskTrend = useMemo(() => {
@@ -272,18 +438,21 @@ export default function HomePage() {
     }))
   }, [selectedFeature, dayTabs, riskForecasts, hazardType])
 
-  const selectedDayLabel = dayTabs.find((d) => d.id === selectedDay)?.label || 'Hari Ini'
+  const selectedDayLabel = activeDayTab.label || 'Hari Ini'
   const selectedDateRisks = riskForecasts.filter(
-    (risk) => risk.forecastDate === dayTabs[selectedDay].date,
+    (risk) => risk.forecastDate === activeForecastDate,
   )
   const expectedRegionCodes = useMemo(() => REGIONS.map((region) => region.code), [])
+  const isWaitingForRisk = riskApiLoading && !isUsingCachedData
   const forecastState = getForecastState(
     selectedDateRisks,
     expectedRegionCodes,
-    riskApiLoading,
-    riskApiError,
+    isWaitingForRisk,
+    isUsingCachedData ? null : riskApiError,
   )
-  const dataModeLabel = {
+  const dataModeLabel = isUsingCachedData
+    ? 'Data terakhir tersimpan di perangkat · bukan data live'
+    : {
     loading: 'Memuat data prakiraan…',
     live: 'Live · formula-v1 · Open-Meteo',
     fallback: 'Fallback tersimpan · periksa waktu pembaruan',
@@ -297,7 +466,9 @@ export default function HomePage() {
     .filter(Boolean)
     .sort((left, right) => new Date(right).getTime() - new Date(left).getTime())[0]
   const updatedAtLabel = formatGeneratedAt(latestGeneratedAt)
-  const selectedStatusLabel = forecastState === 'live'
+  const selectedStatusLabel = isUsingCachedData
+    ? (isBrowserOnline ? 'Cache lokal · data lama' : 'Offline · cache lokal')
+    : forecastState === 'live'
     ? 'Live'
     : forecastState === 'fallback'
       ? 'Fallback'
@@ -308,6 +479,7 @@ export default function HomePage() {
           : forecastState === 'partial'
             ? 'Parsial · simulasi'
             : 'Simulasi'
+  const cacheSavedAtLabel = formatGeneratedAt(riskCacheSavedAt)
 
   return (
     <div className="relative flex-1 w-full h-full overflow-hidden">
@@ -337,7 +509,7 @@ export default function HomePage() {
       )}
 
       {/* Floating Control Bar */}
-      <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-auto z-[1000] flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 pointer-events-none">
+      <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-auto z-[1200] flex flex-row flex-wrap items-start sm:items-center gap-2 pointer-events-none">
         {/* Search Wilayah */}
         <div className="pointer-events-auto relative bg-white/95 backdrop-blur rounded-full shadow-lg border border-slate-200 flex items-center px-3 w-full min-h-11 sm:w-64">
           <Search className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
@@ -347,7 +519,7 @@ export default function HomePage() {
             aria-label="Cari kabupaten atau kota"
             onChange={(e) => {
               const found = regionOptions.find((r) => r.code === e.target.value)
-              if (found) setSelectedFeature(found.feature)
+              if (found) setSelectedRegionCode(found.code)
             }}
           >
             <option value="">Cari Kabupaten / Kota...</option>
@@ -361,14 +533,70 @@ export default function HomePage() {
 
         <button
           type="button"
-          onClick={() => setSelectedFeature(null)}
-          className="pointer-events-auto bg-white/95 backdrop-blur px-3 min-h-11 rounded-full shadow-lg border border-slate-200 flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          onClick={locateCurrentRegion}
+          disabled={isLocating}
+          className="pointer-events-auto bg-white/95 backdrop-blur px-3 min-h-11 rounded-full shadow-lg border border-slate-200 flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+        >
+          <MapPin className="w-4 h-4" />
+          {isLocating ? 'Mencari lokasi…' : 'Gunakan lokasi saya'}
+        </button>
+
+        <details className="pointer-events-auto bg-white/95 backdrop-blur px-3 rounded-full shadow-lg border border-slate-200">
+          <summary className="min-h-11 flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">
+            <Star className="w-4 h-4" />
+            Wilayah Saya ({favoriteRegions.length})
+          </summary>
+          <div className="absolute left-0 mt-1 w-full sm:w-64 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+            {favoriteState.error && <p role="alert" className="p-2 text-xs text-amber-900">{favoriteState.error}</p>}
+            {favoriteState.removedCount > 0 && (
+              <p className="p-2 text-xs text-slate-600">
+                {favoriteState.removedCount} wilayah tersimpan tidak dikenal dan diabaikan.
+              </p>
+            )}
+            {favoriteRegions.length === 0 ? (
+              <p className="p-2 text-xs text-slate-600">Belum ada wilayah favorit. Pilih wilayah lalu simpan dari panel detail.</p>
+            ) : (
+              <ul aria-label="Wilayah favorit">
+                {favoriteRegions.map((region) => (
+                  <li key={region.code}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRegionCode(region.code)}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+                    >
+                      <Star aria-hidden="true" className="h-4 w-4 fill-amber-400 text-amber-700" />
+                      {region.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </details>
+
+        <button
+          type="button"
+          onClick={() => setSelectedRegionCode(null)}
+          className={`${selectedFeature ? 'hidden sm:flex' : 'flex'} pointer-events-auto bg-white/95 backdrop-blur px-3 min-h-11 rounded-full shadow-lg border border-slate-200 items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500`}
           aria-label="Kembali ke tampilan Sumatera Utara"
           title="Kembali ke tampilan Sumatera Utara"
         >
           <LocateFixed className="w-4 h-4" />
           <span>Reset peta</span>
         </button>
+
+        {(locationMessage || linkMessage) && (
+          <div
+            className={`pointer-events-auto rounded-xl border px-3 py-2 text-xs shadow-lg ${
+              locationError ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-slate-200 bg-white/95 text-slate-700'
+            }`}
+            role={locationError ? 'alert' : 'status'}
+            aria-live="polite"
+          >
+            {locationMessage && <p>{locationMessage}</p>}
+            {linkMessage && <p>{linkMessage}</p>}
+          </div>
+        )}
 
         {/* Tab Hari */}
         <div
@@ -380,7 +608,7 @@ export default function HomePage() {
           {dayTabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setSelectedDay(tab.id)}
+              onClick={() => setSelectedForecastDate(tab.date)}
               aria-pressed={selectedDay === tab.id}
               aria-label={`Tampilkan ${tab.label}, ${tab.date}`}
               className={`px-3 min-h-11 rounded-full text-xs sm:text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
@@ -440,6 +668,22 @@ export default function HomePage() {
           {updatedAtLabel && (
             <p className="text-[10px] text-slate-600">Diperbarui {updatedAtLabel} WIB</p>
           )}
+          {isUsingCachedData && cacheSavedAtLabel && (
+            <p className="text-[10px] text-slate-600">Disimpan di perangkat {cacheSavedAtLabel} WIB</p>
+          )}
+          {riskCacheWarning && (
+            <p className="text-[10px] text-amber-900" role="status">{riskCacheWarning}</p>
+          )}
+          {isUsingCachedData && (
+            <button
+              type="button"
+              onClick={retryRiskRequest}
+              disabled={riskApiLoading}
+              className="mt-1 min-h-11 rounded-md bg-slate-900 px-2 text-[10px] font-semibold text-white disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            >
+              {riskApiLoading ? 'Memeriksa koneksi…' : 'Coba ambil data terbaru'}
+            </button>
+          )}
           {forecastState === 'error' && (
             <div className="mt-1.5" role="alert">
               <p className="text-[10px] text-red-800">{riskApiError}</p>
@@ -463,14 +707,14 @@ export default function HomePage() {
       {!selectedFeature && (
         <div className="absolute top-[15.5rem] left-3 right-3 sm:top-20 sm:left-auto sm:right-4 z-[1000] sm:w-64 max-h-[34vh] overflow-y-auto bg-white/95 backdrop-blur p-3 rounded-xl shadow-lg border border-slate-200 text-xs">
           <p className="font-bold text-slate-800 mb-2">
-            5 Wilayah Risiko Tertinggi · {dayTabs[selectedDay].label}
+            5 Wilayah Risiko Tertinggi · {activeDayTab.label}
           </p>
-          {forecastState !== 'live' && forecastState !== 'fallback' && !riskApiLoading && (
+          {forecastState !== 'live' && forecastState !== 'fallback' && !isWaitingForRisk && (
             <p className="text-[10px] text-amber-800 mb-2">
               Peringkat di bawah memakai nilai simulasi, bukan prakiraan.
             </p>
           )}
-          {riskApiLoading ? (
+          {isWaitingForRisk ? (
             <p className="text-slate-500" role="status">Memuat daftar wilayah...</p>
           ) : (
             <ol className="space-y-1" aria-label="Lima wilayah dengan skor tertinggi">
@@ -480,7 +724,7 @@ export default function HomePage() {
                   <li key={item.code}>
                     <button
                       type="button"
-                      onClick={() => setSelectedFeature(item.feature)}
+                      onClick={() => setSelectedRegionCode(item.code)}
                       aria-label={`${item.name}, ${getRiskMeta(score).level}, skor ${score} dari 100`}
                       className="w-full min-h-11 flex items-center justify-between gap-2 text-left hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
                     >
@@ -494,7 +738,7 @@ export default function HomePage() {
               })}
             </ol>
           )}
-          {!riskApiLoading && regionOptions.length > 0 && (
+          {!isWaitingForRisk && regionOptions.length > 0 && (
             <details className="mt-2 border-t border-slate-200 pt-2">
               <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">
                 Pilih dari semua 33 wilayah
@@ -504,7 +748,7 @@ export default function HomePage() {
                   const score = getScoreByFilter(getRegionForecastRisk(
                     riskForecasts,
                     region.feature,
-                    dayTabs[selectedDay].date,
+                    activeForecastDate,
                     hazardType,
                     selectedDay,
                   ))
@@ -512,7 +756,7 @@ export default function HomePage() {
                     <li key={region.code}>
                       <button
                         type="button"
-                        onClick={() => setSelectedFeature(region.feature)}
+                        onClick={() => setSelectedRegionCode(region.code)}
                         aria-label={`Pilih ${region.name}, ${getRiskMeta(score).level}, skor ${score} dari 100`}
                         className="w-full min-h-11 flex items-center justify-between gap-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
                       >
@@ -534,7 +778,15 @@ export default function HomePage() {
         dayLabel={selectedDayLabel}
         hazardType={hazardType}
         trendData={riskTrend}
-        onClose={() => setSelectedFeature(null)}
+        isFavorite={Boolean(selectedRiskData && favoriteState.codes.includes(selectedRiskData.code))}
+        onToggleFavorite={() => {
+          if (selectedRiskData) toggleFavorite(selectedRiskData.code)
+        }}
+        isUsingCachedData={isUsingCachedData}
+        cacheSavedAtLabel={cacheSavedAtLabel}
+        isRefreshingRisk={riskApiLoading}
+        onRetryRisk={retryRiskRequest}
+        onClose={() => setSelectedRegionCode(null)}
       />
 
       {/* Peta Leaflet */}

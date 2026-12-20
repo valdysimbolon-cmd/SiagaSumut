@@ -3,7 +3,9 @@ import { X, CloudRain, Waves, Mountain, AlertTriangle, CheckCircle2, ArrowRight,
 import { Link } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
 import RegionHistory from './RegionHistory'
+import RegionUserTools from './RegionUserTools'
 import { PUBLIC_CAMERA_REGISTRY } from '../data/publicCameraRegistry'
+import { buildRiskShare } from '../utils/riskSharing'
 
 const showDibiHistory = import.meta.env?.VITE_ENABLE_DIBI_HISTORY !== 'false'
 const showLiveConditions = import.meta.env?.VITE_ENABLE_LIVE_CONDITIONS !== 'false'
@@ -25,7 +27,19 @@ function formatGeneratedAt(value) {
   }).format(new Date(value))
 }
 
-export default function RegionDetailPanel({ regionData, dayLabel, hazardType, trendData = [], onClose }) {
+export default function RegionDetailPanel({
+  regionData,
+  dayLabel,
+  hazardType,
+  trendData = [],
+  isFavorite = false,
+  onToggleFavorite = () => {},
+  isUsingCachedData = false,
+  cacheSavedAtLabel,
+  isRefreshingRisk = false,
+  onRetryRisk = () => {},
+  onClose,
+}) {
   const [showLiveFallback, setShowLiveFallback] = useState(false)
   useEffect(() => {
     if (!regionData) return undefined
@@ -55,6 +69,19 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
   const displayedRainfall = regionData.rainfallMm ?? regionData.rainfall
   const forecastDateLabel = formatForecastDate(regionData.forecastDate)
   const generatedAtLabel = formatGeneratedAt(regionData.generatedAt)
+  const resolvedHazard = hazardType === 'all'
+    ? (regionData.dominant === 'banjir' ? 'flood' : 'landslide')
+    : hazardType
+  const riskShare = buildRiskShare({
+    origin: window.location.origin,
+    regionCode: regionData.code || regionData.regionCode,
+    regionName: regionData.name,
+    date: regionData.forecastDate,
+    hazardType: resolvedHazard,
+    urlHazardType: hazardType,
+    level: meta.level,
+    score: activeScore,
+  })
 
   return (
     <aside
@@ -83,6 +110,23 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
 
       {/* Konten Scrollable */}
       <div className="p-4 overflow-y-auto space-y-4">
+        {isUsingCachedData && (
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+            <div className="text-xs text-amber-900">
+              <p>Data ini tersimpan di perangkat, bukan live.</p>
+              <p>{cacheSavedAtLabel ? `Disimpan ${cacheSavedAtLabel} WIB` : 'Waktu penyimpanan tidak tersedia.'}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onRetryRisk}
+              disabled={isRefreshingRisk}
+              className="min-h-11 shrink-0 rounded-md bg-slate-900 px-2 text-[10px] font-semibold text-white disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            >
+              {isRefreshingRisk ? 'Memeriksa…' : 'Coba lagi'}
+            </button>
+          </div>
+        )}
+
         {/* Status Utama */}
         <div className="flex items-center justify-between bg-slate-50 p-3.5 rounded-xl border border-slate-200">
           <div>
@@ -229,6 +273,18 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
             ))}
           </ul>
         </div>
+
+        <RegionUserTools
+          key={`${regionData.code || regionData.regionCode}:${resolvedHazard}`}
+          regionCode={regionData.code || regionData.regionCode}
+          hazard={resolvedHazard}
+          level={meta.level}
+          shareUrl={riskShare.url}
+          whatsappUrl={riskShare.whatsappUrl}
+          isFavorite={isFavorite}
+          onToggleFavorite={onToggleFavorite}
+          isSimulation={isSimulation}
+        />
 
         {showDibiHistory && (
           <RegionHistory regionCode={regionData.code || regionData.regionCode} />

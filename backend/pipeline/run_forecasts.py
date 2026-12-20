@@ -144,7 +144,11 @@ async def run(publish: bool) -> None:
 
     profile = load_profile()
     locations = await fetch_open_meteo(profile["regions"])
-    weather_records, risk_records = build_forecasts(profile["regions"], locations)
+    weather_records, risk_records = build_forecasts(
+        profile["regions"],
+        locations,
+        settings=settings,
+    )
 
     if publish:
         await publish_forecasts(settings, weather_records, risk_records)

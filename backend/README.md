@@ -41,6 +41,42 @@ Perintah default mengambil prakiraan untuk 33 titik, menghitung skor tiga hari, 
 
 Jalankan backend API dari folder `backend` sesudah pipeline. Jika remote belum memiliki hasil atau sedang tidak tersedia, API memakai cache terakhir dengan `dataStatus: "fallback"`; tanpa cache hasilnya tetap kosong atau 503, bukan data sukses rekaan.
 
+## Eksperimen machine learning tahunan
+
+Dataset tahunan eksperimen menggunakan record DIBI 2015–2025 pada granularitas wilayah-tahun. Label nol hanya berarti tidak ada record pada ekspor, bukan bukti tidak ada kejadian. Karena pasangan cuaca historis tidak tersedia, model ini tidak memprediksi risiko harian dan tidak mengisi `mlScore`.
+
+Bangun ulang dataset, evaluasi temporal, laporan UI, dan artefak lokal dari folder `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pipeline.train_annual_models
+```
+
+Model dilatih pada 2015–2022 dan diuji pada 2023–2025; artefak lokal tersimpan pada `backend/data/models/` dan tidak dimuat API. Hasil dan batasannya didokumentasikan pada halaman Metode dan `docs/LANJUTAN_DARI_CAPAIAN.md`.
+
+## Penjelasan LLM Paket Kerja 5
+
+Penjelasan risiko memakai template lokal secara default. Untuk mengaktifkan LLM, pilih satu provider pada `backend/.env`:
+
+```dotenv
+LLM_PROVIDER=groq
+GROQ_API_KEY=...
+LLM_MODEL=llama-3.3-70b-versatile
+LLM_TIMEOUT_SECONDS=12
+```
+
+Alternatif Gemini:
+
+```dotenv
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=...
+LLM_MODEL=gemini-2.0-flash
+LLM_TIMEOUT_SECONDS=12
+```
+
+Key hanya dibaca backend. Output LLM divalidasi untuk panjang, wilayah, level, skor, larangan kepastian mutlak, dan instruksi evakuasi tambahan. Jika provider gagal, timeout, atau output tidak lolos, pipeline menyimpan `explanationSource: "template"` dan tetap menggunakan template. LLM tidak mengubah skor, level, hujan, atau `mlScore`.
+
+LLM dipanggil hanya ketika `pipeline.run_forecasts` menghitung record; route API dan pembukaan halaman hanya membaca penjelasan tersimpan. Timeout default 12 detik per panggilan. Otomatisasi retry dan limiter laju lokal belum diterapkan; 429, timeout, atau kegagalan lain menghasilkan warning dan template fallback. Cache LRU berkapasitas 512 di proses pipeline memakai fakta prakiraan serta provider/model/timeout sebagai key; bila skor/cuaca/faktor berubah, key berubah dan penjelasan dibangun ulang pada refresh. Record hasil kemudian disimpan ke cache forecast lokal dan/atau Supabase; cache LRU sendiri tidak lintas restart.
+
 ## Pengujian
 
 Jalankan dari folder repository:

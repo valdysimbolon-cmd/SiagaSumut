@@ -13,6 +13,10 @@ class Settings:
     supabase_service_role_key: str | None
     admin_refresh_token: str | None
     cors_origins: tuple[str, ...]
+    llm_provider: str = "none"
+    llm_api_key: str | None = None
+    llm_model: str = ""
+    llm_timeout_seconds: float = 12.0
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -37,10 +41,39 @@ class Settings:
         if not origins or "*" in origins:
             raise ValueError("CORS_ORIGINS must contain explicit origins and cannot include '*'.")
 
+        llm_provider = os.getenv("LLM_PROVIDER", "none").strip().lower()
+        if llm_provider not in {"none", "groq", "gemini"}:
+            raise ValueError("LLM_PROVIDER must be one of: none, groq, gemini.")
+        llm_api_key = (
+            os.getenv("GROQ_API_KEY", "").strip()
+            if llm_provider == "groq"
+            else os.getenv("GEMINI_API_KEY", "").strip()
+            if llm_provider == "gemini"
+            else None
+        )
+        llm_model = os.getenv(
+            "LLM_MODEL",
+            "llama-3.3-70b-versatile" if llm_provider == "groq"
+            else "gemini-2.0-flash" if llm_provider == "gemini"
+            else "",
+        ).strip()
+        try:
+            llm_timeout_seconds = float(os.getenv("LLM_TIMEOUT_SECONDS", "12"))
+        except ValueError as error:
+            raise ValueError("LLM_TIMEOUT_SECONDS must be a number.") from error
+        if llm_timeout_seconds <= 0 or llm_timeout_seconds > 60:
+            raise ValueError("LLM_TIMEOUT_SECONDS must be between 0 and 60.")
+        if llm_provider != "none" and not llm_api_key:
+            raise ValueError(f"{llm_provider.upper()}_API_KEY is required when LLM_PROVIDER={llm_provider}.")
+
         return cls(
             supabase_url=url or None,
             supabase_anon_key=key or None,
             supabase_service_role_key=service_role_key or None,
             admin_refresh_token=os.getenv("ADMIN_REFRESH_TOKEN", "").strip() or None,
             cors_origins=origins,
+            llm_provider=llm_provider,
+            llm_api_key=llm_api_key,
+            llm_model=llm_model,
+            llm_timeout_seconds=llm_timeout_seconds,
         )

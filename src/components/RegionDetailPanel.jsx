@@ -178,6 +178,17 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
             Kenapa Risikonya Segini?
           </h3>
           <p className="text-sm text-slate-700 leading-relaxed">{regionData.explanation}</p>
+          {regionData.explanationSource && !isSimulation && (
+            <p className="text-[11px] text-amber-800 mt-2">
+              Sumber penjelasan: {regionData.explanationSource === 'template'
+                ? 'template fallback'
+                : regionData.explanationSource === 'groq-llm'
+                  ? 'LLM Groq tervalidasi'
+                  : regionData.explanationSource === 'gemini-llm'
+                    ? 'LLM Gemini tervalidasi'
+                    : regionData.explanationSource}
+            </p>
+          )}
         </div>
 
         {/* Saran Tindakan */}

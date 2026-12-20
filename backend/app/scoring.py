@@ -2,6 +2,9 @@ import math
 from datetime import datetime, timezone
 from typing import Any
 
+from app.config import Settings
+from app.explanation import generate_explanation
+
 
 WEIGHTS = {
     "flood": {
@@ -114,6 +117,7 @@ def build_forecasts(
     regions: list[dict[str, Any]],
     locations: list[dict[str, Any]],
     generated_at: datetime | None = None,
+    settings: Settings | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     if len(regions) != 33 or len(locations) != 33:
         raise ValueError("Expected Open-Meteo data for exactly 33 BPS regions.")
@@ -208,11 +212,27 @@ def build_forecasts(
                     reverse=True,
                 )[:3]
                 main_factors = [_format_factor(item, hazard) for item in top_factors]
-                explanation = (
-                    f"Indeks formula {hazard} {level.lower()} ({score:.1f}/100), berdasarkan "
-                    f"{'; '.join(main_factors)}. Indeks kerentanan memakai DEM-only dan riwayat "
-                    "DIBI 2015–2025; nilai ini bukan probabilitas terkalibrasi atau peringatan resmi."
-                )
+                facts = {
+                    "region_name": region["name"],
+                    "forecast_date": forecast_date,
+                    "hazard_type": hazard,
+                    "score": score,
+                    "level": level,
+                    "rainfall_mm": rainfall,
+                    "rainfall_3d_mm": rainfall_3d,
+                    "rainfall_7d_mm": rainfall_7d,
+                    "main_factors": main_factors,
+                    "actions": _actions(level, hazard),
+                }
+                if settings is None:
+                    settings = Settings(
+                        supabase_url=None,
+                        supabase_anon_key=None,
+                        supabase_service_role_key=None,
+                        admin_refresh_token=None,
+                        cors_origins=("http://localhost:5173",),
+                    )
+                explanation, explanation_source = generate_explanation(facts, settings)
                 risk_records.append({
                     "region_code": region["code"],
                     "region_name": region["name"],
@@ -229,9 +249,9 @@ def build_forecasts(
                     "weather_source": "Open-Meteo Forecast API",
                     "main_factors": main_factors,
                     "explanation": explanation,
-                    "actions": _actions(level, hazard),
+                    "actions": facts["actions"],
                     "data_status": "live",
-                    "explanation_source": "template",
+                    "explanation_source": explanation_source,
                     "model_version": "formula-v1",
                     "generated_at": generated,
                 })

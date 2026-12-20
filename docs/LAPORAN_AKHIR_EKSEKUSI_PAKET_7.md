@@ -23,8 +23,9 @@ Eksekusi mengikuti `docs/EKSEKUSI_TERAKHIR_PAKET_7.md` secara berurutan:
 | `8cb363a` | Persiapan migration/query/variabel/webhook notifikasi Telegram dan status WhatsApp. |
 | `50a40b6` | Prosedur uji LLM tiga panggilan, kriteria manusia, dan status provider live. |
 | `d9c67df` | Validator sensor/titik evakuasi, registri kosong, UI status, dan draf permintaan resmi. |
+| `89d239d` | Jadwal Paket 8, laporan akhir eksekusi, dan instruksi eksekusi yang dipersiapkan. |
 
-Commit Poin 5 akan dibuat setelah dokumen ini dipersiapkan. Tidak ada push atau deploy.
+Tidak ada push atau deploy.
 
 ## Status subpaket 7.1–7.10
 

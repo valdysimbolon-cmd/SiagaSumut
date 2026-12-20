@@ -43,7 +43,7 @@ Jalankan backend API dari folder `backend` sesudah pipeline. Jika remote belum m
 
 ## Eksperimen machine learning tahunan
 
-Dataset tahunan eksperimen menggunakan record DIBI 2015–2025 pada granularitas wilayah-tahun. Label nol hanya berarti tidak ada record pada ekspor, bukan bukti tidak ada kejadian. Karena pasangan cuaca historis tidak tersedia, model ini tidak memprediksi risiko harian dan tidak mengisi `mlScore`.
+Dataset tahunan eksperimen menggunakan record DIBI 2015–2025 pada granularitas wilayah-tahun. Label nol hanya berarti tidak ada record pada ekspor, bukan bukti tidak ada kejadian. Model harian memungkinkan secara teknis, tetapi label DIBI harian hanya menyatakan kejadian tercatat/tidak tercatat dan belum tervalidasi sebagai kejadian aktual; pasangan cuaca historis juga belum tersedia. Model harian karena itu belum layak menjadi skor live, dan eksperimen tahunan tidak mengisi `mlScore`.
 
 Bangun ulang dataset, evaluasi temporal, laporan UI, dan artefak lokal dari folder `backend`:
 
@@ -62,6 +62,7 @@ LLM_PROVIDER=groq
 GROQ_API_KEY=...
 LLM_MODEL=llama-3.3-70b-versatile
 LLM_TIMEOUT_SECONDS=12
+LLM_MIN_INTERVAL_SECONDS=1
 ```
 
 Alternatif Gemini:
@@ -75,7 +76,11 @@ LLM_TIMEOUT_SECONDS=12
 
 Key hanya dibaca backend. Output LLM divalidasi untuk panjang, wilayah, level, skor, larangan kepastian mutlak, dan instruksi evakuasi tambahan. Jika provider gagal, timeout, atau output tidak lolos, pipeline menyimpan `explanationSource: "template"` dan tetap menggunakan template. LLM tidak mengubah skor, level, hujan, atau `mlScore`.
 
-LLM dipanggil hanya ketika `pipeline.run_forecasts` menghitung record; route API dan pembukaan halaman hanya membaca penjelasan tersimpan. Satu refresh bisa memanggil provider sampai 198 kali (33 wilayah × 3 hari × 2 bahaya), bukan setiap kali halaman dibuka. Timeout default 12 detik per panggilan. Otomatisasi retry dan limiter laju lokal belum diterapkan; 429, timeout, atau kegagalan lain menghasilkan warning dan template fallback. Cache LRU berkapasitas 512 di proses pipeline memakai fakta prakiraan serta provider/model/timeout sebagai key; bila skor/cuaca/faktor berubah, key berubah dan penjelasan dibangun ulang. Cache ini hanya bertahan selama proses. Record hasil disimpan ke cache forecast lokal dan/atau Supabase untuk dibaca API, tetapi proses pipeline baru saat ini tidak memuat record lama untuk menghindari panggilan ulang.
+LLM dipanggil hanya ketika `pipeline.run_forecasts` menghitung record; route API dan pembukaan halaman hanya membaca penjelasan tersimpan. Satu refresh penuh dapat membutuhkan sampai 198 penjelasan (33 wilayah × 3 hari × 2 bahaya), tetapi hasil tervalidasi disimpan dalam `backend/data/cache/llm-explanations.json` dan dipakai ulang pada refresh selanjutnya bila fakta, provider, dan model sama. Cache key berupa SHA-256 dari fakta terstruktur, provider, dan model; perubahan cuaca/skor/faktor/tindakan, provider, atau model menghasilkan key baru. Cache lama dibatasi 2.048 entri dan pemangkasan memakai LRU. File cache diabaikan Git.
+
+Panggilan dalam satu proses diserialkan (konkurensi maksimum 1) dan diberi jarak minimal `LLM_MIN_INTERVAL_SECONDS` (default 1 detik). Timeout default 12 detik per panggilan, maksimum 60. Belum ada retry otomatis; timeout, kegagalan jaringan, HTTP 429/provider rate limit, respons invalid, atau output yang ditolak menghasilkan warning dan template fallback. Pipeline mencetak JSON ringkasan dengan jumlah panggilan provider, cache hit, fallback, penolakan validator, panggilan yang dilewati karena limit, durasi panggilan dan total refresh.
+
+Untuk tes terbatas tanpa publish, gunakan `--llm-max-explanations 3` (nilai yang diizinkan 1–3). Cache hit tetap dipakai; setelah batas panggilan uncached tercapai, record berikutnya memakai template. Flag ini ditolak bersama `--publish`.
 
 ## Pengujian
 

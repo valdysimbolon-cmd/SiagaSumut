@@ -4,11 +4,13 @@ import json
 import logging
 import os
 from pathlib import Path
+import time
 from typing import Any
 
 import httpx
 
 from app.config import Settings
+from app.explanation import ExplanationGenerator
 from app.scoring import build_forecasts
 
 
@@ -134,32 +136,68 @@ def write_cache(
     temporary_path.replace(CACHE_PATH)
 
 
-async def run(publish: bool) -> None:
-    settings = Settings.from_environment()
-    if publish and (not settings.supabase_url or not settings.supabase_service_role_key):
-        raise RuntimeError(
-            "Set SUPABASE_SERVICE_ROLE_KEY in backend/.env before publishing. "
-            "Never use the publishable key for writes."
+async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
+    refresh_started = time.monotonic()
+    generator: ExplanationGenerator | None = None
+    status = "failed"
+    summary: dict[str, Any] = {}
+    try:
+        settings = Settings.from_environment()
+        if publish and llm_max_explanations is not None:
+            raise ValueError("A limited LLM test run cannot publish forecasts.")
+        if publish and (not settings.supabase_url or not settings.supabase_service_role_key):
+            raise RuntimeError(
+                "Set SUPABASE_SERVICE_ROLE_KEY in backend/.env before publishing. "
+                "Never use the publishable key for writes."
+            )
+
+        profile = load_profile()
+        locations = await fetch_open_meteo(profile["regions"])
+        generator = ExplanationGenerator(
+            settings,
+            max_calls=llm_max_explanations,
         )
+        weather_records, risk_records = build_forecasts(
+            profile["regions"],
+            locations,
+            settings=settings,
+            explanation_generator=generator,
+        )
+        generator.save_cache()
 
-    profile = load_profile()
-    locations = await fetch_open_meteo(profile["regions"])
-    weather_records, risk_records = build_forecasts(
-        profile["regions"],
-        locations,
-        settings=settings,
-    )
-
-    if publish:
-        await publish_forecasts(settings, weather_records, risk_records)
-    write_cache(weather_records, risk_records)
-    print(json.dumps({
-        "published": publish,
-        "regions": len(profile["regions"]),
-        "weatherRecords": len(weather_records),
-        "riskRecords": len(risk_records),
-        "forecastDates": sorted({row["forecast_date"] for row in weather_records}),
-    }))
+        if publish:
+            await publish_forecasts(settings, weather_records, risk_records)
+        write_cache(weather_records, risk_records)
+        status = "complete"
+        summary = {
+            "published": publish,
+            "regions": len(profile["regions"]),
+            "weatherRecords": len(weather_records),
+            "riskRecords": len(risk_records),
+            "forecastDates": sorted({row["forecast_date"] for row in weather_records}),
+            "llm": {
+                "provider": settings.llm_provider,
+                "model": settings.llm_model or None,
+                "maxExplanations": llm_max_explanations,
+                **generator.stats(),
+            },
+        }
+    finally:
+        if generator is not None:
+            summary.setdefault(
+                "llm",
+                {
+                    "provider": generator.settings.llm_provider,
+                    "model": generator.settings.llm_model or None,
+                    "maxExplanations": llm_max_explanations,
+                    **generator.stats(),
+                },
+            )
+        summary.update({
+            "status": status,
+            "refreshDurationSeconds": round(time.monotonic() - refresh_started, 3),
+        })
+        print(json.dumps(summary, ensure_ascii=False))
 
 
 def main() -> None:
@@ -171,8 +209,18 @@ def main() -> None:
         action="store_true",
         help="Upsert results into Supabase using SUPABASE_SERVICE_ROLE_KEY.",
     )
+    parser.add_argument(
+        "--llm-max-explanations",
+        type=int,
+        choices=range(1, 4),
+        metavar="{1,2,3}",
+        help="Limit this non-publishing test run to at most three uncached LLM calls.",
+    )
     args = parser.parse_args()
-    asyncio.run(run(publish=args.publish))
+    asyncio.run(run(
+        publish=args.publish,
+        llm_max_explanations=args.llm_max_explanations,
+    ))
 
 
 if __name__ == "__main__":

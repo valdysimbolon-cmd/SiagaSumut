@@ -42,7 +42,7 @@
 
 ### Gap terbesar yang harus ditutup
 
-1. ML risiko harian belum dapat dilatih secara sah tanpa pasangan cuaca historis dan label negatif terverifikasi; eksperimen tahunan DIBI tidak operasional.
+1. Model harian memungkinkan secara teknis, tetapi label DIBI harian hanya menyatakan kejadian tercatat/tidak tercatat; tanpa pasangan cuaca historis dan label kejadian yang tervalidasi, belum layak menjadi skor live.
 2. Skor formula aktif, tetapi belum dikalibrasi sebagai probabilitas atau divalidasi terhadap hidrologi/kejadian historis.
 3. Integrasi provider LLM sudah tersedia secara opsional di pipeline; tanpa key, penjelasan tetap memakai template berbasis faktor.
 4. Deployment publik, proposal final, dan video demo masih memerlukan akses/pekerjaan lanjutan.
@@ -570,7 +570,7 @@ Warna peta dan panel detail berubah karena prakiraan hujan aktual, bukan delta m
 
 **Tujuan:** memenuhi lapisan AI inti pada konsep dengan model yang dapat dijelaskan dan dievaluasi.
 
-**Status: SELESAI sebagai eksperimen/pembanding — bukan model operasional.** Data lokal hanya mendukung target tahunan keberadaan catatan DIBI per wilayah. Tidak tersedia pasangan cuaca historis untuk membuat fitur hujan harian, dan ketiadaan catatan tidak membuktikan tidak ada kejadian. Karena itu eksperimen tidak mengisi `mlScore`; skor live utama tetap `formula-v1` selama `mlScore` null.
+**Status: SELESAI sebagai eksperimen/pembanding — bukan model operasional.** Model risiko harian tidak mustahil secara teknis. Namun label harian dari DIBI hanya dapat berarti “kejadian tercatat/tidak tercatat” pada tanggal tersebut; label itu belum sama dengan label kejadian terverifikasi, dan ketiadaan record bukan bukti kejadian nihil. Pasangan cuaca historis dan validasi label yang memadai belum tersedia, jadi model berlabel proxy tersebut belum layak menjadi skor live. Eksperimen yang saat ini dapat direproduksi memakai agregat tahunan dan tidak mengisi `mlScore`; skor live utama tetap `formula-v1` selama `mlScore` null.
 
 ### 8.1 Bentuk dataset
 
@@ -579,7 +579,7 @@ Target konsep yang diinginkan tetap dua model harian:
 1. Banjir: apakah banjir tercatat di wilayah pada tanggal target?
 2. Longsor: apakah longsor tercatat di wilayah pada tanggal target?
 
-Namun data harian/cuaca historis tersebut belum tersedia. Untuk memulai eksperimen tanpa mengarang observasi, dataset saat ini memakai satu baris per wilayah-tahun (2015–2025), dengan target “ada catatan DIBI pada tahun itu”. Fitur yang tersedia:
+Pemodelan harian secara teknis dapat dibuat, tetapi data cuaca historis berpasangan dan validasi untuk menafsirkan label DIBI sebagai kejadian aktual belum tersedia. Label harian “tercatat/tidak tercatat” berisiko mempelajari cakupan pelaporan, sehingga belum layak mendasari skor live. Eksperimen yang dapat direproduksi saat ini memakai satu baris per wilayah-tahun (2015–2025), dengan target “ada catatan DIBI pada tahun itu”. Ketiadaan record, pada granularitas tahunan maupun harian, bukan bukti kejadian nihil. Fitur yang tersedia:
 
 - kode wilayah dan tahun;
 - indeks kerentanan DEM banjir dan longsor;
@@ -666,15 +666,15 @@ Juri dapat melihat dataset, cara pelatihan, metrik, feature importance, serta al
 
 **Tujuan:** penjelasan terasa manusiawi tanpa mengorbankan kebenaran data.
 
-**Status: BERJALAN — template dan integrasi aman sudah tersedia; pemilihan provider produksi menunggu uji nyata dengan key.**
+**Status: BERJALAN — template, cache lintas refresh, pembatas panggilan, dan instrumentasi tersedia; uji penuh provider masih menunggu key.**
 
-Provider diatur dengan `LLM_PROVIDER=groq|gemini|none`, API key masing-masing `GROQ_API_KEY` atau `GEMINI_API_KEY`, dan model dengan `LLM_MODEL`. Jika tidak disetel, pipeline memakai `template`.
+Provider diatur dengan `LLM_PROVIDER=groq|gemini|none`, API key masing-masing `GROQ_API_KEY` atau `GEMINI_API_KEY`, model dengan `LLM_MODEL`, dan jarak panggilan dengan `LLM_MIN_INTERVAL_SECONDS`. Jika tidak disetel, pipeline memakai `template`.
 
-LLM hanya dipanggil saat `pipeline.run_forecasts` menghitung prakiraan. API `/risks` hanya membaca hasil yang telah disimpan pada cache lokal/Supabase; membuka atau memuat ulang halaman tidak memanggil provider. Hasil dijadikan bagian record prakiraan, jadi satu refresh menghitung paling banyak satu penjelasan untuk setiap kombinasi wilayah, tanggal, dan bahaya (maksimum 198 untuk 33 wilayah × 3 hari × 2 bahaya), bukan per pengunjung.
+LLM hanya dipanggil saat `pipeline.run_forecasts` menghitung prakiraan. API `/risks` hanya membaca hasil yang telah disimpan; membuka atau memuat ulang halaman tidak memanggil provider.
 
-Cache penjelasan in-process menggunakan fakta terstruktur (wilayah, tanggal, bahaya, skor/level, hujan, faktor, dan tindakan) bersama provider, model, dan timeout sebagai key; kapasitas LRU 512 hasil. Perubahan fakta menghasilkan key baru pada refresh berikutnya. Hasil refresh dipersistenkan sebagai record risiko di cache forecast dan/atau Supabase, lalu API hanya membaca record tersebut. **Pipeline baru tidak memuat ulang penjelasan tersimpan sebagai cache LLM**; karena itu proses refresh baru dapat memanggil provider lagi sampai 198 kali meskipun faktanya tidak berubah. Cache LRU hanya mencegah pengulangan key yang sama selama satu proses dan tidak lintas restart. Pembukaan halaman tetap tidak memanggil LLM.
+Cache penjelasan persisten menggunakan key SHA-256 dari fakta terstruktur, provider, dan model; cache dibatasi 2.048 entri dengan pemangkasan LRU. Refresh akan menggunakan kembali penjelasan jika key sama; perubahan cuaca/skor/faktor/tindakan, provider, atau model menghasilkan key baru. File cache diabaikan Git. Pipeline membatasi konkurensi menjadi satu panggilan dan memberi jeda minimal `LLM_MIN_INTERVAL_SECONDS` (default 1 detik). Timeout default 12 detik; tidak ada retry otomatis, dan provider 429/kegagalan/output tertolak memakai template.
 
-Timeout default 12 detik per panggilan, dapat diubah lewat `LLM_TIMEOUT_SECONDS` (maksimum 60). Tidak ada retry otomatis atau rate limiter lokal; 429/provider rate limit, timeout, kegagalan jaringan, respons invalid, atau output yang ditolak dicatat sebagai warning dan fallback ke template. Pipeline memakai panggilan sinkron berurutan; batas kuota provider tetap berlaku.
+Flag tes `--llm-max-explanations 3` membatasi panggilan uncached menjadi paling banyak tiga dan tidak boleh digabungkan dengan `--publish`. Output JSON pipeline melaporkan jumlah panggilan, cache hit, fallback, penolakan validator, panggilan yang dibatasi, durasi panggilan, dan total durasi refresh.
 
 ### Alur
 

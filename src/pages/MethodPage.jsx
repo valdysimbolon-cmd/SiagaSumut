@@ -81,7 +81,8 @@ export default function MethodPage() {
               <strong>Eksperimen tersedia, belum aktif sebagai skor peta.</strong> Model tahunan
               mempelajari catatan DIBI per wilayah, bukan risiko harian atau skor utama. Skor live
               tetap memakai <code>formula-v1</code> saat <code>mlScore</code> null; eksperimen ini
-              hanya pembanding sampai data harian tervalidasi tersedia.
+              hanya pembanding. Model harian mungkin dibuat secara teknis, tetapi label DIBI
+              tercatat/tidak tercatat belum tervalidasi sebagai kejadian aktual untuk skor live.
             </p>
           </div>
 

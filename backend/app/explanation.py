@@ -1,7 +1,12 @@
-from decimal import Decimal, InvalidOperation
+import hashlib
+import json
 import logging
+import os
 import re
-from functools import lru_cache
+import threading
+import time
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -9,7 +14,12 @@ import httpx
 from app.config import Settings
 
 logger = logging.getLogger(__name__)
+EXPLANATION_CACHE_PATH = (
+    Path(__file__).resolve().parents[1] / "data" / "cache" / "llm-explanations.json"
+)
+EXPLANATION_CACHE_LIMIT = 2048
 NUMBER_PATTERN = re.compile(r"(?<![\w])\d+(?:[.,]\d+)*(?![\w])")
+EXPLANATION_CACHE_VERSION = 1
 ADVICE_PATTERN = re.compile(
     r"\b(?:ikuti|pantau|hindari|hindarlah|waspadai|waspada|evakuasi|hubungi|"
     r"lakukan|siapkan|segera|segeralah|harus|perlu|jangan|sebaiknya|hendaknya|"
@@ -42,6 +52,8 @@ def build_template(facts: dict[str, Any]) -> str:
 
 
 def validate_output(output: str, facts: dict[str, Any]) -> str:
+    if not isinstance(output, str):
+        raise ValueError("LLM explanation must be text.")
     text = " ".join(output.strip().split())
     if len(text) < 50 or len(text) > 600:
         raise ValueError("LLM explanation length is outside 50-600 characters.")
@@ -163,58 +175,164 @@ def _gemini_request(prompt: str, settings: Settings) -> str:
     return payload["candidates"][0]["content"]["parts"][0]["text"]
 
 
-@lru_cache(maxsize=512)
-def _cached_explanation(
-    facts_key: tuple[tuple[str, Any], ...],
-    provider: str,
-    model: str,
-    timeout: float,
-) -> tuple[str, str]:
-    facts = dict(facts_key)
-    settings = Settings(
-        supabase_url=None,
-        supabase_anon_key=None,
-        supabase_service_role_key=None,
-        admin_refresh_token=None,
-        cors_origins=("http://localhost:5173",),
-        llm_provider=provider,
-        llm_api_key=__import__("os").getenv("GROQ_API_KEY" if provider == "groq" else "GEMINI_API_KEY"),
-        llm_model=model,
-        llm_timeout_seconds=timeout,
-    )
-    fallback = build_template(facts)
-    if provider == "none":
-        return fallback, "template"
-    try:
-        output = _groq_request(_prompt(facts), settings) if provider == "groq" else _gemini_request(_prompt(facts), settings)
-        validated = validate_output(output, facts)
-        return validated, f"{provider}-llm"
-    except (httpx.RequestError, httpx.HTTPStatusError, KeyError, IndexError, ValueError, TypeError) as error:
-        logger.warning("LLM explanation failed; using template fallback: %s", error)
-        return fallback, "template"
+class ExplanationGenerator:
+    def __init__(
+        self,
+        settings: Settings,
+        max_calls: int | None = None,
+        cache_path: Path | None = None,
+    ):
+        if max_calls is not None and not 1 <= max_calls <= 3:
+            raise ValueError("max_calls must be between 1 and 3 for a bounded LLM test run.")
+        self.settings = settings
+        self.max_calls = max_calls
+        self.cache_path = cache_path or EXPLANATION_CACHE_PATH
+        self._lock = threading.Lock()
+        self._last_call_started: float | None = None
+        self._dirty = False
+        self._entries = self._load_cache()
+        self._stats = {
+            "calls": 0,
+            "cacheHits": 0,
+            "fallbacks": 0,
+            "validatorRejections": 0,
+            "limited": 0,
+            "templateOnly": 0,
+            "callDurationSeconds": 0.0,
+        }
 
+    def _load_cache(self) -> dict[str, dict[str, str]]:
+        if not self.cache_path.exists():
+            return {}
+        payload = json.loads(self.cache_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or payload.get("schemaVersion") != 1:
+            raise ValueError("LLM explanation cache has an unsupported schema.")
+        entries = payload.get("entries")
+        if not isinstance(entries, dict):
+            raise ValueError("LLM explanation cache must contain an entries object.")
+        validated: dict[str, dict[str, str]] = {}
+        for key, entry in entries.items():
+            if (
+                not isinstance(key, str)
+                or not isinstance(entry, dict)
+                or not isinstance(entry.get("explanation"), str)
+                or entry.get("explanationSource") not in {"groq-llm", "gemini-llm"}
+            ):
+                raise ValueError("LLM explanation cache contains an invalid entry.")
+            validated[key] = {
+                "explanation": entry["explanation"],
+                "explanationSource": entry["explanationSource"],
+            }
+        return validated
 
-def generate_explanation(facts: dict[str, Any], settings: Settings) -> tuple[str, str]:
-    allowed = (
-        "region_name",
-        "forecast_date",
-        "hazard_type",
-        "score",
-        "level",
-        "rainfall_mm",
-        "rainfall_3d_mm",
-        "rainfall_7d_mm",
-        "main_factors",
-        "actions",
-    )
-    facts_key = tuple(
-        (key, tuple(value) if isinstance(value, list) else value)
-        for key, value in facts.items()
-        if key in allowed
-    )
-    return _cached_explanation(
-        facts_key,
-        settings.llm_provider,
-        settings.llm_model,
-        settings.llm_timeout_seconds,
-    )
+    def _cache_key(self, facts: dict[str, Any]) -> str:
+        canonical = json.dumps(
+            {
+                "facts": facts,
+                "provider": self.settings.llm_provider,
+                "model": self.settings.llm_model,
+                "validatorVersion": EXPLANATION_CACHE_VERSION,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    def _fallback(self, facts: dict[str, Any], limited: bool = False) -> tuple[str, str]:
+        self._stats["fallbacks"] += 1
+        if limited:
+            self._stats["limited"] += 1
+        return build_template(facts), "template"
+
+    def generate(self, facts: dict[str, Any]) -> tuple[str, str]:
+        with self._lock:
+            if self.settings.llm_provider == "none":
+                self._stats["templateOnly"] += 1
+                return build_template(facts), "template"
+
+            key = self._cache_key(facts)
+            cached = self._entries.get(key)
+            if cached is not None:
+                try:
+                    validate_output(cached["explanation"], facts)
+                except ValueError as error:
+                    self._entries.pop(key)
+                    self._dirty = True
+                    self._stats["validatorRejections"] += 1
+                    logger.warning("Cached LLM explanation rejected: %s", error)
+                else:
+                    self._entries.pop(key)
+                    self._entries[key] = cached
+                    self._dirty = True
+                    self._stats["cacheHits"] += 1
+                    return cached["explanation"], cached["explanationSource"]
+
+            if self.max_calls is not None and self._stats["calls"] >= self.max_calls:
+                return self._fallback(facts, limited=True)
+
+            if self._last_call_started is not None:
+                elapsed = time.monotonic() - self._last_call_started
+                delay = self.settings.llm_min_interval_seconds - elapsed
+                if delay > 0:
+                    time.sleep(delay)
+
+            self._last_call_started = time.monotonic()
+            call_started = self._last_call_started
+            self._stats["calls"] += 1
+            try:
+                output = (
+                    _groq_request(_prompt(facts), self.settings)
+                    if self.settings.llm_provider == "groq"
+                    else _gemini_request(_prompt(facts), self.settings)
+                )
+            except (
+                httpx.RequestError,
+                httpx.HTTPStatusError,
+                KeyError,
+                IndexError,
+                ValueError,
+                TypeError,
+            ) as error:
+                self._stats["callDurationSeconds"] += time.monotonic() - call_started
+                logger.warning("LLM explanation failed; using template fallback: %s", error)
+                return self._fallback(facts)
+
+            self._stats["callDurationSeconds"] += time.monotonic() - call_started
+            try:
+                validated = validate_output(output, facts)
+            except ValueError as error:
+                self._stats["validatorRejections"] += 1
+                logger.warning("LLM explanation rejected; using template fallback: %s", error)
+                return self._fallback(facts)
+
+            source = f"{self.settings.llm_provider}-llm"
+            self._entries[key] = {
+                "explanation": validated,
+                "explanationSource": source,
+            }
+            self._dirty = True
+            return validated, source
+
+    def save_cache(self) -> None:
+        if not self._dirty:
+            return
+        while len(self._entries) > EXPLANATION_CACHE_LIMIT:
+            self._entries.pop(next(iter(self._entries)))
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"schemaVersion": 1, "entries": self._entries}
+        temporary_path = self.cache_path.with_name(
+            f"{self.cache_path.name}.{os.getpid()}.tmp"
+        )
+        temporary_path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        temporary_path.replace(self.cache_path)
+        self._dirty = False
+
+    def stats(self) -> dict[str, int | float]:
+        return {
+            **self._stats,
+            "callDurationSeconds": round(self._stats["callDurationSeconds"], 3),
+        }

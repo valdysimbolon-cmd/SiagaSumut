@@ -17,6 +17,7 @@ class Settings:
     llm_api_key: str | None = None
     llm_model: str = ""
     llm_timeout_seconds: float = 12.0
+    llm_min_interval_seconds: float = 1.0
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -51,18 +52,25 @@ class Settings:
             if llm_provider == "gemini"
             else None
         )
-        llm_model = os.getenv(
-            "LLM_MODEL",
-            "llama-3.3-70b-versatile" if llm_provider == "groq"
-            else "gemini-2.0-flash" if llm_provider == "gemini"
-            else "",
-        ).strip()
+        llm_model = os.getenv("LLM_MODEL", "").strip()
+        if not llm_model:
+            llm_model = (
+                "llama-3.3-70b-versatile" if llm_provider == "groq"
+                else "gemini-2.0-flash" if llm_provider == "gemini"
+                else ""
+            )
         try:
             llm_timeout_seconds = float(os.getenv("LLM_TIMEOUT_SECONDS", "12"))
         except ValueError as error:
             raise ValueError("LLM_TIMEOUT_SECONDS must be a number.") from error
         if llm_timeout_seconds <= 0 or llm_timeout_seconds > 60:
             raise ValueError("LLM_TIMEOUT_SECONDS must be between 0 and 60.")
+        try:
+            llm_min_interval_seconds = float(os.getenv("LLM_MIN_INTERVAL_SECONDS", "1"))
+        except ValueError as error:
+            raise ValueError("LLM_MIN_INTERVAL_SECONDS must be a number.") from error
+        if llm_min_interval_seconds < 0 or llm_min_interval_seconds > 60:
+            raise ValueError("LLM_MIN_INTERVAL_SECONDS must be between 0 and 60.")
         if llm_provider != "none" and not llm_api_key:
             raise ValueError(f"{llm_provider.upper()}_API_KEY is required when LLM_PROVIDER={llm_provider}.")
 
@@ -76,4 +84,5 @@ class Settings:
             llm_api_key=llm_api_key,
             llm_model=llm_model,
             llm_timeout_seconds=llm_timeout_seconds,
+            llm_min_interval_seconds=llm_min_interval_seconds,
         )

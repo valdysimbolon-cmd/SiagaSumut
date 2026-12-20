@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from app.config import Settings
-from app.explanation import generate_explanation
+from app.explanation import ExplanationGenerator
 
 
 WEIGHTS = {
@@ -118,9 +118,21 @@ def build_forecasts(
     locations: list[dict[str, Any]],
     generated_at: datetime | None = None,
     settings: Settings | None = None,
+    explanation_generator: ExplanationGenerator | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     if len(regions) != 33 or len(locations) != 33:
         raise ValueError("Expected Open-Meteo data for exactly 33 BPS regions.")
+
+    if settings is None:
+        settings = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            admin_refresh_token=None,
+            cors_origins=("http://localhost:5173",),
+        )
+    if explanation_generator is None:
+        explanation_generator = ExplanationGenerator(settings)
 
     generated = (generated_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
     histories = {
@@ -224,15 +236,7 @@ def build_forecasts(
                     "main_factors": main_factors,
                     "actions": _actions(level, hazard),
                 }
-                if settings is None:
-                    settings = Settings(
-                        supabase_url=None,
-                        supabase_anon_key=None,
-                        supabase_service_role_key=None,
-                        admin_refresh_token=None,
-                        cors_origins=("http://localhost:5173",),
-                    )
-                explanation, explanation_source = generate_explanation(facts, settings)
+                explanation, explanation_source = explanation_generator.generate(facts)
                 risk_records.append({
                     "region_code": region["code"],
                     "region_name": region["name"],

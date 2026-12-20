@@ -1,16 +1,16 @@
-import os
+import json
+import tempfile
+import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx
 
 from app.config import Settings
-from app.explanation import (
-    _cached_explanation,
-    build_template,
-    generate_explanation,
-    validate_output,
-)
+from app.explanation import ExplanationGenerator, build_template, validate_output
 
 
 def make_facts(hazard="flood"):
@@ -28,7 +28,7 @@ def make_facts(hazard="flood"):
     }
 
 
-def make_settings(provider="none", key=None):
+def make_settings(provider="none", key=None, min_interval=0.0, model="test-model"):
     return Settings(
         supabase_url=None,
         supabase_anon_key=None,
@@ -37,14 +37,34 @@ def make_settings(provider="none", key=None):
         cors_origins=("http://localhost:5173",),
         llm_provider=provider,
         llm_api_key=key,
-        llm_model="test-model",
+        llm_model=model,
         llm_timeout_seconds=12,
+        llm_min_interval_seconds=min_interval,
+    )
+
+
+def valid_output():
+    return (
+        "Kota Medan berstatus Tinggi dengan indeks 54.2/100 "
+        "pada 2026-12-20 untuk banjir. Faktor utama adalah hujan "
+        "hari target 54.2 mm. Ini estimasi formula, bukan peringatan resmi."
     )
 
 
 class ExplanationTests(unittest.TestCase):
     def setUp(self):
-        _cached_explanation.cache_clear()
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.cache_path = Path(self.temporary_directory.name) / "llm-cache.json"
+
+    def tearDown(self):
+        self.temporary_directory.cleanup()
+
+    def generator(self, provider="none", max_calls=None, min_interval=0.0):
+        return ExplanationGenerator(
+            make_settings(provider, "test-key" if provider != "none" else None, min_interval),
+            max_calls=max_calls,
+            cache_path=self.cache_path,
+        )
 
     def test_template_preserves_facts_for_flood_and_landslide(self):
         for hazard in ("flood", "landslide"):
@@ -55,11 +75,7 @@ class ExplanationTests(unittest.TestCase):
 
     def test_validator_accepts_structured_output_and_rejects_certainty(self):
         facts = make_facts()
-        valid = (
-            "Kota Medan berstatus Tinggi dengan indeks 54.2/100 pada 2026-12-20 untuk banjir. "
-            "Faktor utama adalah hujan hari target 54.2 mm. "
-            "Ini adalah estimasi formula, bukan peringatan resmi."
-        )
+        valid = valid_output()
         self.assertEqual(validate_output(valid, facts), valid)
         unsafe = (
             "Kota Medan pasti tinggi dengan indeks 54.2/100 pada 2026-12-20. "
@@ -86,67 +102,119 @@ class ExplanationTests(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 validate_output(output, facts)
 
-    def test_none_provider_always_returns_template(self):
-        explanation, source = generate_explanation(make_facts(), make_settings())
+    def test_none_provider_returns_template_without_provider_calls(self):
+        generator = self.generator()
+        explanation, source = generator.generate(make_facts())
         self.assertEqual(source, "template")
         self.assertIn("Kota Medan", explanation)
+        self.assertEqual(generator.stats()["calls"], 0)
+        self.assertEqual(generator.stats()["templateOnly"], 1)
 
-    def test_groq_failure_returns_template_fallback(self):
-        with (
-            patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}),
-            patch("app.explanation.httpx.post", side_effect=httpx.RequestError("offline")),
-        ):
-            explanation, source = generate_explanation(
-                make_facts(),
-                make_settings("groq", "test-key"),
-            )
+    def test_provider_failure_uses_template_and_counts_fallback(self):
+        generator = self.generator("groq")
+        with patch("app.explanation._groq_request", side_effect=httpx.RequestError("offline")):
+            explanation, source = generator.generate(make_facts())
         self.assertEqual(source, "template")
         self.assertIn("estimasi formula", explanation)
+        self.assertEqual(generator.stats()["calls"], 1)
+        self.assertEqual(generator.stats()["fallbacks"], 1)
 
-    def test_groq_output_must_pass_validation(self):
-        unsafe_response = httpx.Response(
-            200,
-            json={"choices": [{"message": {"content": "Kota Medan pasti banjir terjadi. Banjir akan terjadi pasti."}}]},
-            request=httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions"),
-        )
-        with (
-            patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}),
-            patch("app.explanation.httpx.post", return_value=unsafe_response),
-        ):
-            explanation, source = generate_explanation(
-                make_facts(),
-                make_settings("groq", "test-key"),
+    def test_invalid_provider_output_is_counted_as_validator_rejection(self):
+        generator = self.generator("groq")
+        with patch("app.explanation._groq_request", return_value="Kota Medan pasti aman."):
+            generator.generate(make_facts())
+        self.assertEqual(generator.stats()["validatorRejections"], 1)
+        self.assertEqual(generator.stats()["fallbacks"], 1)
+
+    def test_cache_survives_new_generator_and_changes_for_new_facts_or_model(self):
+        with patch("app.explanation._groq_request", return_value=valid_output()) as request:
+            first = self.generator("groq")
+            first.generate(make_facts())
+            first.save_cache()
+
+            restarted = self.generator("groq")
+            _, source = restarted.generate(make_facts())
+            self.assertEqual(source, "groq-llm")
+            self.assertEqual(restarted.stats()["cacheHits"], 1)
+            self.assertEqual(request.call_count, 1)
+
+            changed_facts = {**make_facts(), "rainfall_mm": 63.0}
+            restarted.generate(changed_facts)
+            restarted.save_cache()
+            changed_model = ExplanationGenerator(
+                make_settings("groq", "test-key", model="other-model"),
+                cache_path=self.cache_path,
             )
-        self.assertEqual(source, "template")
-        self.assertIn("Kota Medan", explanation)
+            changed_model.generate(make_facts())
+            changed_model.save_cache()
 
-    def test_cache_reuses_matching_facts_and_refreshes_when_rain_changes(self):
-        response = httpx.Response(
-            200,
-            json={
-                "choices": [{
-                    "message": {
-                        "content": (
-                            "Kota Medan berstatus Tinggi dengan indeks 54.2/100 "
-                            "pada 2026-12-20 untuk banjir. Faktor utama adalah hujan "
-                            "hari target 54.2 mm. Ini estimasi formula, bukan peringatan resmi."
-                        )
-                    }
-                }]
-            },
-            request=httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions"),
-        )
-        with (
-            patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}),
-            patch("app.explanation.httpx.post", return_value=response) as post,
-        ):
-            facts = make_facts()
-            generate_explanation(facts, make_settings("groq", "test-key"))
-            generate_explanation(facts, make_settings("groq", "test-key"))
-            changed_facts = {**facts, "rainfall_mm": 63.0}
-            generate_explanation(changed_facts, make_settings("groq", "test-key"))
+        self.assertEqual(request.call_count, 3)
+        saved = json.loads(self.cache_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertEqual(len(saved["entries"]), 3)
 
-        self.assertEqual(post.call_count, 2)
+    def test_cached_text_is_revalidated_before_reuse(self):
+        with patch("app.explanation._groq_request", return_value=valid_output()):
+            generator = self.generator("groq")
+            generator.generate(make_facts())
+            generator.save_cache()
+
+        payload = json.loads(self.cache_path.read_text(encoding="utf-8"))
+        entry = next(iter(payload["entries"].values()))
+        entry["explanation"] = "Kota Medan pasti aman."
+        self.cache_path.write_text(json.dumps(payload), encoding="utf-8")
+
+        with patch("app.explanation._groq_request", return_value=valid_output()) as request:
+            restarted = self.generator("groq")
+            _, source = restarted.generate(make_facts())
+
+        self.assertEqual(source, "groq-llm")
+        self.assertEqual(restarted.stats()["validatorRejections"], 1)
+        self.assertEqual(request.call_count, 1)
+
+    def test_limited_test_mode_makes_at_most_three_provider_calls(self):
+        generator = self.generator("groq", max_calls=3)
+        with patch("app.explanation._groq_request", return_value="invalid"):
+            for index in range(4):
+                facts = {
+                    **make_facts(),
+                    "forecast_date": f"2026-12-{20 + index:02d}",
+                }
+                generator.generate(facts)
+        stats = generator.stats()
+        self.assertEqual(stats["calls"], 3)
+        self.assertEqual(stats["limited"], 1)
+        self.assertEqual(stats["fallbacks"], 4)
+
+    def test_calls_are_spaced_and_serialized(self):
+        generator = self.generator("groq", min_interval=0.02)
+        call_times = []
+        active_calls = 0
+        max_active_calls = 0
+        active_lock = threading.Lock()
+
+        def fake_request(prompt, settings):
+            nonlocal active_calls, max_active_calls
+            with active_lock:
+                active_calls += 1
+                max_active_calls = max(max_active_calls, active_calls)
+            call_times.append(time.monotonic())
+            time.sleep(0.01)
+            with active_lock:
+                active_calls -= 1
+            return "invalid"
+
+        with patch("app.explanation._groq_request", side_effect=fake_request):
+            facts = [
+                {**make_facts(), "rainfall_mm": float(55 + index)}
+                for index in range(2)
+            ]
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                list(executor.map(generator.generate, facts))
+
+        self.assertEqual(generator.stats()["calls"], 2)
+        self.assertEqual(max_active_calls, 1)
+        self.assertGreaterEqual(call_times[1] - call_times[0], 0.015)
 
 
 if __name__ == "__main__":

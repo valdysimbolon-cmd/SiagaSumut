@@ -1,27 +1,88 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, LoaderCircle, Send } from 'lucide-react'
+import { MapContainer, Marker, TileLayer, GeoJSON, useMap, useMapEvents } from 'react-leaflet'
+import L from 'leaflet'
+import { AlertTriangle, CheckCircle2, LoaderCircle, LocateFixed, Send } from 'lucide-react'
+import { REGIONS, REGIONS_BY_CODE } from '../data/regions'
 import { createCitizenReport, getVerifiedCitizenReports } from '../services/reportsApi'
+import useSumutBoundaries from '../hooks/useSumutBoundaries'
+import { findRegionAtCoordinates } from '../utils/regionLocation'
+import { getReportLocationError } from '../utils/reportLocation'
 
-export default function CitizenReports({ regionCode, regionName, defaultLatitude, defaultLongitude }) {
-  const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+const reportPinIcon = L.divIcon({
+  className: 'report-location-pin',
+  html: '<span style="display:block;width:22px;height:22px;border:3px solid white;border-radius:50%;background:#c2410c;box-shadow:0 1px 5px #0f172a"></span>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+})
+
+function MapPicker({ center, onPick, pin }) {
+  const map = useMap()
+  useEffect(() => {
+    map.setView(center, Math.max(map.getZoom(), 7), { animate: false })
+  }, [center, map])
+
+  useMapEvents({
+    click(event) {
+      onPick(event.latlng.lat, event.latlng.lng)
+    },
+  })
+
+  return pin ? (
+    <Marker
+      position={[pin.latitude, pin.longitude]}
+      icon={reportPinIcon}
+      draggable
+      title="Geser pin lokasi kejadian"
+      eventHandlers={{
+        dragend(event) {
+          const position = event.target.getLatLng()
+          onPick(position.lat, position.lng)
+        },
+      }}
+    />
+  ) : null
+}
+
+export default function CitizenReports({ regionCode, defaultLatitude, defaultLongitude }) {
+  const initialRegion = REGIONS_BY_CODE.get(regionCode)
+  const initialLatitude = Number.isFinite(defaultLatitude)
+    ? defaultLatitude
+    : initialRegion?.latitude ?? 2.1154
+  const initialLongitude = Number.isFinite(defaultLongitude)
+    ? defaultLongitude
+    : initialRegion?.longitude ?? 99.5451
+  const [selectedRegionCode, setSelectedRegionCode] = useState(regionCode)
+  const [mapCenter, setMapCenter] = useState([initialLatitude, initialLongitude])
+  const [pin, setPin] = useState(null)
   const [hazardType, setHazardType] = useState('flood')
   const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString().slice(0, 16))
+  const [locality, setLocality] = useState('')
   const [description, setDescription] = useState('')
-  const [latitude, setLatitude] = useState(String(defaultLatitude))
-  const [longitude, setLongitude] = useState(String(defaultLongitude))
   const [photo, setPhoto] = useState(null)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
+  const [locationMessage, setLocationMessage] = useState('')
+  const [locating, setLocating] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [verifiedReports, setVerifiedReports] = useState([])
   const [listError, setListError] = useState('')
   const photoInputRef = useRef(null)
+  const { data: boundaryData, loading: boundariesLoading, error: boundariesError } = useSumutBoundaries()
+  const features = boundaryData?.features || []
+  const selectedRegion = REGIONS_BY_CODE.get(selectedRegionCode)
+  const pinFeature = pin ? findRegionAtCoordinates(features, pin.latitude, pin.longitude) : null
 
   useEffect(() => {
     let cancelled = false
+    if (!selectedRegionCode) return undefined
+
     getVerifiedCitizenReports()
       .then((rows) => {
-        if (!cancelled) setVerifiedReports(rows.filter((row) => row.regionCode === regionCode))
+        if (!cancelled) {
+          setVerifiedReports(rows.filter((row) => row.regionCode === selectedRegionCode))
+          setListError('')
+        }
       })
       .catch(() => {
         if (!cancelled) setListError('Laporan terverifikasi tidak dapat dimuat saat ini.')
@@ -29,12 +90,74 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
     return () => {
       cancelled = true
     }
-  }, [regionCode])
+  }, [selectedRegionCode])
+
+  function choosePin(latitude, longitude) {
+    setPin({ latitude, longitude })
+    setError('')
+    setLocationMessage('')
+    const feature = findRegionAtCoordinates(features, latitude, longitude)
+    if (feature?.properties?.CC_2) {
+      setSelectedRegionCode(feature.properties.CC_2)
+      setMapCenter([latitude, longitude])
+    } else {
+      setLocationMessage('Pin berada di luar batas Sumatera Utara. Geser pin ke dalam batas provinsi.')
+    }
+  }
+
+  function changeRegion(nextRegionCode) {
+    setSelectedRegionCode(nextRegionCode)
+    setPin(null)
+    setLocationMessage('Pilih titik di peta, atau isi alamat/patokan untuk memakai titik perkiraan wilayah.')
+    const nextRegion = REGIONS_BY_CODE.get(nextRegionCode)
+    if (nextRegion) setMapCenter([nextRegion.latitude, nextRegion.longitude])
+  }
+
+  function useDeviceLocation() {
+    setError('')
+    setLocationMessage('')
+    if (!navigator.geolocation) {
+      setLocationMessage('Perangkat ini tidak menyediakan lokasi otomatis. Pilih titik di peta atau isi alamat/patokan.')
+      return
+    }
+
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating(false)
+        choosePin(coords.latitude, coords.longitude)
+      },
+      (locationError) => {
+        setLocating(false)
+        if (locationError.code === 1) {
+          setLocationMessage('Izin lokasi ditolak. Anda tetap bisa mengetuk peta atau mengisi alamat/patokan.')
+        } else if (locationError.code === 3) {
+          setLocationMessage('Pengambilan lokasi terlalu lama. Coba lagi, pilih pin di peta, atau isi alamat/patokan.')
+        } else {
+          setLocationMessage('Lokasi perangkat tidak tersedia. Pilih pin di peta atau isi alamat/patokan.')
+        }
+      },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
+    )
+  }
 
   async function submitReport(event) {
     event.preventDefault()
     setError('')
     setStatus('')
+
+    if (boundariesLoading || boundariesError || !boundaryData) {
+      setError(boundariesError || 'Batas wilayah masih dimuat; coba kirim lagi sebentar.')
+      return
+    }
+    if (!selectedRegionCode || !selectedRegion) {
+      setError('Pilih kabupaten/kota laporan terlebih dahulu.')
+      return
+    }
+    if (!pin && !locality.trim()) {
+      setError('Pilih pin lokasi di peta atau isi kecamatan/desa maupun alamat/patokan.')
+      return
+    }
     if (photo && photo.size > MAX_PHOTO_BYTES) {
       setError('Ukuran foto maksimal 5 MiB.')
       return
@@ -43,19 +166,47 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
       setError('Format foto harus JPEG atau PNG.')
       return
     }
+
+    const coordinates = pin || {
+      latitude: selectedRegion.latitude,
+      longitude: selectedRegion.longitude,
+    }
+    const locationError = getReportLocationError(
+      features,
+      selectedRegionCode,
+      coordinates.latitude,
+      coordinates.longitude,
+    )
+    if (locationError) {
+      setError(locationError)
+      return
+    }
+
+    const addressLine = locality.trim()
+      ? `Lokasi/patokan: ${locality.trim()}`
+      : 'Lokasi/patokan: Pin dipilih di peta.'
+    const fullDescription = `${addressLine}\nKeterangan: ${description.trim()}`
+    if (fullDescription.length > 1000) {
+      setError('Gabungan alamat/patokan dan keterangan maksimal 1000 karakter.')
+      return
+    }
+
     setSubmitting(true)
     try {
       const report = new FormData()
-      report.set('regionCode', regionCode)
+      report.set('regionCode', selectedRegionCode)
       report.set('hazardType', hazardType)
       report.set('occurredAt', new Date(occurredAt).toISOString())
-      report.set('description', description.trim())
-      report.set('latitude', latitude)
-      report.set('longitude', longitude)
+      report.set('description', fullDescription)
+      report.set('latitude', String(coordinates.latitude))
+      report.set('longitude', String(coordinates.longitude))
       if (photo) report.set('photo', photo)
       await createCitizenReport(report)
-      setStatus('Laporan dikirim dan menunggu persetujuan moderator.')
+      setStatus(pin
+        ? 'Laporan dikirim dan menunggu persetujuan moderator.'
+        : 'Laporan dikirim dengan titik perkiraan wilayah; laporan menunggu persetujuan moderator.')
       setDescription('')
+      setLocality('')
       setPhoto(null)
       if (photoInputRef.current) photoInputRef.current.value = ''
     } catch (submitError) {
@@ -66,75 +217,139 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 p-3 space-y-3" aria-labelledby="citizen-report-heading">
+    <section className="space-y-3 rounded-xl border border-slate-200 p-3" aria-labelledby="citizen-report-heading">
       <div>
         <h3 id="citizen-report-heading" className="text-sm font-bold text-slate-900">Laporkan kejadian</h3>
         <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-          Laporan {regionName} berstatus menunggu verifikasi dan tidak tampil publik sebelum disetujui admin.
+          Laporan menunggu verifikasi dan tidak tampil publik sebelum disetujui admin.
         </p>
       </div>
 
-      <form className="space-y-2" onSubmit={submitReport}>
+      <form className="space-y-3" onSubmit={submitReport}>
         <label className="block text-xs font-semibold text-slate-700">
           Jenis kejadian
           <select
             value={hazardType}
             onChange={(event) => setHazardType(event.target.value)}
-            className="mt-1 w-full min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
+            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
           >
             <option value="flood">Banjir</option>
             <option value="landslide">Longsor</option>
           </select>
         </label>
+
+        <label className="block text-xs font-semibold text-slate-700">
+          Kabupaten/kota
+          <select
+            value={selectedRegionCode}
+            onChange={(event) => changeRegion(event.target.value)}
+            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+            required
+          >
+            {REGIONS.map((region) => (
+              <option key={region.code} value={region.code}>{region.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <div>
+          <p className="text-xs font-semibold text-slate-700">Lokasi kejadian</p>
+          <button
+            type="button"
+            onClick={useDeviceLocation}
+            disabled={locating || boundariesLoading || Boolean(boundariesError)}
+            className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 disabled:opacity-60"
+          >
+            {locating ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+            {locating ? 'Mencari lokasi...' : 'Gunakan lokasi saya'}
+          </button>
+          <p className="my-2 text-[11px] text-slate-600">
+            Izin lokasi hanya diminta setelah tombol ditekan. Anda juga bisa mengetuk peta atau menggeser pin.
+          </p>
+
+          {boundaryData && (
+            <MapContainer
+              center={mapCenter}
+              zoom={7}
+              className="z-0 h-52 w-full overflow-hidden rounded-lg border border-slate-300"
+              zoomControl
+              scrollWheelZoom={false}
+              attributionControl
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> | Boundaries: <a href="https://www.geoboundaries.org/">geoBoundaries</a> (BPS, WFP, OCHA ROAP), CC BY 3.0 IGO'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              <GeoJSON
+                data={boundaryData}
+                style={() => ({ color: '#475569', weight: 1, fillColor: '#fef3c7', fillOpacity: 0.18 })}
+              />
+              <MapPicker center={mapCenter} onPick={choosePin} pin={pin} />
+            </MapContainer>
+          )}
+          {boundariesLoading && <p className="text-xs text-slate-600">Memuat peta batas Sumatera Utara...</p>}
+          {boundariesError && <p className="text-xs text-red-700" role="alert">{boundariesError}</p>}
+          <p className="mt-2 text-xs text-slate-700" aria-live="polite">
+            {pinFeature
+              ? `Pin berada di ${pinFeature.properties.NAME_2}.`
+              : pin
+                ? 'Pin belum berada di dalam batas kabupaten/kota Sumatera Utara.'
+                : 'Belum ada pin. Jika alamat/patokan diisi, titik perwakilan kabupaten/kota dipakai sebagai perkiraan.'}
+          </p>
+          {pin && (
+            <button
+              type="button"
+              onClick={() => {
+                setPin(null)
+                setLocationMessage('Pin dihapus. Isi alamat/patokan untuk memakai titik perkiraan wilayah.')
+              }}
+              className="mt-1 min-h-11 text-xs font-semibold text-blue-800 underline"
+            >
+              Hapus pin, gunakan alamat/patokan saja
+            </button>
+          )}
+          {locationMessage && <p className="mt-1 text-xs text-amber-800" role="status">{locationMessage}</p>}
+        </div>
+
+        <label className="block text-xs font-semibold text-slate-700">
+          Kecamatan/desa atau alamat/patokan
+          <input
+            type="text"
+            value={locality}
+            onChange={(event) => setLocality(event.target.value)}
+            maxLength={200}
+            placeholder="Contoh: dekat Pasar Stabat, Desa ..."
+            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+          />
+          <span className="mt-1 block font-normal text-slate-500">
+            Wajib bila tidak memilih pin; tanpa pin, titik koordinat wilayah hanya perkiraan.
+          </span>
+        </label>
+
         <label className="block text-xs font-semibold text-slate-700">
           Waktu kejadian
           <input
             type="datetime-local"
             value={occurredAt}
             onChange={(event) => setOccurredAt(event.target.value)}
-            className="mt-1 w-full min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
+            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
             required
           />
         </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Lokasi (lintang, bujur)
-          <div className="mt-1 grid grid-cols-2 gap-2">
-            <input
-              type="number"
-              min="-90"
-              max="90"
-              step="0.000001"
-              value={latitude}
-              onChange={(event) => setLatitude(event.target.value)}
-              aria-label="Lintang"
-              className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
-              required
-            />
-            <input
-              type="number"
-              min="-180"
-              max="180"
-              step="0.000001"
-              value={longitude}
-              onChange={(event) => setLongitude(event.target.value)}
-              aria-label="Bujur"
-              className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
-              required
-            />
-          </div>
-        </label>
+
         <label className="block text-xs font-semibold text-slate-700">
           Keterangan
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             minLength={10}
-            maxLength={1000}
+            maxLength={760}
             rows={3}
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             required
           />
         </label>
+
         <label className="block text-xs font-semibold text-slate-700">
           Foto bukti JPEG/PNG, maksimal 5 MiB (opsional)
           <input
@@ -142,15 +357,16 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
             type="file"
             accept="image/jpeg,image/png"
             onChange={(event) => setPhoto(event.target.files?.[0] || null)}
-            className="mt-1 w-full min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
+            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
           <span className="mt-1 block font-normal text-slate-500">
             Foto dibersihkan dari metadata EXIF/lokasi lalu disimpan privat sampai laporan disetujui.
           </span>
         </label>
+
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || boundariesLoading || Boolean(boundariesError)}
           className="min-h-11 w-full rounded-lg bg-slate-900 px-3 text-sm font-bold text-white disabled:opacity-60"
         >
           <span className="inline-flex items-center justify-center gap-2">
@@ -158,6 +374,11 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
             {submitting ? 'Mengirim...' : 'Kirim laporan'}
           </span>
         </button>
+        {boundariesError && (
+          <p className="text-xs text-red-700" role="status">
+            Laporan tidak dapat dikirim sebelum peta batas dimuat agar lokasi tervalidasi.
+          </p>
+        )}
       </form>
 
       {status && (
@@ -180,7 +401,7 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
               <p className="text-xs font-bold text-slate-800">
                 {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · laporan warga terverifikasi
               </p>
-              <p className="mt-1 text-xs text-slate-600">{report.description}</p>
+              <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">{report.description}</p>
               {report.photoUrl && (
                 <img
                   src={report.photoUrl}

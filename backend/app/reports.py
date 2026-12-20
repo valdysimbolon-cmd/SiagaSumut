@@ -1,18 +1,26 @@
 import asyncio
 import hashlib
 import io
+import json
 import logging
 import re
 from datetime import datetime, timezone
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 import httpx
 from PIL import Image, ImageOps, UnidentifiedImageError
+from shapely.geometry import Point, shape
+from shapely.geometry.base import BaseGeometry
 
 from app.config import Settings
 
 logger = logging.getLogger(__name__)
+REPORT_BOUNDARIES_PATH = (
+    Path(__file__).resolve().parents[2] / "public" / "data" / "sumut-kabkota.geojson"
+)
 REPORT_PHOTO_BUCKET = "citizen-report-photos"
 MAX_REPORT_PHOTO_BYTES = 5 * 1024 * 1024
 MAX_REPORT_PHOTO_PIXELS = 20_000_000
@@ -25,6 +33,83 @@ class ReportError(RuntimeError):
     def __init__(self, message: str, *, status_code: int = 503):
         super().__init__(message)
         self.status_code = status_code
+
+
+@lru_cache(maxsize=1)
+def _report_region_boundaries() -> tuple[dict[str, BaseGeometry], dict[str, str]]:
+    try:
+        collection = json.loads(REPORT_BOUNDARIES_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        logger.exception("Could not read the Sumatera Utara report boundaries")
+        raise ReportError(
+            "Batas wilayah Sumatera Utara tidak tersedia untuk validasi lokasi.",
+            status_code=503,
+        ) from error
+
+    if (
+        not isinstance(collection, dict)
+        or collection.get("type") != "FeatureCollection"
+        or not isinstance(collection.get("features"), list)
+    ):
+        raise ReportError("Data batas wilayah untuk validasi lokasi tidak valid.", status_code=503)
+
+    geometries: dict[str, BaseGeometry] = {}
+    names: dict[str, str] = {}
+    for feature in collection["features"]:
+        if not isinstance(feature, dict):
+            raise ReportError("Data batas wilayah memiliki fitur yang tidak valid.", status_code=503)
+        properties = feature.get("properties") or {}
+        if not isinstance(properties, dict):
+            raise ReportError("Data batas wilayah memiliki properti yang tidak valid.", status_code=503)
+        code = properties.get("CC_2")
+        if not isinstance(code, str) or not code:
+            raise ReportError("Data batas wilayah tidak memiliki kode kabupaten/kota.", status_code=503)
+        if code in geometries:
+            raise ReportError("Data batas wilayah memiliki kode kabupaten/kota duplikat.", status_code=503)
+        try:
+            geometry = shape(feature["geometry"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ReportError("Geometri batas wilayah tidak valid.", status_code=503) from error
+        if (
+            geometry.geom_type not in {"Polygon", "MultiPolygon"}
+            or geometry.is_empty
+            or not geometry.is_valid
+        ):
+            raise ReportError("Geometri batas wilayah tidak valid.", status_code=503)
+        geometries[code] = geometry
+        names[code] = str(properties.get("NAME_2") or code)
+
+    if not geometries:
+        raise ReportError("Data batas wilayah Sumatera Utara kosong.", status_code=503)
+    return geometries, names
+
+
+def validate_report_location(region_code: str, latitude: float, longitude: float) -> None:
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        raise ReportError("Koordinat lokasi tidak valid.", status_code=422)
+
+    geometries, names = _report_region_boundaries()
+    selected_geometry = geometries.get(region_code)
+    if selected_geometry is None:
+        raise ReportError("Wilayah laporan tidak memiliki batas yang dapat divalidasi.", status_code=422)
+
+    point = Point(longitude, latitude)
+    if selected_geometry.covers(point):
+        return
+
+    actual_region = next(
+        (code for code, geometry in geometries.items() if geometry.covers(point)),
+        None,
+    )
+    if actual_region:
+        raise ReportError(
+            f"Pin berada di {names[actual_region]}, bukan di {names[region_code]}.",
+            status_code=422,
+        )
+    raise ReportError(
+        "Pin berada di luar wilayah Sumatera Utara. Pilih titik di dalam batas provinsi.",
+        status_code=422,
+    )
 
 
 def sanitize_report_image(data: bytes, content_type: str) -> tuple[bytes, str, str]:
@@ -323,6 +408,23 @@ class ReportStore:
         status: str,
         reason: str,
     ) -> dict[str, Any]:
+        if status == "approved":
+            report = await self.get_report(report_id)
+            if report is None:
+                raise ReportError("Laporan tidak ditemukan.", status_code=404)
+            try:
+                latitude = float(report["latitude"])
+                longitude = float(report["longitude"])
+            except (KeyError, TypeError, ValueError) as error:
+                raise ReportError(
+                    "Koordinat laporan tidak tersedia atau tidak valid.",
+                    status_code=422,
+                ) from error
+            validate_report_location(
+                report["region_code"],
+                latitude,
+                longitude,
+            )
         rows = await self.request(
             "PATCH",
             "citizen_reports",

@@ -38,6 +38,7 @@ from app.reports import (
     ReportError,
     ReportStore,
     report_rate_limiter,
+    validate_report_location,
 )
 
 logger = logging.getLogger(__name__)
@@ -266,6 +267,10 @@ async def create_citizen_report(
     region = await repository.get_region(region_code)
     if region is None:
         raise HTTPException(status_code=404, detail="Wilayah laporan tidak ditemukan.")
+    try:
+        validate_report_location(region_code, latitude, longitude)
+    except ReportError as error:
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
     if not request.client:
         raise HTTPException(status_code=400, detail="Alamat klien tidak tersedia.")
     payload = {

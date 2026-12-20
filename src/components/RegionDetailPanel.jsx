@@ -306,6 +306,7 @@ export default function RegionDetailPanel({
         />
 
         <CitizenReports
+          key={regionCode}
           regionCode={regionCode}
           regionName={regionData.name}
           defaultLatitude={regionData.latitude}

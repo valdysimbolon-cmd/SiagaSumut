@@ -6,6 +6,8 @@ import {
   getAdminReportPhoto,
   moderateCitizenReport,
 } from '../services/reportsApi'
+import useSumutBoundaries from '../hooks/useSumutBoundaries'
+import { getReportLocationError } from '../utils/reportLocation'
 
 function formatDate(value) {
   const date = new Date(value)
@@ -26,8 +28,10 @@ export default function AdminReportsPage() {
   const [reasons, setReasons] = useState({})
   const [loading, setLoading] = useState(false)
   const [activeReportId, setActiveReportId] = useState('')
+  const [actionErrors, setActionErrors] = useState({})
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const { data: boundaryData, loading: boundariesLoading, error: boundariesError } = useSumutBoundaries()
 
   const loadReports = useCallback(async (token) => {
     setLoading(true)
@@ -69,10 +73,11 @@ export default function AdminReportsPage() {
   async function moderate(report, status) {
     const reason = reasons[report.id]?.trim()
     if (!reason || reason.length < 3) {
-      setError('Catatan moderasi minimal 3 karakter wajib diisi.')
+      setActionErrors((current) => ({ ...current, [report.id]: 'Catatan moderasi minimal 3 karakter wajib diisi.' }))
       return
     }
     setActiveReportId(report.id)
+    setActionErrors((current) => ({ ...current, [report.id]: '' }))
     setError('')
     setMessage('')
     try {
@@ -80,7 +85,10 @@ export default function AdminReportsPage() {
       setMessage(`Laporan ${report.id} diperbarui: ${status}.`)
       await loadReports(adminToken)
     } catch (moderationError) {
-      setError(moderationError instanceof Error ? moderationError.message : 'Moderasi gagal.')
+      setActionErrors((current) => ({
+        ...current,
+        [report.id]: moderationError instanceof Error ? moderationError.message : 'Moderasi gagal.',
+      }))
     } finally {
       setActiveReportId('')
     }
@@ -100,6 +108,19 @@ export default function AdminReportsPage() {
     } finally {
       setActiveReportId('')
     }
+  }
+
+  function getApprovalReason(report) {
+    if (boundariesLoading) return 'Memuat batas wilayah untuk memvalidasi pin laporan.'
+    if (boundariesError || !boundaryData) {
+      return boundariesError || 'Batas wilayah gagal dimuat; lokasi laporan belum dapat divalidasi.'
+    }
+    return getReportLocationError(
+      boundaryData.features,
+      report.regionCode,
+      report.latitude,
+      report.longitude,
+    )
   }
 
   return (
@@ -207,7 +228,9 @@ export default function AdminReportsPage() {
                 />
               )}
               {photoUrls[report.id] === 'unavailable' && (
-                <p className="text-xs text-amber-800" role="status">Foto privat tidak dapat dimuat; moderasi foto ditunda.</p>
+                <p className="text-xs text-amber-800" role="status">
+                  Foto privat gagal dimuat. Anda masih dapat meninjau data lokasi dan memoderasi laporan tanpa foto.
+                </p>
               )}
               {report.moderationReason && (
                 <p className="text-xs text-slate-600">Catatan sebelumnya: {report.moderationReason}</p>
@@ -224,17 +247,36 @@ export default function AdminReportsPage() {
                 />
               </label>
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={
-                    activeReportId === report.id
-                    || (report.photoAvailable && (!photoUrls[report.id] || photoUrls[report.id] === 'unavailable'))
-                  }
-                  onClick={() => moderate(report, 'approved')}
-                  className="min-h-11 rounded-lg bg-emerald-700 px-3 text-sm font-bold text-white disabled:opacity-50"
-                >
-                  Setujui
-                </button>
+                {(() => {
+                  const approvalReason = getApprovalReason(report)
+                  const rowActionError = actionErrors[report.id]
+                  const busy = activeReportId === report.id
+                  const hasApprovalFeedback = approvalReason || busy || rowActionError
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy || Boolean(approvalReason)}
+                        aria-describedby={hasApprovalFeedback ? `approval-reason-${report.id}` : undefined}
+                        onClick={() => moderate(report, 'approved')}
+                        className="min-h-11 rounded-lg bg-emerald-700 px-3 text-sm font-bold text-white disabled:opacity-50"
+                      >
+                        Setujui
+                      </button>
+                      {(approvalReason || busy || rowActionError) && (
+                        <p
+                          id={`approval-reason-${report.id}`}
+                          role={rowActionError ? 'alert' : 'status'}
+                          className={`basis-full text-xs ${rowActionError ? 'text-red-700' : 'text-amber-800'}`}
+                        >
+                          {[approvalReason, rowActionError, busy && 'Tindakan moderasi sedang diproses.']
+                            .filter(Boolean)
+                            .join(' ')}
+                        </p>
+                      )}
+                    </>
+                  )
+                })()}
                 <button
                   type="button"
                   disabled={activeReportId === report.id}

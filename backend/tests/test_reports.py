@@ -17,6 +17,7 @@ from app.reports import (
     ReportStore,
     report_rate_limiter,
     sanitize_report_image,
+    validate_report_location,
 )
 from httpx import ASGITransport, AsyncClient
 
@@ -46,6 +47,12 @@ class ReportStoreTests(unittest.TestCase):
             asyncio.run(self.store.create_report(payload, report_id=str(uuid4()), photo_path=None))
 
     def test_moderation_updates_status_and_reason(self):
+        self.store.get_report = AsyncMock(return_value={
+            "id": "report-id",
+            "region_code": "1275",
+            "latitude": 3.5952,
+            "longitude": 98.6722,
+        })
         self.store.request = AsyncMock(return_value=[{
             "id": "report-id",
             "status": "approved",
@@ -59,6 +66,34 @@ class ReportStoreTests(unittest.TestCase):
             )
         )
         self.assertEqual(row["status"], "approved")
+
+    def test_approval_rejects_pin_in_a_different_region(self):
+        self.store.get_report = AsyncMock(return_value={
+            "id": "report-id",
+            "region_code": "1275",
+            "latitude": 3.763311,
+            "longitude": 98.177587,
+        })
+        self.store.request = AsyncMock()
+        with self.assertRaises(ReportError) as invalid_location:
+            asyncio.run(
+                self.store.moderate_report(
+                    "report-id",
+                    "approved",
+                    "Tinjau lokasi laporan.",
+                )
+            )
+        self.assertIn("Kab. Langkat", str(invalid_location.exception))
+        self.store.request.assert_not_awaited()
+
+    def test_report_location_must_be_inside_the_selected_sumut_region(self):
+        validate_report_location("1213", 3.763311, 98.177587)
+        with self.assertRaises(ReportError) as outside_sumut:
+            validate_report_location("1213", 0, 0)
+        self.assertIn("di luar wilayah Sumatera Utara", str(outside_sumut.exception))
+        with self.assertRaises(ReportError) as wrong_region:
+            validate_report_location("1275", 3.763311, 98.177587)
+        self.assertIn("Kab. Langkat", str(wrong_region.exception))
 
     def test_storage_delete_accepts_successful_non_object_response(self):
         response = unittest.mock.Mock()
@@ -299,6 +334,21 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
             data=self.form_data("Spam laporan keenam.", "2026-12-20T13:30:00Z"),
         )
         self.assertEqual(limited.status_code, 429)
+
+    async def test_report_rejects_pin_outside_sumut_or_selected_region(self):
+        outside = self.form_data("Air menggenangi jalan utama.")
+        outside["latitude"] = "0"
+        outside["longitude"] = "0"
+        response = await self.client.post("/reports", data=outside)
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("di luar wilayah Sumatera Utara", response.json()["detail"])
+
+        mismatch = self.form_data("Banjir dilaporkan dekat batas kota.")
+        mismatch["latitude"] = "3.763311"
+        mismatch["longitude"] = "98.177587"
+        response = await self.client.post("/reports", data=mismatch)
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("Kab. Langkat", response.json()["detail"])
 
     class InMemoryReportStore:
         def __init__(self):

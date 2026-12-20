@@ -850,8 +850,12 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 ### 7.6 Laporan warga dengan moderasi
 
 - [x] Form laporan berisi wilayah, lokasi, jenis kejadian, waktu, keterangan, dan unggah foto JPEG/PNG opsional (maksimum 5 MiB; 20 MP).
+- [x] Form warga tidak meminta lintang/bujur manual; lokasi perangkat hanya diminta setelah tombol ditekan, dan pin dapat dipilih/digeser pada peta.
+- [x] Wilayah otomatis mengikuti pin dan tetap bisa dipilih; pin divalidasi terhadap batas Sumatera Utara serta kabupaten/kota pilihan. Izin lokasi ditolak tetap dapat menggunakan peta atau alamat/patokan; tanpa pin alamat disimpan dengan koordinat representatif yang jelas diberi label perkiraan.
 - [x] Status awal `menunggu verifikasi`; laporan belum tampil publik sebelum disetujui admin.
 - [x] Panel admin visual `/admin/laporan` memakai token `X-Admin-Token` dan mendukung melihat foto privat, menyetujui, menolak, meminta perbaikan, mencatat alasan, dan menghapus laporan/foto.
+- [x] Persetujuan memeriksa ulang pin; pin tidak valid menonaktifkan tombol dengan alasan di dekatnya, sedangkan laporan Langkat valid dapat disetujui. Foto yang gagal dimuat tidak lagi menonaktifkan persetujuan tanpa penjelasan.
+- [x] Uji browser desktop dan viewport HP 390 px: pilih pin, izin lokasi disetujui/ditolak, fallback alamat, tidak ada input koordinat manual, dan layout peta tidak meluber horizontal.
 - [x] Server memeriksa format MIME dan signature gambar, menolak file rusak/animasi/terlalu besar, menghapus metadata melalui decode-reencode, serta tidak menyimpan nama file asli.
 - [x] Foto masuk bucket Storage privat; signed URL hanya dibuat untuk laporan approved (publik, 60 detik) atau untuk admin (300 detik).
 - [x] Cegah duplikasi berdasarkan wilayah, bahaya, jam kejadian, koordinat pembulatan, dan deskripsi ternormalisasi; batasi lima kiriman/IP/jam per proses.
@@ -861,8 +865,10 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [x] Migration diterapkan dan diverifikasi di Supabase SQL Editor: RLS aktif, SELECT publik hanya `approved`, hak tulis service role, bucket privat 5 MiB JPEG/PNG, RLS storage aktif tanpa policy object.
 - [x] Uji live Supabase memakai foto JPEG dan PNG; cek EXIF/GPS hilang, URL object publik ditolak, status publik hanya setelah approve, reject tersembunyi, akses admin, invalid/oversized, duplikat, spam 429, dan delete.
 - [x] Hapus seluruh laporan dan foto fixture uji setelah verifikasi; tidak ada fixture Paket 7.6 yang tertinggal.
+- [x] Uji live Supabase terbaru: dua fixture berpin valid di Kab. Langkat berstatus pending dan tersembunyi untuk anon; satu disetujui lalu terlihat publik, satu ditolak dan tetap tersembunyi; kedua row dihapus dan ketiadaan row dikonfirmasi.
+- [x] Validasi lengkap setelah perubahan: backend 79 tes, frontend 32 tes, lint, dan production build lulus.
 
-**Status:** implementasi dan uji live pada project Supabase terkonfigurasi selesai. Respons signed-photo API diselaraskan ke camelCase agar panel dapat memuat foto dan mengaktifkan tombol Setujui. Perbaikan penghapusan juga menerima respons sukses Storage berbentuk array, sehingga foto dan row terhapus bersama. Fixture uji sudah dibersihkan. Rate limit aplikasi tetap in-memory/per-process; gunakan lapisan WAF/proxy untuk multi-worker.
+**Status:** implementasi dan uji live pada project Supabase terkonfigurasi selesai. Validasi geometri mencegah pin di luar Sumut/salah kabupaten saat pengiriman dan persetujuan. UI diuji pada desktop dan viewport HP; pengujian HP berupa emulasi browser, bukan perangkat fisik. Fixture live sudah dibersihkan. Rate limit aplikasi tetap in-memory/per-process; gunakan lapisan WAF/proxy untuk multi-worker.
 
 ### 7.7 Tinggi muka air sungai dan sensor IoT
 

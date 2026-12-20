@@ -86,41 +86,37 @@ Script berhenti dengan error jika lisensi API berubah, geometri yang dipetakan t
 
 **Atribusi yang disarankan:** “Administrative boundaries: geoBoundaries (source: BPS, World Food Programme, OCHA ROAP), Indonesia ADM2, boundary ID IDN-ADM2-22746128, 2020; adapted and crosswalked to BPS codes; CC BY 3.0 IGO.”
 
-## Kandidat batas kecamatan dan desa/kelurahan BIG (Paket 7.5)
+## Batas kecamatan dan desa/kelurahan BIG (Paket 7.5)
 
-Pemeriksaan ulang 20 Desember 2026 menemukan sumber resmi berikut. Metadata katalog menyebut data “Terbuka”, tetapi tidak menyediakan lisensi penggunaan yang eksplisit. **Data BIG belum diunduh, dimasukkan ke aplikasi, atau disimpan ke repository.**
+**Status:** subset Sumut telah diintegrasikan pada peta dengan atribusi. Katalog menandai kedua dataset “Terbuka”; lisensi spesifik dataset tidak dicantumkan, tetapi pemeriksaan tidak menemukan syarat dataset yang bertentangan dengan penggunaan bernilai tambah, atribusi BIG, dan tidak menjual ulang data mentah. Keputusan dan bukti terperinci ada di [audit sumber Paket 7](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md).
 
-| Tingkat | Dataset dan edisi | URL katalog / service resmi |
+| Tingkat | Dataset/edisi | URL resmi |
 |---|---|---|
-| Desa/kelurahan | `BATAS_DESAKEL_AR`, Edisi Juni 2026; pemutakhiran dari edisi Desember 2025 | [Katalog data.go.id](https://data.go.id/dataset/dataset/batas_desakel_ar) · [BIG RBI MapServer](https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer) |
+| Desa/kelurahan | `BATAS_DESAKEL_AR`, Edisi Juni 2026, pemutakhiran edisi Desember 2025 | [Katalog data.go.id](https://data.go.id/dataset/dataset/batas_desakel_ar) · [BIG RBI MapServer](https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer) |
 | Kecamatan/distrik | `BATAS_KECAMATAN_AR_2026`, Edisi Juni 2026; agregat desa/kelurahan dengan `KDCPUM` sama | [Katalog data.go.id](https://data.go.id/dataset/dataset/batas_kecamatan_ar_2026) |
-| Service batas administratif BIG | Layer 3 “Peta Wilayah Administrasi Kecamatan”; layer 4 “Peta Batas Administrasi Desa” | [BIG Satu Peta MapServer layer 3](https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/BATAS_WILAYAH/MapServer/3) · [layer 4](https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/BATAS_WILAYAH/MapServer/4) |
-| Referensi RBI desa/kelurahan | `Administrasi_AR_KelDesa_10K`, edisi Oktober 2020, skala 1:10.000 | [BIG RBI MapServer](https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/Administrasi_AR_KelDesa_10K/MapServer) |
+| Layer yang diuji | `BATAS_DESAKEL_AR/MapServer/0`; GeoJSON, pagination, maksimum 1.000 record | [BIG MapServer layer 0](https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer/0) |
 
-### Hak pakai, atribusi, dan redistribusi
+### Ketentuan, atribusi, dan batas penggunaan
 
-- Halaman katalog BIG menyatakan edisi Juni 2026; lineage desa/kelurahan menyebut sumber batas definitif dari Pemda/Kemendagri, batas indikatif dari beragam pekerjaan BIG/RBI, serta hasil kesepakatan teknis yang diverifikasi BIG. Edisi kecamatan adalah agregat geometri desa/kelurahan dengan kode `KDCPUM` yang sama.
-- Pemeriksaan metadata machine-readable: `isopen=false`, `license_title=null`, field `licence=[]`, dan `access_constraints=[]`. Katalog menampilkan label “Terbuka” serta service yang dapat diakses, tetapi akses teknis dan atribusi **bukan** pengganti izin penggunaan/redistribusi. Tidak ditemukan syarat yang secara eksplisit mengizinkan atau melarang produk turunan, penjualan ulang data mentah, atau redistribusi salinan.
-- **Kesimpulan:** Paket 7.5 tidak mustahil dan BIG merupakan kandidat resmi yang relevan. Namun, bukti yang tersedia belum cukup untuk menyatakan penggunaan geometri dalam aplikasi/produk turunan dengan atribusi saja dan tanpa penjualan ulang data mentah sudah memenuhi ketentuan. Sampai BIG memberi konfirmasi/ketentuan tertulis, jangan mengunduh untuk dimasukkan, menyimpan, mengolah, atau menerbitkan ulang geometri. Minta BIG menjelaskan hak penggunaan komersial/nonkomersial, atribusi wajib, pembuatan turunan, penyimpanan subset, dan batas redistribusi.
-- Atribusi sementara bila hak penggunaan sudah dikonfirmasi: “Sumber: Badan Informasi Geospasial (BIG), BATAS_DESAKEL_AR / BATAS_KECAMATAN_AR_2026, Edisi Juni 2026; diakses 20 Desember 2026.” Atribusi sendiri tidak memberi hak tambahan.
-- Catatan kualitas katalog BIG menyebut area belum terdefinisi, geometri desa yang belum tergambar karena belum berkode atau berada di luar kabupaten/kota induk, batas indikatif yang mungkin saling klaim, dan ketidakselarasan batas Kota Gunungsitoli–Kabupaten Nias. Validasi geometri dan kode tetap wajib setelah sumber dapat digunakan.
+- Katalog menyatakan data **Terbuka**, namun juga menyebut data masih dalam proses pemenuhan Prinsip SDI. Metadata machine-readable mencatat `isopen=false` dan `license_title=null`, sementara katalog menyediakan resource unduhan aktif; tidak ditemukan syarat dataset-spesifik yang melarang pengolahan/integrasi/distribusi beratribusi. Ketidakselarasan metadata dicatat, tetapi tidak diperlakukan sebagai larangan baru; data mentah tidak dijual ulang.
+- Penggunaan dalam aplikasi mengikuti ketentuan data terbuka BIG yang dibandingkan dalam audit: atribusi BIG, pemanfaatan bernilai tambah, serta tidak mengomersialkan data mentah tanpa nilai tambah. Ini bukan klaim bahwa metadata katalog memuat lisensi universal.
+- Atribusi peta: “Badan Informasi Geospasial (BIG), BATAS_DESAKEL_AR, Edisi Juni 2026; batas kecamatan merupakan data turunan yang diagregasi berdasarkan KDCPUM.”
+- Catatan kualitas BIG: area tidak terdefinisi; desa tanpa geometri karena belum berkode atau berada di luar wilayah induk; potensi klaim pada batas indikatif; dan ketidakselarasan Kota Gunungsitoli–Kabupaten Nias. Batas visual bukan penetapan hukum.
 
-### Subset Sumatera Utara dan jumlah unit
+### Subset, kode, dan hitungan
 
-ArcGIS REST mendukung permintaan hanya untuk wilayah/filter yang diperlukan, sehingga tidak perlu mengunduh seluruh Indonesia sekaligus. Endpoint resource dapat menampilkan schema layer melalui `?f=pjson`. Setelah nama layer dan field administrasi dikonfirmasi dari `fields[]`, query layer tersebut, misalnya:
+- Skrip `backend/pipeline/build_big_sumut_boundaries.py` mengambil hanya `KDPPUM = '12'` dan `TIPADM IN (1, 2)` dari layer BIG melalui GeoJSON/object ID batches; tidak meminta seluruh Indonesia.
+- Query provinsi menghasilkan 6.122 fitur: 5.416 fitur `TIPADM=1` (desa), 692 `TIPADM=2` (kelurahan), dan 14 `TIPADM=999` (lainnya/area tanpa alokasi administratif lengkap). Hanya 6.108 desa/kelurahan berkode masuk peta; 14 fitur lainnya tidak diberi label desa.
+- Terdapat 455 `KDCPUM` valid. Geometri kecamatan merupakan union desa/kelurahan berdasarkan `KDCPUM`, sesuai deskripsi katalog BIG. Data sektoral Sumut 2025 menyebut 455 kecamatan, 5.417 desa, dan 693 kelurahan (6.110 total); selisih dua unit geometri BIG tetap dicatat.
+- `KDPKAB`, `KDCPUM`, `KDEPUM` adalah **kode PUM BIG**, bukan kode BPS. Contoh `KDPKAB=12.01` bernama Tapanuli Tengah, sedangkan kode BPS aplikasi `1204`. Skrip mencocokkan 33 nama wilayah ke kode BPS satu-ke-satu; kode PUM tetap disimpan sebagai atribut.
+- Geometri keluaran disederhanakan untuk tampilan peta dengan toleransi `0.0001°` dan `preserve_topology`; fitur sumber yang invalid diperbaiki secara eksplisit dengan `make_valid` dan jumlah perbaikannya dicatat dalam metadata output. Data turunan bukan salinan koordinat tanpa perubahan.
+- Berkas `public/data/sumut-big/<kode-BPS-kabkota>.geojson` memuat kecamatan dan desa/kelurahan untuk satu kabupaten/kota. Browser hanya meminta berkas kabupaten/kota yang dipilih; skor tingkat kecamatan/desa belum tersedia sehingga warna peta anak hanya menunjukkan batas.
+- Snapshot yang dibangun pada audit ini terdiri dari 33 berkas berukuran total 31.040.144 byte; dua geometri sumber yang invalid diperbaiki dengan `make_valid`.
+- Untuk membangun ulang, gunakan lingkungan backend yang sudah memasang `httpx` dan `shapely`:
 
-```text
-<MapServer>/<layer-id>/query
-  ?where=<field-provinsi>='SUMATERA UTARA'
-  &outFields=*
-  &returnGeometry=true
-  &outSR=4326
-  &f=geojson
-```
-
-Gunakan `KDCPUM`/kode kecamatan sebagai crosswalk tingkat desa setelah memeriksa field dan format kodenya; jangan mengasumsikan field atau kode dari nama layer. Alternatifnya, jika tersedia service FeatureServer, gunakan pagination/`returnIdsOnly` pada filter provinsi lalu ambil subset ID secara bertahap. **Keterbatasan verifikasi:** request langsung ke service ArcGIS BIG timeout pada pemeriksaan ini, sehingga schema field, nama layer, kemampuan GeoJSON, serta query filter di atas belum diuji live.
-
-Untuk konteks jumlah administratif (bukan hitungan fitur geometri BIG), dataset sektoral Provinsi Sumatera Utara tahun 2025 yang terdaftar pada [data.go.id](https://data.go.id/dataset/dataset/jumlah-desa-kelurahan-dan-kecamatan-serta-desa-kelurahan-yang-memiliki-profil-online-menur-2025) menyajikan 33 kabupaten/kota, **455 kecamatan, 5.417 desa, dan 693 kelurahan (6.110 desa/kelurahan)**. Angka dijumlah dari 33 baris CSV resmi provinsi, diakses 20 Desember 2026. Dataset statistik itu juga tidak mencantumkan lisensi eksplisit (`isopen=false`, `license_title=null`); angka ini hanya menjadi catatan rujukan bersumber, bukan geometri atau dataset yang diimpor ke aplikasi. Jumlah feature BIG dapat berbeda karena tahun, kode, area tak terdefinisi, dan kelengkapan geometri.
+  ```powershell
+  & .\backend\.venv\Scripts\python.exe .\backend\pipeline\build_big_sumut_boundaries.py
+  ```
 
 ## Open-Meteo Forecast API
 

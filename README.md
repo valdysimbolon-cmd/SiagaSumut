@@ -12,11 +12,7 @@ npm run dev
 Tes dan build:
 
 ```powershell
-npm run test:regions
-npm run test:dibi
-npm run test:region-profile
-npm run test:api-client
-npm run test:assistant
+npm test
 npm run lint
 npm run build
 ```

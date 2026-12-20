@@ -41,6 +41,7 @@ export default function RegionDetailPanel({
   cacheSavedAtLabel,
   isRefreshingRisk = false,
   onRetryRisk = () => {},
+  onViewAdministrativeDetail,
   onClose,
 }) {
   const [showLiveFallback, setShowLiveFallback] = useState(false)
@@ -120,6 +121,15 @@ export default function RegionDetailPanel({
 
       {/* Konten Scrollable */}
       <div className="p-4 overflow-y-auto space-y-4">
+        {onViewAdministrativeDetail && (
+          <button
+            type="button"
+            onClick={onViewAdministrativeDetail}
+            className="min-h-11 w-full rounded-lg border border-blue-200 bg-blue-50 px-3 text-left text-sm font-semibold text-blue-900 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          >
+            Telusuri batas kecamatan dan desa/kelurahan
+          </button>
+        )}
         {isUsingCachedData && (
           <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
             <div className="text-xs text-amber-900">
@@ -297,7 +307,7 @@ export default function RegionDetailPanel({
         />
 
         <NotificationSettings
-          key={regionCode}
+          key={`notifications-${regionCode}`}
           regionCode={regionCode}
           regionName={regionData.name}
           hazardType={resolvedHazard}
@@ -306,7 +316,7 @@ export default function RegionDetailPanel({
         />
 
         <CitizenReports
-          key={regionCode}
+          key={`reports-${regionCode}`}
           regionCode={regionCode}
           regionName={regionData.name}
           defaultLatitude={regionData.latitude}

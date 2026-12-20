@@ -837,16 +837,17 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 
 ### 7.5 Resolusi kecamatan dan desa
 
-- [x] Periksa ulang sumber resmi BIG batas kecamatan/desa, edisi, metadata lisensi, atribusi, batas redistribusi, jumlah administratif Sumut, dan opsi subset; dokumentasikan hasil dan gap izin.
-- [ ] Dapatkan konfirmasi tertulis BIG atas penggunaan geometri/produk turunan/redistribusi sebelum memperoleh dan memakai datanya.
-- [ ] Validasi jumlah wilayah, kode unik, relasi kabupaten/kota–kecamatan–desa, geometri, dan koordinat representatif.
+- [x] Periksa sumber resmi BIG, edisi Juni 2026, metadata penggunaan, atribusi, batas redistribusi, jumlah administratif, dan query subset; keputusan penggunaan bernilai tambah dengan atribusi dan tanpa penjualan ulang data mentah dicatat di audit.
+- [x] Ambil subset Sumut saja dari `KDPPUM='12'`; simpan per kabupaten/kota dan tampilkan atribusi BIG pada peta.
+- [x] Validasi 33 kabupaten/kota, 455 `KDCPUM`, 6.108 fitur desa/kelurahan berkode, kode PUM, crosswalk nama ke kode BPS, dan geometri. Empat belas fitur `TIPADM=999` dikecualikan; dua geometri sumber yang tidak valid diperbaiki secara eksplisit.
 - [ ] Hitung kerentanan DEM dan faktor lokal yang tersedia pada tingkat kecamatan/desa.
 - [ ] Petakan riwayat DIBI hanya sejauh granularitas sumber mendukung.
-- [ ] Hitung skor kecamatan/desa dari cuaca titik representatif dan faktor lokal; tampilkan resolusi serta tingkat kepercayaan data.
-- [ ] Peta kabupaten/kota tetap menjadi ringkasan provinsi; pengguna dapat memperdalam ke kecamatan/desa tanpa memuat seluruh geometri sekaligus.
-- [ ] Uji performa, pencarian, klik, panel detail, dan fallback bila data tingkat desa tidak tersedia.
+- [ ] Hitung skor kecamatan/desa dari cuaca titik representatif dan faktor lokal; tampilkan resolusi serta tingkat kepercayaan data. Sampai tersedia, peta anak tidak menampilkan skor.
+- [x] Peta kabupaten/kota tetap menjadi ringkasan; pengguna dapat membuka kecamatan/desa, dan browser hanya memuat berkas kabupaten/kota yang dipilih.
+- [x] Tambahkan navigasi balik, pesan status/error/retry, atribusi sumber, dan gaya netral yang menyatakan batas/warna tidak menunjukkan risiko.
+- [x] Uji pemilihan wilayah, panel detail, drilldown kecamatan/desa, atribusi, dan fallback HTTP gagal di browser desktop; emulasi viewport 390 px tidak meluber horizontal.
 
-**Status:** belum terintegrasi; tidak dinilai mustahil. BIG menerbitkan kandidat resmi `BATAS_DESAKEL_AR` dan `BATAS_KECAMATAN_AR_2026`, keduanya Edisi Juni 2026. Katalog menampilkan “Terbuka” tetapi `isopen=false`, tanpa license title atau teks izin; akses publik dan atribusi belum membuktikan hak redistribusi. ArcGIS BIG timeout saat dicoba sehingga filter/schema belum diverifikasi. Jangan masukkan geometri ke repo/aplikasi sampai hak penggunaan dan batas redistribusi dikonfirmasi. Rujuk `docs/SUMBER_DATA.md` untuk URL, opsi query subset, catatan kualitas, dan jumlah statistik administratif 2025 (455 kecamatan; 6.110 desa/kelurahan).
+**Status:** batas tingkat kecamatan/desa dan drilldown peta telah diimplementasikan dengan atribusi BIG. Katalog menandai data “Terbuka” dan tidak menunjukkan larangan dataset-spesifik atas pemanfaatan/produk turunan; penggunaan dibatasi pada aplikasi bernilai tambah dan data mentah tidak dijual ulang. Jumlah geometri BIG berbeda dari statistik administratif 2025 (6.108 vs 6.110 desa/kelurahan); selisih dan 14 area tidak terdefinisi dicatat. Subpaket 7.5 **belum seluruhnya ditutup** karena perhitungan kerentanan, pemetaan DIBI, dan skor cuaca di tingkat lokal belum tersedia. Rujuk [`docs/PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md`](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md) dan [`docs/SUMBER_DATA.md`](SUMBER_DATA.md).
 
 ### 7.6 Laporan warga dengan moderasi
 
@@ -870,6 +871,8 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [x] Validasi lengkap setelah perubahan: backend 79 tes, frontend 32 tes, lint, dan production build lulus.
 
 **Status:** implementasi dan uji live pada project Supabase terkonfigurasi selesai. Validasi geometri mencegah pin di luar Sumut/salah kabupaten saat pengiriman dan persetujuan. UI diuji pada desktop dan viewport HP; pengujian HP berupa emulasi browser, bukan perangkat fisik. Fixture live sudah dibersihkan. Rate limit aplikasi tetap in-memory/per-process; gunakan lapisan WAF/proxy untuk multi-worker.
+
+**Rekonsiliasi tes:** catatan penutupan 7.6 mencatat 32 tes frontend saat itu. Commit `ddb8633` menambahkan enam tes asisten, bukan menghapus tes; `npm test` kini menjalankan suite penuh. Angka 24 yang dilaporkan sebelumnya berasal dari subset skrip tes, bukan seluruh suite. Satu tes validasi data BIG ditambahkan dalam audit ini; bukti dan angka hasil terkini ada di [`docs/PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md`](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md).
 
 ### 7.7 Tinggi muka air sungai dan sensor IoT
 
@@ -918,13 +921,12 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 ### Ketergantungan eksternal yang harus dipenuhi tim
 
 - Token bot Telegram serta akses WhatsApp Business Platform/provider resmi.
-- Batas kecamatan/desa berlisensi jelas.
+- Sumber data kecamatan/desa BIG telah dipilih dengan atribusi; faktor dan skor kecamatan/desa masih perlu sumber/validasi.
 - Kamera publik dengan pemilik, akses, lokasi, dan ketentuan yang terverifikasi.
 - Data titik evakuasi resmi BPBD/instansi dan tanggal verifikasinya.
 - Data tinggi muka air resmi atau perangkat sensor IoT yang benar-benar terpasang dan mengirim data.
 - Akun admin/moderator dan penyimpanan foto yang aman.
 - Provider LLM final dan API key untuk uji nyata.
-- Konfirmasi tertulis BIG mengenai hak pakai/produk turunan/redistribusi batas wilayah.
 - Data foto berlabel dengan hak penggunaan dan persetujuan privasi untuk classifier moderator.
 - Validasi kejadian/ketiadaan harian di luar record DIBI; pasangan cuaca ERA5 historis sudah disiapkan untuk eksperimen, tetapi tidak mengatasi label negatif yang lemah.
 

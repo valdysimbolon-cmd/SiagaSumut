@@ -79,6 +79,8 @@ class ExplanationTests(unittest.TestCase):
             "Curah hujan akan mencapai 200 mm. Ini bukan peringatan resmi.",
             "Kota Medan berstatus Tinggi dengan indeks 54.2/100 pada 2026-12-20 untuk banjir. "
             "Segera evakuasi ke tempat aman. Ini bukan peringatan resmi.",
+            "Kota Medan berstatus Tinggi dengan indeks 54.2/100 pada 2026-12-20 untuk banjir. "
+            "Warga diimbau mengungsi ke tempat aman. Ini bukan peringatan resmi.",
         ]
         for output in invalid_outputs:
             with self.subTest(output=output), self.assertRaises(ValueError):

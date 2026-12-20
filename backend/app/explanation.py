@@ -11,8 +11,11 @@ from app.config import Settings
 logger = logging.getLogger(__name__)
 NUMBER_PATTERN = re.compile(r"(?<![\w])\d+(?:[.,]\d+)*(?![\w])")
 ADVICE_PATTERN = re.compile(
-    r"\b(?:ikuti|pantau|hindari|waspadai|waspada|evakuasi|hubungi|lakukan|"
-    r"siapkan|segera|harus|perlu|jangan|sebaiknya|tinggalkan|menjauh|pindah)\b",
+    r"\b(?:ikuti|pantau|hindari|hindarlah|waspadai|waspada|evakuasi|hubungi|"
+    r"lakukan|siapkan|segera|segeralah|harus|perlu|jangan|sebaiknya|hendaknya|"
+    r"diimbau|imbau|disarankan|direkomendasikan|diharapkan|pastikan|tinggalkan|"
+    r"menjauh|jauhi|pindah|berlindung|amankan|periksa|gunakan|matikan|angkat|"
+    r"bawa|tutup|batasi|jaga|tetap)\b",
     re.IGNORECASE,
 )
 

@@ -670,7 +670,7 @@ Juri dapat melihat dataset, cara pelatihan, metrik, feature importance, serta al
 
 **Tujuan:** penjelasan terasa manusiawi tanpa mengorbankan kebenaran data.
 
-**Status: BERJALAN — template, cache lintas refresh, pembatas panggilan, dan instrumentasi tersedia; uji penuh provider masih menunggu key.**
+**Status: BERJALAN — template, cache lintas refresh, pembatas panggilan, dan instrumentasi tersedia; uji provider nyata masih menunggu API key yang disimpan aman.** Prosedur tiga panggilan dan kriteria manusia ada di [`docs/PAKET_7_LLM_LIVE.md`](PAKET_7_LLM_LIVE.md). Tidak ada API key yang dibaca atau dicatat.
 
 Provider diatur dengan `LLM_PROVIDER=groq|gemini|none`, API key masing-masing `GROQ_API_KEY` atau `GEMINI_API_KEY`, model dengan `LLM_MODEL`, dan jarak panggilan dengan `LLM_MIN_INTERVAL_SECONDS`. Jika tidak disetel, pipeline memakai `template`.
 

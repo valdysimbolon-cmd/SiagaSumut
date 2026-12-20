@@ -51,6 +51,7 @@ export function getRegionForecastRisk(
     overallScore: Math.max(flood.score, landslide.score),
     dominant: flood.score >= landslide.score ? 'banjir' : 'tanah longsor',
     explanation: selected.explanation,
+    explanationSource: selected.explanationSource,
     actions: selected.actions,
     dataStatus,
     forecastDate,

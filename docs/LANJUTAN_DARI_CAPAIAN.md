@@ -3,7 +3,7 @@
 > Dokumen ini adalah panduan kerja untuk melanjutkan SiagaSumut dari capaian per **19 Desember 2026** menuju target pada `Konsep_SiagaSumut.txt`.
 >
 > **Batas pengumpulan:** 28 Desember 2026
-> **Capaian awal:** sekitar **46% terhadap MVP konsep**
+> **Capaian awal per 19 Desember 2026:** sekitar **46% terhadap MVP konsep**; paket kerja 0–3 dan eksperimen awal Paket 4 dilanjutkan setelah snapshot ini.
 > **Sikap pengerjaan:** optimis mengikuti konsep. Fitur inti dan dua lapisan AI dikejar penuh, sedangkan fitur tambahan dikerjakan setelah checkpoint fitur inti tercapai.
 >
 > Dokumen pendamping:
@@ -21,7 +21,7 @@
 |---|---:|---|
 | Peta interaktif 33 kabupaten/kota | 75% | GeoJSON 33 wilayah, choropleth, pencarian, klik, tooltip, filter banjir/longsor, tab hari, legenda, panel detail |
 | Prakiraan Hari Ini/Besok/Lusa | 30% | Tab dan perubahan nilai sudah ada, tetapi masih delta tetap dari data mock |
-| Machine Learning | 0% | Belum ada dataset, kode pelatihan, model, evaluasi, atau inference |
+| Machine Learning | Eksperimen awal | Dataset tahunan DIBI, evaluasi temporal dan pembanding tersedia; belum layak untuk skor operasional |
 | Penjelasan risiko | 45% | Panel “Kenapa risikonya segini?” dan saran tindakan sudah ada, tetapi berbasis template dan skor contoh |
 | Panduan mitigasi | 100% | Banjir/longsor, sebelum/saat/sesudah, nomor darurat |
 | Metode, dokumentasi, kesiapan rilis | 25% | Halaman metode, simulator, disclaimer; README/proposal/deploy belum selesai |
@@ -42,16 +42,10 @@
 
 ### Gap terbesar yang harus ditutup
 
-1. Sampel Open-Meteo sudah diuji, tetapi hujan belum diintegrasikan ke skor aplikasi.
-2. Skor belum dihitung dari faktor aktual.
-3. Riwayat DIBI dan statistik DEM GLO-30 kini tersedia sebagai agregat lokal, tetapi keduanya belum dipakai skor frontend.
-4. Backend dan database belum berjalan.
-5. ML belum dilatih dan belum dievaluasi.
-6. LLM belum terintegrasi.
-7. Feature importance masih angka statis.
-8. README, proposal, live demo, dan video belum selesai.
-9. Lint masih gagal dua error.
-10. Tampilan awal peta masih terlalu jauh keluar pada layar lebar.
+1. ML risiko harian belum dapat dilatih secara sah tanpa pasangan cuaca historis dan label negatif terverifikasi; eksperimen tahunan DIBI tidak operasional.
+2. Skor formula aktif, tetapi belum dikalibrasi sebagai probabilitas atau divalidasi terhadap hidrologi/kejadian historis.
+3. Integrasi provider LLM sudah tersedia secara opsional di pipeline; tanpa key, penjelasan tetap memakai template berbasis faktor.
+4. Deployment publik, proposal final, dan video demo masih memerlukan akses/pekerjaan lanjutan.
 
 ### Aturan kejujuran selama pengembangan
 
@@ -576,43 +570,55 @@ Warna peta dan panel detail berubah karena prakiraan hujan aktual, bukan delta m
 
 **Tujuan:** memenuhi lapisan AI inti pada konsep dengan model yang dapat dijelaskan dan dievaluasi.
 
+**Status: SELESAI sebagai eksperimen/pembanding — bukan model operasional.** Data lokal hanya mendukung target tahunan keberadaan catatan DIBI per wilayah. Tidak tersedia pasangan cuaca historis untuk membuat fitur hujan harian, dan ketiadaan catatan tidak membuktikan tidak ada kejadian. Karena itu eksperimen tidak mengisi `mlScore`; skor live utama tetap `formula-v1` selama `mlScore` null.
+
 ### 8.1 Bentuk dataset
 
-Buat dua dataset/model terpisah:
+Target konsep yang diinginkan tetap dua model harian:
 
 1. Banjir: apakah banjir tercatat di wilayah pada tanggal target?
 2. Longsor: apakah longsor tercatat di wilayah pada tanggal target?
 
-Satu baris adalah satu wilayah pada satu tanggal dengan fitur:
+Namun data harian/cuaca historis tersebut belum tersedia. Untuk memulai eksperimen tanpa mengarang observasi, dataset saat ini memakai satu baris per wilayah-tahun (2015–2025), dengan target “ada catatan DIBI pada tahun itu”. Fitur yang tersedia:
 
-- kode wilayah;
-- bulan;
-- hujan hari target;
-- akumulasi hujan 3 dan 7 hari;
-- hujan maksimum beberapa hari sebelumnya;
-- kerentanan banjir/longsor;
-- jumlah kejadian sejenis sebelum tanggal target;
-- label kejadian pada tanggal target.
+- kode wilayah dan tahun;
+- indeks kerentanan DEM banjir dan longsor;
+- jumlah catatan DIBI sebelum tahun target;
+- jumlah catatan pada tiga tahun sebelumnya;
+- jumlah tahun sebelumnya dengan catatan kejadian.
+
+Dataset banjir dan longsor masing-masing berisi 363 baris (33 wilayah × 11 tahun). Generator menyimpan indikator apakah tahun target memiliki record sumber, jumlah record positif, dan tahun tanpa record sumber. Label nol berarti “tidak ada catatan pada ekspor”, bukan kejadian nihil yang terverifikasi.
 
 ### 8.2 Aturan kualitas dataset
 
-- Fitur riwayat hanya memakai kejadian sebelum tanggal target.
-- Jangan memakai informasi dampak kejadian untuk memprediksi kejadian yang sama.
-- Pisahkan data latih dan uji berdasarkan waktu.
-- Catat rentang tahun, jumlah baris, jumlah positif, dan data hilang.
-- Tangani kelas tidak seimbang secara eksplisit.
-- Jika label harian tidak tersedia, jangan mengarang label. Gunakan granularitas yang benar-benar didukung data dan jelaskan keterbatasannya.
+- [x] Fitur riwayat hanya memakai kejadian sebelum tahun target.
+- [x] Informasi dampak tidak digunakan sebagai fitur.
+- [x] Pemisahan waktu: latih 2015–2022, uji 2023–2025.
+- [x] Catat rentang tahun, jumlah baris, jumlah positif, dan tahun tanpa record sumber.
+- [x] Tangani ketidakseimbangan kelas dengan `class_weight="balanced"` pada classifier.
+- [x] Saat label harian tidak tersedia, gunakan granularitas tahunan dan dokumentasikan keterbatasannya.
 
 ### 8.3 Model dan evaluasi
 
-Latih dan bandingkan:
+Bandingkan:
 
-1. Logistic Regression sebagai baseline ML.
+1. Logistic Regression.
 2. Random Forest.
-3. Gradient Boosting bila waktu dan data memungkinkan.
-4. Skor rumus sebagai baseline non-ML.
+3. Persistensi catatan 3 tahun sebagai baseline data historis yang tersedia.
+4. Baseline skor formula belum dapat dihitung pada split historis karena input hujan historis tidak tersedia.
 
-Laporkan:
+Hasil holdout eksperimen (99 wilayah-tahun uji per bahaya; threshold klasifikasi 0,5):
+
+| Target catatan DIBI | Positif uji | Baseline persistensi (PR-AUC / F1) | Logistic Regression (PR-AUC / F1) | Random Forest (PR-AUC / F1) |
+|---|---:|---:|---:|---:|
+| Banjir | 88 | 0,9475 / 0,8876 | 0,9492 / 0,7273 | 0,9552 / 0,8471 |
+| Longsor | 25 | 0,4312 / 0,5128 | 0,3108 / 0,2985 | 0,4678 / 0,5063 |
+
+Angka ini mengukur klasifikasi catatan tahunan DIBI pada periode uji, bukan prakiraan bencana. Random Forest sedikit meningkatkan PR-AUC dibanding baseline persistensi, tetapi hasil belum membuktikan generalisasi: data hanya 33 wilayah, label dipengaruhi cakupan pelaporan, dan data banjir 2023–2025 memiliki prevalensi tinggi. Feature importance eksperimen menggunakan impurity importance untuk Random Forest; ini bukan hubungan kausal.
+
+Laporan juga memuat precision, recall, confusion matrix, jumlah positif, dan feature importance per model.
+
+Untuk tiap kandidat, laporan juga menyimpan:
 
 - precision;
 - recall;
@@ -626,29 +632,49 @@ Akurasi boleh ditampilkan, tetapi tidak boleh menjadi satu-satunya metrik karena
 
 ### 8.4 Integrasi model
 
-- [ ] Simpan artefak model dan versi model.
-- [ ] Backend memuat model saat startup.
-- [ ] Inference menghasilkan `mlScore` untuk banjir dan longsor.
-- [ ] Simpan `formulaScore` dan `mlScore` secara terpisah.
-- [ ] Tentukan skor tampil berdasarkan hasil evaluasi.
-- [ ] Simpan metrik dan feature importance ke `model_metadata`.
-- [ ] Halaman Metode membaca metadata asli, bukan angka statis.
-- [ ] Tampilkan perbandingan ML vs rumus.
-- [ ] Dokumentasikan cara melatih ulang dari awal.
+- [x] Simpan artefak model eksperimen lokal yang dapat dibangun ulang, beserta versi model.
+- [ ] Backend memuat model saat startup — ditahan karena target tahunan tidak sesuai risiko harian.
+- [ ] Inference menghasilkan `mlScore` — `mlScore` tetap null.
+- [x] Pertahankan `formulaScore` dan `mlScore` secara terpisah.
+- [x] Tegaskan `formula-v1` sebagai skor live utama selama `mlScore` null.
+- [ ] Pilih ML sebagai skor utama — belum layak.
+- [x] Simpan metrik dan feature importance pada laporan evaluasi generator.
+- [ ] Daftarkan eksperimen ke Supabase `model_metadata` — ditahan karena model bukan inferensi risiko yang siap digunakan.
+- [x] Halaman Metode menampilkan laporan eksperimen aktual.
+- [x] Bandingkan dengan persistensi; baseline formula ditandai tidak tersedia.
+- [x] Dokumentasikan cara membangun dataset dan melatih ulang.
+
+Perintah dari folder `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pipeline.train_annual_models
+```
+
+Perintah menghasilkan dataset JSON pada `backend/data/processed/`, laporan evaluasi pada `public/data/`, dan artefak model eksperimen lokal pada `backend/data/models/` (diabaikan Git). Artefak tersebut bukan model inferensi risiko harian dan tidak dimuat oleh API.
 
 ### Checkpoint ML
 
-ML menjadi skor utama bila dataset, evaluasi temporal, dan inference dapat dijelaskan serta hasilnya masuk akal dibanding rumus. Jika belum, ML tetap ditampilkan sebagai pembanding eksperimen dan skor rumus menjadi skor utama, sesuai strategi aman konsep.
+ML hanya boleh menjadi skor utama setelah tersedia data historis hujan yang disejajarkan dengan tanggal kejadian, label negatif yang tervalidasi, evaluasi temporal yang kuat, dan evaluasi sebanding dengan rumus. Sampai itu tersedia, eksperimen tahunan tetap non-operasional dan skor rumus menjadi skor aplikasi.
 
 ### Selesai bila
 
-Juri dapat melihat dataset, cara pelatihan, metrik, feature importance, dan pengaruh model terhadap skor yang tampil.
+Juri dapat melihat dataset, cara pelatihan, metrik, feature importance, serta alasan model belum memengaruhi skor risiko yang tampil.
 
 ---
 
 ## 9. Paket kerja 5 — LLM penjelasan otomatis
 
 **Tujuan:** penjelasan terasa manusiawi tanpa mengorbankan kebenaran data.
+
+**Status: BERJALAN — template dan integrasi aman sudah tersedia; pemilihan provider produksi menunggu uji nyata dengan key.**
+
+Provider diatur dengan `LLM_PROVIDER=groq|gemini|none`, API key masing-masing `GROQ_API_KEY` atau `GEMINI_API_KEY`, dan model dengan `LLM_MODEL`. Jika tidak disetel, pipeline memakai `template`.
+
+LLM hanya dipanggil saat `pipeline.run_forecasts` menghitung prakiraan. API `/risks` hanya membaca hasil yang telah disimpan pada cache lokal/Supabase; membuka atau memuat ulang halaman tidak memanggil provider. Hasil dijadikan bagian record prakiraan, jadi satu refresh menghitung paling banyak satu penjelasan untuk setiap kombinasi wilayah, tanggal, dan bahaya (maksimum 198 untuk 33 wilayah × 3 hari × 2 bahaya), bukan per pengunjung.
+
+Cache penjelasan in-process menggunakan fakta terstruktur (wilayah, tanggal, bahaya, skor/level, hujan, faktor, dan tindakan) bersama provider, model, dan timeout sebagai key; kapasitas LRU 512 hasil. Perubahan fakta menghasilkan key baru pada refresh berikutnya. Hasil refresh kemudian dipersistenkan sebagai record risiko di cache forecast dan/atau Supabase. Cache LRU proses tidak lintas restart.
+
+Timeout default 12 detik per panggilan, dapat diubah lewat `LLM_TIMEOUT_SECONDS` (maksimum 60). Tidak ada retry otomatis atau rate limiter lokal; 429/provider rate limit, timeout, kegagalan jaringan, respons invalid, atau output yang ditolak dicatat sebagai warning dan fallback ke template. Pipeline memakai panggilan sinkron berurutan; batas kuota provider tetap berlaku.
 
 ### Alur
 
@@ -669,8 +695,7 @@ Penjelasan awam 2–4 kalimat
 
 ### Aturan prompt dan keamanan
 
-- LLM hanya boleh memakai fakta yang diberikan.
-- LLM tidak boleh mengubah skor, level, angka hujan, atau nama wilayah.
+- LLM hanya boleh memakai fakta yang diberikan; validator menolak angka yang tidak ada pada fakta, nama wilayah/jenis bahaya/tanggal/skor/level yang berbeda, dan saran tindakan yang bukan satu dari tindakan terstruktur.
 - LLM tidak boleh menyatakan bencana pasti terjadi.
 - LLM tidak boleh memberi instruksi evakuasi spesifik yang tidak berasal dari panduan resmi.
 - Output dibatasi panjangnya.
@@ -681,13 +706,13 @@ Penjelasan awam 2–4 kalimat
 ### Tugas
 
 - [ ] Pilih Gemini atau Groq berdasarkan uji nyata.
-- [ ] Buat prompt terstruktur.
-- [ ] Buat validator output sederhana.
-- [ ] Buat fallback template.
-- [ ] Simpan `explanation_source`.
-- [ ] Uji wilayah risiko rendah, sedang, tinggi, dan sangat tinggi.
-- [ ] Uji banjir dan longsor secara terpisah.
-- [ ] Pastikan penjelasan panel dan halaman Metode konsisten.
+- [x] Buat prompt terstruktur.
+- [x] Buat validator output sederhana.
+- [x] Buat fallback template.
+- [x] Simpan `explanation_source`.
+- [ ] Uji wilayah risiko rendah, sedang, tinggi, dan sangat tinggi. (belum ada provider/key hasil uji nyata).
+- [x] Uji banjir dan longsor secara terpisah pada validator/template.
+- [x] Pastikan penjelasan panel dan halaman Metode konsisten.
 
 ### Selesai bila
 

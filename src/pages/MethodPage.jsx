@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Cpu, Database, Sliders, Info, Sparkles, CircleCheck, CircleDashed } from 'lucide-react'
 import { getRiskMeta } from '../utils/riskHelpers'
 
@@ -10,6 +10,22 @@ export default function MethodPage() {
   const [simRain7d, setSimRain7d] = useState(180)
   const [simTerrain, setSimTerrain] = useState(60) // kerentanan lereng / dataran rendah (0-100)
   const [simHistoryScore, setSimHistoryScore] = useState(50)
+  const [mlReport, setMlReport] = useState(null)
+  const [mlReportError, setMlReportError] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/data/ml-annual-reported-events-evaluation.json', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Eksperimen ML belum tersedia.')
+        return response.json()
+      })
+      .then(setMlReport)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setMlReportError(true)
+      })
+    return () => controller.abort()
+  }, [])
 
   const simResult = useMemo(() => {
     const rainTodayScore = Math.min(100, simRain)
@@ -62,9 +78,10 @@ export default function MethodPage() {
               <h3 className="font-bold text-slate-900">Lapisan 1: Machine Learning</h3>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              <strong>Belum aktif.</strong> Random Forest dan model pembanding masih berupa rencana.
-              Proyek belum memiliki dataset pelatihan, evaluasi, atau inference. Skor yang tersedia
-              berasal dari rumus berbobot, bukan machine learning.
+              <strong>Eksperimen tersedia, belum aktif sebagai skor peta.</strong> Model tahunan
+              mempelajari catatan DIBI per wilayah, bukan risiko harian atau skor utama. Skor live
+              tetap memakai <code>formula-v1</code> saat <code>mlScore</code> null; eksperimen ini
+              hanya pembanding sampai data harian tervalidasi tersedia.
             </p>
           </div>
 
@@ -76,12 +93,111 @@ export default function MethodPage() {
               <h3 className="font-bold text-slate-900">Lapisan 2: Penjelasan Otomatis (LLM)</h3>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              <strong>Belum aktif.</strong> Penjelasan peta saat ini menggunakan template lokal atas
-              skor simulasi. Integrasi LLM baru dapat dilakukan setelah tersedia data terverifikasi;
-              template akan menjadi fallback, bukan bukti bahwa LLM sudah berjalan.
+              <strong>Template aktif; provider LLM opsional pada pipeline refresh.</strong> Request
+              halaman hanya membaca penjelasan tersimpan, tidak memanggil LLM. Backend dapat memakai
+              Groq atau Gemini dengan key rahasia; output yang menambah angka, level, atau saran di luar
+              fakta ditolak. Jika provider gagal, template dipakai dan tercatat pada
+              <code className="ml-1">explanationSource</code>.
             </p>
           </div>
         </div>
+
+        <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <h3 className="font-bold text-slate-900">Evaluasi eksperimen ML tahunan</h3>
+            <p className="text-sm text-slate-600 mt-1">
+              Eksperimen memakai pemisahan waktu: latih 2015–2022, uji 2023–2025. Label adalah
+              keberadaan catatan DIBI, bukan bukti bahwa wilayah tanpa catatan bebas bencana.
+            </p>
+          </div>
+          {mlReportError && (
+            <p className="text-sm text-red-700" role="status">Laporan evaluasi ML tidak tersedia.</p>
+          )}
+          {!mlReport && !mlReportError && (
+            <p className="text-sm text-slate-500" role="status">Memuat laporan evaluasi...</p>
+          )}
+          {mlReport && Object.entries(mlReport.hazards).map(([hazard, result]) => {
+            const label = hazard === 'flood' ? 'Banjir' : 'Longsor'
+            const rows = [
+              { name: 'Persistensi catatan 3 tahun', metrics: result.baseline.metrics },
+              ...Object.entries(result.models).map(([model, data]) => ({
+                name: model === 'random_forest' ? 'Random Forest' : 'Logistic Regression',
+                metrics: data.metrics,
+              })),
+            ]
+            return (
+              <div key={hazard} className="rounded-xl border border-slate-200 p-4 space-y-3">
+                <div>
+                  <h4 className="font-semibold text-slate-900">Klasifikasi catatan {label}</h4>
+                  <p className="text-xs text-slate-500">
+                    Dataset {mlReport.datasetQuality[hazard].rows} baris;{' '}
+                    {mlReport.datasetQuality[hazard].rowsWithReportedEvents} positif sepanjang periode.
+                    {' '}Latih {result.trainPeriod.startYear}–{result.trainPeriod.endYear}:{' '}
+                    Latih {result.trainingRows} baris ({result.trainingPositiveRows} positif); uji{' '}
+                    {result.testPeriod.startYear}–{result.testPeriod.endYear}, {result.testRows} baris
+                    ({result.testPositiveRows} positif).
+                    {' '}{mlReport.datasetQuality[hazard].yearsWithoutSourceRecords} tahun-wilayah
+                    tanpa record sumber pada periode dataset.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[560px] text-left text-xs">
+                    <thead className="text-slate-500 border-b">
+                      <tr>
+                        <th className="py-2 pr-3 font-medium">Model</th>
+                        <th className="py-2 px-2 font-medium">Precision</th>
+                        <th className="py-2 px-2 font-medium">Recall</th>
+                        <th className="py-2 px-2 font-medium">F1</th>
+                        <th className="py-2 px-2 font-medium">PR-AUC</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map(({ name, metrics }) => (
+                        <tr key={name} className="border-b last:border-0 text-slate-700">
+                          <th className="py-2 pr-3 font-medium">{name}</th>
+                          <td className="py-2 px-2">{metrics.precision}</td>
+                          <td className="py-2 px-2">{metrics.recall}</td>
+                          <td className="py-2 px-2">{metrics.f1}</td>
+                          <td className="py-2 px-2">{metrics.prAuc}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <details className="text-xs text-slate-600">
+                  <summary className="cursor-pointer font-medium">Lihat confusion matrix</summary>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                    {rows.map(({ name, metrics }) => (
+                      <div key={name} className="rounded-lg bg-slate-50 p-2">
+                        <p className="font-semibold text-slate-800">{name}</p>
+                        <p>TN {metrics.confusionMatrix.trueNegative} · FP {metrics.confusionMatrix.falsePositive}</p>
+                        <p>FN {metrics.confusionMatrix.falseNegative} · TP {metrics.confusionMatrix.truePositive}</p>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+                <div className="space-y-1 text-xs text-slate-600">
+                  {Object.entries(result.models).map(([model, data]) => (
+                    <p key={model}>
+                      <strong>{model === 'random_forest' ? 'Random Forest' : 'Logistic Regression'}</strong>
+                      {' '}feature importance ({data.featureImportanceMethod}):{' '}
+                      {data.featureImportance
+                        .map(({ feature, importance }) => `${feature} (${importance})`)
+                        .join(', ')}.
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+          {mlReport && (
+            <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
+              Model ini bukan prediksi hujan maupun estimasi risiko 1–3 hari dan tidak mengisi mlScore.
+              Cuaca historis tidak tersedia untuk menyusun fitur harian atau membandingkan hasil secara
+              sepadan dengan baseline rumus.
+            </p>
+          )}
+        </section>
 
         {/* SIMULATOR SKENARIO (WHAT-IF) */}
         <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
@@ -271,9 +387,10 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
             <div className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-200 p-4">
               <CircleDashed className="w-5 h-5 text-slate-500 shrink-0" />
               <div>
-                <p className="text-sm font-bold text-slate-900">Rencana: ML dan LLM</p>
+                <p className="text-sm font-bold text-slate-900">ML harian belum aktif; LLM di pipeline</p>
                 <p className="text-sm text-slate-600 mt-1">
-                  Belum ada hasil pelatihan, metrik evaluasi, feature importance model, ataupun panggilan LLM.
+                  Eksperimen ML hanya mengklasifikasikan catatan tahunan DIBI; belum ada inference
+                  risiko harian. LLM opsional hanya berjalan saat pipeline refresh, bukan saat halaman dibuka.
                 </p>
               </div>
             </div>

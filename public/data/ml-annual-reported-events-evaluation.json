@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "experimentVersion": "annual-dibi-reported-event-v1",
+  "generatedAt": "2026-12-19T18:41:43.432515+00:00",
+  "pythonVersion": "3.14.3",
+  "scikitLearnVersion": "1.10.0",
+  "source": "BNPB/DIBI 2015–2025 aggregated by region and calendar year",
+  "sourceMetadata": {
+    "url": "https://dibi.bnpb.go.id/",
+    "license": "Open Data Commons Attribution License (ODC-By) v1.0",
+    "licenseUrl": "https://opendatacommons.org/licenses/by/1-0/",
+    "attribution": "Badan Nasional Penanggulangan Bencana (BNPB), Data dan Informasi Bencana Indonesia (DIBI); filtered export 2015–2025."
+  },
+  "rowGranularity": "region-calendar-year",
+  "labelDefinition": "1 means at least one DIBI reported event for this region and calendar year; 0 means no matching event row in the supplied export, not verified absence.",
+  "featureNames": [
+    "region_code",
+    "year",
+    "flood_susceptibility",
+    "landslide_susceptibility",
+    "prior_reported_event_count",
+    "prior_3y_reported_event_count",
+    "prior_reported_year_count"
+  ],
+  "datasetQuality": {
+    "flood": {
+      "rows": 363,
+      "sourceYearRecords": 216,
+      "yearsWithoutSourceRecords": 147,
+      "rowsWithReportedEvents": 216
+    },
+    "landslide": {
+      "rows": 363,
+      "sourceYearRecords": 81,
+      "yearsWithoutSourceRecords": 282,
+      "rowsWithReportedEvents": 81
+    }
+  },
+  "limitations": [
+    "Targets indicate reported DIBI records, not verified absence or occurrence.",
+    "Historical rainfall features are unavailable and therefore excluded.",
+    "Annual results do not estimate daily or 1–3 day forecast risk.",
+    "Only 33 regions and 11 years are available; reporting coverage changes over time.",
+    "DIBI history before 2015 is unavailable for prior-history features.",
+    "No model from this experiment is eligible to populate operational mlScore."
+  ],
+  "hazards": {
+    "flood": {
+      "target": "any DIBI event reported for region-calendar-year",
+      "trainPeriod": {
+        "startYear": 2015,
+        "endYear": 2022
+      },
+      "testPeriod": {
+        "startYear": 2023,
+        "endYear": 2025
+      },
+      "trainingRows": 264,
+      "trainingPositiveRows": 128,
+      "testRows": 99,
+      "testPositiveRows": 88,
+      "classWeighting": {
+        "logisticRegression": "balanced",
+        "randomForest": "balanced_subsample"
+      },
+      "baseline": {
+        "name": "three-year reported-event persistence",
+        "metrics": {
+          "precision": 0.8778,
+          "recall": 0.8977,
+          "f1": 0.8876,
+          "prAuc": 0.9475,
+          "threshold": "prior reported event count in previous 3 years > 0",
+          "confusionMatrix": {
+            "trueNegative": 0,
+            "falsePositive": 11,
+            "falseNegative": 9,
+            "truePositive": 79
+          },
+          "testRows": 99,
+          "testPositiveRows": 88
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "modelVersion": "flood-logistic_regression-annual-dibi-v1",
+          "metrics": {
+            "precision": 0.9455,
+            "recall": 0.5909,
+            "f1": 0.7273,
+            "prAuc": 0.9492,
+            "threshold": 0.5,
+            "confusionMatrix": {
+              "trueNegative": 8,
+              "falsePositive": 3,
+              "falseNegative": 36,
+              "truePositive": 52
+            },
+            "testRows": 99,
+            "testPositiveRows": 88
+          },
+          "featureImportance": [
+            {
+              "feature": "region_code (one-hot)",
+              "importance": 10.78849
+            },
+            {
+              "feature": "prior_reported_year_count",
+              "importance": 1.60017
+            },
+            {
+              "feature": "year",
+              "importance": 0.83578
+            },
+            {
+              "feature": "prior_3y_reported_event_count",
+              "importance": 0.67227
+            },
+            {
+              "feature": "prior_reported_event_count",
+              "importance": 0.52244
+            },
+            {
+              "feature": "landslide_susceptibility",
+              "importance": 0.26971
+            },
+            {
+              "feature": "flood_susceptibility",
+              "importance": 0.17101
+            }
+          ],
+          "featureImportanceMethod": "Absolute standardized Logistic Regression coefficient."
+        },
+        "random_forest": {
+          "modelVersion": "flood-random_forest-annual-dibi-v1",
+          "metrics": {
+            "precision": 0.878,
+            "recall": 0.8182,
+            "f1": 0.8471,
+            "prAuc": 0.9552,
+            "threshold": 0.5,
+            "confusionMatrix": {
+              "trueNegative": 1,
+              "falsePositive": 10,
+              "falseNegative": 16,
+              "truePositive": 72
+            },
+            "testRows": 99,
+            "testPositiveRows": 88
+          },
+          "featureImportance": [
+            {
+              "feature": "prior_reported_event_count",
+              "importance": 0.19112
+            },
+            {
+              "feature": "prior_3y_reported_event_count",
+              "importance": 0.18465
+            },
+            {
+              "feature": "region_code (one-hot)",
+              "importance": 0.15742
+            },
+            {
+              "feature": "prior_reported_year_count",
+              "importance": 0.15689
+            },
+            {
+              "feature": "landslide_susceptibility",
+              "importance": 0.13637
+            },
+            {
+              "feature": "flood_susceptibility",
+              "importance": 0.10422
+            },
+            {
+              "feature": "year",
+              "importance": 0.06932
+            }
+          ],
+          "featureImportanceMethod": "Random Forest impurity importance; region one-hot values grouped."
+        }
+      },
+      "operational": false,
+      "formulaBaseline": {
+        "status": "not-comparable",
+        "reason": "Historical rainfall inputs for the DIBI years are unavailable; the forecast formula cannot be reconstructed at annual granularity."
+      }
+    },
+    "landslide": {
+      "target": "any DIBI event reported for region-calendar-year",
+      "trainPeriod": {
+        "startYear": 2015,
+        "endYear": 2022
+      },
+      "testPeriod": {
+        "startYear": 2023,
+        "endYear": 2025
+      },
+      "trainingRows": 264,
+      "trainingPositiveRows": 56,
+      "testRows": 99,
+      "testPositiveRows": 25,
+      "classWeighting": {
+        "logisticRegression": "balanced",
+        "randomForest": "balanced_subsample"
+      },
+      "baseline": {
+        "name": "three-year reported-event persistence",
+        "metrics": {
+          "precision": 0.3774,
+          "recall": 0.8,
+          "f1": 0.5128,
+          "prAuc": 0.4312,
+          "threshold": "prior reported event count in previous 3 years > 0",
+          "confusionMatrix": {
+            "trueNegative": 41,
+            "falsePositive": 33,
+            "falseNegative": 5,
+            "truePositive": 20
+          },
+          "testRows": 99,
+          "testPositiveRows": 25
+        }
+      },
+      "models": {
+        "logistic_regression": {
+          "modelVersion": "landslide-logistic_regression-annual-dibi-v1",
+          "metrics": {
+            "precision": 0.2381,
+            "recall": 0.4,
+            "f1": 0.2985,
+            "prAuc": 0.3108,
+            "threshold": 0.5,
+            "confusionMatrix": {
+              "trueNegative": 42,
+              "falsePositive": 32,
+              "falseNegative": 15,
+              "truePositive": 10
+            },
+            "testRows": 99,
+            "testPositiveRows": 25
+          },
+          "featureImportance": [
+            {
+              "feature": "region_code (one-hot)",
+              "importance": 11.95218
+            },
+            {
+              "feature": "prior_reported_year_count",
+              "importance": 0.81183
+            },
+            {
+              "feature": "landslide_susceptibility",
+              "importance": 0.64033
+            },
+            {
+              "feature": "year",
+              "importance": 0.56903
+            },
+            {
+              "feature": "prior_reported_event_count",
+              "importance": 0.18026
+            },
+            {
+              "feature": "prior_3y_reported_event_count",
+              "importance": 0.16753
+            },
+            {
+              "feature": "flood_susceptibility",
+              "importance": 0.12189
+            }
+          ],
+          "featureImportanceMethod": "Absolute standardized Logistic Regression coefficient."
+        },
+        "random_forest": {
+          "modelVersion": "landslide-random_forest-annual-dibi-v1",
+          "metrics": {
+            "precision": 0.3704,
+            "recall": 0.8,
+            "f1": 0.5063,
+            "prAuc": 0.4678,
+            "threshold": 0.5,
+            "confusionMatrix": {
+              "trueNegative": 40,
+              "falsePositive": 34,
+              "falseNegative": 5,
+              "truePositive": 20
+            },
+            "testRows": 99,
+            "testPositiveRows": 25
+          },
+          "featureImportance": [
+            {
+              "feature": "landslide_susceptibility",
+              "importance": 0.28212
+            },
+            {
+              "feature": "region_code (one-hot)",
+              "importance": 0.17945
+            },
+            {
+              "feature": "year",
+              "importance": 0.1133
+            },
+            {
+              "feature": "flood_susceptibility",
+              "importance": 0.10944
+            },
+            {
+              "feature": "prior_reported_event_count",
+              "importance": 0.10631
+            },
+            {
+              "feature": "prior_3y_reported_event_count",
+              "importance": 0.10564
+            },
+            {
+              "feature": "prior_reported_year_count",
+              "importance": 0.10374
+            }
+          ],
+          "featureImportanceMethod": "Random Forest impurity importance; region one-hot values grouped."
+        }
+      },
+      "operational": false,
+      "formulaBaseline": {
+        "status": "not-comparable",
+        "reason": "Historical rainfall inputs for the DIBI years are unavailable; the forecast formula cannot be reconstructed at annual granularity."
+      }
+    }
+  }
+}

@@ -33,6 +33,6 @@ Tanggal verifikasi kode: 20 Desember 2026
 - Validator memeriksa wilayah, tanggal, jenis bahaya, level, skor, dan semua angka; menolak level yang bertentangan, saran tindakan di luar data terstruktur, serta klaim kepastian mutlak.
 - Jika provider gagal, timeout, atau output ditolak, `explanationSource` menjadi `template`.
 - LLM dipanggil pipeline refresh saja; request API/halaman hanya membaca record yang tersimpan. Timeout default 12 detik; tidak ada retry atau rate limiter lokal; kegagalan/429 memakai template.
-- Cache LRU in-process memakai fakta wilayah/tanggal/bahaya/skor/level/hujan/faktor/tindakan dan provider/model/timeout; perubahan fakta menghasilkan cache key baru. Hasil pipeline kemudian tersimpan dalam cache forecast/Supabase; LRU hilang saat proses restart.
+- Cache LRU in-process memakai fakta wilayah/tanggal/bahaya/skor/level/hujan/faktor/tindakan dan provider/model/timeout; perubahan fakta menghasilkan cache key baru. Hasil pipeline tersimpan untuk dibaca API, tetapi pipeline baru belum menggunakan ulang hasil lama: refresh baru dapat melakukan sampai 198 panggilan. LRU hilang saat proses restart.
 - Panel menampilkan sumber penjelasan dan halaman Metode konsisten dengan status template/LLM.
 - Pemilihan provider produksi masih menunggu key dan uji nyata; tanpa key, skor dan penjelasan tetap memakai template.

@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, LoaderCircle, Send } from 'lucide-react'
 import { createCitizenReport, getVerifiedCitizenReports } from '../services/reportsApi'
 
 export default function CitizenReports({ regionCode, regionName, defaultLatitude, defaultLongitude }) {
+  const MAX_PHOTO_BYTES = 5 * 1024 * 1024
   const [hazardType, setHazardType] = useState('flood')
   const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString().slice(0, 16))
   const [description, setDescription] = useState('')
   const [latitude, setLatitude] = useState(String(defaultLatitude))
   const [longitude, setLongitude] = useState(String(defaultLongitude))
-  const [photoUrl, setPhotoUrl] = useState('')
+  const [photo, setPhoto] = useState(null)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [verifiedReports, setVerifiedReports] = useState([])
+  const [listError, setListError] = useState('')
+  const photoInputRef = useRef(null)
 
   useEffect(() => {
     let cancelled = false
@@ -21,7 +24,7 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
         if (!cancelled) setVerifiedReports(rows.filter((row) => row.regionCode === regionCode))
       })
       .catch(() => {
-        if (!cancelled) setVerifiedReports([])
+        if (!cancelled) setListError('Laporan terverifikasi tidak dapat dimuat saat ini.')
       })
     return () => {
       cancelled = true
@@ -32,20 +35,29 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
     event.preventDefault()
     setError('')
     setStatus('')
+    if (photo && photo.size > MAX_PHOTO_BYTES) {
+      setError('Ukuran foto maksimal 5 MiB.')
+      return
+    }
+    if (photo && !['image/jpeg', 'image/png'].includes(photo.type)) {
+      setError('Format foto harus JPEG atau PNG.')
+      return
+    }
     setSubmitting(true)
     try {
-      await createCitizenReport({
-        regionCode,
-        hazardType,
-        occurredAt: new Date(occurredAt).toISOString(),
-        description: description.trim(),
-        latitude: Number(latitude),
-        longitude: Number(longitude),
-        photoUrl: photoUrl.trim() || null,
-      })
+      const report = new FormData()
+      report.set('regionCode', regionCode)
+      report.set('hazardType', hazardType)
+      report.set('occurredAt', new Date(occurredAt).toISOString())
+      report.set('description', description.trim())
+      report.set('latitude', latitude)
+      report.set('longitude', longitude)
+      if (photo) report.set('photo', photo)
+      await createCitizenReport(report)
       setStatus('Laporan dikirim dan menunggu persetujuan moderator.')
       setDescription('')
-      setPhotoUrl('')
+      setPhoto(null)
+      if (photoInputRef.current) photoInputRef.current.value = ''
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Laporan gagal dikirim.')
     } finally {
@@ -124,14 +136,17 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
           />
         </label>
         <label className="block text-xs font-semibold text-slate-700">
-          URL foto HTTPS (opsional)
+          Foto bukti JPEG/PNG, maksimal 5 MiB (opsional)
           <input
-            type="url"
-            value={photoUrl}
-            onChange={(event) => setPhotoUrl(event.target.value)}
-            placeholder="https://..."
+            ref={photoInputRef}
+            type="file"
+            accept="image/jpeg,image/png"
+            onChange={(event) => setPhoto(event.target.files?.[0] || null)}
             className="mt-1 w-full min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
           />
+          <span className="mt-1 block font-normal text-slate-500">
+            Foto dibersihkan dari metadata EXIF/lokasi lalu disimpan privat sampai laporan disetujui.
+          </span>
         </label>
         <button
           type="submit"
@@ -155,6 +170,7 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
         </p>
       )}
+      {listError && <p className="text-xs text-amber-800" role="status">{listError}</p>}
 
       {verifiedReports.length > 0 && (
         <div className="space-y-2">
@@ -166,9 +182,12 @@ export default function CitizenReports({ regionCode, regionName, defaultLatitude
               </p>
               <p className="mt-1 text-xs text-slate-600">{report.description}</p>
               {report.photoUrl && (
-                <a href={report.photoUrl} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-blue-700 underline">
-                  Buka foto laporan
-                </a>
+                <img
+                  src={report.photoUrl}
+                  alt="Foto laporan warga yang telah diverifikasi"
+                  className="mt-2 max-h-48 w-full rounded-lg object-contain"
+                  referrerPolicy="no-referrer"
+                />
               )}
             </article>
           ))}

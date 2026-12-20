@@ -6,7 +6,8 @@ create table if not exists public.citizen_reports (
   description text not null check (char_length(description) between 10 and 1000),
   latitude double precision not null check (latitude between -90 and 90),
   longitude double precision not null check (longitude between -180 and 180),
-  photo_url text check (photo_url is null or char_length(photo_url) <= 2048),
+  photo_path text,
+  dedupe_key text not null unique,
   status text not null default 'pending'
     check (status in ('pending', 'approved', 'rejected', 'needs_revision')),
   moderation_reason text check (moderation_reason is null or char_length(moderation_reason) <= 500),
@@ -28,3 +29,16 @@ create policy "public_read_verified_reports" on public.citizen_reports
 
 grant select on public.citizen_reports to anon, authenticated;
 grant all on public.citizen_reports to service_role;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'citizen-report-photos',
+  'citizen-report-photos',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png']
+)
+on conflict (id) do update
+set public = false,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;

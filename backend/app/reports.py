@@ -1,17 +1,98 @@
+import asyncio
+import hashlib
+import io
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Any
-from uuid import uuid4
+from uuid import UUID
 
 import httpx
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.config import Settings
 
 logger = logging.getLogger(__name__)
+REPORT_PHOTO_BUCKET = "citizen-report-photos"
+MAX_REPORT_PHOTO_BYTES = 5 * 1024 * 1024
+MAX_REPORT_PHOTO_PIXELS = 20_000_000
+REPORT_SUBMISSION_LIMIT = 5
+REPORT_SUBMISSION_WINDOW_SECONDS = 3600
+ALLOWED_IMAGE_FORMATS = {"JPEG": ("image/jpeg", ".jpg"), "PNG": ("image/png", ".png")}
 
 
 class ReportError(RuntimeError):
-    pass
+    def __init__(self, message: str, *, status_code: int = 503):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+def sanitize_report_image(data: bytes, content_type: str) -> tuple[bytes, str, str]:
+    if not data:
+        raise ReportError("Pilih foto yang tidak kosong.", status_code=422)
+    if len(data) > MAX_REPORT_PHOTO_BYTES:
+        raise ReportError("Ukuran foto maksimal 5 MiB.", status_code=413)
+    if content_type not in {"image/jpeg", "image/png"}:
+        raise ReportError("Format foto harus JPEG atau PNG.", status_code=415)
+
+    try:
+        with Image.open(io.BytesIO(data)) as source:
+            if source.format not in ALLOWED_IMAGE_FORMATS:
+                raise ReportError("Isi file bukan gambar JPEG atau PNG.", status_code=415)
+            expected_type, extension = ALLOWED_IMAGE_FORMATS[source.format]
+            if content_type != expected_type:
+                raise ReportError("Tipe file tidak cocok dengan isi foto.", status_code=415)
+            if source.width * source.height > MAX_REPORT_PHOTO_PIXELS:
+                raise ReportError("Resolusi foto melebihi batas 20 megapiksel.", status_code=413)
+            if getattr(source, "n_frames", 1) != 1:
+                raise ReportError("Foto animasi tidak didukung.", status_code=415)
+            source.load()
+            image = ImageOps.exif_transpose(source)
+            output = io.BytesIO()
+            if source.format == "JPEG":
+                image.convert("RGB").save(output, format="JPEG", quality=88, optimize=True)
+            else:
+                image.save(output, format="PNG", optimize=True)
+            sanitized = output.getvalue()
+    except ReportError:
+        raise
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
+        raise ReportError("File foto rusak atau tidak dapat diproses.", status_code=422) from error
+
+    if len(sanitized) > MAX_REPORT_PHOTO_BYTES:
+        raise ReportError("Hasil pemrosesan foto melebihi batas 5 MiB.", status_code=413)
+    return sanitized, expected_type, extension
+
+
+class ReportRateLimiter:
+    def __init__(self):
+        self._submissions: dict[str, list[float]] = {}
+        self._lock = asyncio.Lock()
+
+    async def check(self, client_address: str, now: float) -> None:
+        key = hashlib.sha256(client_address.encode("utf-8")).hexdigest()
+        async with self._lock:
+            recent = [
+                timestamp for timestamp in self._submissions.get(key, [])
+                if now - timestamp < REPORT_SUBMISSION_WINDOW_SECONDS
+            ]
+            if len(recent) >= REPORT_SUBMISSION_LIMIT:
+                self._submissions[key] = recent
+                raise ReportError(
+                    "Batas laporan tercapai; coba lagi setelah satu jam.",
+                    status_code=429,
+                )
+            recent.append(now)
+            self._submissions[key] = recent
+            if len(self._submissions) > 10_000:
+                self._submissions = {
+                    item_key: values
+                    for item_key, values in self._submissions.items()
+                    if values and now - values[-1] < REPORT_SUBMISSION_WINDOW_SECONDS
+                }
+
+
+report_rate_limiter = ReportRateLimiter()
 
 
 class ReportStore:
@@ -50,7 +131,12 @@ class ReportStore:
                     json=payload,
                 )
                 response.raise_for_status()
-        except (httpx.RequestError, httpx.HTTPStatusError) as error:
+        except httpx.HTTPStatusError as error:
+            logger.warning("Citizen report storage request failed")
+            if error.response.status_code == 409:
+                raise ReportError("Laporan serupa sudah pernah dikirim.", status_code=409) from error
+            raise ReportError("Penyimpanan laporan belum tersedia.") from error
+        except httpx.RequestError as error:
             logger.warning("Citizen report storage request failed")
             raise ReportError("Penyimpanan laporan belum tersedia.") from error
         if not response.content:
@@ -63,39 +149,127 @@ class ReportStore:
             raise ReportError("Penyimpanan laporan mengembalikan respons tidak valid.")
         return result
 
-    async def create_report(self, payload: dict[str, Any]) -> dict[str, Any]:
-        now = datetime.now(timezone.utc).isoformat()
-        duplicate_rows = await self.request(
-            "GET",
-            "citizen_reports",
-            params=[
-                ("select", "id,status,description"),
-                ("region_code", f"eq.{payload['region_code']}"),
-                ("hazard_type", f"eq.{payload['hazard_type']}"),
-                ("occurred_at", f"eq.{payload['occurred_at'].isoformat()}"),
-                ("latitude", f"eq.{payload['latitude']}"),
-                ("longitude", f"eq.{payload['longitude']}"),
-                ("limit", "10"),
-            ],
+    async def _storage_request(
+        self,
+        method: str,
+        path: str,
+        *,
+        data: bytes | None = None,
+        content_type: str | None = None,
+        payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        base_url, key = self.require_database()
+        headers = {"apikey": key}
+        if not key.startswith("sb_secret_"):
+            headers["Authorization"] = f"Bearer {key}"
+        if content_type:
+            headers["Content-Type"] = content_type
+        try:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                response = await client.request(
+                    method,
+                    f"{base_url}/storage/v1/{path}",
+                    headers=headers,
+                    content=data,
+                    json=payload,
+                )
+                response.raise_for_status()
+        except httpx.HTTPStatusError as error:
+            logger.warning("Citizen report photo storage request failed")
+            raise ReportError("Penyimpanan foto laporan belum tersedia.") from error
+        except httpx.RequestError as error:
+            logger.warning("Citizen report photo storage request failed")
+            raise ReportError("Penyimpanan foto laporan belum tersedia.") from error
+        if not response.content:
+            return {}
+        try:
+            result = response.json()
+        except ValueError as error:
+            raise ReportError("Penyimpanan foto mengembalikan respons tidak valid.") from error
+        if not isinstance(result, dict):
+            raise ReportError("Penyimpanan foto mengembalikan respons tidak valid.")
+        return result
+
+    @staticmethod
+    def _safe_object_path(path: str) -> str:
+        try:
+            parsed = UUID(path.split("/", 1)[0])
+        except (ValueError, AttributeError) as error:
+            raise ReportError("Referensi foto tidak valid.", status_code=404) from error
+        filename = path.split("/", 1)[1] if "/" in path else ""
+        if filename not in {"photo.jpg", "photo.png"}:
+            raise ReportError("Referensi foto tidak valid.", status_code=404)
+        return f"{parsed}/{filename}"
+
+    async def upload_photo(self, report_id: str, content: bytes, content_type: str) -> str:
+        sanitized, safe_content_type, extension = sanitize_report_image(content, content_type)
+        object_path = f"{report_id}/photo{extension}"
+        await self._storage_request(
+            "POST",
+            f"object/{REPORT_PHOTO_BUCKET}/{object_path}",
+            data=sanitized,
+            content_type=safe_content_type,
         )
-        if any(
-            row.get("description") == payload["description"].strip()
-            for row in duplicate_rows
-        ):
-            raise ReportError("Laporan serupa sudah pernah dikirim.")
+        return object_path
+
+    async def delete_photo(self, object_path: str) -> None:
+        safe_path = self._safe_object_path(object_path)
+        await self._storage_request(
+            "DELETE",
+            f"object/{REPORT_PHOTO_BUCKET}",
+            payload={"prefixes": [safe_path]},
+        )
+
+    async def signed_photo_url(self, object_path: str, expires_in: int = 60) -> str:
+        safe_path = self._safe_object_path(object_path)
+        result = await self._storage_request(
+            "POST",
+            f"object/sign/{REPORT_PHOTO_BUCKET}/{safe_path}",
+            payload={"expiresIn": expires_in},
+        )
+        signed_path = result.get("signedURL")
+        if not isinstance(signed_path, str) or not signed_path.startswith("/object/sign/"):
+            raise ReportError("Penyimpanan foto mengembalikan tautan sementara tidak valid.")
+        base_url, _ = self.require_database()
+        return f"{base_url}/storage/v1{signed_path}"
+
+    @staticmethod
+    def _dedupe_key(payload: dict[str, Any]) -> str:
+        description = re.sub(r"\s+", " ", payload["description"].strip()).casefold()
+        occurred_at = payload["occurred_at"].astimezone(timezone.utc).replace(
+            minute=0, second=0, microsecond=0,
+        )
+        location = f"{payload['latitude']:.3f},{payload['longitude']:.3f}"
+        fingerprint = "|".join((
+            payload["region_code"],
+            payload["hazard_type"],
+            occurred_at.isoformat(),
+            location,
+            description,
+        ))
+        return hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()
+
+    async def create_report(
+        self,
+        payload: dict[str, Any],
+        *,
+        report_id: str,
+        photo_path: str | None,
+    ) -> dict[str, Any]:
         record = {
-            "id": str(uuid4()),
+            "id": report_id,
             "region_code": payload["region_code"],
             "hazard_type": payload["hazard_type"],
             "occurred_at": payload["occurred_at"].isoformat(),
             "description": payload["description"].strip(),
             "latitude": payload["latitude"],
             "longitude": payload["longitude"],
-            "photo_url": payload.get("photo_url"),
+            "photo_path": photo_path,
+            "dedupe_key": self._dedupe_key(payload),
             "status": "pending",
             "moderation_reason": None,
             "moderated_at": None,
-            "created_at": now,
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
         rows = await self.request(
             "POST",
@@ -118,6 +292,18 @@ class ReportStore:
                 ("limit", "200"),
             ],
         )
+
+    async def get_report(self, report_id: str) -> dict[str, Any] | None:
+        rows = await self.request(
+            "GET",
+            "citizen_reports",
+            params=[
+                ("select", "*,regions(name)"),
+                ("id", f"eq.{report_id}"),
+                ("limit", "1"),
+            ],
+        )
+        return rows[0] if rows else None
 
     async def list_pending_reports(self) -> list[dict[str, Any]]:
         return await self.request(
@@ -151,3 +337,19 @@ class ReportStore:
         if not rows:
             raise ReportError("Laporan tidak ditemukan.")
         return rows[0]
+
+    async def delete_report(self, report_id: str) -> dict[str, Any]:
+        row = await self.get_report(report_id)
+        if row is None:
+            raise ReportError("Laporan tidak ditemukan.", status_code=404)
+        if row.get("photo_path"):
+            await self.delete_photo(row["photo_path"])
+        deleted = await self.request(
+            "DELETE",
+            "citizen_reports",
+            params=[("id", f"eq.{report_id}")],
+            prefer="return=representation",
+        )
+        if not deleted:
+            raise ReportError("Laporan berubah sebelum berhasil dihapus.", status_code=409)
+        return deleted[0]

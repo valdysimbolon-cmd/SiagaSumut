@@ -836,7 +836,8 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 
 ### 7.5 Resolusi kecamatan dan desa
 
-- [ ] Peroleh batas kecamatan dan desa Sumatera Utara dari sumber berlisensi jelas; dokumentasikan sumber, versi, lisensi, dan atribusi.
+- [x] Periksa ulang sumber resmi BIG batas kecamatan/desa, edisi, metadata lisensi, atribusi, batas redistribusi, jumlah administratif Sumut, dan opsi subset; dokumentasikan hasil dan gap izin.
+- [ ] Dapatkan konfirmasi tertulis BIG atas penggunaan geometri/produk turunan/redistribusi sebelum memperoleh dan memakai datanya.
 - [ ] Validasi jumlah wilayah, kode unik, relasi kabupaten/kota–kecamatan–desa, geometri, dan koordinat representatif.
 - [ ] Hitung kerentanan DEM dan faktor lokal yang tersedia pada tingkat kecamatan/desa.
 - [ ] Petakan riwayat DIBI hanya sejauh granularitas sumber mendukung.
@@ -844,19 +845,22 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [ ] Peta kabupaten/kota tetap menjadi ringkasan provinsi; pengguna dapat memperdalam ke kecamatan/desa tanpa memuat seluruh geometri sekaligus.
 - [ ] Uji performa, pencarian, klik, panel detail, dan fallback bila data tingkat desa tidak tersedia.
 
-**Status:** belum dapat diselesaikan secara bertanggung jawab pada snapshot ini. geoBoundaries memiliki ADM2 untuk Sumatera Utara; endpoint publik `gbOpen/IDN/ADM3/` dan `ADM4` belum ditemukan pada pemeriksaan 20 Desember 2026. Geometri kecamatan/desa tidak dibuat dari sumber lain tanpa lisensi dan ketertelusuran yang jelas.
+**Status:** belum terintegrasi; tidak dinilai mustahil. BIG menerbitkan kandidat resmi `BATAS_DESAKEL_AR` dan `BATAS_KECAMATAN_AR_2026`, keduanya Edisi Juni 2026. Katalog menampilkan “Terbuka” tetapi `isopen=false`, tanpa license title atau teks izin; akses publik dan atribusi belum membuktikan hak redistribusi. ArcGIS BIG timeout saat dicoba sehingga filter/schema belum diverifikasi. Jangan masukkan geometri ke repo/aplikasi sampai hak penggunaan dan batas redistribusi dikonfirmasi. Rujuk `docs/SUMBER_DATA.md` untuk URL, opsi query subset, catatan kualitas, dan jumlah statistik administratif 2025 (455 kecamatan; 6.110 desa/kelurahan).
 
 ### 7.6 Laporan warga dengan moderasi
 
-- [x] Form laporan berisi wilayah, lokasi, jenis kejadian, waktu, keterangan, dan URL foto HTTPS opsional.
+- [x] Form laporan berisi wilayah, lokasi, jenis kejadian, waktu, keterangan, dan unggah foto JPEG/PNG opsional (maksimum 5 MiB; 20 MP).
 - [x] Status awal `menunggu verifikasi`; laporan belum tampil publik sebelum disetujui admin.
-- [x] Endpoint admin terautentikasi mendukung menyetujui, menolak, meminta perbaikan, dan mencatat alasan moderasi.
-- [x] Cegah duplikasi kasar berdasarkan wilayah, bahaya, waktu, koordinat, dan deskripsi.
+- [x] Panel admin visual `/admin/laporan` memakai token `X-Admin-Token` dan mendukung melihat foto privat, menyetujui, menolak, meminta perbaikan, mencatat alasan, dan menghapus laporan/foto.
+- [x] Server memeriksa format MIME dan signature gambar, menolak file rusak/animasi/terlalu besar, menghapus metadata melalui decode-reencode, serta tidak menyimpan nama file asli.
+- [x] Foto masuk bucket Storage privat; signed URL hanya dibuat untuk laporan approved (publik, 60 detik) atau untuk admin (300 detik).
+- [x] Cegah duplikasi berdasarkan wilayah, bahaya, jam kejadian, koordinat pembulatan, dan deskripsi ternormalisasi; batasi lima kiriman/IP/jam per proses.
 - [x] Skema publik hanya membaca laporan `approved`; UI menampilkan sumber “laporan warga terverifikasi”.
-- [ ] Unggah file langsung, batas ukuran/jenis file, penghapusan EXIF, penyimpanan foto aman, dan UI admin yang terpisah belum selesai.
-- [ ] Uji migrasi Supabase, valid/invalid, duplikat, penolakan, persetujuan, penghapusan, dan akses pengguna tanpa hak admin masih tertunda.
+- [x] Tes API end-to-end dengan fake store mencakup kirim foto, tidak tampil publik saat pending/ditolak, tampil setelah disetujui, akses tanpa token/token salah, foto invalid/terlalu besar, EXIF/GPS, duplikat, spam, dan penghapusan.
+- [x] Tes frontend memastikan permintaan unggah memakai multipart/form-data dan tidak menimpa boundary `Content-Type`.
+- [ ] Terapkan migration dan verifikasi RLS/bucket pada proyek Supabase target; ini memerlukan SQL Editor dan kredensial pemilik proyek.
 
-**Status:** kerangka backend/UI tersedia secara lokal dan diuji lint/build. Migrasi [20261222000000_add_citizen_reports.sql](../backend/supabase/migrations/20261222000000_add_citizen_reports.sql) belum diterapkan; jika Supabase belum dikonfigurasi atau migration belum ada, endpoint mengembalikan 503 dan tidak ada laporan yang dikarang sebagai live. URL foto eksternal tidak diuji sebagai penyimpanan resmi.
+**Status:** implementasi lokal selesai dan diuji dengan backend/frontend tests; ini belum merupakan uji integrasi live terhadap Supabase. Migration [20261222000000_add_citizen_reports.sql](../backend/supabase/migrations/20261222000000_add_citizen_reports.sql) belum diterapkan. Path dan query SQL Editor untuk memverifikasi tabel, policy, hak tabel, serta bucket ada di `docs/API.md`. Terapkan pada proyek target dan jalankan query tersebut sebelum menyebut fitur operasional. Rate limit in-memory perlu lapisan WAF/proxy untuk multi-worker.
 
 ### 7.7 Tinggi muka air sungai dan sensor IoT
 

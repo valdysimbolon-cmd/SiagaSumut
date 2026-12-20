@@ -97,16 +97,63 @@ Mengembalikan metadata model yang terdaftar di Supabase atau `status: "not-train
 
 ### Laporan warga dan moderasi
 
-`POST /reports` menerima wilayah BPS, jenis kejadian, waktu kejadian, deskripsi 10–1000 karakter, koordinat lintang/bujur, dan URL foto HTTPS opsional. Laporan baru selalu berstatus `pending`; laporan serupa pada wilayah, jenis bahaya, waktu, dan koordinat yang sama ditolak sebagai duplikat. Region yang tidak dikenal menghasilkan 404. Backend belum menyediakan unggah file langsung; URL foto hanya dapat menunjuk ke penyimpanan HTTPS yang dikelola tim dan metadata foto/EXIF belum diproses oleh layanan ini.
+`POST /reports` menerima multipart/form-data: wilayah BPS, jenis kejadian, waktu, deskripsi 10–1000 karakter, koordinat lintang/bujur, dan foto opsional JPEG/PNG maksimal 5 MiB. Server memvalidasi isi file, batas 20 megapiksel, lalu membaca ulang/menyimpan gambar agar EXIF, GPS, dan metadata container tidak ikut. Nama file asli tidak disimpan. Laporan baru selalu berstatus `pending`; kunci unik mencegah duplikat wilayah/bahaya/jam/lokasi/deskripsi dan batas lokal menahan lima pengiriman per IP per jam. Region tidak dikenal menghasilkan 404; validasi isi file menghasilkan 422/415 dan file terlalu besar 413.
 
-`GET /reports` hanya mengembalikan laporan berstatus `approved`. Laporan yang belum disetujui tidak dapat dibaca melalui endpoint publik. Panel wilayah menampilkan form laporan dan hanya memuat daftar laporan terverifikasi untuk wilayah aktif.
+Foto ditempatkan di bucket Supabase Storage `citizen-report-photos` yang `public=false`. Browser tidak mengunggah langsung dan kredensial service role hanya digunakan backend. Respons publik tidak mengungkap object path. Foto hanya disajikan setelah status report `approved`, melalui signed URL 60 detik dari `GET /reports/{id}/photo`; file pending/rejected memberikan 404. URL yang sudah ditandatangani tetap dapat dipakai sampai masa 60 detiknya habis. Panel wilayah hanya menampilkan laporan terverifikasi.
 
-Panel admin menggunakan `X-Admin-Token` dan `ADMIN_REFRESH_TOKEN` yang sama dengan endpoint admin lainnya:
+Panel admin tersedia lokal di `/admin/laporan`. Token `ADMIN_REFRESH_TOKEN` dimasukkan administrator secara manual, dikirim melalui `X-Admin-Token`, dan hanya disimpan pada state halaman selama sesi itu.
 
 - `GET /admin/reports` memuat laporan `pending` dan `needs_revision`.
 - `PATCH /admin/reports/{id}` menerima `status` (`approved`, `rejected`, atau `needs_revision`) dan alasan moderasi.
+- `GET /admin/reports/{id}/photo` menghasilkan signed URL 5 menit hanya setelah token admin valid.
+- `DELETE /admin/reports/{id}` menghapus report beserta objek fotonya.
 
-Moderasi menjamin keputusan publikasi tetap di tangan admin, tetapi migrasi Supabase dan akun penyimpanan foto aman tetap harus disiapkan. Terapkan `backend/supabase/migrations/20261222000000_add_citizen_reports.sql` dan konfigurasi `SUPABASE_SERVICE_ROLE_KEY` sebelum mengaktifkan penyimpanan laporan. Migrasi menyediakan RLS baca publik hanya untuk laporan `approved`; browser tidak diberi hak menulis atau memoderasi laporan.
+Migration yang perlu dijalankan melalui Supabase SQL Editor:
+
+```text
+backend/supabase/migrations/20261222000000_add_citizen_reports.sql
+```
+
+Salin seluruh isi file tersebut ke SQL Editor pada proyek yang benar, jalankan, lalu verifikasi dengan query berikut. Kebijakan `storage.objects` lain milik project bisa saja ada; pastikan tidak ada kebijakan yang memberi `anon`/`authenticated` akses ke bucket `citizen-report-photos`.
+
+```sql
+-- Tabel ada dan RLS aktif
+select n.nspname as schema_name, c.relname as table_name,
+       c.relrowsecurity as rls_enabled, c.relforcerowsecurity as rls_forced
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relname = 'citizen_reports';
+
+-- Kebijakan tabel laporan: pembacaan publik harus membatasi status approved
+select schemaname, tablename, policyname, roles, cmd, qual, with_check
+from pg_policies
+where schemaname = 'public' and tablename = 'citizen_reports'
+order by policyname;
+
+-- Hak SELECT publik dan hak backend service_role
+select
+  has_table_privilege('anon', 'public.citizen_reports', 'SELECT') as anon_can_select,
+  has_table_privilege('authenticated', 'public.citizen_reports', 'SELECT') as authenticated_can_select,
+  has_table_privilege('service_role', 'public.citizen_reports', 'INSERT,UPDATE,DELETE') as service_role_can_write;
+
+-- Bucket harus privat, dengan batas 5 MiB dan MIME JPEG/PNG
+select id, name, public, file_size_limit, allowed_mime_types
+from storage.buckets
+where id = 'citizen-report-photos';
+
+-- Periksa RLS dan kebijakan object Storage yang dapat menyebut bucket ini
+select c.relrowsecurity as storage_objects_rls_enabled
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'storage' and c.relname = 'objects';
+
+select schemaname, tablename, policyname, roles, cmd, qual, with_check
+from pg_policies
+where schemaname = 'storage' and tablename = 'objects'
+order by policyname;
+```
+
+Hasil yang diharapkan: RLS `citizen_reports` aktif; policy SELECT publik memakai `status = 'approved'`; bucket bernama `citizen-report-photos` memiliki `public = false`, batas `5242880`, dan hanya MIME JPEG/PNG. Tinjau policy Storage untuk memastikan tidak ada policy yang mengizinkan akses `anon`/`authenticated` terhadap bucket tersebut. Migration belum diterapkan atau diverifikasi pada project Supabase pengguna. Backend memerlukan `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` sebelum penyimpanan aktif. Rate limiter aplikasi bersifat per proses dan dibutuhkan rate limit reverse proxy/WAF untuk beberapa instance serta konfigurasi proxy tepercaya. Metadata moderasi menyimpan status, alasan, dan timestamp.
 
 ### Notifikasi Telegram dan WhatsApp
 

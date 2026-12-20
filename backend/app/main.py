@@ -6,14 +6,14 @@ import re
 import secrets
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Literal
+from uuid import UUID
 
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
 from app.config import Settings
 from app.models import (
-    CitizenReportCreate,
     CitizenReportModeration,
     CitizenReportResponse,
     ModelMetadataResponse,
@@ -33,13 +33,76 @@ from app.notifications import (
     provider_ready,
 )
 from app.repository import DataSourceUnavailable, Repository
-from app.reports import ReportError, ReportStore
+from app.reports import (
+    MAX_REPORT_PHOTO_BYTES,
+    ReportError,
+    ReportStore,
+    report_rate_limiter,
+)
 
 logger = logging.getLogger(__name__)
 settings = Settings.from_environment()
 repository = Repository(settings)
 notification_store = NotificationStore(settings)
 report_store = ReportStore(settings)
+
+
+class ReportUploadBodyTooLarge(Exception):
+    pass
+
+
+class ReportUploadSizeLimitMiddleware:
+    def __init__(self, app, limit: int):
+        self.app = app
+        self.limit = limit
+
+    async def __call__(self, scope, receive, send):
+        if (
+            scope["type"] != "http"
+            or scope["method"] != "POST"
+            or scope["path"] != "/reports"
+        ):
+            await self.app(scope, receive, send)
+            return
+
+        headers = dict(scope.get("headers", []))
+        content_length = headers.get(b"content-length")
+        if content_length:
+            try:
+                if int(content_length) > self.limit:
+                    response = JSONResponse(
+                        status_code=413,
+                        content={"detail": "Ukuran seluruh unggahan laporan melebihi batas."},
+                    )
+                    await response(scope, receive, send)
+                    return
+            except ValueError:
+                response = JSONResponse(
+                    status_code=400,
+                    content={"detail": "Ukuran unggahan tidak valid."},
+                )
+                await response(scope, receive, send)
+                return
+
+        received_bytes = 0
+
+        async def limited_receive():
+            nonlocal received_bytes
+            message = await receive()
+            if message["type"] == "http.request":
+                received_bytes += len(message.get("body", b""))
+                if received_bytes > self.limit:
+                    raise ReportUploadBodyTooLarge
+            return message
+
+        try:
+            await self.app(scope, limited_receive, send)
+        except ReportUploadBodyTooLarge:
+            response = JSONResponse(
+                status_code=413,
+                content={"detail": "Ukuran seluruh unggahan laporan melebihi batas."},
+            )
+            await response(scope, receive, send)
 
 
 async def _read_webhook_payload(request: Request) -> tuple[dict[str, Any], bytes]:
@@ -58,6 +121,10 @@ app = FastAPI(
     title="SiagaSumut API",
     description="API data wilayah dan prakiraan risiko SiagaSumut.",
     version="1.0.0",
+)
+app.add_middleware(
+    ReportUploadSizeLimitMiddleware,
+    limit=MAX_REPORT_PHOTO_BYTES + 128_000,
 )
 app.add_middleware(
     CORSMiddleware,
@@ -159,22 +226,87 @@ def _normalize_citizen_report(row: dict[str, Any]) -> dict[str, Any]:
     if isinstance(relation, list):
         relation = relation[0] if relation else None
     region_name = relation.get("name") if isinstance(relation, dict) else None
-    return {**row, "region_name": region_name}
+    return {
+        "id": row["id"],
+        "region_code": row["region_code"],
+        "region_name": region_name,
+        "hazard_type": row["hazard_type"],
+        "occurred_at": row["occurred_at"],
+        "description": row["description"],
+        "latitude": row["latitude"],
+        "longitude": row["longitude"],
+        "photo_url": None,
+        "photo_available": bool(row.get("photo_path")),
+        "status": row["status"],
+        "moderation_reason": row.get("moderation_reason"),
+        "moderated_at": row.get("moderated_at"),
+        "created_at": row["created_at"],
+    }
+
+
+def _require_report_admin(x_admin_token: str | None) -> None:
+    expected = settings.admin_refresh_token
+    if not expected:
+        raise HTTPException(status_code=503, detail="ADMIN_REFRESH_TOKEN belum dikonfigurasi.")
+    if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
+        raise HTTPException(status_code=403, detail="Token admin tidak valid.")
 
 
 @app.post("/reports", response_model=CitizenReportResponse, status_code=201)
-async def create_citizen_report(payload: CitizenReportCreate, request: Request):
-    region = await repository.get_region(payload.region_code)
+async def create_citizen_report(
+    request: Request,
+    region_code: str = Form(..., alias="regionCode", pattern=r"^\d{4}$"),
+    hazard_type: Literal["flood", "landslide"] = Form(..., alias="hazardType"),
+    occurred_at: datetime = Form(..., alias="occurredAt"),
+    description: str = Form(..., min_length=10, max_length=1000),
+    latitude: float = Form(..., ge=-90, le=90),
+    longitude: float = Form(..., ge=-180, le=180),
+    photo: UploadFile | None = File(default=None),
+):
+    region = await repository.get_region(region_code)
     if region is None:
         raise HTTPException(status_code=404, detail="Wilayah laporan tidak ditemukan.")
-    if payload.photo_url:
-        parsed = httpx.URL(payload.photo_url)
-        if parsed.scheme != "https" or not parsed.host:
-            raise HTTPException(status_code=422, detail="Foto harus menggunakan URL HTTPS yang sah.")
+    if not request.client:
+        raise HTTPException(status_code=400, detail="Alamat klien tidak tersedia.")
+    payload = {
+        "region_code": region_code,
+        "hazard_type": hazard_type,
+        "occurred_at": occurred_at,
+        "description": description,
+        "latitude": latitude,
+        "longitude": longitude,
+    }
     try:
-        row = await report_store.create_report(payload.model_dump())
+        await report_rate_limiter.check(request.client.host, datetime.now(timezone.utc).timestamp())
+        photo_path = None
+        report_id = str(UUID(bytes=secrets.token_bytes(16), version=4))
+        if photo:
+            if photo.content_type not in {"image/jpeg", "image/png"}:
+                raise ReportError("Format foto harus JPEG atau PNG.", status_code=415)
+            content_length = request.headers.get("content-length")
+            if content_length:
+                try:
+                    request_size = int(content_length)
+                except ValueError as error:
+                    raise ReportError("Ukuran unggahan tidak valid.", status_code=400) from error
+                if request_size > MAX_REPORT_PHOTO_BYTES + 128_000:
+                    raise ReportError("Ukuran unggahan maksimal 5 MiB.", status_code=413)
+            photo_bytes = await photo.read(MAX_REPORT_PHOTO_BYTES + 1)
+            if len(photo_bytes) > MAX_REPORT_PHOTO_BYTES:
+                raise ReportError("Ukuran foto maksimal 5 MiB.", status_code=413)
+            photo_path = await report_store.upload_photo(report_id, photo_bytes, photo.content_type)
+        try:
+            row = await report_store.create_report(
+                payload,
+                report_id=report_id,
+                photo_path=photo_path,
+            )
+        except ReportError:
+            if photo_path:
+                await report_store.delete_photo(photo_path)
+            raise
     except ReportError as error:
-        raise HTTPException(status_code=503, detail=str(error)) from error
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
     return _normalize_citizen_report(row)
 
 
@@ -184,20 +316,37 @@ async def list_verified_citizen_reports():
         rows = await report_store.list_public_reports()
     except ReportError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
-    return [_normalize_citizen_report(row) for row in rows]
+    normalized = []
+    try:
+        for row in rows:
+            report = _normalize_citizen_report(row)
+            if row.get("photo_path"):
+                report["photo_url"] = await report_store.signed_photo_url(row["photo_path"])
+            normalized.append(report)
+    except ReportError as error:
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
+    return normalized
+
+
+@app.get("/reports/{report_id}/photo")
+async def get_verified_report_photo(report_id: UUID):
+    try:
+        row = await report_store.get_report(str(report_id))
+        if row is None or row["status"] != "approved" or not row.get("photo_path"):
+            raise HTTPException(status_code=404, detail="Foto laporan terverifikasi tidak ditemukan.")
+        signed_url = await report_store.signed_photo_url(row["photo_path"])
+    except ReportError as error:
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
+    return {"photo_url": signed_url, "expires_in": 60}
 
 
 @app.get("/admin/reports", response_model=list[CitizenReportResponse])
 async def list_admin_citizen_reports(x_admin_token: str | None = Header(default=None, alias="X-Admin-Token")):
-    expected = settings.admin_refresh_token
-    if not expected:
-        raise HTTPException(status_code=503, detail="ADMIN_REFRESH_TOKEN belum dikonfigurasi.")
-    if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
-        raise HTTPException(status_code=403, detail="Token admin tidak valid.")
+    _require_report_admin(x_admin_token)
     try:
         rows = await report_store.list_pending_reports()
     except ReportError as error:
-        raise HTTPException(status_code=503, detail=str(error)) from error
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
     return [_normalize_citizen_report(row) for row in rows]
 
 
@@ -207,16 +356,41 @@ async def moderate_citizen_report(
     payload: CitizenReportModeration,
     x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
 ):
-    expected = settings.admin_refresh_token
-    if not expected:
-        raise HTTPException(status_code=503, detail="ADMIN_REFRESH_TOKEN belum dikonfigurasi.")
-    if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
-        raise HTTPException(status_code=403, detail="Token admin tidak valid.")
+    _require_report_admin(x_admin_token)
     try:
         row = await report_store.moderate_report(report_id, payload.status, payload.reason)
     except ReportError as error:
-        raise HTTPException(status_code=503, detail=str(error)) from error
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
     return _normalize_citizen_report(row)
+
+
+@app.get("/admin/reports/{report_id}/photo")
+async def get_admin_report_photo(
+    report_id: UUID,
+    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
+):
+    _require_report_admin(x_admin_token)
+    try:
+        row = await report_store.get_report(str(report_id))
+        if row is None or not row.get("photo_path"):
+            raise ReportError("Foto laporan tidak ditemukan.", status_code=404)
+        signed_url = await report_store.signed_photo_url(row["photo_path"], expires_in=300)
+    except ReportError as error:
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
+    return {"photo_url": signed_url, "expires_in": 300}
+
+
+@app.delete("/admin/reports/{report_id}", status_code=204)
+async def delete_admin_citizen_report(
+    report_id: UUID,
+    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
+):
+    _require_report_admin(x_admin_token)
+    try:
+        await report_store.delete_report(str(report_id))
+    except ReportError as error:
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
+    return Response(status_code=204)
 
 
 def _subscription_public_fields(row: dict[str, Any]) -> dict[str, Any]:

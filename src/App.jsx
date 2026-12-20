@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage'
 
 const MitigationPage = lazy(() => import('./pages/MitigationPage'))
 const MethodPage = lazy(() => import('./pages/MethodPage'))
+const AdminReportsPage = lazy(() => import('./pages/AdminReportsPage'))
 
 function PageLoading() {
   return (
@@ -82,6 +83,14 @@ function App() {
               element={
                 <Suspense fallback={<PageLoading />}>
                   <MethodPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/admin/laporan"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <AdminReportsPage />
                 </Suspense>
               }
             />

@@ -99,13 +99,13 @@ Mengembalikan metadata model yang terdaftar di Supabase atau `status: "not-train
 
 `POST /reports` menerima multipart/form-data: wilayah BPS, jenis kejadian, waktu, deskripsi 10–1000 karakter, koordinat lintang/bujur, dan foto opsional JPEG/PNG maksimal 5 MiB. Server memvalidasi isi file, batas 20 megapiksel, lalu membaca ulang/menyimpan gambar agar EXIF, GPS, dan metadata container tidak ikut. Nama file asli tidak disimpan. Laporan baru selalu berstatus `pending`; kunci unik mencegah duplikat wilayah/bahaya/jam/lokasi/deskripsi dan batas lokal menahan lima pengiriman per IP per jam. Region tidak dikenal menghasilkan 404; validasi isi file menghasilkan 422/415 dan file terlalu besar 413.
 
-Foto ditempatkan di bucket Supabase Storage `citizen-report-photos` yang `public=false`. Browser tidak mengunggah langsung dan kredensial service role hanya digunakan backend. Respons publik tidak mengungkap object path. Foto hanya disajikan setelah status report `approved`, melalui signed URL 60 detik dari `GET /reports/{id}/photo`; file pending/rejected memberikan 404. URL yang sudah ditandatangani tetap dapat dipakai sampai masa 60 detiknya habis. Panel wilayah hanya menampilkan laporan terverifikasi.
+Foto ditempatkan di bucket Supabase Storage `citizen-report-photos` yang `public=false`. Browser tidak mengunggah langsung dan kredensial service role hanya digunakan backend. Respons publik tidak mengungkap object path. Foto hanya disajikan setelah status report `approved`, melalui `photoUrl` signed URL 60 detik dari `GET /reports/{id}/photo` (`expiresIn: 60`); file pending/rejected memberikan 404. URL yang sudah ditandatangani tetap dapat dipakai sampai masa 60 detiknya habis. Panel wilayah hanya menampilkan laporan terverifikasi.
 
 Panel admin tersedia lokal di `/admin/laporan`. Token `ADMIN_REFRESH_TOKEN` dimasukkan administrator secara manual, dikirim melalui `X-Admin-Token`, dan hanya disimpan pada state halaman selama sesi itu.
 
 - `GET /admin/reports` memuat laporan `pending` dan `needs_revision`.
 - `PATCH /admin/reports/{id}` menerima `status` (`approved`, `rejected`, atau `needs_revision`) dan alasan moderasi.
-- `GET /admin/reports/{id}/photo` menghasilkan signed URL 5 menit hanya setelah token admin valid.
+- `GET /admin/reports/{id}/photo` menghasilkan `photoUrl` signed URL 5 menit (`expiresIn: 300`) hanya setelah token admin valid.
 - `DELETE /admin/reports/{id}` menghapus report beserta objek fotonya.
 
 Migration yang perlu dijalankan melalui Supabase SQL Editor:
@@ -153,7 +153,7 @@ where schemaname = 'storage' and tablename = 'objects'
 order by policyname;
 ```
 
-Hasil yang diharapkan: RLS `citizen_reports` aktif; policy SELECT publik memakai `status = 'approved'`; bucket bernama `citizen-report-photos` memiliki `public = false`, batas `5242880`, dan hanya MIME JPEG/PNG. Tinjau policy Storage untuk memastikan tidak ada policy yang mengizinkan akses `anon`/`authenticated` terhadap bucket tersebut. Migration belum diterapkan atau diverifikasi pada project Supabase pengguna. Backend memerlukan `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` sebelum penyimpanan aktif. Rate limiter aplikasi bersifat per proses dan dibutuhkan rate limit reverse proxy/WAF untuk beberapa instance serta konfigurasi proxy tepercaya. Metadata moderasi menyimpan status, alasan, dan timestamp.
+Verifikasi SQL Editor pada project Supabase terkonfigurasi (20 Desember 2026) lulus: RLS `citizen_reports` aktif; satu-satunya policy SELECT publik membatasi `status = 'approved'`; privilege SELECT untuk `anon`/`authenticated` dan privilege tulis `service_role` aktif; bucket memiliki `public = false`, batas `5242880`, dan MIME JPEG/PNG; RLS `storage.objects` aktif dan tidak ada policy pada tabel tersebut. Uji live dengan fixture JPEG/PNG memverifikasi pending/approved/rejected, file privat, moderasi, validasi file, duplikat, rate limit, dan penghapusan; seluruh fixture uji dibersihkan. Backend memerlukan `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` sebelum penyimpanan aktif. Rate limiter aplikasi bersifat per proses dan dibutuhkan rate limit reverse proxy/WAF untuk beberapa instance serta konfigurasi proxy tepercaya. Metadata moderasi menyimpan status, alasan, dan timestamp.
 
 ### Notifikasi Telegram dan WhatsApp
 

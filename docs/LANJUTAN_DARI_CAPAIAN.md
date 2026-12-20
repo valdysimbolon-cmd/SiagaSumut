@@ -858,9 +858,11 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [x] Skema publik hanya membaca laporan `approved`; UI menampilkan sumber “laporan warga terverifikasi”.
 - [x] Tes API end-to-end dengan fake store mencakup kirim foto, tidak tampil publik saat pending/ditolak, tampil setelah disetujui, akses tanpa token/token salah, foto invalid/terlalu besar, EXIF/GPS, duplikat, spam, dan penghapusan.
 - [x] Tes frontend memastikan permintaan unggah memakai multipart/form-data dan tidak menimpa boundary `Content-Type`.
-- [ ] Terapkan migration dan verifikasi RLS/bucket pada proyek Supabase target; ini memerlukan SQL Editor dan kredensial pemilik proyek.
+- [x] Migration diterapkan dan diverifikasi di Supabase SQL Editor: RLS aktif, SELECT publik hanya `approved`, hak tulis service role, bucket privat 5 MiB JPEG/PNG, RLS storage aktif tanpa policy object.
+- [x] Uji live Supabase memakai foto JPEG dan PNG; cek EXIF/GPS hilang, URL object publik ditolak, status publik hanya setelah approve, reject tersembunyi, akses admin, invalid/oversized, duplikat, spam 429, dan delete.
+- [x] Hapus seluruh laporan dan foto fixture uji setelah verifikasi; tidak ada fixture Paket 7.6 yang tertinggal.
 
-**Status:** implementasi lokal selesai dan diuji dengan backend/frontend tests; ini belum merupakan uji integrasi live terhadap Supabase. Migration [20261222000000_add_citizen_reports.sql](../backend/supabase/migrations/20261222000000_add_citizen_reports.sql) belum diterapkan. Path dan query SQL Editor untuk memverifikasi tabel, policy, hak tabel, serta bucket ada di `docs/API.md`. Terapkan pada proyek target dan jalankan query tersebut sebelum menyebut fitur operasional. Rate limit in-memory perlu lapisan WAF/proxy untuk multi-worker.
+**Status:** implementasi dan uji live pada project Supabase terkonfigurasi selesai. Respons signed-photo API diselaraskan ke camelCase agar panel dapat memuat foto dan mengaktifkan tombol Setujui. Perbaikan penghapusan juga menerima respons sukses Storage berbentuk array, sehingga foto dan row terhapus bersama. Fixture uji sudah dibersihkan. Rate limit aplikasi tetap in-memory/per-process; gunakan lapisan WAF/proxy untuk multi-worker.
 
 ### 7.7 Tinggi muka air sungai dan sensor IoT
 

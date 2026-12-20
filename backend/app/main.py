@@ -337,7 +337,7 @@ async def get_verified_report_photo(report_id: UUID):
         signed_url = await report_store.signed_photo_url(row["photo_path"])
     except ReportError as error:
         raise HTTPException(status_code=error.status_code, detail=str(error)) from error
-    return {"photo_url": signed_url, "expires_in": 60}
+    return {"photoUrl": signed_url, "expiresIn": 60}
 
 
 @app.get("/admin/reports", response_model=list[CitizenReportResponse])
@@ -377,7 +377,7 @@ async def get_admin_report_photo(
         signed_url = await report_store.signed_photo_url(row["photo_path"], expires_in=300)
     except ReportError as error:
         raise HTTPException(status_code=error.status_code, detail=str(error)) from error
-    return {"photo_url": signed_url, "expires_in": 300}
+    return {"photoUrl": signed_url, "expiresIn": 300}
 
 
 @app.delete("/admin/reports/{report_id}", status_code=204)

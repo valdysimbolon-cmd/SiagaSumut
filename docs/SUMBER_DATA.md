@@ -1,6 +1,6 @@
 # Sumber Data SiagaSumut
 
-**Terakhir diverifikasi:** 22 Desember 2026
+**Terakhir diverifikasi:** 20 Desember 2026
 **Cakupan dokumen:** sumber data, profil wilayah, skor formula, dan eksperimen ML tahunan. Sumber yang sudah diproses tidak otomatis berarti sudah dipakai untuk menghitung risiko pada aplikasi.
 
 ## Status ringkas
@@ -88,7 +88,7 @@ Script berhenti dengan error jika lisensi API berubah, geometri yang dipetakan t
 
 ## Kandidat batas kecamatan dan desa/kelurahan BIG (Paket 7.5)
 
-Pemeriksaan ulang 22 Desember 2026 menemukan sumber resmi berikut. Metadata katalog menyebut data “Terbuka”, tetapi tidak menyediakan lisensi penggunaan yang eksplisit. **Data BIG belum diunduh, dimasukkan ke aplikasi, atau disimpan ke repository.**
+Pemeriksaan ulang 20 Desember 2026 menemukan sumber resmi berikut. Metadata katalog menyebut data “Terbuka”, tetapi tidak menyediakan lisensi penggunaan yang eksplisit. **Data BIG belum diunduh, dimasukkan ke aplikasi, atau disimpan ke repository.**
 
 | Tingkat | Dataset dan edisi | URL katalog / service resmi |
 |---|---|---|
@@ -102,7 +102,7 @@ Pemeriksaan ulang 22 Desember 2026 menemukan sumber resmi berikut. Metadata kata
 - Halaman katalog BIG menyatakan edisi Juni 2026; lineage desa/kelurahan menyebut sumber batas definitif dari Pemda/Kemendagri, batas indikatif dari beragam pekerjaan BIG/RBI, serta hasil kesepakatan teknis yang diverifikasi BIG. Edisi kecamatan adalah agregat geometri desa/kelurahan dengan kode `KDCPUM` yang sama.
 - Pemeriksaan metadata machine-readable: `isopen=false`, `license_title=null`, field `licence=[]`, dan `access_constraints=[]`. Katalog menampilkan label “Terbuka” serta service yang dapat diakses, tetapi akses teknis dan atribusi **bukan** pengganti izin penggunaan/redistribusi. Tidak ditemukan syarat yang secara eksplisit mengizinkan atau melarang produk turunan, penjualan ulang data mentah, atau redistribusi salinan.
 - **Kesimpulan:** Paket 7.5 tidak mustahil dan BIG merupakan kandidat resmi yang relevan. Namun, bukti yang tersedia belum cukup untuk menyatakan penggunaan geometri dalam aplikasi/produk turunan dengan atribusi saja dan tanpa penjualan ulang data mentah sudah memenuhi ketentuan. Sampai BIG memberi konfirmasi/ketentuan tertulis, jangan mengunduh untuk dimasukkan, menyimpan, mengolah, atau menerbitkan ulang geometri. Minta BIG menjelaskan hak penggunaan komersial/nonkomersial, atribusi wajib, pembuatan turunan, penyimpanan subset, dan batas redistribusi.
-- Atribusi sementara bila hak penggunaan sudah dikonfirmasi: “Sumber: Badan Informasi Geospasial (BIG), BATAS_DESAKEL_AR / BATAS_KECAMATAN_AR_2026, Edisi Juni 2026; diakses 22 Desember 2026.” Atribusi sendiri tidak memberi hak tambahan.
+- Atribusi sementara bila hak penggunaan sudah dikonfirmasi: “Sumber: Badan Informasi Geospasial (BIG), BATAS_DESAKEL_AR / BATAS_KECAMATAN_AR_2026, Edisi Juni 2026; diakses 20 Desember 2026.” Atribusi sendiri tidak memberi hak tambahan.
 - Catatan kualitas katalog BIG menyebut area belum terdefinisi, geometri desa yang belum tergambar karena belum berkode atau berada di luar kabupaten/kota induk, batas indikatif yang mungkin saling klaim, dan ketidakselarasan batas Kota Gunungsitoli–Kabupaten Nias. Validasi geometri dan kode tetap wajib setelah sumber dapat digunakan.
 
 ### Subset Sumatera Utara dan jumlah unit
@@ -120,7 +120,7 @@ ArcGIS REST mendukung permintaan hanya untuk wilayah/filter yang diperlukan, seh
 
 Gunakan `KDCPUM`/kode kecamatan sebagai crosswalk tingkat desa setelah memeriksa field dan format kodenya; jangan mengasumsikan field atau kode dari nama layer. Alternatifnya, jika tersedia service FeatureServer, gunakan pagination/`returnIdsOnly` pada filter provinsi lalu ambil subset ID secara bertahap. **Keterbatasan verifikasi:** request langsung ke service ArcGIS BIG timeout pada pemeriksaan ini, sehingga schema field, nama layer, kemampuan GeoJSON, serta query filter di atas belum diuji live.
 
-Untuk konteks jumlah administratif (bukan hitungan fitur geometri BIG), dataset sektoral Provinsi Sumatera Utara tahun 2025 yang terdaftar pada [data.go.id](https://data.go.id/dataset/dataset/jumlah-desa-kelurahan-dan-kecamatan-serta-desa-kelurahan-yang-memiliki-profil-online-menur-2025) menyajikan 33 kabupaten/kota, **455 kecamatan, 5.417 desa, dan 693 kelurahan (6.110 desa/kelurahan)**. Angka dijumlah dari 33 baris CSV resmi provinsi, diakses 22 Desember 2026. Dataset statistik itu juga tidak mencantumkan lisensi eksplisit (`isopen=false`, `license_title=null`); angka ini hanya menjadi catatan rujukan bersumber, bukan geometri atau dataset yang diimpor ke aplikasi. Jumlah feature BIG dapat berbeda karena tahun, kode, area tak terdefinisi, dan kelengkapan geometri.
+Untuk konteks jumlah administratif (bukan hitungan fitur geometri BIG), dataset sektoral Provinsi Sumatera Utara tahun 2025 yang terdaftar pada [data.go.id](https://data.go.id/dataset/dataset/jumlah-desa-kelurahan-dan-kecamatan-serta-desa-kelurahan-yang-memiliki-profil-online-menur-2025) menyajikan 33 kabupaten/kota, **455 kecamatan, 5.417 desa, dan 693 kelurahan (6.110 desa/kelurahan)**. Angka dijumlah dari 33 baris CSV resmi provinsi, diakses 20 Desember 2026. Dataset statistik itu juga tidak mencantumkan lisensi eksplisit (`isopen=false`, `license_title=null`); angka ini hanya menjadi catatan rujukan bersumber, bukan geometri atau dataset yang diimpor ke aplikasi. Jumlah feature BIG dapat berbeda karena tahun, kode, area tak terdefinisi, dan kelengkapan geometri.
 
 ## Open-Meteo Forecast API
 

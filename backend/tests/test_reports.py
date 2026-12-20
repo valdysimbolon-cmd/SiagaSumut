@@ -60,6 +60,24 @@ class ReportStoreTests(unittest.TestCase):
         )
         self.assertEqual(row["status"], "approved")
 
+    def test_storage_delete_accepts_successful_non_object_response(self):
+        response = unittest.mock.Mock()
+        response.content = b'[{"name":"removed-object"}]'
+        response.raise_for_status = unittest.mock.Mock()
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.__aexit__.return_value = None
+        client.request.return_value = response
+        with patch("app.reports.httpx.AsyncClient", return_value=client):
+            result = asyncio.run(
+                self.store._storage_request(
+                    "DELETE",
+                    "object/citizen-report-photos",
+                    payload={"prefixes": ["report-id/photo.jpg"]},
+                )
+            )
+        self.assertEqual(result, {})
+
     def test_reencoded_image_drops_exif_metadata(self):
         image = Image.new("RGB", (4, 3), "red")
         exif = Image.Exif()
@@ -175,6 +193,13 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(unauthorized.status_code, 403)
 
         admin_headers = {"X-Admin-Token": "test-admin-token"}
+        admin_photo = await self.client.get(
+            f"/admin/reports/{report_id}/photo",
+            headers=admin_headers,
+        )
+        self.assertEqual(admin_photo.status_code, 200, admin_photo.text)
+        self.assertTrue(admin_photo.json()["photoUrl"].startswith("https://storage.example/"))
+        self.assertEqual(admin_photo.json()["expiresIn"], 300)
         approved = await self.client.patch(
             f"/admin/reports/{report_id}",
             headers=admin_headers,
@@ -186,7 +211,8 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(public_after.json()[0]["photoUrl"].startswith("https://storage.example/"))
         signed = await self.client.get(f"/reports/{report_id}/photo")
         self.assertEqual(signed.status_code, 200)
-        self.assertIn("expires_in", signed.json())
+        self.assertTrue(signed.json()["photoUrl"].startswith("https://storage.example/"))
+        self.assertEqual(signed.json()["expiresIn"], 60)
         with Image.open(io.BytesIO(self.store.photos[report["id"]])) as stored_photo:
             self.assertEqual(stored_photo.getexif(), {})
 

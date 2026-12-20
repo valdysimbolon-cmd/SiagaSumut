@@ -180,7 +180,7 @@ class ReportStore:
         except httpx.RequestError as error:
             logger.warning("Citizen report photo storage request failed")
             raise ReportError("Penyimpanan foto laporan belum tersedia.") from error
-        if not response.content:
+        if not response.content or method.upper() == "DELETE":
             return {}
         try:
             result = response.json()

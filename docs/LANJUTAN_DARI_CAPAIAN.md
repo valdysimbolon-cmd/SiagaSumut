@@ -1028,21 +1028,32 @@ Paket Kerja 0–6 dan awal Paket Kerja 7 sudah selesai secara lokal pada 20 Dese
 
 **Checkpoint:** seluruh fitur Paket 7 yang sumbernya tersedia dapat didemokan sebagai satu produk.
 
-### 26 Desember — Paket 8: deploy terakhir dan QA
+### 26 Desember — Penyelesaian dan bukti Paket 7
+
+- Selesaikan perbaikan Paket 7 yang masih dapat dikerjakan lokal.
+- Tutup atau dokumentasikan hambatan eksternal secara jujur.
+- Jalankan tes backend/frontend, lint, build, dan uji HP/desktop.
+- Jangan deploy atau push.
+
+**Checkpoint:** Paket 7 selesai atau diblokir oleh dependensi eksternal yang terdokumentasi.
+
+### 27 Desember — Paket 8: deploy terakhir dan QA
 
 - Bekukan fitur.
 - Uji provider LLM nyata secara terbatas, lalu refresh penuh bila aman.
-- Deploy frontend dan backend.
+- Deploy frontend dan backend hanya setelah Reski memerintahkan.
 - Uji live demo, API gagal, backend tidur, refresh rute, notifikasi, moderasi, dan fallback dari perangkat/jaringan berbeda.
+- Finalisasi proposal, README, video, dan presentasi.
 
 **Checkpoint:** live demo stabil dan siap direkam.
 
-### 27 Desember — Proposal, README, video, dan presentasi
+### 28 Desember — Pengumpulan dan penyimpanan bukti submit
 
-- Proposal PDF enam bagian.
-- README final.
-- Video demo cadangan dari versi pengumpulan.
-- Naskah presentasi 10 menit dan latihan tanya jawab 5 menit.
+- Simpan proposal PDF, README, video, naskah presentasi, screenshot, log tes, dan bukti live.
+- Rekam bukti submit dan pastikan tidak ada secret atau `.env` dalam repository.
+- Kumpulkan hasil pengecekan Muse setelah push oleh Reski.
+
+**Checkpoint:** bukti pengumpulan lengkap dan dapat diaudit.
 - Periksa nama file dan seluruh administrasi.
 
 **Checkpoint:** proposal, repo, demo, dan video menceritakan produk yang sama.

@@ -29,6 +29,7 @@ dist-ssr
 /backend/data/raw/
 /backend/data/dem/
 /backend/data/cache/
+/backend/data/models/
 /backend/.venv/
 __pycache__/
 *.py[cod]

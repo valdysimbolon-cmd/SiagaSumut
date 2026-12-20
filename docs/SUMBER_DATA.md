@@ -1,21 +1,21 @@
 # Sumber Data SiagaSumut
 
-**Terakhir diverifikasi:** 19 Desember 2026
-**Cakupan dokumen:** sumber data dan profil gabungan Paket Kerja 1. Sumber yang sudah diproses tidak otomatis berarti sudah dipakai untuk menghitung risiko pada aplikasi.
+**Terakhir diverifikasi:** 20 Desember 2026
+**Cakupan dokumen:** sumber data, profil wilayah, skor formula, dan eksperimen ML tahunan. Sumber yang sudah diproses tidak otomatis berarti sudah dipakai untuk menghitung risiko pada aplikasi.
 
 ## Status ringkas
 
 | Sumber | Status saat ini | Data yang dipakai |
 |---|---|---|
 | Batas ADM2 Sumatera Utara | **Aktif sebagai data peta lokal** | 33 geometri dari GeoBoundaries, dipadankan ke kode BPS. |
-| Open-Meteo Forecast API | **Akses diuji; belum terhubung ke skor aplikasi** | Snapshot 33 lokasi tersedia sebagai fixture untuk pengujian offline. |
+| Open-Meteo Forecast API | **Aktif pada pipeline skor formula** | Prakiraan 33 lokasi digunakan untuk indeks 1–3 hari dan disimpan ke cache/Supabase. |
 | Open-Meteo Geocoding API / GeoNames | **Dipakai untuk mencari koordinat representatif** | 29 lokasi permukiman; hasil dipertahankan hanya bila titik berada di geometri wilayah. |
 | Open-Meteo Elevation API / Copernicus GLO-90 | **Sampel elevasi titik tersedia** | Elevasi untuk 33 titik representatif; bukan elevasi rata-rata wilayah atau kemiringan lereng. |
-| Copernicus DEM GLO-30 Public | **Raster diproses** | 18 tile yang beririsan dengan poligon; elevasi dan slope diagregasi untuk 33 kode BPS. Indeks DEM-only belum digunakan aplikasi. |
-| BNPB/DIBI | **Ekspor lokal sudah divalidasi dan diagregasi** | 785 catatan banjir dan 118 catatan longsor untuk 2015–2025 dipetakan ke 33 kode BPS; belum dipakai menghitung skor risiko. |
-| Kerentanan DEM-only | **Indeks awal tersedia** | Indeks elevasi rendah dan kemiringan ada di hasil olahan; belum dikalibrasi atau dihubungkan dengan `regions.js`/skor peta. |
+| Copernicus DEM GLO-30 Public | **Dipakai sebagai input formula, belum dikalibrasi** | Elevasi/slope dan indeks DEM-only diagregasi untuk 33 kode BPS. |
+| BNPB/DIBI | **Agregat dipakai formula; label tahunan dipakai eksperimen** | Ekspor 2015–2025 memuat 785 catatan banjir dan 118 catatan longsor; ketiadaan catatan bukan bukti kejadian nihil. |
+| Kerentanan DEM-only | **Dipakai sebagai indeks formula** | Indeks topografi belum menjadi probabilitas dan belum dikalibrasi terhadap hidrologi/kejadian. |
 
-Karena sebagian faktor penting belum tersedia, profil ini belum dapat digunakan untuk mengklaim skor risiko berbasis data lengkap. Aplikasi peta tetap harus diberi label simulasi sampai pipeline risiko Paket Kerja 3 selesai.
+Skor formula telah tersedia melalui pipeline dan API, tetapi belum menjadi probabilitas terkalibrasi atau peringatan resmi. Data historis belum memadai untuk validasi risiko harian; karena itu eksperimen ML tahunan di bawah tidak menggantikan skor formula.
 
 ## Profil wilayah
 
@@ -146,8 +146,14 @@ Pipeline backend mengambil prakiraan untuk seluruh 33 koordinat sekali per eksek
 - Kolom `Jumlah Kejadian` berupa pecahan `0.5` pada 18 baris banjir dan 2 baris longsor. Karena itu ringkasan melaporkan dua hal terpisah: jumlah baris/record (785 dan 118) serta jumlah dari kolom tersebut (776 dan 117). Baris hanya dianggap duplikat bila ID sama; catatan bertanggal/wilayah sama tidak dihapus otomatis.
 - **Agregat yang dapat direproduksi:** [dibi-region-history-2015-2025.json](../backend/data/processed/dibi-region-history-2015-2025.json), berisi jumlah baris dan `Jumlah Kejadian` tahunan per kode BPS beserta jumlah dampak. File sumber mentah diabaikan Git; simpan lokal pada path di atas lalu jalankan `npm run data:dibi` untuk membangunnya ulang.
 - Halaman DIBI menjelaskan database dikompilasi dari BPBD dan diverifikasi, tetapi proses rekonsiliasi triwulanan dapat mengubah catatan dan data tahun berjalan dapat bersifat sementara. Status rekonsiliasi ekspor ini tidak tertera.
-- Dataset kejadian saja belum cukup untuk label ML harian: belum ada pasangan cuaca historis dan definisi hari-wilayah tanpa kejadian; bias pelaporan, duplikasi lintas ID, dan granularitas dampak juga perlu dikaji sebelum pelatihan.
+- Model harian mungkin dibuat secara teknis, tetapi pasangan cuaca historis belum tersedia dan label DIBI hanya menunjukkan kejadian tercatat/tidak tercatat, bukan kejadian aktual yang tervalidasi. Karena itu label harian belum cukup andal untuk skor live. Eksperimen non-operasional memakai granularitas tahunan dan melabeli tahun tanpa baris sebagai “tidak ada catatan pada ekspor”.
 - Agregat mencatat atribusi BNPB/DIBI dan ODC-By 1.0; file CSV mentah tetap diabaikan Git.
+
+### Eksperimen ML tahunan non-operasional
+
+Dataset model dibuat dari agregat tahunan di profil gabungan: 33 wilayah × 11 tahun (2015–2025) untuk setiap bahaya. Target adalah ada/tidaknya record DIBI pada tahun target; nol tidak boleh ditafsirkan sebagai bukti tidak ada kejadian. Fitur riwayat hanya memakai tahun sebelum target. Tidak ada input dampak kejadian atau hujan historis.
+
+Model Logistic Regression dan Random Forest dilatih pada 2015–2022, diuji pada 2023–2025, dan dibandingkan dengan baseline persistensi catatan tiga tahun. Laporan aktual ada di [ml-annual-reported-events-evaluation.json](../public/data/ml-annual-reported-events-evaluation.json) dan ditampilkan pada halaman Metode. Hasilnya belum layak menjadi prediksi risiko harian; artefak eksperimen tidak dimuat oleh API dan `mlScore` tetap null.
 
 ## Skor formula dan cache prakiraan
 
@@ -161,7 +167,7 @@ Pipeline backend mengambil prakiraan untuk seluruh 33 koordinat sekali per eksek
 ## Keterbatasan penggunaan saat ini
 
 1. Skor formula memakai prakiraan Open-Meteo, indeks DEM-only, dan agregat DIBI; belum dievaluasi sebagai probabilitas atau divalidasi terhadap faktor hidrologi/kejadian historis.
-2. Publikasi hasil formula ke tabel Supabase masih menunggu migration tambahan dan secret backend-only; cache lokal bertanda fallback tidak boleh disebut data remote.
+2. Prakiraan formula tersimpan di Supabase; bila sumber remote kosong/gagal, cache lokal secara eksplisit diberi status `fallback`.
 3. Fixture prakiraan cepat menjadi kedaluwarsa; gunakan hanya untuk tes offline.
 4. Nilai elevasi titik tidak boleh ditafsirkan sebagai skor risiko.
 5. Atribusi semua sumber harus tetap terlihat di aplikasi dan proposal; lisensi sumber perlu diperiksa ulang sebelum rilis publik atau penggunaan komersial.

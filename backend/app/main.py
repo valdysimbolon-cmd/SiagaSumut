@@ -101,7 +101,7 @@ async def list_model_metadata():
     return {
         "items": [],
         "status": "not-trained",
-        "message": "Belum ada metadata model terlatih yang tersedia.",
+        "message": "Belum ada metadata model inferensi yang terdaftar.",
     }
 
 

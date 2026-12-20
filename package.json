@@ -17,6 +17,7 @@
     "data:dibi": "node scripts/process-dibi-data.js",
     "data:region-profile": "node scripts/build-region-profiles.js",
     "data:local-risk": "python -m pipeline.build_local_risk_data",
+    "data:validate-official": "python -m pipeline.validate_official_data",
     "test:regions": "node --test tests/regions.test.js",
     "test:big-boundaries": "node --test tests/big-boundaries.test.js",
     "test:local-risk": "node --test tests/local-risk-data.test.js",

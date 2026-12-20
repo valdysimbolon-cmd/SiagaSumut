@@ -8,6 +8,7 @@ import NotificationSettings from './NotificationSettings'
 import { PUBLIC_CAMERA_REGISTRY } from '../data/publicCameraRegistry'
 import { buildRiskShare } from '../utils/riskSharing'
 import CitizenReports from './CitizenReports'
+import OfficialDataStatus from './OfficialDataStatus'
 
 const showDibiHistory = import.meta.env?.VITE_ENABLE_DIBI_HISTORY !== 'false'
 const showLiveConditions = import.meta.env?.VITE_ENABLE_LIVE_CONDITIONS !== 'false'
@@ -394,6 +395,8 @@ export default function RegionDetailPanel({
             </div>
           </section>
         )}
+
+        <OfficialDataStatus regionCode={regionCode} />
 
         {/* Link ke Panduan */}
         <Link

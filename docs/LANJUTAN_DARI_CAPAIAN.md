@@ -884,7 +884,7 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [ ] Sensor yang belum terpasang atau belum mengirim data dinyatakan apa adanya; jangan membuat pembacaan simulasi yang tampak nyata.
 - [ ] Uji data terlambat, sensor offline, nilai di luar rentang, autentikasi perangkat, dan kegagalan broker/API.
 
-**Status: tertunda, bukan data simulasi.** Belum ada identitas stasiun/API resmi beserta izin, skema, satuan, ambang, koordinat, dan waktu pembaruan yang dapat diverifikasi; tim juga belum memberi endpoint perangkat/broker sensor yang benar-benar aktif. Jangan tampilkan nilai contoh sebagai pengukuran. Portal resmi BPBD Sumut yang diperiksa memuat berita/peringatan, bukan feed tinggi muka air atau registri sensor yang dapat dipakai langsung.
+**Status: registri/import/validasi/UI siap menerima data resmi; live tetap tertunda.** Validator JSON/CSV menolak field yang hilang, koordinat invalid, threshold tidak berurutan, timestamp/status invalid, dan ID duplikat. Registri aplikasi tetap kosong dan UI menyatakan belum terhubung. Draf permintaan resmi tersedia di [`docs/PAKET_7_SENSOR_EVAKUASI_REQUEST.md`](PAKET_7_SENSOR_EVAKUASI_REQUEST.md), tetapi belum dikirim tanpa persetujuan Reski.
 
 ### 7.8 Titik evakuasi resmi terverifikasi BPBD
 
@@ -894,7 +894,7 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [ ] Titik yang belum terverifikasi tidak ditampilkan sebagai titik resmi.
 - [ ] Uji wilayah dengan titik, tanpa titik, titik tidak aktif, dan data yang tanggal verifikasinya sudah lama.
 
-**Status: tertunda.** Situs resmi BPBD Sumatera Utara dapat diakses, tetapi sumber yang diperiksa tidak menyediakan registri titik dengan koordinat, status aktif, tanggal verifikasi, dan metadata penggunaan yang dibutuhkan. Tidak ada daftar evakuasi hasil crowdsourcing yang akan dipromosikan sebagai lokasi resmi.
+**Status: registri/import/validasi/UI siap menerima data resmi; live tetap tertunda.** Validator memerlukan koordinat, wilayah, status, sumber, tanggal verifikasi, kapasitas/fasilitas, dan atribusi. Registri tetap kosong; lokasi crowdsourcing atau tebakan tidak diberi label resmi. Draf permintaan resmi tersedia tetapi belum dikirim tanpa persetujuan Reski.
 
 ### 7.9 Model ML harian tervalidasi
 

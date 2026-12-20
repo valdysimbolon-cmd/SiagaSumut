@@ -42,3 +42,58 @@ class LlmSettingsTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ValueError, "between 0 and 60"):
                 Settings.from_environment()
+
+
+class NotificationSettingsTests(unittest.TestCase):
+    def test_reads_official_channel_configuration_and_rate_limit(self):
+        environment = {
+            "CORS_ORIGINS": "http://localhost:5173",
+            "NOTIFICATION_APP_URL": "https://siagasumut.example",
+            "TELEGRAM_BOT_TOKEN": "test-token",
+            "TELEGRAM_BOT_USERNAME": "@siagasumut_bot",
+            "TELEGRAM_WEBHOOK_SECRET": "webhook-secret",
+            "NOTIFICATION_MIN_INTERVAL_SECONDS": "2",
+        }
+        with patch.dict(os.environ, environment, clear=True):
+            settings = Settings.from_environment()
+
+        self.assertEqual(settings.telegram_bot_token, "test-token")
+        self.assertEqual(settings.telegram_bot_username, "siagasumut_bot")
+        self.assertEqual(settings.notification_min_interval_seconds, 2)
+        self.assertFalse(settings.notifications_enabled)
+
+    def test_notifications_require_an_explicit_true_feature_switch(self):
+        with patch.dict(
+            os.environ,
+            {
+                "CORS_ORIGINS": "http://localhost:5173",
+                "NOTIFICATIONS_ENABLED": "true",
+            },
+            clear=True,
+        ):
+            settings = Settings.from_environment()
+        self.assertTrue(settings.notifications_enabled)
+
+    def test_rejects_non_https_public_notification_site(self):
+        with patch.dict(
+            os.environ,
+            {
+                "CORS_ORIGINS": "http://localhost:5173",
+                "NOTIFICATION_APP_URL": "http://siagasumut.example",
+            },
+            clear=True,
+        ):
+            with self.assertRaisesRegex(ValueError, "must use HTTPS"):
+                Settings.from_environment()
+
+    def test_rejects_notification_rate_limit_over_sixty_seconds(self):
+        with patch.dict(
+            os.environ,
+            {
+                "CORS_ORIGINS": "http://localhost:5173",
+                "NOTIFICATION_MIN_INTERVAL_SECONDS": "61",
+            },
+            clear=True,
+        ):
+            with self.assertRaisesRegex(ValueError, "between 0.1 and 60"):
+                Settings.from_environment()

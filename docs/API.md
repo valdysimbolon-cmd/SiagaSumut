@@ -95,13 +95,25 @@ Membatasi hasil risiko pada satu kode BPS; `days` dibatasi 1–7. Jumlah tersebu
 
 Mengembalikan metadata model yang terdaftar di Supabase atau `status: "not-trained"` dengan `items: []` jika belum ada metadata terdaftar. Eksperimen ML tahunan yang non-operasional dilaporkan di halaman Metode, tidak terdaftar sebagai model inferensi API dan tidak mengisi `mlScore`.
 
+### Notifikasi Telegram dan WhatsApp
+
+Panel favorit menyediakan `POST /notifications/subscriptions` untuk memulai langganan dengan wilayah, bahaya, ambang `Tinggi`/`Sangat Tinggi`, kanal, dan persetujuan eksplisit. Waktu dan versi teks persetujuan (`v1`) disimpan bersama preferensi. Fitur backend nonaktif secara default; `NOTIFICATIONS_ENABLED=true` wajib diatur bersama kredensial resmi. Langganan masih `pending` sampai pengguna sendiri membuka tautan resmi dan mengirim `/start <kode>` ke bot Telegram atau `AKTIFKAN <kode>` ke akun WhatsApp Business. Kode aktivasi berlaku 20 menit; tujuan pesan hanya diambil dari webhook setelah pengguna memulai percakapan. `GET`, `PATCH`, dan `DELETE /notifications/subscriptions/{id}` memerlukan token pengelolaan acak yang diberikan saat pembuatan. `STOP` di Telegram atau WhatsApp juga menghentikan langganan.
+
+Webhook Telegram memeriksa `X-Telegram-Bot-Api-Secret-Token`. Webhook WhatsApp memeriksa HMAC `X-Hub-Signature-256` dan mendukung verifikasi callback melalui `GET /webhooks/whatsapp`. Gunakan hanya bot dan WhatsApp Business Platform/provider resmi; jangan menaruh token di frontend. Penyimpanan langganan dan delivery hanya dapat diakses melalui `service_role`, tanpa kebijakan baca `anon`/`authenticated`.
+
+Pipeline `python -m pipeline.run_forecasts --publish` membandingkan level baru dengan level sebelumnya untuk tanggal, bahaya, wilayah, dan versi model yang sama. Notifikasi dikirim hanya saat level naik dan mencapai ambang; level tetap/turun, data pertama tanpa baseline, dan refresh berulang tidak mengirim pesan. Kunci deduplikasi mencakup wilayah, tanggal prakiraan, bahaya, versi model, level baru, dan ID langganan. Pesan memuat wilayah, bahaya, skor formula-v1, level, tanggal, faktor, saran, waktu pembaruan, dan URL aplikasi. Panggilan provider diserialkan, diberi jeda default satu detik (`NOTIFICATION_MIN_INTERVAL_SECONDS`), dan dicoba maksimal tiga kali dengan jeda 1/2 detik. Ringkasan pipeline mencatat langganan eligible, pesan sent/failed, deduplikasi, dan jumlah percobaan provider. Kegagalan dicatat sebagai `failed` dan tidak mengubah hasil skor; tidak ada klaim terkirim palsu. Tidak ada pengiriman ulang otomatis pada refresh berikutnya untuk event yang sama.
+
+Konfigurasi Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`. Konfigurasi WhatsApp Business: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_PHONE`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANGUAGE`, dan `WHATSAPP_API_VERSION`. Template WhatsApp yang telah disetujui provider harus memiliki sembilan parameter body teks dengan urutan: wilayah, bahaya, skor, level, tanggal, alasan, tindakan, waktu pembaruan, URL. `NOTIFICATION_APP_URL` menentukan tautan yang disertakan; wajib HTTPS selain localhost. Terapkan `backend/supabase/migrations/20261221000000_add_notification_subscriptions.sql` sebelum mengaktifkan layanan.
+
+Jika fitur dimatikan, kredensial resmi atau migration belum tersedia, endpoint pendaftaran memberi 503 dan pipeline tidak mengirim notifikasi. Kredensial Telegram/WhatsApp belum dikonfigurasi di environment lokal saat integrasi ini dibuat; uji live provider dan webhook produksi masih tertunda. Pengujian lokal memakai provider mock.
+
 ### `POST /admin/refresh`
 
 Endpoint disiapkan dengan header `X-Admin-Token`. Token yang hilang menghasilkan 503 dan token salah 403. Walaupun token valid, endpoint merespons 501 secara eksplisit karena pipeline refresh belum dikerjakan; endpoint ini belum mengubah data.
 
 ## Supabase, keamanan, dan batasan
 
-Migration membuat tabel `regions`, `weather_forecasts`, `risk_forecasts`, `historical_events`, dan `model_metadata`; semua mengaktifkan RLS. Kebijakan anon/authenticated hanya memberi SELECT, sedangkan penulisan tidak dibuka ke browser. Migration menggunakan `region_type` serta JSONB `dem_stats`/`dibi_history` untuk mempertahankan profil sumber. Migration tambahan Paket Kerja 3 menambahkan `weather_source` ke `risk_forecasts` dan sudah diterapkan pada proyek aktif. Publish terverifikasi menyimpan 99 baris cuaca dan 198 baris risiko.
+Migration membuat tabel `regions`, `weather_forecasts`, `risk_forecasts`, `historical_events`, dan `model_metadata`; semua mengaktifkan RLS. Kebijakan anon/authenticated hanya memberi SELECT, sedangkan penulisan tidak dibuka ke browser. Migration Paket 7.4 menambahkan tabel privat `notification_subscriptions` dan `notification_deliveries` yang hanya dapat diakses `service_role`. Migration menggunakan `region_type` serta JSONB `dem_stats`/`dibi_history` untuk mempertahankan profil sumber. Migration tambahan Paket Kerja 3 menambahkan `weather_source` ke `risk_forecasts` dan sudah diterapkan pada proyek aktif. Publish terverifikasi menyimpan 99 baris cuaca dan 198 baris risiko.
 
 Seed idempoten untuk tepat 33 wilayah dibuat dari profil gabungan dengan:
 

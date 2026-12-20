@@ -1,3 +1,6 @@
+import hashlib
+import hmac
+import json
 import tempfile
 import httpx
 import unittest
@@ -7,6 +10,7 @@ from unittest.mock import patch
 
 from app.main import app
 from app.config import Settings
+from app.notifications import hash_token
 from app.repository import Repository
 
 
@@ -31,6 +35,17 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             ),
         )
         self.repository_patcher.start()
+        self.settings_patcher = patch(
+            "app.main.settings",
+            Settings(
+                supabase_url=None,
+                supabase_anon_key=None,
+                supabase_service_role_key=None,
+                admin_refresh_token=None,
+                cors_origins=("http://localhost:5173",),
+            ),
+        )
+        self.settings_patcher.start()
         self.client = httpx.AsyncClient(
             transport=ASGITransport(app=app),
             base_url="http://test",
@@ -39,6 +54,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.client.aclose()
         self.repository_patcher.stop()
+        self.settings_patcher.stop()
         self.cache_patcher.stop()
         self.temporary_directory.cleanup()
 
@@ -107,6 +123,295 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "not-trained")
         self.assertEqual(response.json()["items"], [])
+
+    async def test_notifications_require_explicit_consent_and_configured_provider(self):
+        body = {
+            "regionCode": "1275",
+            "hazardType": "flood",
+            "threshold": "Tinggi",
+            "channel": "telegram",
+            "consent": False,
+        }
+        rejected = await self.client.post("/notifications/subscriptions", json=body)
+        self.assertEqual(rejected.status_code, 422)
+
+        body["consent"] = True
+        unavailable = await self.client.post("/notifications/subscriptions", json=body)
+        self.assertEqual(unavailable.status_code, 503)
+        self.assertIn("NOTIFICATIONS_ENABLED", unavailable.json()["detail"])
+        enabled_settings = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            admin_refresh_token=None,
+            cors_origins=("http://localhost:5173",),
+            notifications_enabled=True,
+        )
+        with patch("app.main.settings", enabled_settings):
+            provider_unavailable = await self.client.post(
+                "/notifications/subscriptions",
+                json=body,
+            )
+        self.assertEqual(provider_unavailable.status_code, 503)
+        self.assertIn("kredensial resmi", provider_unavailable.json()["detail"])
+
+    async def test_subscription_management_requires_token_and_hides_private_destination(self):
+        class FakeStore:
+            row = {
+                "id": "sub-1",
+                "region_code": "1275",
+                "hazard_type": "flood",
+                "threshold": "Tinggi",
+                "channel": "telegram",
+                "status": "pending",
+                "consent_at": "2026-12-20T10:00:00+00:00",
+                "link_token_hash": "hashed-code",
+                "link_expires_at": "2026-12-20T10:20:00+00:00",
+                "management_token_hash": hash_token("m" * 43),
+                "destination": None,
+            }
+
+            async def create_subscription(self, region_code, hazard_type, threshold, channel):
+                return self.row, "a" * 24, "m" * 43
+
+            async def get_subscription(self, subscription_id):
+                return self.row
+
+            async def update_subscription(self, subscription_id, values):
+                self.row.update(values)
+                return self.row
+
+        fake_store = FakeStore()
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            admin_refresh_token=None,
+            cors_origins=("http://localhost:5173",),
+            telegram_bot_token="bot-token",
+            telegram_bot_username="siagasumut_bot",
+            telegram_webhook_secret="webhook-secret",
+            notifications_enabled=True,
+        )
+        body = {
+            "regionCode": "1275",
+            "hazardType": "flood",
+            "threshold": "Tinggi",
+            "channel": "telegram",
+            "consent": True,
+        }
+        with (
+            patch("app.main.settings", configured),
+            patch("app.main.notification_store", fake_store),
+        ):
+            created = await self.client.post("/notifications/subscriptions", json=body)
+            self.assertEqual(created.status_code, 201)
+            self.assertEqual(created.json()["subscription"]["status"], "pending")
+            self.assertIn("t.me/siagasumut_bot", created.json()["activationUrl"])
+
+            token = "m" * 43
+            denied = await self.client.get("/notifications/subscriptions/sub-1")
+            self.assertEqual(denied.status_code, 401)
+            status = await self.client.get(
+                "/notifications/subscriptions/sub-1",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            self.assertEqual(status.status_code, 200)
+            self.assertNotIn("destination", status.json())
+            self.assertNotIn("managementTokenHash", status.json())
+
+            updated = await self.client.patch(
+                "/notifications/subscriptions/sub-1",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "regionCode": "1275",
+                    "hazardType": "landslide",
+                    "threshold": "Sangat Tinggi",
+                    "consent": True,
+                },
+            )
+            self.assertEqual(updated.status_code, 200)
+            self.assertEqual(updated.json()["subscription"]["status"], "pending")
+            stopped = await self.client.delete(
+                "/notifications/subscriptions/sub-1",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+
+        self.assertEqual(stopped.status_code, 204)
+        self.assertEqual(fake_store.row["status"], "unsubscribed")
+
+    async def test_notification_webhooks_reject_unverified_requests(self):
+        telegram = await self.client.post("/webhooks/telegram", json={})
+        whatsapp = await self.client.post("/webhooks/whatsapp", json={})
+        self.assertEqual(telegram.status_code, 403)
+        self.assertEqual(whatsapp.status_code, 403)
+
+    async def test_notification_management_preflight_allows_patch_and_delete(self):
+        response = await self.client.options(
+            "/notifications/subscriptions/sub-1",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "PATCH",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("PATCH", response.headers["access-control-allow-methods"])
+        self.assertIn("DELETE", response.headers["access-control-allow-methods"])
+
+    async def test_whatsapp_webhook_verification_echoes_plain_text_challenge(self):
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            admin_refresh_token=None,
+            cors_origins=("http://localhost:5173",),
+            whatsapp_verify_token="verify-token",
+        )
+        with patch("app.main.settings", configured):
+            response = await self.client.get(
+                "/webhooks/whatsapp",
+                params={
+                    "hub.mode": "subscribe",
+                    "hub.verify_token": "verify-token",
+                    "hub.challenge": "challenge-value",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.text, "challenge-value")
+        self.assertTrue(response.headers["content-type"].startswith("text/plain"))
+
+    async def test_telegram_start_code_activates_only_the_matching_pending_channel(self):
+        class FakeStore:
+            updates = []
+            activated_code = None
+
+            async def find_pending_code(self, code):
+                self.activated_code = code
+                return {"id": "sub-1", "channel": "telegram"}
+
+            async def update_subscription(self, subscription_id, values):
+                self.updates.append((subscription_id, values))
+
+        fake_store = FakeStore()
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            admin_refresh_token=None,
+            cors_origins=("http://localhost:5173",),
+            telegram_webhook_secret="webhook-secret",
+            notifications_enabled=True,
+        )
+        code = "Abcdefghijklmnopqrstuvwx"
+        with (
+            patch("app.main.settings", configured),
+            patch("app.main.notification_store", fake_store),
+        ):
+            response = await self.client.post(
+                "/webhooks/telegram",
+                headers={"X-Telegram-Bot-Api-Secret-Token": "webhook-secret"},
+                json={"message": {"text": f"/start {code}", "chat": {"id": 12345}}},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["activated"])
+        self.assertEqual(fake_store.activated_code, code)
+        self.assertEqual(fake_store.updates[0][1]["destination"], "12345")
+        self.assertEqual(fake_store.updates[0][1]["status"], "active")
+
+    async def test_whatsapp_webhook_requires_signature_and_activates_user_initiated_code(self):
+        class FakeStore:
+            updates = []
+            activated_code = None
+
+            async def find_pending_code(self, code):
+                self.activated_code = code
+                return {"id": "sub-wa", "channel": "whatsapp"}
+
+            async def update_subscription(self, subscription_id, values):
+                self.updates.append((subscription_id, values))
+
+        fake_store = FakeStore()
+        app_secret = "test-app-secret"
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            admin_refresh_token=None,
+            cors_origins=("http://localhost:5173",),
+            whatsapp_app_secret=app_secret,
+            whatsapp_phone_number_id="123456",
+            notifications_enabled=True,
+        )
+        code = "Abcdefghijklmnopqrstuvwx"
+        body = json.dumps({
+            "entry": [{
+                "changes": [{
+                    "value": {
+                        "metadata": {"phone_number_id": "123456"},
+                        "messages": [{
+                            "from": "15551234567",
+                            "type": "text",
+                            "text": {"body": f"AKTIFKAN {code}"},
+                        }],
+                    },
+                }],
+            }],
+        }).encode()
+        signature = "sha256=" + hmac.new(app_secret.encode(), body, hashlib.sha256).hexdigest()
+        with (
+            patch("app.main.settings", configured),
+            patch("app.main.notification_store", fake_store),
+        ):
+            response = await self.client.post(
+                "/webhooks/whatsapp",
+                content=body,
+                headers={"X-Hub-Signature-256": signature, "Content-Type": "application/json"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["handled"], 1)
+        self.assertEqual(fake_store.activated_code, code)
+        self.assertEqual(fake_store.updates[0][1]["destination"], "15551234567")
+        self.assertEqual(fake_store.updates[0][1]["status"], "active")
+
+    async def test_telegram_stop_command_unsubscribes_active_destination(self):
+        class FakeStore:
+            updates = []
+            searched = None
+
+            async def find_active_destination(self, channel, destination):
+                self.searched = (channel, destination)
+                return [{"id": "sub-1"}]
+
+            async def update_subscription(self, subscription_id, values):
+                self.updates.append((subscription_id, values))
+
+        fake_store = FakeStore()
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            admin_refresh_token=None,
+            cors_origins=("http://localhost:5173",),
+            telegram_webhook_secret="webhook-secret",
+        )
+        with (
+            patch("app.main.settings", configured),
+            patch("app.main.notification_store", fake_store),
+        ):
+            response = await self.client.post(
+                "/webhooks/telegram",
+                headers={"X-Telegram-Bot-Api-Secret-Token": "webhook-secret"},
+                json={"message": {"text": "/stop", "chat": {"id": 12345}}},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(fake_store.searched, ("telegram", "12345"))
+        self.assertEqual(fake_store.updates[0][1]["status"], "unsubscribed")
+        self.assertIsNone(fake_store.updates[0][1]["destination"])
 
 
 if __name__ == "__main__":

@@ -11,6 +11,12 @@ import httpx
 
 from app.config import Settings
 from app.explanation import ExplanationGenerator
+from app.notifications import (
+    NotificationError,
+    NotificationStore,
+    dispatch_risk_alerts,
+    provider_ready,
+)
 from app.scoring import build_forecasts
 
 
@@ -88,7 +94,7 @@ async def publish_forecasts(
     settings: Settings,
     weather_records: list[dict[str, Any]],
     risk_records: list[dict[str, Any]],
-) -> None:
+) -> list[dict[str, Any]]:
     service_key = settings.supabase_service_role_key
     if not settings.supabase_url or not service_key:
         raise RuntimeError(
@@ -101,6 +107,24 @@ async def publish_forecasts(
         for row in risk_records
     ]
     async with httpx.AsyncClient(timeout=45.0) as client:
+        region_codes = sorted({row["region_code"] for row in database_risks})
+        forecast_dates = sorted({row["forecast_date"] for row in database_risks})
+        previous_risks: list[dict[str, Any]] = []
+        if region_codes and forecast_dates:
+            response = await client.get(
+                f"{settings.supabase_url}/rest/v1/risk_forecasts",
+                params=[
+                    ("select", "region_code,forecast_date,hazard_type,level,score,model_version"),
+                    ("region_code", f"in.({','.join(region_codes)})"),
+                    ("forecast_date", f"in.({','.join(forecast_dates)})"),
+                ],
+                headers=headers,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            if not isinstance(payload, list):
+                raise RuntimeError("Supabase returned an invalid prior risk forecast response.")
+            previous_risks = payload
         await _upsert(
             client,
             settings.supabase_url,
@@ -117,6 +141,7 @@ async def publish_forecasts(
             "region_code,forecast_date,hazard_type,model_version",
             database_risks,
         )
+    return previous_risks
 
 
 def write_cache(
@@ -141,6 +166,15 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
     generator: ExplanationGenerator | None = None
     status = "failed"
     summary: dict[str, Any] = {}
+    notification_stats: dict[str, Any] = {
+        "status": "not-published",
+        "eligible": 0,
+        "sent": 0,
+        "failed": 0,
+        "deduplicated": 0,
+        "attempts": 0,
+        "storageErrors": 0,
+    }
     try:
         settings = Settings.from_environment()
         if publish and llm_max_explanations is not None:
@@ -166,7 +200,57 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
         generator.save_cache()
 
         if publish:
-            await publish_forecasts(settings, weather_records, risk_records)
+            previous_risks = await publish_forecasts(settings, weather_records, risk_records)
+            configured_channels = [
+                channel
+                for channel in ("telegram", "whatsapp")
+                if settings.notifications_enabled and provider_ready(settings, channel)
+            ]
+            if configured_channels:
+                try:
+                    delivery_stats = await dispatch_risk_alerts(
+                        settings,
+                        previous_risks,
+                        risk_records,
+                        NotificationStore(settings),
+                        asyncio.sleep,
+                        settings.notification_min_interval_seconds,
+                    )
+                    notification_stats = {
+                        "status": (
+                            "partial"
+                            if delivery_stats["failed"] or delivery_stats["storageErrors"]
+                            else "complete"
+                        ),
+                        **delivery_stats,
+                    }
+                except NotificationError as error:
+                    logger.exception("Notification dispatch failed after forecast publish")
+                    notification_stats = {
+                        "status": "failed",
+                        "eligible": 0,
+                        "sent": 0,
+                        "failed": 0,
+                        "deduplicated": 0,
+                        "attempts": 0,
+                        "storageErrors": 1,
+                        "error": str(error),
+                    }
+            else:
+                notification_stats = {
+                    "status": "disabled",
+                    "eligible": 0,
+                    "sent": 0,
+                    "failed": 0,
+                    "deduplicated": 0,
+                    "attempts": 0,
+                    "storageErrors": 0,
+                    "reason": (
+                        "Notifications are disabled by NOTIFICATIONS_ENABLED."
+                        if not settings.notifications_enabled
+                        else "No official notification provider is fully configured."
+                    ),
+                }
         write_cache(weather_records, risk_records)
         status = "complete"
         summary = {
@@ -181,6 +265,7 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
                 "maxExplanations": llm_max_explanations,
                 **generator.stats(),
             },
+            "notifications": notification_stats,
         }
     finally:
         if generator is not None:
@@ -194,6 +279,7 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
                 },
             )
         summary.update({
+            "notifications": notification_stats,
             "status": status,
             "refreshDurationSeconds": round(time.monotonic() - refresh_started, 3),
         })

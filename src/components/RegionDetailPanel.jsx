@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
 import RegionHistory from './RegionHistory'
 import RegionUserTools from './RegionUserTools'
+import NotificationSettings from './NotificationSettings'
 import { PUBLIC_CAMERA_REGISTRY } from '../data/publicCameraRegistry'
 import { buildRiskShare } from '../utils/riskSharing'
 
@@ -33,6 +34,7 @@ export default function RegionDetailPanel({
   hazardType,
   trendData = [],
   isFavorite = false,
+  favoriteRegions = [],
   onToggleFavorite = () => {},
   isUsingCachedData = false,
   cacheSavedAtLabel,
@@ -291,6 +293,15 @@ export default function RegionDetailPanel({
           isFavorite={isFavorite}
           onToggleFavorite={onToggleFavorite}
           isSimulation={isSimulation}
+        />
+
+        <NotificationSettings
+          key={regionCode}
+          regionCode={regionCode}
+          regionName={regionData.name}
+          hazardType={resolvedHazard}
+          isFavorite={isFavorite}
+          favoriteRegions={favoriteRegions}
         />
 
         {showDibiHistory && (

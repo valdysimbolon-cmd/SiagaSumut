@@ -82,6 +82,37 @@ Panggilan dalam satu proses diserialkan (konkurensi maksimum 1) dan diberi jarak
 
 Untuk tes terbatas tanpa publish, gunakan `--llm-max-explanations 3` (nilai yang diizinkan 1–3). Cache hit tetap dipakai; setelah batas panggilan uncached tercapai, record berikutnya memakai template. Flag ini ditolak bersama `--publish`.
 
+## Notifikasi Telegram dan WhatsApp Paket Kerja 7.4
+
+Notifikasi hanya diproses setelah pipeline menerbitkan forecast baru dengan `--publish`; permintaan halaman/API biasa tidak mengirim pesan. Pengguna harus memilih wilayah favorit, bahaya, ambang, dan menyetujui notifikasi. Aktivasi baru terjadi setelah pengguna sendiri membuka bot/akun resmi dan mengirim kode satu kali. Telegram menggunakan `/start <kode>`; WhatsApp menggunakan pesan `AKTIFKAN <kode>` pada WhatsApp Business. Kode aktivasi berlaku 20 menit. Pengguna dapat mengubah pengaturan dari tab sesi yang sama atau menghentikan langganan dengan `STOP` di kanal.
+
+Terapkan migration `supabase/migrations/20261221000000_add_notification_subscriptions.sql` sebelum pendaftaran. Isi konfigurasi berikut hanya di `backend/.env`:
+
+```dotenv
+NOTIFICATION_APP_URL=https://alamat-frontend-resmi.example
+NOTIFICATION_MIN_INTERVAL_SECONDS=1
+NOTIFICATIONS_ENABLED=false
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_BOT_USERNAME=
+TELEGRAM_WEBHOOK_SECRET=
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_BUSINESS_PHONE=
+WHATSAPP_APP_SECRET=
+WHATSAPP_VERIFY_TOKEN=
+WHATSAPP_TEMPLATE_NAME=
+WHATSAPP_TEMPLATE_LANGUAGE=id
+WHATSAPP_API_VERSION=v22.0
+```
+
+Daftarkan URL callback `https://alamat-backend-resmi.example/webhooks/telegram` di Bot API dengan secret token yang sama; daftarkan `/webhooks/whatsapp` di Meta/provider resmi memakai verify token dan app secret yang sama. Jangan kirim kredensial melalui frontend atau commit `.env`. Gunakan template WhatsApp Business yang sudah disetujui dengan sembilan parameter body teks berurutan: wilayah, bahaya, skor, level, tanggal, faktor, saran, waktu pembaruan, dan URL aplikasi.
+
+Fitur backend mati secara default. Aktifkan `NOTIFICATIONS_ENABLED=true` hanya setelah migration, bot/webhook/provider resmi, template, dan URL HTTPS siap. UI juga dapat disembunyikan independen lewat `VITE_ENABLE_NOTIFICATIONS=false`.
+
+Peringatan dikirim saat level naik dan mencapai ambang untuk wilayah/tanggal/bahaya/model yang sama; level tetap/turun atau refresh tanpa perubahan tidak memicu pengiriman. Delivery dideduplikasi per langganan dan event risiko, panggilan provider diserialkan dengan jeda konfigurabel, dan kegagalan dicoba maksimal tiga kali dengan jeda eksponensial 1/2 detik. Status `failed` dicatat tanpa mengubah forecast. Tidak ada retry otomatis pada refresh berikutnya untuk event yang sudah tercatat.
+
+Kredensial provider belum tersedia pada environment lokal saat ini, sehingga pengiriman aktual dan verifikasi webhook eksternal tertunda. Tes menggunakan provider mock; endpoint pendaftaran tetap menolak kanal yang belum dikonfigurasi, tidak membuat status sukses simulasi.
+
 ## Pengujian
 
 Jalankan dari folder repository:

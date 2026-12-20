@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 def to_camel(value: str) -> str:
@@ -92,3 +92,35 @@ class ModelMetadataResponse(ApiModel):
     items: list[ModelMetadataItem]
     status: Literal["available", "not-trained"]
     message: str | None = None
+
+
+class NotificationSubscriptionCreate(ApiModel):
+    region_code: str = Field(pattern=r"^\d{4}$")
+    hazard_type: Literal["flood", "landslide"]
+    threshold: Literal["Tinggi", "Sangat Tinggi"]
+    channel: Literal["telegram", "whatsapp"]
+    consent: Literal[True]
+
+
+class NotificationSubscriptionUpdate(ApiModel):
+    region_code: str = Field(pattern=r"^\d{4}$")
+    hazard_type: Literal["flood", "landslide"]
+    threshold: Literal["Tinggi", "Sangat Tinggi"]
+    consent: Literal[True]
+
+
+class NotificationSubscriptionResponse(ApiModel):
+    id: str
+    region_code: str
+    hazard_type: Literal["flood", "landslide"]
+    threshold: Literal["Tinggi", "Sangat Tinggi"]
+    channel: Literal["telegram", "whatsapp"]
+    status: Literal["pending", "active", "unsubscribed"]
+    consent_at: datetime
+
+
+class NotificationSubscriptionCreated(ApiModel):
+    subscription: NotificationSubscriptionResponse
+    management_token: str
+    activation_url: str
+    link_expires_at: datetime

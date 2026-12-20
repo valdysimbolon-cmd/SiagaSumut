@@ -62,6 +62,26 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.get("/regions/not-a-code")).status_code, 422)
         self.assertEqual((await self.client.get("/regions/9999")).status_code, 404)
 
+    async def test_region_history_returns_source_dated_records_and_limitations(self):
+        response = await self.client.get("/regions/1201/history")
+        self.assertEqual(response.status_code, 200)
+        history = response.json()
+        self.assertEqual(history["regionCode"], "1201")
+        self.assertEqual(history["sourceUrl"], "https://dibi.bnpb.go.id/")
+        self.assertIn("BNPB", history["attribution"])
+        self.assertGreater(history["recordCount"], 0)
+        self.assertEqual(history["recordCount"], len(history["events"]))
+        self.assertTrue(all(event["regionCode"] == "1201" for event in history["events"]))
+        self.assertTrue(all(
+            event["date"] and event["sourceDateTime"] and event["year"]
+            for event in history["events"]
+        ))
+        self.assertTrue(any("bukan bukti" in item for item in history["limitations"]))
+
+    async def test_region_history_validates_codes_and_missing_regions(self):
+        self.assertEqual((await self.client.get("/regions/nope/history")).status_code, 422)
+        self.assertEqual((await self.client.get("/regions/9999/history")).status_code, 404)
+
     async def test_risk_sample_is_explicitly_simulated_and_filterable(self):
         response = await self.client.get("/risks", params={"hazard": "flood"})
         self.assertEqual(response.status_code, 200)

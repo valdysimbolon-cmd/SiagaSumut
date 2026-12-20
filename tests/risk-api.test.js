@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getRisks } from '../src/services/riskApi.js'
+import { getRegionHistory, getRisks } from '../src/services/riskApi.js'
 
 test('getRisks requests the configured filters and returns sample API records', async () => {
   let requestedUrl
@@ -38,5 +38,70 @@ test('getRisks rejects an invalid response shape', async () => {
   await assert.rejects(
     getRisks({}, async () => ({ ok: true, json: async () => ({ items: [] }) })),
     /invalid risk response/,
+  )
+})
+
+test('getRegionHistory requests the selected BPS region and returns dated DIBI records', async () => {
+  let requestedUrl
+  const history = {
+    regionCode: '1201',
+    source: 'BNPB DIBI',
+    sourceUrl: 'https://dibi.bnpb.go.id/',
+    attribution: 'BNPB DIBI',
+    licenseName: 'ODC-By 1.0',
+    licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
+    limitations: [],
+    events: [{
+      id: 'source-id',
+      date: '2025-01-02',
+      sourceDateTime: '2025-01-02 12:00:00',
+      year: 2025,
+      hazardType: 'flood',
+      reportedEventCount: 1,
+    }],
+  }
+
+  const result = await getRegionHistory(
+    '1201',
+    {},
+    async (url) => {
+      requestedUrl = url
+      return { ok: true, json: async () => history }
+    },
+  )
+
+  assert.equal(requestedUrl.pathname, '/regions/1201/history')
+  assert.deepEqual(result, history)
+})
+
+test('getRegionHistory surfaces API and response-shape errors', async () => {
+  await assert.rejects(
+    getRegionHistory('1201', {}, async () => ({ ok: false, status: 503 })),
+    /HTTP 503/,
+  )
+  await assert.rejects(
+    getRegionHistory('1201', {}, async () => ({ ok: true, json: async () => ({ events: [] }) })),
+    /invalid DIBI history response/,
+  )
+  await assert.rejects(
+    getRegionHistory('1201', {}, async () => ({
+      ok: true,
+      json: async () => ({
+        source: 'BNPB DIBI',
+        sourceUrl: 'https://dibi.bnpb.go.id/',
+        attribution: 'BNPB DIBI',
+        licenseName: 'ODC-By 1.0',
+        licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
+        limitations: [],
+        events: [{
+          id: 'missing-source-time',
+          date: '2025-01-02',
+          year: 2025,
+          hazardType: 'flood',
+          reportedEventCount: 1,
+        }],
+      }),
+    })),
+    /invalid DIBI history response/,
   )
 })

@@ -12,6 +12,7 @@ from app.config import Settings
 logger = logging.getLogger(__name__)
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PROFILE_PATH = BACKEND_DIR / "data" / "processed" / "region-profiles-2015-2025-glo30.json"
+DIBI_EVENTS_PATH = BACKEND_DIR / "data" / "processed" / "dibi-events-2015-2025.json"
 RISK_SAMPLE_PATH = BACKEND_DIR / "data" / "samples" / "risk-forecasts.json"
 CACHE_PATH = BACKEND_DIR / "data" / "cache" / "forecast-results.json"
 
@@ -29,6 +30,24 @@ def _read_local_profile() -> list[dict[str, Any]]:
 @lru_cache(maxsize=1)
 def _read_local_risk_sample() -> list[dict[str, Any]]:
     return json.loads(RISK_SAMPLE_PATH.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _read_local_dibi_events() -> dict[str, Any]:
+    try:
+        data = json.loads(DIBI_EVENTS_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        logger.exception("Could not read the processed DIBI event file")
+        raise DataSourceUnavailable("Processed DIBI event history is unavailable.") from error
+    if (
+        not isinstance(data, dict)
+        or not isinstance(data.get("events"), list)
+        or not isinstance(data.get("license"), dict)
+        or not isinstance(data.get("period"), dict)
+        or not isinstance(data.get("limitations"), list)
+    ):
+        raise DataSourceUnavailable("Processed DIBI event history has an invalid format.")
+    return data
 
 
 def _read_cached_risks() -> list[dict[str, Any]] | None:
@@ -119,6 +138,27 @@ class Repository:
             return self._normalize_region(rows[0], remote=True) if rows else None
         row = next((item for item in _read_local_profile() if item["code"] == code), None)
         return self._normalize_region(row, remote=False) if row else None
+
+    def get_region_history(self, region: dict[str, Any]) -> dict[str, Any]:
+        data = _read_local_dibi_events()
+        events = [
+            event for event in data["events"]
+            if event.get("regionCode") == region["code"]
+        ]
+        license_details = data["license"]
+        return {
+            "region_code": region["code"],
+            "region_name": region["name"],
+            "source": data["source"],
+            "source_url": data["sourceUrl"],
+            "attribution": license_details["attribution"],
+            "license_name": license_details["name"],
+            "license_url": license_details["url"],
+            "period": data["period"],
+            "record_count": len(events),
+            "limitations": data["limitations"],
+            "events": events,
+        }
 
     async def list_risks(
         self,

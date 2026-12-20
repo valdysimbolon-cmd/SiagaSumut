@@ -1,7 +1,12 @@
-import { useEffect } from 'react'
-import { X, CloudRain, Waves, Mountain, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { X, CloudRain, Waves, Mountain, AlertTriangle, CheckCircle2, ArrowRight, Radio } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
+import RegionHistory from './RegionHistory'
+import { PUBLIC_CAMERA_REGISTRY } from '../data/publicCameraRegistry'
+
+const showDibiHistory = import.meta.env?.VITE_ENABLE_DIBI_HISTORY !== 'false'
+const showLiveConditions = import.meta.env?.VITE_ENABLE_LIVE_CONDITIONS !== 'false'
 
 function formatForecastDate(value) {
   if (!value) return null
@@ -21,6 +26,7 @@ function formatGeneratedAt(value) {
 }
 
 export default function RegionDetailPanel({ regionData, dayLabel, hazardType, trendData = [], onClose }) {
+  const [showLiveFallback, setShowLiveFallback] = useState(false)
   useEffect(() => {
     if (!regionData) return undefined
     const handleEscape = (event) => {
@@ -224,9 +230,53 @@ export default function RegionDetailPanel({ regionData, dayLabel, hazardType, tr
           </ul>
         </div>
 
-        <p className="text-xs text-slate-600">
-          Riwayat kejadian wilayah belum tersedia pada panel ini.
-        </p>
+        {showDibiHistory && (
+          <RegionHistory regionCode={regionData.code || regionData.regionCode} />
+        )}
+
+        {showLiveConditions && (
+          <section aria-labelledby="live-conditions-title" className="rounded-xl border border-slate-200 p-3">
+            <button
+              type="button"
+              onClick={() => setShowLiveFallback((isOpen) => !isOpen)}
+              aria-expanded={showLiveFallback}
+              aria-controls="live-conditions-content"
+              className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            >
+              <span id="live-conditions-title" className="flex items-center gap-2">
+                <Radio className="h-4 w-4 text-blue-700" />
+                Lihat Kondisi Langsung
+              </span>
+              <span aria-hidden="true">{showLiveFallback ? '−' : '+'}</span>
+            </button>
+            <div
+              id="live-conditions-content"
+              hidden={!showLiveFallback}
+              className="mt-2 space-y-2 text-xs text-slate-700"
+            >
+              {PUBLIC_CAMERA_REGISTRY.cameras.some(
+                (camera) => camera.regionCode === (regionData.code || regionData.regionCode),
+              )
+                ? <p>Kamera publik tersedia di registri terkurasi.</p>
+                : <p>Kamera publik belum tersedia atau belum terverifikasi untuk wilayah ini.</p>}
+              <p>
+                Kamera lalu lintas, bila tersedia, hanya menunjukkan titik kamera dan tidak membuktikan
+                kondisi seluruh wilayah, sungai, atau lereng.
+              </p>
+              <p>
+                Status sumber: tautan radar resmi tersedia; periksa waktu pembaruan terbaru langsung di situs BMKG.
+              </p>
+              <a
+                href="https://www.bmkg.go.id/cuaca/radar"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center font-semibold text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+              >
+                Buka radar BMKG · atribusi BMKG wajib
+              </a>
+            </div>
+          </section>
+        )}
 
         {/* Link ke Panduan */}
         <Link

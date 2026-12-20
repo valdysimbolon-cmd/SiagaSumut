@@ -452,7 +452,7 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
                   <a href="https://dibi.bnpb.go.id/" target="_blank" rel="noreferrer">
                     DIBI BNPB
                   </a>{' '}
-                  — ekspor 2015–2025 teragregasi; kelengkapan/pelaporan tetap terbatas
+                  — ekspor 2015–2025; panel wilayah mempertahankan teks tanggal/waktu sumber tanpa menebak zona waktu. Kelengkapan/pelaporan tetap terbatas
                 </strong>
               </li>
               <li>

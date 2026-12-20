@@ -18,6 +18,7 @@ export function getRegionForecastRisk(
   if (!flood || !landslide) {
     return {
       ...getRegionRisk(feature?.properties, dayOffset),
+      code,
       dataStatus: 'simulation',
       forecastDate,
       weatherSource: 'Simulasi lokal',

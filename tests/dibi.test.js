@@ -85,6 +85,55 @@ test('district names map to BPS codes instead of assuming DIBI codes are BPS cod
   assert.equal(byCode.get('1206').landslide.recordCount, 1);
   assert.equal(byCode.get('1277').landslide.recordCount, 1);
   assert.equal(byCode.get('1202').flood.recordCount, 0);
+  assert.deepEqual(
+    summary.events.map(({ id, regionCode, date, sourceDateTime, year, hazardType, reportedEventCount }) => ({
+      id,
+      regionCode,
+      date,
+      sourceDateTime,
+      year,
+      hazardType,
+      reportedEventCount,
+    })),
+    [
+      {
+        id: 'flood-2',
+        regionCode: '1201',
+        date: '2025-01-02',
+        sourceDateTime: '2025-01-02 12:00:00',
+        year: 2025,
+        hazardType: 'flood',
+        reportedEventCount: 1,
+      },
+      {
+        id: 'flood-1',
+        regionCode: '1204',
+        date: '2025-01-02',
+        sourceDateTime: '2025-01-02 12:00:00',
+        year: 2025,
+        hazardType: 'flood',
+        reportedEventCount: 0.5,
+      },
+      {
+        id: 'landslide-1',
+        regionCode: '1206',
+        date: '2025-01-02',
+        sourceDateTime: '2025-01-02 12:00:00',
+        year: 2025,
+        hazardType: 'landslide',
+        reportedEventCount: 1,
+      },
+      {
+        id: 'landslide-2',
+        regionCode: '1277',
+        date: '2025-01-02',
+        sourceDateTime: '2025-01-02 12:00:00',
+        year: 2025,
+        hazardType: 'landslide',
+        reportedEventCount: 1,
+      },
+    ],
+  );
 });
 
 test('DIBI import rejects duplicate ids and category mismatches', () => {

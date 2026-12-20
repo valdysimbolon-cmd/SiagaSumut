@@ -23,3 +23,42 @@ export async function getRisks({ date, hazard, signal } = {}, fetchImpl = global
 
   return risks
 }
+
+export async function getRegionHistory(regionCode, { signal } = {}, fetchImpl = globalThis.fetch) {
+  const apiBaseUrl = import.meta.env?.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
+  const url = new URL(`/regions/${encodeURIComponent(regionCode)}/history`, apiBaseUrl)
+  const response = await fetchImpl(url, {
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+
+  if (!response.ok) {
+    throw new Error(`SiagaSumut API returned HTTP ${response.status}.`)
+  }
+
+  const history = await response.json()
+  const isValidEvent = (event) => (
+    event
+    && typeof event.id === 'string'
+    && typeof event.date === 'string'
+    && typeof event.sourceDateTime === 'string'
+    && typeof event.year === 'number'
+    && ['flood', 'landslide'].includes(event.hazardType)
+    && typeof event.reportedEventCount === 'number'
+  )
+  if (
+    !history
+    || !Array.isArray(history.events)
+    || !history.events.every(isValidEvent)
+    || typeof history.source !== 'string'
+    || typeof history.sourceUrl !== 'string'
+    || typeof history.attribution !== 'string'
+    || typeof history.licenseName !== 'string'
+    || typeof history.licenseUrl !== 'string'
+    || !Array.isArray(history.limitations)
+  ) {
+    throw new Error('SiagaSumut API returned an invalid DIBI history response.')
+  }
+
+  return history
+}

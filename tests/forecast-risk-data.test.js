@@ -48,6 +48,7 @@ test('uses local simulation when the API has an incomplete hazard pair', () => {
   const risk = getRegionForecastRisk([record('flood', 62)], feature, date, 'flood')
 
   assert.equal(risk.dataStatus, 'simulation')
+  assert.equal(risk.code, '1275')
   assert.equal(risk.weatherSource, 'Simulasi lokal')
 })
 

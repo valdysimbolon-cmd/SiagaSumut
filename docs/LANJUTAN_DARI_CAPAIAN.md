@@ -744,7 +744,7 @@ Penjelasan berubah mengikuti faktor aktual, tetap akurat, dan website tetap berf
 - [x] Hingga tiga faktor pendorong dari record API.
 - [x] Penjelasan menyebut sumber `LLM` atau `template` sesuai data.
 - [x] Saran tindakan dari record API.
-- [x] Menyatakan riwayat kejadian wilayah belum tersedia pada panel, tanpa mengarang data.
+- [x] Menyatakan keterbatasan sumber dan waktu update ditampilkan apa adanya.
 - [x] Sumber cuaca dan waktu update ditampilkan; timestamp kosong disebutkan apa adanya.
 - [x] Tautan Panduan dan rujukan BMKG/BPBD.
 
@@ -781,33 +781,42 @@ Pengguna baru dapat membuka website, memilih wilayah melalui daftar, memahami ri
 
 Fitur tambahan hanya dimulai bila peta live, skor, ML/pembanding, penjelasan, deploy, dan fallback sudah stabil.
 
-### Prioritas tambahan
+### Cakupan Paket 7
 
-1. **Riwayat kejadian per wilayah**
-   - Daftar/timeline kejadian dari data yang sudah diimpor.
-   - Filter banjir/longsor dan tahun.
+#### Riwayat DIBI per wilayah
 
-2. **Notifikasi Telegram**
-   - Pengguna memilih wilayah.
-   - Bot mengirim pesan saat level naik ke Tinggi/Sangat Tinggi.
-   - Pesan berisi skor, tanggal, alasan ringkas, dan tautan website.
-   - Sediakan perintah berhenti berlangganan.
+- [x] Pertahankan tanggal/ID record ekspor DIBI dan map ke kode BPS tanpa menganggap kode DIBI sebagai BPS.
+- [x] Endpoint `GET /regions/{code}/history` menyertakan tanggal sumber, jenis bahaya, jumlah record, jumlah kejadian dilaporkan, sumber, lisensi/atribusi, dan keterbatasan.
+- [x] Panel menampilkan ringkasan banjir/longsor, filter jenis dan tahun, serta membedakan record ekspor dari jumlah kejadian yang dilaporkan.
+- [x] Teks tanggal/waktu sumber dipertahankan tanpa menebak zona waktu; nol record bukan bukti tidak terjadi bencana.
+- [x] Flag `VITE_ENABLE_DIBI_HISTORY=false` mematikan panel riwayat tanpa memengaruhi peta, skor, panel utama, atau Metode.
 
-3. **Laporan warga**
-   - Form lokasi, jenis kejadian, keterangan, foto.
-   - Status awal `menunggu verifikasi`.
-   - Admin menyetujui/menolak sebelum tampil.
-   - Batasi ukuran file dan jenis file.
-   - Jangan tampilkan data pribadi pelapor.
+#### Lihat Kondisi Langsung
 
-4. **Chatbot RAG sederhana**
-   - Basis pengetahuan hanya dari panduan mitigasi dan halaman metode.
-   - Jawaban menyertakan rujukan bagian panduan.
-   - Pertanyaan di luar cakupan diarahkan ke BMKG/BPBD.
+- [x] Pemeriksaan menemukan radar resmi BMKG sebagai tautan fallback; atribusi BMKG disebutkan. Tidak ada embed atau pemutaran stream.
+- [x] Skema registri kamera memuat nama, koordinat, kode BPS, pemilik, jenis akses, URL resmi, status, dan atribusi. Isinya kosong: belum ditemukan kamera Sumatera Utara dengan data kepemilikan/akses/lokasi yang dapat diverifikasi.
+- [x] Panel menyatakan kamera belum tersedia/terverifikasi dan mengarahkan ke radar BMKG; batas kamera lalu lintas dijelaskan.
+- [x] Flag `VITE_ENABLE_LIVE_CONDITIONS=false` mematikan bagian ini secara mandiri.
+- [ ] Feed kamera, pemilihan kamera terdekat/jarak, satu-stream playback, dan uji kamera tersedia/offline/error ditunda. Tidak dibuat feed palsu; uji kegagalan feed tak dapat dilakukan tanpa sumber yang memenuhi syarat.
 
-5. **Klasifikasi foto laporan**
-   - Hanya bila laporan warga dan moderasi sudah stabil.
-   - Hasil klasifikasi membantu admin, bukan menentukan kebenaran laporan secara otomatis.
+#### Ditunda di luar cakupan
+
+- [ ] Notifikasi Telegram.
+- [ ] Laporan warga.
+- [ ] Chatbot RAG.
+- [ ] Klasifikasi foto laporan.
+
+#### Validasi Paket 7
+
+- [x] Uji tanggal dan crosswalk event pada test pipeline DIBI.
+- [x] Uji endpoint riwayat, kode wilayah, atribusi, dan format event pada tes backend.
+- [x] Uji kontrak frontend riwayat API dan kondisi 503/format invalid.
+- [x] Browser desktop 1440×900 dan ponsel 391×844: record tersedia, filter kosong, kegagalan API 503, tautan radar, dan tidak ada horizontal overflow.
+- [x] Verifikasi flag kedua fitur off; skor, panel utama, dan pemilihan wilayah tetap berfungsi.
+- [x] Tes backend: 43 lulus. Tes frontend/data: 21 lulus. ESLint dan production build lulus.
+- [ ] Uji feed kamera tersedia/offline tidak dilakukan karena belum ada sumber kamera terverifikasi yang boleh ditautkan/ditanamkan.
+
+**Aturan sumber kamera:** tidak menautkan/menanam feed yang kepemilikan, akses publik, atau lokasinya belum terverifikasi. Kamera lalu lintas hanya menunjukkan titik kamera, bukan kondisi semua wilayah/sungai/lereng. Fitur ini tidak menjanjikan kamera untuk seluruh 33 wilayah.
 
 ### Aturan penghentian
 

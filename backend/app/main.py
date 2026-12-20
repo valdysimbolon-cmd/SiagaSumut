@@ -8,7 +8,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import Settings
-from app.models import ModelMetadataResponse, RegionResponse, RiskForecastResponse
+from app.models import (
+    ModelMetadataResponse,
+    RegionHistoryResponse,
+    RegionResponse,
+    RiskForecastResponse,
+)
 from app.repository import DataSourceUnavailable, Repository
 
 logger = logging.getLogger(__name__)
@@ -64,6 +69,16 @@ async def get_region(code: str):
     if region is None:
         raise HTTPException(status_code=404, detail=f"Wilayah dengan kode BPS {code} tidak ditemukan.")
     return region
+
+
+@app.get("/regions/{code}/history", response_model=RegionHistoryResponse)
+async def get_region_history(code: str):
+    if len(code) != 4 or not code.isdigit():
+        raise HTTPException(status_code=422, detail="Kode BPS harus terdiri dari empat digit.")
+    region = await repository.get_region(code)
+    if region is None:
+        raise HTTPException(status_code=404, detail=f"Wilayah dengan kode BPS {code} tidak ditemukan.")
+    return repository.get_region_history(region)
 
 
 @app.get("/risks", response_model=list[RiskForecastResponse])

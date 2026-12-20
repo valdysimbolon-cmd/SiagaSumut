@@ -9,6 +9,7 @@ const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptDirectory, '..');
 const rawDirectory = resolve(projectRoot, 'backend/data/raw');
 const outputPath = resolve(projectRoot, 'backend/data/processed/dibi-region-history-2015-2025.json');
+const eventsOutputPath = resolve(projectRoot, 'backend/data/processed/dibi-events-2015-2025.json');
 
 const EXPORTS = [
   { fileName: 'dibi_banjir_sumut_2015_2025.csv', key: 'flood', label: 'Banjir' },
@@ -186,7 +187,8 @@ function readNumericField(row, column, rowLabel) {
 }
 
 function readEventDate(row, rowLabel) {
-  const date = /^(\d{4})-(\d{2})-(\d{2})(?:[ T])/u.exec(row['Tanggal / Waktu Kejadian'] ?? '');
+  const sourceDateTime = row['Tanggal / Waktu Kejadian']?.trim() ?? '';
+  const date = /^(\d{4})-(\d{2})-(\d{2})(?:[ T])/u.exec(sourceDateTime);
   if (!date) {
     throw new Error(`${rowLabel}: invalid "Tanggal / Waktu Kejadian"`);
   }
@@ -203,7 +205,7 @@ function readEventDate(row, rowLabel) {
   if (row.Tahun !== year || Number(row.Bulan) !== Number(month)) {
     throw new Error(`${rowLabel}: date does not match the exported year/month columns`);
   }
-  return { year, month, date: `${year}-${month}-${day}` };
+  return { year, month, date: `${year}-${month}-${day}`, sourceDateTime };
 }
 
 function buildRegionIndex(regions) {
@@ -262,6 +264,7 @@ export function aggregateDibiExports({ floodRows, landslideRows, regions, source
   const sourceCodeToName = new Map();
   const sourceNameToCode = new Map();
   const observedDates = [];
+  const events = [];
   const qualityByType = {
     flood: { fractionalReportedCountRows: 0, sourceCodeCount: 0 },
     landslide: { fractionalReportedCountRows: 0, sourceCodeCount: 0 },
@@ -315,7 +318,7 @@ export function aggregateDibiExports({ floodRows, landslideRows, regions, source
         throw new Error(`${rowLabel}: cannot map DIBI district "${sourceName}" to a BPS region`);
       }
 
-      const { year, date } = readEventDate(row, rowLabel);
+      const { year, date, sourceDateTime } = readEventDate(row, rowLabel);
       observedDates.push(date);
       const reportedCount = readNumericField(row, 'Jumlah Kejadian', rowLabel);
       if (reportedCount === 0) {
@@ -332,6 +335,16 @@ export function aggregateDibiExports({ floodRows, landslideRows, regions, source
       );
 
       addToSummary(summaryByCode.get(region.code)[dataExport.key], year, reportedCount, impacts);
+      events.push({
+        id,
+        regionCode: region.code,
+        regionName: region.name,
+        date,
+        sourceDateTime,
+        year: Number(year),
+        hazardType: dataExport.key,
+        reportedEventCount: reportedCount,
+      });
     }
     qualityByType[dataExport.key].sourceCodeCount = new Set(
       dataExport.rows.map((row) => row['Kode Kabupaten'].trim()),
@@ -378,6 +391,11 @@ export function aggregateDibiExports({ floodRows, landslideRows, regions, source
       ],
     },
     regions: summaries,
+    events: events.sort((left, right) =>
+      left.date.localeCompare(right.date)
+      || left.regionCode.localeCompare(right.regionCode)
+      || left.hazardType.localeCompare(right.hazardType)
+      || left.id.localeCompare(right.id)),
   };
 }
 
@@ -397,17 +415,36 @@ async function main() {
     recordCount: rows.length,
     sha256,
   }));
-  const summary = aggregateDibiExports({
+  const result = aggregateDibiExports({
     floodRows: loaded[0].rows,
     landslideRows: loaded[1].rows,
     regions: REGIONS,
     sourceFiles,
   });
+  const { events, ...summary } = result;
+  const eventHistory = {
+    schemaVersion: 1,
+    source: 'BNPB Data Informasi Bencana Indonesia (DIBI), user-provided filtered exports',
+    sourceUrl: 'https://dibi.bnpb.go.id/',
+    license: DIBI_EXPORT_METADATA.license,
+    period: summary.period,
+    sourceFiles,
+    recordCount: events.length,
+    limitations: [
+      'Tanggal dan teks waktu dipertahankan dari kolom "Tanggal / Waktu Kejadian"; zona waktu pada sumber tidak dinyatakan.',
+      'Setiap baris adalah record ekspor DIBI, bukan deduplikasi kejadian lintas record.',
+      'Jumlah kejadian mengikuti kolom DIBI dan dapat berupa pecahan; agregat ini tidak membuktikan kelengkapan pelaporan.',
+      'Tidak adanya record pada suatu tanggal atau wilayah bukan bukti bahwa bencana tidak terjadi.',
+    ],
+    events,
+  };
 
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
+  await writeFile(eventsOutputPath, `${JSON.stringify(eventHistory, null, 2)}\n`, 'utf8');
   console.log(`Processed ${loaded[0].rows.length} flood records and ${loaded[1].rows.length} landslide records.`);
   console.log(`Mapped ${summary.regions.length} BPS regions; wrote ${outputPath}.`);
+  console.log(`Wrote ${events.length} dated DIBI records to ${eventsOutputPath}.`);
   console.log('DIBI district names were crosswalked to BPS profiles; DIBI codes were not treated as BPS codes.');
 }
 

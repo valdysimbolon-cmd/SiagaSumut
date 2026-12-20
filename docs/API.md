@@ -41,6 +41,21 @@ Daftar/rekaman wilayah dengan kode BPS, koordinat representatif, riwayat DIBI, s
 
 Kode selain empat digit menghasilkan 422; kode yang tidak ditemukan menghasilkan 404.
 
+### `GET /regions/{code}/history`
+
+Mengembalikan catatan DIBI banjir dan tanah longsor untuk satu kode wilayah BPS, bersumber dari ekspor yang sudah diimpor dan dipetakan menurut nama wilayah. `events[].date` adalah tanggal untuk filter; `events[].sourceDateTime` mempertahankan teks tanggal/waktu CSV apa adanya dan zona waktunya tidak dinyatakan. `recordCount` menghitung baris ekspor, sedangkan `reportedEventCount` mengikuti kolom `Jumlah Kejadian` dan dapat berupa pecahan. Respons menyertakan atribusi BNPB, ODC-By 1.0, rentang data, dan keterbatasan. Tidak adanya record bukan bukti tidak terjadi bencana.
+
+Frontend menyediakan filter jenis kejadian dan tahun. Bila sumber/event file tidak tersedia atau rusak, endpoint mengembalikan 503; kegagalan tambahan ini tidak mengubah endpoint skor atau panel utama. Event dibangun ulang dari ekspor CSV lokal yang tidak disimpan di Git dengan `npm run data:dibi`.
+
+Fitur tambahan dapat dimatikan terpisah lewat environment frontend:
+
+```env
+VITE_ENABLE_DIBI_HISTORY=false
+VITE_ENABLE_LIVE_CONDITIONS=false
+```
+
+`Lihat Kondisi Langsung` saat ini hanya menautkan radar resmi BMKG sebagai fallback. Registri kamera publik Sumatera Utara kosong karena belum ditemukan feed dengan pemilik, akses, dan lokasi yang dapat diverifikasi. Tidak ada stream yang disematkan atau diputar.
+
 ### `GET /risks?date=YYYY-MM-DD&hazard=flood`
 
 Filter tanggal dan/atau jenis bahaya (`flood`, `landslide`). Jika hasil Supabase kosong atau remote gagal, API memakai cache pipeline terbaru bila tersedia dan menandainya `dataStatus: "fallback"`. Tanpa cache, kegagalan remote menghasilkan 503. Dalam mode lokal tanpa cache tersedia satu fixture Kota Medan untuk menguji kontrak; nilainya berstatus `"simulation"` dan tidak digunakan sebagai hasil risiko.

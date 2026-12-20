@@ -29,6 +29,31 @@ class RegionResponse(ApiModel):
     dibi_history: dict[str, Any]
 
 
+class DibiEventResponse(ApiModel):
+    id: str
+    region_code: str
+    region_name: str
+    date: date
+    source_date_time: str
+    year: int
+    hazard_type: Literal["flood", "landslide"]
+    reported_event_count: float
+
+
+class RegionHistoryResponse(ApiModel):
+    region_code: str
+    region_name: str
+    source: str
+    source_url: str
+    attribution: str
+    license_name: str
+    license_url: str
+    period: dict[str, Any]
+    record_count: int
+    limitations: list[str]
+    events: list[DibiEventResponse]
+
+
 class RiskForecastResponse(ApiModel):
     region_code: str
     region_name: str | None = None

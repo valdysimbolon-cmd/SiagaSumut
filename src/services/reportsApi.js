@@ -39,4 +39,3 @@ export function createCitizenReport(payload, fetchImpl) {
 export function getVerifiedCitizenReports(fetchImpl) {
   return request('/reports', { fetchImpl })
 }
-

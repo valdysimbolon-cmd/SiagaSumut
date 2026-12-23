@@ -1,4 +1,4 @@
-import argparse
+﻿import argparse
 import asyncio
 import json
 import logging
@@ -198,6 +198,7 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
             explanation_generator=generator,
         )
         generator.save_cache()
+        write_cache(weather_records, risk_records)
 
         if publish:
             previous_risks = await publish_forecasts(settings, weather_records, risk_records)
@@ -251,7 +252,6 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
                         else "No official notification provider is fully configured."
                     ),
                 }
-        write_cache(weather_records, risk_records)
         status = "complete"
         summary = {
             "published": publish,

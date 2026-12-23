@@ -1,6 +1,6 @@
 import json
 import logging
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -15,6 +15,33 @@ PROFILE_PATH = BACKEND_DIR / "data" / "processed" / "region-profiles-2015-2025-g
 DIBI_EVENTS_PATH = BACKEND_DIR / "data" / "processed" / "dibi-events-2015-2025.json"
 RISK_SAMPLE_PATH = BACKEND_DIR / "data" / "samples" / "risk-forecasts.json"
 CACHE_PATH = BACKEND_DIR / "data" / "cache" / "forecast-results.json"
+
+
+def _mark_stale_risks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    now = datetime.now(timezone.utc)
+    result = []
+
+    for row in rows:
+        raw = row.get("generated_at")
+
+        try:
+            generated = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+
+            if generated.tzinfo is None:
+                generated = generated.replace(tzinfo=timezone.utc)
+
+            generated = generated.astimezone(timezone.utc)
+            stale = generated > now or now - generated > timedelta(hours=12)
+
+        except (TypeError, ValueError, AttributeError):
+            stale = True
+
+        result.append({
+            **row,
+            "data_status": "fallback" if stale else row.get("data_status", "live"),
+        })
+
+    return result
 
 
 class DataSourceUnavailable(RuntimeError):
@@ -184,7 +211,8 @@ class Repository:
                     hazard_type,
                 )
             if rows:
-                return [self._normalize_risk(row) for row in rows]
+                normalized = [self._normalize_risk(row) for row in rows]
+                return self._filter_risks(_mark_stale_risks(normalized), forecast_date, hazard_type)
             cached = _read_cached_risks()
             if cached is None:
                 return []

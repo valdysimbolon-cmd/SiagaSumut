@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { X, CloudRain, Waves, Mountain, AlertTriangle, CheckCircle2, ArrowRight, Radio } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -46,6 +47,7 @@ export default function RegionDetailPanel({
   onClose,
 }) {
   const [showLiveFallback, setShowLiveFallback] = useState(false)
+
   useEffect(() => {
     if (!regionData) return undefined
     const handleEscape = (event) => {
@@ -71,19 +73,25 @@ export default function RegionDetailPanel({
     : regionData.dataStatus === 'fallback'
       ? 'Fallback tersimpan'
       : 'Live · formula-v1'
+
   const displayedRainfall = regionData.rainfallMm ?? regionData.rainfall
   const forecastDateLabel = formatForecastDate(regionData.forecastDate)
   const generatedAtLabel = formatGeneratedAt(regionData.generatedAt)
+
   const resolvedHazard = hazardType === 'all'
     ? (regionData.dominant === 'banjir' ? 'flood' : 'landslide')
     : hazardType
+
   const regionCode = regionData.code || regionData.regionCode
+
   const hasVerifiedCamera = PUBLIC_CAMERA_REGISTRY.cameras.some(
     (camera) => camera.regionCode === regionCode,
   )
+
   const officialCameraPortal = PUBLIC_CAMERA_REGISTRY.portals.find(
     (portal) => portal.regionCode === regionCode,
   )
+
   const riskShare = buildRiskShare({
     origin: window.location.origin,
     regionCode,
@@ -98,22 +106,25 @@ export default function RegionDetailPanel({
   return (
     <aside
       aria-label={`Rincian risiko ${regionData.name}`}
-      className="fixed md:absolute bottom-0 md:bottom-auto md:top-4 right-0 md:right-4 z-[1100] w-full md:w-96 max-h-[75vh] md:max-h-[calc(100%-2rem)] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+      className="fixed inset-x-0 bottom-0 md:absolute md:inset-y-0 md:right-0 md:left-auto z-[1100] w-full md:w-[min(27rem,40vw)] max-h-[84dvh] md:max-h-none bg-white rounded-t-2xl md:rounded-none shadow-2xl border border-slate-200 md:border-l md:border-y-0 md:border-r-0 flex flex-col overflow-hidden"
     >
       {/* Garis pegangan untuk tampilan HP */}
-      <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 md:hidden" />
+      <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 md:hidden shrink-0" />
 
       {/* Header Panel */}
-      <div className="p-4 border-b border-slate-100 flex items-start justify-between gap-3">
-        <div>
+      <div className="shrink-0 bg-[#192f48] p-5 text-white border-b border-slate-200 flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <span className={`text-xs font-medium ${isSimulation ? 'text-amber-700' : 'text-blue-700'}`}>
             {statusLabel} · {dayLabel}{forecastDateLabel ? `, ${forecastDateLabel}` : ''}
           </span>
-          <h2 className="text-lg font-bold text-slate-900 leading-snug">{regionData.name}</h2>
+          <h2 className="mt-1 text-xl font-bold text-white leading-snug">
+            {regionData.name}
+          </h2>
         </div>
+
         <button
           onClick={onClose}
-          className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          className="min-w-11 min-h-11 shrink-0 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
           aria-label="Tutup panel"
         >
           <X className="w-5 h-5" />
@@ -121,7 +132,7 @@ export default function RegionDetailPanel({
       </div>
 
       {/* Konten Scrollable */}
-      <div className="p-4 overflow-y-auto space-y-4">
+      <div className="min-h-0 flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-5 bg-slate-50/70">
         {onViewAdministrativeDetail && (
           <button
             type="button"
@@ -131,6 +142,7 @@ export default function RegionDetailPanel({
             Telusuri batas kecamatan dan desa/kelurahan
           </button>
         )}
+
         {isUsingCachedData && (
           <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
             <div className="text-xs text-amber-900">
@@ -149,13 +161,14 @@ export default function RegionDetailPanel({
         )}
 
         {/* Status Utama */}
-        <div className="flex items-center justify-between bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div>
             <p className="text-xs text-slate-500 mb-1">Tingkat Risiko</p>
             <span className={`inline-block px-3 py-1 rounded-full text-sm font-bold border ${meta.badgeClass}`}>
               {meta.level} ({activeScore}/100)
             </span>
           </div>
+
           <div className="text-right">
             <p className="text-xs text-slate-500 mb-1 flex items-center justify-end gap-1">
               <CloudRain className="w-3.5 h-3.5 text-blue-500" /> Hujan
@@ -194,6 +207,7 @@ export default function RegionDetailPanel({
               </span>
               <span>{regionData.floodScore}/100</span>
             </div>
+
             <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-300"
@@ -207,7 +221,9 @@ export default function RegionDetailPanel({
 
           {trendData.length > 0 && (
             <div className="rounded-xl border border-slate-200 p-3">
-              <h3 className="text-xs font-bold text-slate-800 mb-2">Tren indeks 3 hari</h3>
+              <h3 className="text-xs font-bold text-slate-800 mb-2">
+                Tren indeks 3 hari
+              </h3>
               <div className="space-y-2">
                 {trendData.map(({ id, label, date, risk }) => (
                   <div key={id} className="grid grid-cols-[76px_1fr_1fr] items-center gap-2 text-[11px]">
@@ -227,6 +243,7 @@ export default function RegionDetailPanel({
               </span>
               <span>{regionData.landslideScore}/100</span>
             </div>
+
             <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-300"
@@ -249,9 +266,12 @@ export default function RegionDetailPanel({
           <h3 id="main-factors-title" className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2">
             Faktor Pendorong Utama
           </h3>
+
           {regionData.mainFactors?.length ? (
             <ol className="list-decimal list-inside space-y-1 text-sm text-slate-700">
-              {regionData.mainFactors.slice(0, 3).map((factor) => <li key={factor}>{factor}</li>)}
+              {regionData.mainFactors.slice(0, 3).map((factor) => (
+                <li key={factor}>{factor}</li>
+              ))}
             </ol>
           ) : (
             <p className="text-sm text-slate-600">
@@ -260,13 +280,17 @@ export default function RegionDetailPanel({
           )}
         </section>
 
-        {/* Penjelasan "Kenapa risikonya segini?" */}
+        {/* Penjelasan Risiko */}
         <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5">
           <h3 className="text-xs font-bold text-amber-900 uppercase tracking-wide flex items-center gap-1.5 mb-1.5">
             <AlertTriangle className="w-4 h-4 text-amber-600" />
             Kenapa Risikonya Segini?
           </h3>
-          <p className="text-sm text-slate-700 leading-relaxed">{regionData.explanation}</p>
+
+          <p className="text-sm text-slate-700 leading-relaxed">
+            {regionData.explanation}
+          </p>
+
           {regionData.explanationSource && !isSimulation && (
             <p className="text-[11px] text-amber-800 mt-2">
               Sumber penjelasan: {regionData.explanationSource === 'template'
@@ -285,6 +309,7 @@ export default function RegionDetailPanel({
           <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2">
             Saran Tindakan
           </h3>
+
           <ul className="space-y-2">
             {regionData.actions.map((action, idx) => (
               <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
@@ -343,6 +368,7 @@ export default function RegionDetailPanel({
               </span>
               <span aria-hidden="true">{showLiveFallback ? '−' : '+'}</span>
             </button>
+
             <div
               id="live-conditions-content"
               hidden={!showLiveFallback}
@@ -371,19 +397,23 @@ export default function RegionDetailPanel({
                     </>
                   )
                   : <p>Kamera publik belum tersedia atau belum terverifikasi untuk wilayah ini.</p>}
+
               {!hasVerifiedCamera && (
                 <p>
                   Tidak ada feed kamera individual yang dapat ditampilkan; jarak, status, dan waktu pembaruan
                   kamera tidak tersedia.
                 </p>
               )}
+
               <p>
                 Kamera lalu lintas, bila tersedia, hanya menunjukkan titik kamera dan tidak membuktikan
                 kondisi seluruh wilayah, sungai, atau lereng.
               </p>
+
               <p>
                 Status sumber: tautan radar resmi tersedia; periksa waktu pembaruan terbaru langsung di situs BMKG.
               </p>
+
               <a
                 href="https://www.bmkg.go.id/cuaca/radar"
                 target="_blank"
@@ -406,6 +436,7 @@ export default function RegionDetailPanel({
           <span>Lihat Panduan Mitigasi Lengkap</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
+
         <div className="flex items-center justify-center gap-4 text-xs font-semibold">
           <a
             href="https://www.bmkg.go.id/"
@@ -415,6 +446,7 @@ export default function RegionDetailPanel({
           >
             Informasi resmi BMKG
           </a>
+
           <a
             href="https://bpbd.sumutprov.go.id/"
             target="_blank"

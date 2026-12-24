@@ -101,7 +101,7 @@ function SiteHeader({ onOpenNotifications }) {
 
   return (
     <header className="relative z-[1500] bg-[#063B2A] px-3 pb-6 pt-4 sm:px-6 sm:pt-6">
-      <div className="relative mx-auto flex min-h-[4.25rem] max-w-[1240px] items-center justify-between gap-2 rounded-full border border-[#DCE5DE] bg-white px-2.5 shadow-[0_8px_28px_rgba(6,59,42,0.12)] sm:px-4">
+      <div className="relative mx-auto flex min-h-[4.25rem] max-w-[1240px] items-center justify-between gap-2 rounded-full border border-[#DCE5DE] bg-white px-2.5 shadow-[0_8px_28px_rgba(6,59,42,0.12)] max-[360px]:px-1.5 sm:px-4">
         <NavLink
           to="/"
           aria-label="SiagaSumut, beranda peta kewaspadaan"
@@ -110,7 +110,7 @@ function SiteHeader({ onOpenNotifications }) {
           <img
             src="/logo/logo-web.png"
             alt="SiagaSumut — Peta Kewaspadaan Banjir dan Longsor"
-            className="h-10 w-[6.9rem] object-contain sm:w-32"
+            className="h-10 w-[6.9rem] object-contain max-[360px]:h-9 max-[360px]:w-[4.8rem] sm:w-32"
           />
         </NavLink>
 
@@ -122,12 +122,12 @@ function SiteHeader({ onOpenNotifications }) {
           <button
             type="button"
             onClick={onOpenNotifications}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#B7F34A] py-1 pl-3 pr-1.5 text-xs font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] sm:pl-4 sm:text-sm"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#B7F34A] py-1 pl-3 pr-1.5 text-xs font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] max-[360px]:gap-1 max-[360px]:px-2 max-[360px]:text-[10px] sm:pl-4 sm:text-sm"
           >
             <BellRing className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="sm:hidden">Peringatan</span>
             <span className="hidden sm:inline">Aktifkan Peringatan</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#063B2A] text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#063B2A] text-white max-[360px]:hidden">
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </button>
@@ -276,7 +276,10 @@ function App() {
           className="flex min-h-[calc(100dvh-12rem)] min-w-0 flex-1 flex-col"
         >
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route
+              path="/"
+              element={<HomePage onOpenNotifications={() => setNotificationDialogOpen(true)} />}
+            />
             <Route
               path="/panduan"
               element={<Suspense fallback={<PageLoading />}><MitigationPage /></Suspense>}

@@ -45,6 +45,22 @@ body {
   background: #EFFAF2;
 }
 
+.risk-ticker-track {
+  animation: risk-ticker-scroll 32s linear infinite;
+}
+
+@keyframes risk-ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .risk-ticker-track {
+    animation: none;
+  }
+}
+
 button,
 input,
 select,

@@ -1,5 +1,6 @@
 export const PUBLIC_CAMERA_REGISTRY = Object.freeze({
   requiredFields: Object.freeze([
+    'id',
     'name',
     'latitude',
     'longitude',

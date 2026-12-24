@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { REGIONS } from '../src/data/regions.js'
 import { PUBLIC_CAMERA_REGISTRY } from '../src/data/publicCameraRegistry.js'
+import { getCameraCoverage, validatePublicCameraRegistry } from '../src/utils/publicCameras.js'
 
 const targetRegionCodes = ['1275', '1273', '1208', '1211', '1213']
 
@@ -45,5 +46,53 @@ test('unplayable or non-individual portal candidates are audited but not registe
     PUBLIC_CAMERA_REGISTRY.verificationNotes.every(
       (note) => !PUBLIC_CAMERA_REGISTRY.cameras.some((camera) => camera.name === note.candidate),
     ),
+  )
+})
+
+test('camera validation accepts valid zero coordinates and rejects invalid verification metadata', () => {
+  const camera = {
+    id: 'test-camera',
+    name: 'Kamera uji',
+    latitude: 0,
+    longitude: 0,
+    regionCode: '1275',
+    owner: 'Instansi resmi',
+    accessType: 'Tautan resmi',
+    officialUrl: 'https://example.gov.id/camera',
+    status: 'online',
+    attribution: 'Instansi resmi',
+    lastVerifiedAt: '2026-09-01',
+  }
+
+  assert.deepEqual(
+    validatePublicCameraRegistry({
+      requiredFields: PUBLIC_CAMERA_REGISTRY.requiredFields,
+      cameras: [camera],
+    }),
+    { cameras: [camera], error: '' },
+  )
+
+  for (const invalidDate of ['2026-02-30', '2026-13-01', '2026-09-1']) {
+    const result = validatePublicCameraRegistry({
+      requiredFields: PUBLIC_CAMERA_REGISTRY.requiredFields,
+      cameras: [{ ...camera, lastVerifiedAt: invalidDate }],
+    })
+    assert.deepEqual(result.cameras, [], `accepted invalid verification date ${invalidDate}`)
+    assert.match(result.error, /tidak lolos verifikasi/)
+  }
+})
+
+test('region coverage exposes only same-region cameras and its official portal', () => {
+  const medanCamera = { id: 'medan-1', regionCode: '1275' }
+  const otherCamera = { id: 'siantar-1', regionCode: '1273' }
+  const medanPortal = { regionCode: '1275', officialUrl: 'https://example.gov.id/cctv' }
+
+  assert.deepEqual(
+    getCameraCoverage('1275', [medanCamera, otherCamera], [medanPortal]),
+    { cameras: [medanCamera], portal: medanPortal },
+  )
+  assert.deepEqual(
+    getCameraCoverage('1273', [], [medanPortal]),
+    { cameras: [], portal: null },
   )
 })

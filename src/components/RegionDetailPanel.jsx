@@ -44,6 +44,9 @@ export default function RegionDetailPanel({
   onRetryRisk = () => {},
   onViewAdministrativeDetail,
   onReportSubmitted = () => {},
+  cameras = [],
+  cameraPortal = null,
+  onFocusCamera = () => {},
   onClose,
 }) {
   const [showLiveFallback, setShowLiveFallback] = useState(false)
@@ -396,6 +399,46 @@ export default function RegionDetailPanel({
           regionCode={regionCode}
           regionName={regionData.name}
         />
+
+        <section aria-labelledby="public-cameras-title" className="rounded-xl border border-sky-200 bg-sky-50 p-3">
+          <h3 id="public-cameras-title" className="flex items-center gap-2 text-sm font-bold text-sky-950">
+            <Radio className="h-4 w-4" aria-hidden="true" />
+            Kamera publik
+          </h3>
+          {cameras.length > 0 ? (
+            <ul className="mt-2 space-y-2">
+              {cameras.map((camera) => (
+                <li key={camera.id} className="rounded-lg bg-white p-2">
+                  <button
+                    type="button"
+                    onClick={() => onFocusCamera(camera)}
+                    className="min-h-11 w-full text-left text-sm font-semibold text-sky-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  >
+                    {camera.name}
+                  </button>
+                  <p className="text-xs text-slate-600">
+                    {camera.owner} · diverifikasi {camera.lastVerifiedAt}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-600">{camera.attribution}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">
+              Belum ada kamera individual di {regionData.name} yang terverifikasi menampilkan siaran langsung.
+            </p>
+          )}
+          {cameraPortal && (
+            <a
+              href={cameraPortal.officialUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-2"
+            >
+              Buka portal resmi {cameraPortal.name}
+            </a>
+          )}
+        </section>
 
         <button
           type="button"

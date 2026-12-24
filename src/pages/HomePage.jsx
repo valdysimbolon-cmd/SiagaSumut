@@ -6,8 +6,10 @@ import { useSearchParams } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
 import { formatGeoName } from '../data/mockRiskData'
 import { REGIONS } from '../data/regions'
+import { PUBLIC_CAMERA_REGISTRY } from '../data/publicCameraRegistry'
 import { getRegionForecastRisk } from '../data/forecastRiskData'
 import { getForecastState } from '../utils/forecastState'
+import { getCameraCoverage, validatePublicCameraRegistry } from '../utils/publicCameras'
 import {
   getMapLegendVisibility,
   INITIAL_MAP_LAYERS,
@@ -28,6 +30,7 @@ import {
 } from '../utils/userPreferences'
 import { findRegionAtCoordinates } from '../utils/regionLocation'
 import CitizenReportMapLayer from '../components/CitizenReportMapLayer'
+import PublicCameraMapLayer from '../components/PublicCameraMapLayer'
 import RegionDetailPanel from '../components/RegionDetailPanel'
 import AdministrativeDetailPanel from '../components/AdministrativeDetailPanel'
 
@@ -85,6 +88,19 @@ function MapViewportController({ geoData, targetFeature, targetMaxZoom = 10 }) {
   return null
 }
 
+function MapFocusController({ target }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!target) return
+    map.setView(
+      [target.latitude, target.longitude],
+      Math.max(map.getZoom(), 12),
+      { animate: false },
+    )
+  }, [map, target])
+  return null
+}
+
 
 export default function HomePage() {
   const sumutCenter = [2.1154, 99.5451]
@@ -111,6 +127,7 @@ export default function HomePage() {
   const [reportRefreshToken, setReportRefreshToken] = useState(0)
   const [submittedReports, setSubmittedReports] = useState([])
   const [reportLayerError, setReportLayerError] = useState('')
+  const [cameraMapTarget, setCameraMapTarget] = useState(null)
   const [selectedKecamatanCode, setSelectedKecamatanCode] = useState(null)
   const [selectedDesaCode, setSelectedDesaCode] = useState(null)
   const [adminGeoData, setAdminGeoData] = useState(null)
@@ -152,6 +169,11 @@ export default function HomePage() {
     () => readFavoriteRegions(getBrowserStorage(), REGIONS.map((region) => region.code)),
   )
   const [currentTime, setCurrentTime] = useState(null)
+  const cameraRegistryState = useMemo(
+    () => validatePublicCameraRegistry(PUBLIC_CAMERA_REGISTRY),
+    [],
+  )
+  const publicCameras = cameraRegistryState.cameras
   const handleCitizenReportSubmitted = useCallback((report) => {
     setSubmittedReports((current) => [
       report,
@@ -162,6 +184,14 @@ export default function HomePage() {
   }, [])
   const handleReportLayerError = useCallback((message) => {
     setReportLayerError(message)
+  }, [])
+  const focusCameraOnMap = useCallback((camera) => {
+    setMapLayers((current) => ({ ...current, cameras: true }))
+    setCameraMapTarget((current) => ({
+      latitude: camera.latitude,
+      longitude: camera.longitude,
+      requestId: (current?.requestId || 0) + 1,
+    }))
   }, [])
   const cachedDates = useMemo(() => getSnapshotDates(riskForecasts), [riskForecasts])
   const dayTabs = useMemo(() => {
@@ -778,6 +808,15 @@ export default function HomePage() {
     )
   }, [selectedFeature, selectedDay, riskForecasts, hazardType, activeForecastDate])
 
+  const selectedCameraCoverage = useMemo(
+    () => getCameraCoverage(
+      selectedRiskData?.code || selectedRiskData?.regionCode,
+      publicCameras,
+      PUBLIC_CAMERA_REGISTRY.portals,
+    ),
+    [publicCameras, selectedRiskData],
+  )
+
   const topRisks = useMemo(
     () => regionOptions
       .map((region) => ({
@@ -1192,10 +1231,22 @@ export default function HomePage() {
           </>
         )}
         {mapLegendVisibility.cameras && (
-          <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
-            <span className="mt-0.5 h-3 w-3 shrink-0 rounded-sm border-2 border-white bg-sky-800 shadow" />
-            <span>Kamera kondisi jalan dari sumber publik; bukan sensor bencana.</span>
-          </div>
+          <>
+            <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
+              <span className="mt-0.5 h-3 w-3 shrink-0 rounded-sm border-2 border-white bg-sky-800 shadow" />
+              <span>Kamera kondisi jalan dari sumber publik; bukan sensor bencana.</span>
+            </div>
+            {publicCameras.length === 0 && !cameraRegistryState.error && (
+              <p className="mt-2 text-xs leading-relaxed text-amber-800">
+                Belum ada titik kamera publik yang terverifikasi hidup.
+              </p>
+            )}
+            {cameraRegistryState.error && (
+              <p className="mt-2 text-xs leading-relaxed text-red-700" role="alert">
+                {cameraRegistryState.error}
+              </p>
+            )}
+          </>
         )}
       </div>}
 
@@ -1586,6 +1637,9 @@ export default function HomePage() {
         onRetryRisk={retryRiskRequest}
         onViewAdministrativeDetail={openAdminMap}
         onReportSubmitted={handleCitizenReportSubmitted}
+        cameras={selectedCameraCoverage.cameras}
+        cameraPortal={selectedCameraCoverage.portal}
+        onFocusCamera={focusCameraOnMap}
         onClose={() => selectRegion(null)}
       />}
 
@@ -1634,6 +1688,13 @@ export default function HomePage() {
           submittedReports={submittedReports}
           onLoadError={handleReportLayerError}
         />
+        {mapLayers.cameras && !cameraRegistryState.error && (
+          <PublicCameraMapLayer
+            cameras={publicCameras}
+            visible={mapLayers.cameras}
+          />
+        )}
+        <MapFocusController target={cameraMapTarget} />
         <MapViewportController
           geoData={displayedGeoData}
           targetFeature={mapTargetFeature}

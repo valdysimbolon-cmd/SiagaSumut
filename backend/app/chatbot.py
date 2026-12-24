@@ -124,6 +124,12 @@ GUIDE_WORDS = {
     "panduan",
     "persiapan",
     "siapkan",
+    "disiapkan",
+    "menyiapkan",
+    "dipersiapkan",
+    "perlengkapan",
+    "tas darurat",
+    "tas siaga",
     "menghadapi",
     "tindakan",
     "jika terjadi",
@@ -474,13 +480,28 @@ def resolve_location(
     return current
 
 
-def classify_question(question: str, selected_hazard: str | None = None) -> dict[str, object]:
+def classify_question(
+    question: str,
+    selected_hazard: str | None = None,
+    history: list[dict[str, str]] | None = None,
+) -> dict[str, object]:
     text = normalize_location_text(question)
     mentioned_hazards = []
     if re.search(r"\bbanjir(?:nya)?\b|\bgenangan\b", text):
         mentioned_hazards.append("flood")
     if re.search(r"\blongsor(?:nya)?\b|\btanah longsor\b", text):
         mentioned_hazards.append("landslide")
+    if not mentioned_hazards:
+        for turn in reversed((history or [])[-MAX_HISTORY_TURNS:]):
+            if turn.get("role") != "user":
+                continue
+            previous_text = normalize_location_text(turn.get("content", ""))
+            if re.search(r"\bbanjir(?:nya)?\b|\bgenangan\b", previous_text):
+                mentioned_hazards.append("flood")
+            if re.search(r"\blongsor(?:nya)?\b|\btanah longsor\b", previous_text):
+                mentioned_hazards.append("landslide")
+            if mentioned_hazards:
+                break
 
     condition = any(word in text for word in CONDITION_WORDS)
     hazards = mentioned_hazards or ([selected_hazard] if selected_hazard else [])
@@ -503,7 +524,10 @@ def classify_question(question: str, selected_hazard: str | None = None) -> dict
 
     guide_requested = any(word in text for word in GUIDE_WORDS)
     phase_matches = []
-    if re.search(r"\bsebelum\b|\bpersiapan\b|\bsiapkan\b", text):
+    if re.search(
+        r"\b(?:sebelum|persiapan|siapkan|disiapkan|menyiapkan|tas darurat|tas siaga)\b",
+        text,
+    ):
         phase_matches.append("before")
     if re.search(r"\bsaat\b|\bketika\b|\bjika terjadi\b|\bkalau terjadi\b|\bmenghadapi\b", text):
         phase_matches.append("during")
@@ -516,6 +540,38 @@ def classify_question(question: str, selected_hazard: str | None = None) -> dict
     highest_risk = bool(re.search(r"\b(?:tertinggi|paling berisiko|top\s*5|lima tertinggi)\b", text))
     table_requested = bool(re.search(r"\b(?:tabel|buatkan tabel)\b", text))
     chart_requested = bool(re.search(r"\b(?:grafik|visualisasi|diagram)\b", text))
+    trigger_question = bool(
+        re.search(r"\b(?:pemicu|penyebab)\b", text)
+        or re.search(
+            r"\b(?:kejadian|peristiwa|hal)\b.{0,60}\b(?:bisa|dapat)?\s*"
+            r"(?:menaikkan|meningkatkan|memicu|menyebabkan)\b",
+            text,
+        )
+    )
+    explicit_risk_snapshot = bool(
+        re.search(
+            r"\b(?:kondisi|keadaan|sekarang|saat ini|hari ini|skor|level|indeks|"
+            r"angka|berapa|curah hujan|prakiraan|status data)\b",
+            text,
+        )
+    )
+    definition_question = bool(
+        re.search(r"\b(?:apa itu|apa arti|arti istilah|maksud dari|apa maksud)\b", text)
+    )
+    definition_of_term = definition_question and not re.search(
+        r"\b(?:sekarang|saat ini|hari ini|berapa)\b",
+        text,
+    )
+    requests_risk_snapshot = bool(
+        (explicit_risk_snapshot and not definition_of_term)
+        or (condition and not trigger_question and not definition_of_term)
+        or (bool(mentioned_hazards) and "bagaimana" in text and not trigger_question)
+        or comparison
+        or highest_risk
+    )
+    history_requested = bool(
+        re.search(r"\b(?:riwayat|historis|sejarah|kejadian sebelumnya|catatan dibi)\b", text)
+    )
     offsets = []
     if re.search(r"\b(?:hari ini|sekarang|saat ini|hari ini)\b", text):
         offsets.append(0)
@@ -525,6 +581,18 @@ def classify_question(question: str, selected_hazard: str | None = None) -> dict
         offsets.append(2)
     if re.search(r"\b3\s+hari\b|\btiga hari\b", text):
         offsets.extend((0, 1, 2))
+    if not offsets and history and (
+        table_requested
+        or chart_requested
+        or re.search(r"\b(?:terus|lanjut|itu|tersebut)\b|\b\w+nya\b", text)
+    ):
+        for turn in reversed(history):
+            if turn.get("role") != "user":
+                continue
+            previous = classify_question(turn.get("content", ""), selected_hazard)
+            if previous["forecast_offsets"]:
+                offsets.extend(previous["forecast_offsets"])
+                break
     if not offsets and (condition or any(word in text for word in ("prakiraan", "risiko", "skor", "level"))):
         offsets.append(0)
     offsets = sorted(set(offsets))
@@ -565,6 +633,7 @@ def classify_question(question: str, selected_hazard: str | None = None) -> dict
         "hazards": hazards,
         "guidance_hazards": mentioned_hazards or ([selected_hazard] if selected_hazard else hazards),
         "requests_conditions": condition or bool(mentioned_hazards and "bagaimana" in text),
+        "requests_risk_snapshot": requests_risk_snapshot,
         "requests_guidance": guide_requested or emergency,
         "guide_phases": phase_matches or (["during"] if guide_requested else []),
         "emergency": emergency,
@@ -573,7 +642,34 @@ def classify_question(question: str, selected_hazard: str | None = None) -> dict
         "highest_risk": highest_risk,
         "table_requested": table_requested,
         "chart_requested": chart_requested,
+        "history_requested": history_requested,
+        "trigger_question": trigger_question,
         "forecast_offsets": offsets,
         "personal_context": personal_context,
         "out_of_scope": not known_scope,
     }
+
+
+def personal_context_from_history(
+    question: str,
+    history: list[dict[str, str]],
+    selected_hazard: str | None = None,
+) -> dict[str, object]:
+    context = classify_question(question, selected_hazard)["personal_context"]
+    merged = dict(context)
+    for turn in reversed(history[-MAX_HISTORY_TURNS:]):
+        if turn.get("role") != "user":
+            continue
+        previous = classify_question(turn.get("content", ""), selected_hazard)["personal_context"]
+        for key in ("floor_count", "building_material"):
+            if merged[key] is None and previous[key] is not None:
+                merged[key] = previous[key]
+        for key in (
+            "mentions_children",
+            "mentions_elderly",
+            "mentions_disability",
+            "mentions_vehicle",
+            "mentions_pets",
+        ):
+            merged[key] = bool(merged[key] or previous[key])
+    return merged

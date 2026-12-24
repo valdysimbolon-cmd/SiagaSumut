@@ -9,6 +9,7 @@ from app.chatbot_llm import (
     ChatbotAnswerGenerator,
     FINAL_DISCLAIMER,
     compose_generated_answer,
+    validate_conversation_response,
     validate_summary,
 )
 from app.config import Settings
@@ -144,13 +145,35 @@ class AssistantProviderFallbackTests(unittest.TestCase):
     def setUp(self):
         self.arguments = {
             "question": "Bagaimana kondisi banjir dan longsor di Balige?",
-            "history": [],
+            "history": [
+                {"role": "user", "content": "Saya tinggal di Balige."},
+            ],
             "risk_facts": risk_facts(),
             "safety_guidance": "",
             "required_regions": ["Kab. Toba", "Balige"],
             "allowed_hazards": ["flood", "landslide"],
             "county_scope_required": True,
+            "selected_region": {
+                "region_code": "1206",
+                "region_name": "Kab. Toba",
+                "matched_place": "Balige",
+            },
+            "selected_hazard": "flood",
+            "location_candidates": [],
+            "personal_context": {"floor_count": 2, "building_material": "kayu"},
+            "region_history": None,
+            "risk_summary_required": True,
+            "table_requested": False,
+            "chart_requested": False,
+            "data_status": "live",
         }
+
+    @staticmethod
+    def conversational_payload(reply, risk_summary=None):
+        return json.dumps(
+            {"reply": reply, "risk_summary": risk_summary},
+            ensure_ascii=False,
+        )
 
     @staticmethod
     def gemini_response(text):
@@ -168,7 +191,13 @@ class AssistantProviderFallbackTests(unittest.TestCase):
 
     @patch("app.chatbot_llm.httpx.post")
     def test_gemini_success_uses_header_and_returns_validated_answer(self, post):
-        post.return_value = self.gemini_response(valid_answer())
+        expected = {
+            "reply": "Berikut gambaran kondisi wilayah berdasarkan pertanyaan Anda.",
+            "risk_summary": valid_answer(),
+        }
+        post.return_value = self.gemini_response(
+            self.conversational_payload(expected["reply"], expected["risk_summary"])
+        )
         generator = ChatbotAnswerGenerator(settings())
 
         answer, source = generator.generate(
@@ -178,26 +207,127 @@ class AssistantProviderFallbackTests(unittest.TestCase):
             }
         )
 
-        self.assertEqual((answer, source), (valid_answer(), "gemini"))
+        self.assertEqual((answer, source), (expected, "gemini"))
         kwargs = post.call_args.kwargs
         self.assertEqual(kwargs["headers"]["x-goog-api-key"], "gemini-secret-test")
         self.assertNotIn("key=", post.call_args.args[0])
         request = json.loads(kwargs["json"]["contents"][0]["parts"][0]["text"])
-        self.assertNotIn("safety_guidance", request)
-        self.assertNotIn("PRIVATE GUIDANCE MUST REMAIN OUTSIDE THE MODEL SUMMARY", str(request))
+        self.assertEqual(
+            request["trusted_safety_guidance"],
+            "PRIVATE GUIDANCE MUST REMAIN OUTSIDE THE MODEL SUMMARY",
+        )
+        self.assertIn(
+            "bukan pengukuran hujan yang sudah terjadi",
+            json.dumps(kwargs["json"], ensure_ascii=False),
+        )
+        self.assertEqual(request["history"], self.arguments["history"])
+        self.assertEqual(request["selected_region"], self.arguments["selected_region"])
+        self.assertEqual(request["selected_hazard"], "flood")
+        self.assertEqual(kwargs["json"]["generationConfig"]["responseMimeType"], "application/json")
+
+    @patch("app.chatbot_llm.httpx.post")
+    def test_free_response_is_accepted_without_forcing_risk_summary(self, post):
+        reply = (
+            "Hujan deras, luapan sungai, saluran tersumbat, dan limpasan dari wilayah "
+            "tinggi dapat menjadi pemicu umum, tetapi itu bukan laporan kejadian lokal."
+        )
+        post.return_value = self.gemini_response(
+            self.conversational_payload(reply)
+        )
+        generator = ChatbotAnswerGenerator(settings())
+        arguments = {
+            **self.arguments,
+            "question": "Apa pemicu banjir di Sibolga?",
+            "risk_summary_required": False,
+        }
+
+        answer, source = generator.generate(**arguments)
+
+        self.assertEqual(source, "gemini")
+        self.assertEqual(answer, {"reply": reply, "risk_summary": None})
+
+    @patch("app.chatbot_llm.httpx.post")
+    def test_conversational_validator_rejects_unverified_numbers_and_levels(self, post):
+        invalid_replies = (
+            "Risiko banjir di Kab. Toba mencapai 99.0/100, tetapi ini bukan laporan lokal.",
+            "Risiko banjir di Kab. Toba berlevel Tinggi berdasarkan kondisi saat ini.",
+            "Prakiraan banjir di Kab. Toba berlaku pada 25 Desember 2026.",
+            "Prakiraan banjir di Kab. Toba berlaku pada 25/12/2026.",
+            "Data hujan banjir di Kab. Toba diperbarui pukul 14:35 WIB.",
+            "Data hujan banjir di Kab. Toba diperbarui pukul 14.35 WIB.",
+        )
+        for reply in invalid_replies:
+            with self.subTest(reply=reply):
+                result = validate_conversation_response(
+                    self.conversational_payload(reply),
+                    required_regions=["Kab. Toba", "Balige"],
+                    allowed_hazards=["flood", "landslide"],
+                    risk_facts=risk_facts(),
+                    county_scope_required=True,
+                    risk_summary_required=False,
+                )
+                self.assertIsNone(result)
+
+    def test_conversational_validator_accepts_backend_date_and_update_time(self):
+        reply = (
+            "Prakiraan banjir di Kab. Toba berlaku pada 24/12/2026 dan data hujan "
+            "diperbarui pukul 13:35 WIB."
+        )
+        result = validate_conversation_response(
+            self.conversational_payload(reply),
+            required_regions=["Kab. Toba", "Balige"],
+            allowed_hazards=["flood", "landslide"],
+            risk_facts=risk_facts(),
+            county_scope_required=True,
+            risk_summary_required=False,
+        )
+
+        self.assertEqual(result, {"reply": reply, "risk_summary": None})
+
+    def test_conversational_validator_requires_strict_summary_for_current_conditions(self):
+        reply = "Saya rangkum kondisi wilayah dari fakta SiagaSumut yang tersedia."
+        valid = validate_conversation_response(
+            self.conversational_payload(reply, valid_answer()),
+            required_regions=["Kab. Toba", "Balige"],
+            allowed_hazards=["flood", "landslide"],
+            risk_facts=risk_facts(),
+            county_scope_required=True,
+            risk_summary_required=True,
+        )
+        invalid = validate_conversation_response(
+            self.conversational_payload(reply, valid_answer().replace("9.66/100", "99.66/100")),
+            required_regions=["Kab. Toba", "Balige"],
+            allowed_hazards=["flood", "landslide"],
+            risk_facts=risk_facts(),
+            county_scope_required=True,
+            risk_summary_required=True,
+        )
+
+        self.assertEqual(valid, {"reply": reply, "risk_summary": valid_answer()})
+        self.assertIsNone(invalid)
 
     @patch("app.chatbot_llm.httpx.post")
     def test_provider_failure_falls_back_to_groq_without_logging_secret(self, post):
         post.side_effect = [
             httpx.TimeoutException("gemini-secret-test leaked in exception"),
-            self.groq_response(valid_answer()),
+            self.groq_response(self.conversational_payload(
+                "Berikut gambaran kondisi wilayah berdasarkan pertanyaan Anda.",
+                valid_answer(),
+            )),
         ]
         generator = ChatbotAnswerGenerator(settings(groq_api_key="groq-secret-test"))
 
         with patch("app.chatbot_llm.logger.warning") as warning:
             answer, source = generator.generate(**self.arguments)
 
-        self.assertEqual((answer, source), (valid_answer(), "groq"))
+        self.assertEqual(
+            answer,
+            {
+                "reply": "Berikut gambaran kondisi wilayah berdasarkan pertanyaan Anda.",
+                "risk_summary": valid_answer(),
+            },
+        )
+        self.assertEqual(source, "groq")
         self.assertEqual(post.call_count, 2)
         self.assertTrue(all(
             "gemini-secret-test" not in repr(call)
@@ -209,7 +339,9 @@ class AssistantProviderFallbackTests(unittest.TestCase):
     def test_http_429_and_validator_rejection_fall_back_to_template(self, post):
         post.side_effect = [
             httpx.Response(429, json={"error": {"message": "do not log this body"}}),
-            self.gemini_response("Kab. Toba aman, risiko banjir dan longsor tinggi."),
+            self.gemini_response(self.conversational_payload(
+                "Risiko banjir di Kab. Toba level Tinggi, tetapi ini bukan kondisi yang tervalidasi."
+            )),
         ]
         generator = ChatbotAnswerGenerator(settings())
 

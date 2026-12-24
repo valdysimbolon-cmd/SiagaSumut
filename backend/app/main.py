@@ -19,6 +19,7 @@ from app.chatbot import (
     MAX_ASSISTANT_QUESTION_LENGTH,
     assistant_rate_limiter,
     classify_question,
+    personal_context_from_history,
     resolve_location,
 )
 from app.chatbot_data import build_grounded_forecast
@@ -301,18 +302,30 @@ async def chat_with_assistant(
             "Tuliskan pertanyaan tentang risiko atau panduan banjir dan longsor.",
             "clarification",
         )
-    intent = classify_question(question, payload.selected_hazard)
-    hazards = intent["hazards"]
+    history = [
+        {
+            "role": turn.role,
+            "content": turn.content[-1000:],
+        }
+        for turn in payload.history[-8:]
+    ]
+    intent = classify_question(question, payload.selected_hazard, history)
     if len(question) > MAX_ASSISTANT_QUESTION_LENGTH:
         return _assistant_chat_response(
             f"Pertanyaan terlalu panjang. Ringkas menjadi maksimal {MAX_ASSISTANT_QUESTION_LENGTH} karakter, lalu coba lagi.",
             "too_long",
         )
+    hazards = intent["hazards"]
+    personal_context = personal_context_from_history(
+        question,
+        history,
+        payload.selected_hazard,
+    )
     if intent["emergency"]:
         safety_guidance = build_safety_guidance(
             intent["guidance_hazards"],
             intent["guide_phases"],
-            intent["personal_context"],
+            personal_context,
             emergency=True,
         )
         return _assistant_chat_response(
@@ -320,12 +333,6 @@ async def chat_with_assistant(
             + safety_guidance,
             "answered",
             hazards=hazards,
-        )
-
-    if intent["out_of_scope"]:
-        return _assistant_chat_response(
-            "Saya dapat membantu soal banjir, longsor, indeks risiko, cuaca, dan panduan keselamatan SiagaSumut. Apa yang ingin Anda ketahui?",
-            "answered",
         )
 
     client_host = request.client.host if request.client else "unknown"
@@ -341,103 +348,50 @@ async def chat_with_assistant(
             headers={"Retry-After": str(max(1, int(retry_after + 0.999)))},
         )
 
-    wants_data = bool(
-        intent["requests_conditions"]
-        or intent["comparison"]
-        or intent["highest_risk"]
-        or intent["table_requested"]
-        or intent["chart_requested"]
-    )
-    if not wants_data and intent["requests_guidance"]:
-        safety_guidance = build_safety_guidance(
-            intent["guidance_hazards"],
-            intent["guide_phases"],
-            intent["personal_context"],
-        )
-        return _assistant_chat_response(
-            safety_guidance
-            + "\n\nUntuk keadaan darurat, hubungi petugas setempat dan jangan menunggu aplikasi.",
-            "answered",
-            hazards=hazards,
-        )
-
     try:
         location = resolve_location(
             question,
-            history=[turn.model_dump() for turn in payload.history[-8:]],
+            history=history,
             selected_region_code=payload.selected_region_code,
         )
     except ValueError:
-        return _assistant_chat_response(
-            "Data batas administrasi SiagaSumut sedang tidak tersedia. Sebutkan kabupaten/kota dari daftar pilihan agar saya tidak menebak.",
-            "unavailable",
-        )
-    if location["status"] == "ambiguous":
-        options = "; ".join(
-            f"{item['matched_place']} ({item['parent_name']})"
-            for item in location["candidates"]
-        )
-        return _assistant_chat_response(
-            f"Nama wilayah itu cocok dengan beberapa tempat. Sebutkan kabupaten/kota induknya agar saya tidak menebak. Kandidat: {options}.",
-            "clarification",
-            candidates=location["candidates"],
-            hazards=hazards,
-        )
-    if location["status"] != "found" and not intent["highest_risk"]:
-        if not wants_data and intent["requests_guidance"]:
-            return _assistant_chat_response(
-                build_safety_guidance(
-                    intent["guidance_hazards"],
-                    intent["guide_phases"],
-                    intent["personal_context"],
-                )
-                + "\n\nSebutkan lokasi bila Anda juga ingin melihat indeks risiko wilayah.",
-                "answered",
-                hazards=hazards,
+        logger.warning("Assistant location directory is unavailable; continuing without resolved location.")
+        location = {
+            "status": "not_found",
+            "location": None,
+            "regions": [],
+            "candidates": [],
+        }
+    region = location["location"] if location["status"] == "found" else None
+    regions = location["regions"] if location["status"] == "found" else []
+    location_candidates = location["candidates"]
+    records = []
+    risk_data_error = False
+    region_history = None
+    if region or intent["highest_risk"]:
+        try:
+            records = await repository.list_risks()
+        except DataSourceUnavailable:
+            risk_data_error = True
+    if intent["history_requested"] and region:
+        history_region = {
+            "code": region["region_code"],
+            "name": region["region_name"],
+        }
+        try:
+            region_history = await run_in_threadpool(
+                repository.get_region_history,
+                history_region,
             )
-        candidates = location["candidates"]
-        options = "; ".join(
-            f"{item['matched_place']} ({item.get('parent_name', item['region_name'])})"
-            for item in candidates
-        )
-        suggestion = f" Mungkin yang Anda maksud: {options}." if options else ""
-        return _assistant_chat_response(
-            "Saya belum dapat menemukan wilayah yang dimaksud. Sebutkan nama kecamatan/desa beserta kabupaten/kotanya, atau pilih wilayah dari daftar." + suggestion,
-            "clarification",
-            candidates=candidates,
-            hazards=hazards,
-        )
-
-    region = location["location"]
-    regions = location["regions"]
-    if intent["comparison"] and len(regions) < 2:
-        return _assistant_chat_response(
-            "Untuk membandingkan, sebutkan dua nama wilayah yang ingin dibandingkan.",
-            "clarification",
-            region=region,
-            regions=regions,
-            hazards=hazards,
-        )
-    if len(regions) > 1 and not intent["comparison"]:
-        names = ", ".join(item["region_name"] for item in regions)
-        return _assistant_chat_response(
-            f"Saya menemukan lebih dari satu wilayah: {names}. Apakah Anda ingin membandingkannya?",
-            "clarification",
-            region=region,
-            regions=regions,
-            hazards=hazards,
-        )
-    try:
-        records = await repository.list_risks() if wants_data else []
-    except DataSourceUnavailable:
-        return _assistant_chat_response(
-            "Data prakiraan SiagaSumut sedang tidak dapat diakses. Saya tidak akan menggantinya dengan angka simulasi; periksa kembali nanti atau lihat informasi resmi BPBD/BMKG.",
-            "unavailable",
-            region=region,
-            regions=regions,
-            hazards=hazards,
-            data_status="error",
-        )
+            region_history = {
+                **region_history,
+                "events": region_history["events"][-20:],
+            }
+        except DataSourceUnavailable:
+            region_history = {
+                "available": False,
+                "message": "Riwayat DIBI tidak tersedia dari backend.",
+            }
     grounded = build_grounded_forecast(
         intent=intent,
         location=region,
@@ -450,7 +404,7 @@ async def chat_with_assistant(
         safety_guidance = build_safety_guidance(
             intent["guidance_hazards"],
             intent["guide_phases"],
-            intent["personal_context"],
+            personal_context,
         )
         disclaimer = (
             "Skor adalah indeks kewaspadaan formula-v1, bukan probabilitas kejadian dan bukan peringatan resmi. "
@@ -466,7 +420,29 @@ async def chat_with_assistant(
             grounded["answer"] += "\n\n" + safety_guidance
 
     answer_source = "template"
-    if (
+    required_regions = []
+    for item in [*regions, *([region] if region else [])]:
+        for value in (item.get("region_name"), item.get("matched_place")):
+            if isinstance(value, str) and value not in required_regions:
+                required_regions.append(value)
+    if intent["highest_risk"]:
+        for fact in grounded["risk_facts"]:
+            value = fact.get("region_name")
+            if isinstance(value, str) and value not in required_regions:
+                required_regions.append(value)
+    for item in location_candidates:
+        value = item.get("region_name")
+        if isinstance(value, str) and value not in required_regions:
+            required_regions.append(value)
+    county_scope_required = bool(
+        region
+        and region.get("place_level") in {"kecamatan", "desa"}
+    )
+    allowed_hazards = sorted({
+        fact["hazard_type"]
+        for fact in grounded["risk_facts"]
+    })
+    usable_risk_facts = bool(
         grounded["risk_facts"]
         and len(grounded["risk_facts"]) <= 16
         and grounded["data_status"] in {"live", "fallback"}
@@ -476,57 +452,70 @@ async def chat_with_assistant(
             and fact["generated_at"] is not None
             for fact in grounded["risk_facts"]
         )
-    ):
-        required_regions = []
-        for item in [*regions, *([region] if region else [])]:
-            for value in (item.get("region_name"), item.get("matched_place")):
-                if isinstance(value, str) and value not in required_regions:
-                    required_regions.append(value)
-        county_scope_required = bool(
-            region
-            and region.get("place_level") in {"kecamatan", "desa"}
-        )
-        allowed_hazards = sorted({
-            fact["hazard_type"]
-            for fact in grounded["risk_facts"]
-        })
-        history = [
-            {
-                "role": turn.role,
-                "content": turn.content[-500:],
-            }
-            for turn in payload.history[-4:]
-        ]
-        generated_answer, answer_source = await run_in_threadpool(
-            chatbot_answer_generator.generate,
-            question=question,
-            history=history,
-            risk_facts=grounded["risk_facts"],
-            safety_guidance=safety_guidance,
-            required_regions=required_regions,
-            allowed_hazards=allowed_hazards,
-            county_scope_required=county_scope_required,
-        )
-        if generated_answer:
-            grounded["answer"] = compose_generated_answer(
-                generated_answer,
-                template_answer,
-                safety_guidance=safety_guidance,
-                include_table=intent["table_requested"],
-            )
-
-    response_status = (
-        "answered"
-        if grounded["risk_facts"] or safety_guidance
-        else "unavailable"
     )
+    selected_region_context = {
+        "region_code": region["region_code"],
+        "region_name": region["region_name"],
+        "matched_place": region.get("matched_place"),
+        "place_level": region.get("place_level"),
+        "parent_name": region.get("parent_name"),
+    } if region else (
+        {"region_code": payload.selected_region_code}
+        if payload.selected_region_code
+        else None
+    )
+    generated_answer, answer_source = await run_in_threadpool(
+        chatbot_answer_generator.generate,
+        question=question,
+        history=history,
+        risk_facts=grounded["risk_facts"],
+        safety_guidance=safety_guidance,
+        required_regions=required_regions,
+        allowed_hazards=allowed_hazards,
+        county_scope_required=county_scope_required,
+        selected_region=selected_region_context,
+        selected_hazard=payload.selected_hazard,
+        location_candidates=location_candidates,
+        personal_context=personal_context,
+        region_history=region_history,
+        risk_summary_required=bool(intent["requests_risk_snapshot"] and usable_risk_facts),
+        table_requested=intent["table_requested"],
+        chart_requested=intent["chart_requested"],
+        data_status=(
+            grounded["data_status"]
+            if region or intent["highest_risk"]
+            else None
+        ),
+    )
+    if generated_answer:
+        generated_text = generated_answer["reply"]
+        risk_summary = generated_answer["risk_summary"]
+        if risk_summary:
+            generated_text = f"{generated_text}\n\n{risk_summary}"
+        grounded["answer"] = compose_generated_answer(
+            generated_text,
+            template_answer,
+            safety_guidance=safety_guidance,
+            include_table=intent["table_requested"],
+            include_disclaimer=bool(risk_summary),
+        )
+
+    response_status = "answered" if (
+        generated_answer
+        or grounded["risk_facts"]
+        or safety_guidance
+    ) else "unavailable"
     return _assistant_chat_response(
         grounded["answer"],
         response_status,
         region=region,
         regions=regions,
         hazards=hazards,
-        data_status=grounded["data_status"],
+        data_status=(
+            grounded["data_status"]
+            if grounded["risk_facts"] or risk_data_error
+            else None
+        ),
         generated_at=grounded["generated_at"],
         answer_source=answer_source,
         risk_facts=grounded["risk_facts"],

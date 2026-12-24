@@ -1,6 +1,6 @@
 import unittest
 
-from app.chatbot import classify_question, resolve_location
+from app.chatbot import classify_question, personal_context_from_history, resolve_location
 
 
 class ChatbotLocationTests(unittest.TestCase):
@@ -160,6 +160,43 @@ class ChatbotIntentTests(unittest.TestCase):
         intent = classify_question("Siapa yang memenangkan pertandingan sepak bola tadi malam?")
 
         self.assertTrue(intent["out_of_scope"])
+
+    def test_free_questions_keep_their_intent_instead_of_forcing_a_risk_snapshot(self):
+        trigger = classify_question(
+            "apa saja kejadian yg bisa menaikkan resiko banjir di sibolga",
+            "flood",
+        )
+        definition = classify_question("Apa arti istilah banjir bandang?", "flood")
+        preparation = classify_question("Apa saja yang perlu disiapkan di tas darurat?", "flood")
+        condition = classify_question("Bagaimana kondisi Sibolga sekarang?", "flood")
+
+        self.assertTrue(trigger["trigger_question"])
+        self.assertFalse(trigger["requests_risk_snapshot"])
+        self.assertFalse(definition["requests_risk_snapshot"])
+        self.assertTrue(preparation["requests_guidance"])
+        self.assertEqual(preparation["guide_phases"], ["before"])
+        self.assertTrue(condition["requests_risk_snapshot"])
+
+    def test_short_follow_up_inherits_hazard_and_user_personal_context(self):
+        history = [
+            {
+                "role": "user",
+                "content": "Saya tinggal di Sibolga di rumah 2 lantai berbahan kayu, bagaimana risiko longsor?",
+            },
+            {"role": "assistant", "content": "Saya sudah melihat konteks wilayahnya."},
+        ]
+
+        intent = classify_question("terus saya harus apa?", "flood", history)
+        personal_context = personal_context_from_history(
+            "terus saya harus apa?",
+            history,
+            "flood",
+        )
+
+        self.assertEqual(intent["hazards"], ["landslide"])
+        self.assertTrue(intent["requests_guidance"])
+        self.assertEqual(personal_context["floor_count"], 2)
+        self.assertEqual(personal_context["building_material"], "kayu")
 
 
 if __name__ == "__main__":

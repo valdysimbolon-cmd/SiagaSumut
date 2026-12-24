@@ -18,7 +18,7 @@ import { parseAssistantMarkdown } from '../utils/assistantMarkdown'
 const INITIAL_MESSAGE = {
   id: 0,
   role: 'assistant',
-  answer: 'Tanyakan kondisi atau indeks risiko wilayah, atau minta panduan banjir dan longsor. Jawaban risiko menggunakan fakta SiagaSumut yang tersedia saat pertanyaan dikirim; asisten tidak memberi peringatan resmi.',
+  answer: 'Silakan bertanya bebas—tentang pemicu banjir atau longsor, arti istilah, persiapan, kondisi wilayah, atau hal lain. Penjelasan umum dibedakan dari fakta kondisi wilayah; asisten bukan peringatan resmi.',
   references: [
     { label: 'Panduan mitigasi', href: '/panduan' },
     { label: 'Metode dan batasan', href: '/metode#formula-v1' },
@@ -26,7 +26,9 @@ const INITIAL_MESSAGE = {
 }
 
 const EXAMPLE_QUESTIONS = [
-  'bagaimana keadaan Balige saat ini, berapa risiko banjirnya?',
+  'apa saja kejadian yg bisa menaikkan resiko banjir di sibolga',
+  'Apa arti istilah banjir bandang?',
+  'Apa saja yang perlu disiapkan di tas darurat?',
   'saya tinggal di balige skrg, di sebuah rumah 2 lantai berbahan kayu, bagaimana kondisi balige sekarang, dan jika terjadi banjir secara tiba tiba, apa yg harus saya lakukan',
   'buatkan tabel risiko banjir dan longsor Balige hari ini, besok, dan lusa',
   'buatkan grafik curah hujan dan skor risiko Toba 3 hari',
@@ -343,8 +345,9 @@ export default function AssistantPage() {
             <div className="min-w-0">
               <h2 className="text-xl font-bold text-slate-900">Asisten SiagaSumut</h2>
               <p className="mt-1 text-sm text-slate-600">
-                Tanya bebas tentang risiko dan panduan. Jawaban dapat bersumber dari Gemini, Groq cadangan,
-                atau template data; sumbernya dicantumkan pada setiap jawaban. Asisten bukan peringatan resmi.
+                Tanya bebas tentang pemicu bencana, istilah, persiapan, kondisi wilayah, atau percakapan lain.
+                Jawaban dapat bersumber dari Gemini, Groq cadangan, atau template data; sumbernya dicantumkan.
+                Asisten bukan peringatan resmi.
               </p>
             </div>
           </div>
@@ -442,7 +445,7 @@ export default function AssistantPage() {
               onChange={(event) => setQuestion(event.target.value)}
               maxLength={1000}
               rows={2}
-              placeholder="Contoh: bagaimana kondisi Balige dan apa yang harus saya siapkan?"
+              placeholder="Tulis pertanyaan atau lanjutkan percakapan..."
               className="min-h-12 min-w-0 flex-1 resize-y rounded-lg border border-slate-300 p-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
             />
             <button

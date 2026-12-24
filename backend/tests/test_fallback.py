@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from app.config import Settings
-from app.repository import DataSourceUnavailable, Repository
+from app.repository import DataSourceUnavailable, Repository, _mark_stale_risks
 
 
 def cached_risk():
@@ -82,3 +82,15 @@ class FallbackRepositoryTests(unittest.IsolatedAsyncioTestCase):
             rows = await self.repository.list_risks()
 
         self.assertEqual(rows[0]["data_status"], "fallback")
+
+    def test_missing_invalid_and_future_timestamps_are_stale(self):
+        rows = [
+            {**cached_risk(), "generated_at": None},
+            {**cached_risk(), "generated_at": "not-a-timestamp"},
+            {**cached_risk(), "generated_at": "2999-01-01T00:00:00+00:00"},
+        ]
+
+        self.assertEqual(
+            [row["data_status"] for row in _mark_stale_risks(rows)],
+            ["fallback", "fallback", "fallback"],
+        )

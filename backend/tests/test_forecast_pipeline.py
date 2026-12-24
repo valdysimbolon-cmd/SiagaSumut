@@ -9,6 +9,41 @@ from pipeline import run_forecasts
 
 
 class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cache_is_written_before_remote_publish(self):
+        settings = Settings(
+            supabase_url="https://example.supabase.co",
+            supabase_anon_key="public-key",
+            supabase_service_role_key="secret-key",
+            admin_refresh_token=None,
+            cors_origins=("http://localhost:5173",),
+        )
+        events = []
+
+        def fake_build_forecasts(regions, locations, settings, explanation_generator):
+            return (
+                [{"forecast_date": "2026-12-24"}],
+                [{"forecast_date": "2026-12-24"}],
+            )
+
+        async def fake_publish(settings, weather_records, risk_records):
+            events.append("publish")
+            return []
+
+        def fake_write_cache(weather_records, risk_records):
+            events.append("cache")
+
+        with (
+            patch.object(run_forecasts.Settings, "from_environment", return_value=settings),
+            patch.object(run_forecasts, "load_profile", return_value={"regions": [{"code": "1201"}]}),
+            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=[]),
+            patch.object(run_forecasts, "build_forecasts", side_effect=fake_build_forecasts),
+            patch.object(run_forecasts, "write_cache", side_effect=fake_write_cache),
+            patch.object(run_forecasts, "publish_forecasts", side_effect=fake_publish),
+        ):
+            await run_forecasts.run(publish=True)
+
+        self.assertEqual(events, ["cache", "publish"])
+
     async def test_refresh_emits_llm_counts_and_duration(self):
         settings = Settings(
             supabase_url=None,

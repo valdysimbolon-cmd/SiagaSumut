@@ -74,7 +74,7 @@ function NavigationLink({ item, mobile = false }) {
         focus-visible:outline-orange-400
         ${
           mobile
-            ? 'min-h-10 justify-center px-3'
+            ? 'min-h-11 justify-center px-3'
             : 'min-h-11 px-3'
         }
         ${

@@ -127,7 +127,7 @@ export default function RegionDetailPanel({
   return (
     <aside
       aria-label={`Rincian risiko ${regionData.name}`}
-      className="fixed inset-x-0 bottom-0 md:absolute md:inset-y-0 md:right-0 md:left-auto z-[1100] w-full md:w-[min(27rem,40vw)] max-h-[84dvh] md:max-h-none bg-white rounded-t-2xl md:rounded-none shadow-2xl border border-slate-200 md:border-l md:border-y-0 md:border-r-0 flex flex-col overflow-hidden"
+      className="fixed inset-x-0 bottom-0 md:absolute md:inset-y-0 md:right-0 md:left-auto z-[1100] w-full md:w-[min(27rem,40vw)] max-h-[calc(100dvh-20rem)] md:max-h-none bg-white rounded-t-2xl md:rounded-none shadow-2xl border border-slate-200 md:border-l md:border-y-0 md:border-r-0 flex flex-col overflow-hidden"
     >
       {/* Garis pegangan untuk tampilan HP */}
       <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 md:hidden shrink-0" />

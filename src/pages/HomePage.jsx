@@ -918,7 +918,7 @@ export default function HomePage() {
               onClick={() => setSelectedForecastDate(tab.date)}
               aria-pressed={selectedDay === tab.id}
               aria-label={`Tampilkan ${tab.label}, ${tab.date}`}
-              className={`flex-1 sm:flex-none px-3 min-h-10 rounded-lg text-xs sm:text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${
+              className={`flex-1 sm:flex-none px-3 min-h-11 rounded-lg text-xs sm:text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${
                 selectedDay === tab.id
                   ? 'bg-slate-900 text-white'
                   : 'text-slate-600 hover:bg-slate-100'
@@ -946,7 +946,7 @@ export default function HomePage() {
               type="button"
               onClick={() => setHazardType(item.id)}
               aria-pressed={hazardType === item.id}
-              className={`flex-1 sm:flex-none px-3 min-h-10 rounded-lg text-xs sm:text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${
+              className={`flex-1 sm:flex-none px-3 min-h-11 rounded-lg text-xs sm:text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${
                 hazardType === item.id
                   ? 'bg-orange-500 text-white'
                   : 'text-slate-600 hover:bg-slate-100'
@@ -1121,7 +1121,7 @@ export default function HomePage() {
       {/* Status Data */}
       {mapAdminLevel === 'kabkota' && (
         <div
-          className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-[1000] w-[min(16rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur"
+          className="absolute bottom-40 right-3 sm:right-4 z-[1000] w-[min(16rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur"
           role="status"
           aria-live="polite"
           aria-label="Status data risiko"
@@ -1178,7 +1178,7 @@ export default function HomePage() {
               type="button"
               onClick={retryRiskRequest}
               disabled={riskApiLoading}
-              className="mt-2 min-h-10 w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              className="mt-2 min-h-11 w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
             >
               {riskApiLoading ? 'Memeriksa koneksi...' : 'Coba ambil data terbaru'}
             </button>
@@ -1370,7 +1370,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => selectRegion(null)}
-              className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
             >
               Lihat seluruh peta Sumatera Utara
             </button>
@@ -1421,7 +1421,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={retryAdminGeoJson}
-                className="mt-2 min-h-10 rounded-lg border border-red-300 bg-white px-3 font-semibold hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                className="mt-2 min-h-11 rounded-lg border border-red-300 bg-white px-3 font-semibold hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
               >
                 Coba muat ulang
               </button>
@@ -1435,7 +1435,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={retryLocalRisk}
-                className="mt-2 min-h-10 rounded-lg border border-red-300 bg-white px-3 font-semibold hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                className="mt-2 min-h-11 rounded-lg border border-red-300 bg-white px-3 font-semibold hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
               >
                 Coba lagi skor lokal
               </button>

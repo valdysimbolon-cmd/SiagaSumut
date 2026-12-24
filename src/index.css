@@ -48,3 +48,11 @@ textarea {
   outline: 3px solid #f97316;
   outline-offset: 2px;
 }
+
+@media (max-width: 1023px) {
+  .leaflet-touch .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+}

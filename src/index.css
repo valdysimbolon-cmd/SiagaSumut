@@ -5,30 +5,44 @@
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
 
-  color: #172033;
-  background: #f1f5f9;
+  color: #063B2A;
+  background: #EFFAF2;
+  --ss-primary: #063B2A;
+  --ss-primary-deep: #0A4D33;
+  --ss-primary-soft: #1F4F3D;
+  --ss-accent: #B7F34A;
+  --ss-surface: #FFFFFF;
+  --ss-surface-mint: #EFFAF2;
+  --ss-text-muted: #4A5D54;
+  --ss-outline: #DCE5DE;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html,
+html {
+  min-height: 100%;
+  scroll-padding-top: 1rem;
+}
+
 body,
 #root {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   margin: 0;
 }
 
 body {
   min-width: 320px;
-  overflow: hidden;
+  overflow-x: hidden;
+  background: #EFFAF2;
 }
 
 button,
@@ -45,7 +59,7 @@ textarea {
 }
 
 :where(a, button, select, input, summary, [tabindex]):focus-visible {
-  outline: 3px solid #f97316;
+  outline: 3px solid #0A4D33;
   outline-offset: 2px;
 }
 

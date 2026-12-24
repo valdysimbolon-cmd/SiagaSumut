@@ -1,17 +1,20 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import {
-  ShieldAlert,
-  LayoutDashboard,
+  ArrowUpRight,
+  BellRing,
   BookOpen,
-  Info,
-  MessageCircle,
   ClipboardList,
-  Activity,
+  Info,
   Map,
+  Menu,
+  MessageCircle,
+  X,
 } from 'lucide-react'
 
 import HomePage from './pages/HomePage'
+import PushNotificationSettings from './components/PushNotificationSettings'
+import { REGIONS } from './data/regions'
 
 const MitigationPage = lazy(() => import('./pages/MitigationPage'))
 const MethodPage = lazy(() => import('./pages/MethodPage'))
@@ -19,219 +22,284 @@ const AssistantPage = lazy(() => import('./pages/AssistantPage'))
 const ReportsPage = lazy(() => import('./pages/ReportsPage'))
 
 const navigation = [
-  {
-    label: 'Dashboard',
-    path: '/',
-    icon: LayoutDashboard,
-    end: true,
-  },
-  {
-    label: 'Panduan Mitigasi',
-    path: '/panduan',
-    icon: BookOpen,
-  },
-  {
-    label: 'Metodologi',
-    path: '/metode',
-    icon: Info,
-  },
-  {
-    label: 'Asisten',
-    path: '/asisten',
-    icon: MessageCircle,
-  },
-  {
-    label: 'Laporan Warga',
-    path: '/laporan',
-    icon: ClipboardList,
-  },
+  { label: 'Peta', path: '/', icon: Map, end: true },
+  { label: 'Laporan Warga', path: '/laporan', icon: ClipboardList },
+  { label: 'Asisten', path: '/asisten', icon: MessageCircle },
+  { label: 'Panduan', path: '/panduan', icon: BookOpen },
+  { label: 'Metode', path: '/metode', icon: Info },
 ]
 
-function PageLoading() {
-  return (
-    <div
-      className="flex flex-1 items-center justify-center bg-slate-100 text-sm text-slate-600"
-      role="status"
-      aria-live="polite"
-    >
-      Memuat halaman...
-    </div>
-  )
-}
-
-function NavigationLink({ item, mobile = false }) {
+function NavigationItem({ item, onClick }) {
   const Icon = item.icon
 
   return (
     <NavLink
       to={item.path}
       end={item.end}
-      title={item.label}
-      aria-label={item.label}
-      className={({ isActive }) =>
-        `group flex items-center gap-3 rounded-lg transition-colors
-        focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
-        focus-visible:outline-orange-400
-        ${
-          mobile
-            ? 'min-h-11 justify-center px-3'
-            : 'min-h-11 px-3'
-        }
-        ${
+      onClick={onClick}
+      className={({ isActive }) => (
+        `flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] ${
           isActive
-            ? 'bg-orange-500/15 text-orange-400'
-            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            ? 'bg-[#EFFAF2] text-[#063B2A]'
+            : 'text-[#4A5D54] hover:bg-[#F4FFF7] hover:text-[#063B2A]'
         }`
-      }
+      )}
     >
-      <Icon className="h-5 w-5 shrink-0" />
-      {!mobile && (
-        <span className="text-sm font-medium">{item.label}</span>
+      {({ isActive }) => (
+        <>
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${isActive ? 'bg-[#B7F34A]' : 'bg-transparent'}`}
+            aria-hidden="true"
+          />
+          <Icon className="h-4 w-4 shrink-0 lg:hidden" aria-hidden="true" />
+          <span>{item.label}</span>
+        </>
       )}
     </NavLink>
   )
 }
 
+function MobileNavigationMenu() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+        aria-expanded={mobileMenuOpen}
+        aria-controls="mobile-site-navigation"
+        onClick={() => setMobileMenuOpen((open) => !open)}
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#DCE5DE] text-[#063B2A] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] lg:hidden"
+      >
+        {mobileMenuOpen
+          ? <X className="h-5 w-5" aria-hidden="true" />
+          : <Menu className="h-5 w-5" aria-hidden="true" />}
+      </button>
+
+      {mobileMenuOpen && (
+        <nav
+          id="mobile-site-navigation"
+          aria-label="Navigasi mobile"
+          className="absolute right-0 top-full z-50 mt-3 w-[min(20rem,calc(100vw-1.5rem))] rounded-3xl border border-[#DCE5DE] bg-white p-2 shadow-xl lg:hidden"
+        >
+          {navigation.map((item) => (
+            <NavigationItem
+              key={item.path}
+              item={item}
+              onClick={() => setMobileMenuOpen(false)}
+            />
+          ))}
+        </nav>
+      )}
+    </>
+  )
+}
+
+function SiteHeader({ onOpenNotifications }) {
+  const location = useLocation()
+
+  return (
+    <header className="relative z-[1500] bg-[#063B2A] px-3 pb-6 pt-4 sm:px-6 sm:pt-6">
+      <div className="relative mx-auto flex min-h-[4.25rem] max-w-[1240px] items-center justify-between gap-2 rounded-full border border-[#DCE5DE] bg-white px-2.5 shadow-[0_8px_28px_rgba(6,59,42,0.12)] sm:px-4">
+        <NavLink
+          to="/"
+          aria-label="SiagaSumut, beranda peta kewaspadaan"
+          className="flex min-h-11 shrink-0 items-center rounded-xl bg-white px-1.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+        >
+          <img
+            src="/logo/logo-web.png"
+            alt="SiagaSumut — Peta Kewaspadaan Banjir dan Longsor"
+            className="h-10 w-[6.9rem] object-contain sm:w-32"
+          />
+        </NavLink>
+
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
+          {navigation.map((item) => <NavigationItem key={item.path} item={item} />)}
+        </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#B7F34A] py-1 pl-3 pr-1.5 text-xs font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] sm:pl-4 sm:text-sm"
+          >
+            <BellRing className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Peringatan</span>
+            <span className="hidden sm:inline">Aktifkan Peringatan</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#063B2A] text-white">
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </button>
+
+          <MobileNavigationMenu key={location.pathname} />
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function SiteFooter() {
+  return (
+    <footer className="bg-[#063B2A] px-5 py-10 text-[#C9FCE3] sm:px-8 sm:py-12">
+      <div className="mx-auto grid max-w-[1240px] gap-8 md:grid-cols-[1.3fr_0.7fr_1fr] md:gap-12">
+        <div>
+          <NavLink
+            to="/"
+            aria-label="SiagaSumut, beranda"
+            className="inline-flex min-h-12 items-center rounded-2xl bg-white px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
+          >
+            <img
+              src="/logo/logo-web.png"
+              alt="SiagaSumut"
+              className="h-10 w-28 object-contain"
+            />
+          </NavLink>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-[#C9FCE3]">
+            Peta kewaspadaan dinamis banjir dan longsor untuk 33 kabupaten/kota di Sumatera Utara.
+            Bukan sistem peringatan resmi pemerintah.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="font-bold text-[#B7F34A]">Navigasi</h2>
+          <nav aria-label="Navigasi footer" className="mt-3 flex flex-col items-start gap-2 text-sm">
+            {navigation.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.end}
+                className="min-h-8 rounded underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A]"
+              >
+                {item.label === 'Peta' ? 'Peta Kewaspadaan' : item.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        <div>
+          <h2 className="font-bold text-[#B7F34A]">Sumber Data &amp; Rujukan</h2>
+          <p className="mt-3 text-sm leading-relaxed text-[#C9FCE3]">
+            Curah hujan &amp; prakiraan: BMKG dan Open-Meteo · Riwayat kejadian: DIBI BNPB ·
+            Topografi &amp; batas wilayah: DEMNAS dan BIG · Rujukan resmi: BPBD Provinsi Sumatera Utara.
+          </p>
+          <p className="mt-3 text-xs leading-relaxed text-[#C9FCE3]">
+            Indeks berskala kabupaten/kota, bukan probabilitas dan bukan pengganti peringatan resmi.
+          </p>
+        </div>
+      </div>
+      <p className="mx-auto mt-8 max-w-[1240px] border-t border-white/15 pt-4 text-xs text-[#C9FCE3]">
+        © SiagaSumut · Informasi untuk kesiapsiagaan masyarakat.
+      </p>
+    </footer>
+  )
+}
+
+function NotificationDialog({ open, onOpenChange }) {
+  const dialogRef = useRef(null)
+  const defaultRegion = REGIONS[0]
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  }, [open])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="notification-dialog-title"
+      onClose={() => onOpenChange(false)}
+      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(42rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[28px] border border-[#DCE5DE] bg-white p-0 text-[#063B2A] shadow-2xl backdrop:bg-[#063B2A]/60"
+    >
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#DCE5DE] bg-white/95 px-5 py-4 backdrop-blur sm:px-7">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wide text-[#4A5D54]">
+            Notifikasi browser
+          </p>
+          <h2 id="notification-dialog-title" className="mt-1 text-xl font-bold text-[#063B2A]">
+            Aktifkan Peringatan
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-[#4A5D54]">
+            Pilih kabupaten/kota yang ingin dipantau. Izin browser diminta hanya setelah Anda memilih aktifkan.
+          </p>
+        </div>
+        <button
+          type="button"
+          autoFocus
+          onClick={() => onOpenChange(false)}
+          aria-label="Tutup pengaturan peringatan"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#063B2A] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="p-4 sm:p-7">
+        <PushNotificationSettings
+          regionCode={defaultRegion.code}
+          regionName={defaultRegion.name}
+        />
+      </div>
+    </dialog>
+  )
+}
+
+function PageLoading() {
+  return (
+    <div
+      className="flex flex-1 items-center justify-center bg-[#EFFAF2] text-sm text-[#4A5D54]"
+      role="status"
+      aria-live="polite"
+    >
+      Memuat halaman…
+    </div>
+  )
+}
+
 function App() {
+  const [notificationDialogOpen, setNotificationDialogOpen] = useState(false)
+
   return (
     <BrowserRouter>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[3000] focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-slate-900"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[3000] focus:rounded-full focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-[#063B2A] focus:shadow-lg"
       >
         Lewati ke konten utama
       </a>
 
-      <div className="flex h-dvh w-full flex-col overflow-hidden bg-slate-100">
-
-        {/* HEADER */}
-        <header className="relative z-[1500] flex h-16 shrink-0 items-center justify-between border-b border-slate-700 bg-[#14283f] px-4 text-white shadow-md md:px-6">
-
-          <NavLink to="/" className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-500">
-              <ShieldAlert className="h-6 w-6 text-white" />
-            </div>
-
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold tracking-wide">
-                SiagaSumut
-              </h1>
-              <p className="hidden text-[10px] tracking-wide text-slate-300 sm:block">
-                DISASTER INTELLIGENCE SYSTEM
-              </p>
-            </div>
-          </NavLink>
-
-          <div className="hidden items-center gap-2 text-right md:flex">
-            <Activity className="h-4 w-4 text-orange-400" />
-            <div>
-              <p className="text-xs font-semibold text-slate-100">
-                Pusat Pemantauan Risiko
-              </p>
-              <p className="text-[10px] text-slate-400">
-                Sumatera Utara, Indonesia
-              </p>
-            </div>
-          </div>
-
-          {/* Navigasi mobile */}
-          <nav
-            aria-label="Navigasi mobile"
-            className="flex items-center gap-1 md:hidden"
-          >
-            {navigation.map((item) => (
-              <NavigationLink
-                key={item.path}
-                item={item}
-                mobile
-              />
-            ))}
-          </nav>
-        </header>
-
-        {/* AREA APLIKASI */}
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-
-          {/* SIDEBAR DESKTOP */}
-          <aside className="z-20 hidden w-60 shrink-0 flex-col border-r border-slate-700 bg-[#192f48] text-white md:flex">
-
-            <div className="border-b border-slate-700 px-4 py-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                Menu Utama
-              </p>
-              <p className="mt-1 text-xs text-slate-300">
-                Sistem informasi kebencanaan
-              </p>
-            </div>
-
-            <nav
-              aria-label="Navigasi utama"
-              className="flex flex-1 flex-col gap-1 px-3 py-4"
-            >
-              {navigation.map((item) => (
-                <NavigationLink key={item.path} item={item} />
-              ))}
-            </nav>
-
-            <div className="border-t border-slate-700 p-4">
-              <div className="flex items-center gap-2">
-                <Map className="h-4 w-4 text-orange-400" />
-                <span className="text-xs font-semibold text-slate-300">
-                  SIAGASUMUT
-                </span>
-              </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-                Informasi risiko banjir dan tanah longsor di Sumatera Utara.
-              </p>
-            </div>
-          </aside>
-
-          {/* KONTEN HALAMAN */}
-          <main
-            id="main-content"
-            className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-          >
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-
-              <Route
-                path="/panduan"
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <MitigationPage />
-                  </Suspense>
-                }
-              />
-
-              <Route
-                path="/metode"
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <MethodPage />
-                  </Suspense>
-                }
-              />
-
-              <Route
-                path="/asisten"
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <AssistantPage />
-                  </Suspense>
-                }
-              />
-
-              <Route
-                path="/laporan"
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <ReportsPage />
-                  </Suspense>
-                }
-              />
-            </Routes>
-          </main>
-        </div>
+      <div className="flex min-h-dvh flex-col bg-white text-[#063B2A]">
+        <SiteHeader onOpenNotifications={() => setNotificationDialogOpen(true)} />
+        <main
+          id="main-content"
+          className="flex min-h-[calc(100dvh-12rem)] min-w-0 flex-1 flex-col"
+        >
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route
+              path="/panduan"
+              element={<Suspense fallback={<PageLoading />}><MitigationPage /></Suspense>}
+            />
+            <Route
+              path="/metode"
+              element={<Suspense fallback={<PageLoading />}><MethodPage /></Suspense>}
+            />
+            <Route
+              path="/asisten"
+              element={<Suspense fallback={<PageLoading />}><AssistantPage /></Suspense>}
+            />
+            <Route
+              path="/laporan"
+              element={<Suspense fallback={<PageLoading />}><ReportsPage /></Suspense>}
+            />
+          </Routes>
+        </main>
+        <SiteFooter />
+        <NotificationDialog
+          open={notificationDialogOpen}
+          onOpenChange={setNotificationDialogOpen}
+        />
       </div>
     </BrowserRouter>
   )

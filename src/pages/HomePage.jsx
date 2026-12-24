@@ -27,6 +27,7 @@ import {
   saveFavoriteRegions,
 } from '../utils/userPreferences'
 import { findRegionAtCoordinates } from '../utils/regionLocation'
+import CitizenReportMapLayer from '../components/CitizenReportMapLayer'
 import RegionDetailPanel from '../components/RegionDetailPanel'
 import AdministrativeDetailPanel from '../components/AdministrativeDetailPanel'
 
@@ -107,6 +108,9 @@ export default function HomePage() {
   )
   const [mapAdminLevel, setMapAdminLevel] = useState('kabkota')
   const [mapLayers, setMapLayers] = useState(INITIAL_MAP_LAYERS)
+  const [reportRefreshToken, setReportRefreshToken] = useState(0)
+  const [submittedReports, setSubmittedReports] = useState([])
+  const [reportLayerError, setReportLayerError] = useState('')
   const [selectedKecamatanCode, setSelectedKecamatanCode] = useState(null)
   const [selectedDesaCode, setSelectedDesaCode] = useState(null)
   const [adminGeoData, setAdminGeoData] = useState(null)
@@ -148,6 +152,17 @@ export default function HomePage() {
     () => readFavoriteRegions(getBrowserStorage(), REGIONS.map((region) => region.code)),
   )
   const [currentTime, setCurrentTime] = useState(null)
+  const handleCitizenReportSubmitted = useCallback((report) => {
+    setSubmittedReports((current) => [
+      report,
+      ...current.filter((item) => item.id !== report.id),
+    ])
+    setReportRefreshToken((current) => current + 1)
+    setMapLayers((current) => ({ ...current, reports: true }))
+  }, [])
+  const handleReportLayerError = useCallback((message) => {
+    setReportLayerError(message)
+  }, [])
   const cachedDates = useMemo(() => getSnapshotDates(riskForecasts), [riskForecasts])
   const dayTabs = useMemo(() => {
     const availableDates = cachedDates.slice(-3).reverse()
@@ -901,7 +916,11 @@ export default function HomePage() {
       )}
 
       {/* Floating Control Bar */}
-      <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-auto z-[1200] flex flex-col sm:flex-row sm:flex-wrap items-start gap-2.5 pointer-events-none">
+      <div className={`absolute top-3 left-3 right-3 z-[1200] flex flex-col sm:flex-row sm:flex-wrap items-start gap-2.5 pointer-events-none ${
+        selectedRiskData
+          ? 'sm:top-4 sm:left-4 sm:right-4 md:right-[calc(min(27rem,40vw)+1rem)]'
+          : 'sm:top-4 sm:left-4 sm:right-4'
+      }`}>
 
         {/* Pencarian Wilayah */}
         <div className="pointer-events-auto relative bg-white/95 backdrop-blur rounded-xl shadow-md border border-slate-200 flex items-center px-3 w-full sm:w-72 min-h-12">
@@ -1160,10 +1179,17 @@ export default function HomePage() {
           </div>
         )}
         {mapLegendVisibility.reports && (
-          <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
-            <span className="mt-0.5 h-3 w-3 shrink-0 rounded-full border-2 border-white bg-orange-700 shadow" />
-            <span>Pin laporan warga · belum terverifikasi resmi.</span>
-          </div>
+          <>
+            <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
+              <span className="mt-0.5 h-3 w-3 shrink-0 rounded-full border-2 border-white bg-orange-700 shadow" />
+              <span>Pin laporan warga · belum terverifikasi resmi.</span>
+            </div>
+            {reportLayerError && (
+              <p className="mt-2 text-xs leading-relaxed text-red-700" role="alert">
+                {reportLayerError}
+              </p>
+            )}
+          </>
         )}
         {mapLegendVisibility.cameras && (
           <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
@@ -1559,6 +1585,7 @@ export default function HomePage() {
         isRefreshingRisk={riskApiLoading}
         onRetryRisk={retryRiskRequest}
         onViewAdministrativeDetail={openAdminMap}
+        onReportSubmitted={handleCitizenReportSubmitted}
         onClose={() => selectRegion(null)}
       />}
 
@@ -1601,6 +1628,12 @@ export default function HomePage() {
             onEachFeature={onEachFeature}
           />
         )}
+        <CitizenReportMapLayer
+          visible={mapLayers.reports}
+          refreshToken={reportRefreshToken}
+          submittedReports={submittedReports}
+          onLoadError={handleReportLayerError}
+        />
         <MapViewportController
           geoData={displayedGeoData}
           targetFeature={mapTargetFeature}

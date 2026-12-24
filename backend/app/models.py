@@ -244,6 +244,8 @@ class CitizenReportResponse(ApiModel):
     district_name: str | None = None
     village_name: str | None = None
     location_precision: Literal["exact", "approximate"] = "approximate"
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
     hazard_type: Literal["flood", "landslide"]
     occurred_at: datetime
     description: str

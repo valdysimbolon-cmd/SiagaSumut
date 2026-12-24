@@ -230,8 +230,10 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 201, response.text)
         report = response.json()
         self.assertNotIn("status", report)
-        self.assertNotIn("latitude", report)
-        self.assertNotIn("longitude", report)
+        self.assertEqual(report["latitude"], 3.6)
+        self.assertEqual(report["longitude"], 98.67)
+        self.assertNotEqual(report["latitude"], 3.5952)
+        self.assertNotEqual(report["longitude"], 98.6722)
         self.assertTrue(report["photoAvailable"])
         self.assertIsNone(report["photoUrl"])
         report_id = report["id"]
@@ -239,6 +241,8 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         public_before = await self.client.get("/reports")
         self.assertEqual(public_before.status_code, 200)
         self.assertEqual([item["id"] for item in public_before.json()], [report_id])
+        self.assertEqual(public_before.json()[0]["latitude"], 3.6)
+        self.assertEqual(public_before.json()[0]["longitude"], 98.67)
         self.assertTrue(public_before.json()[0]["photoUrl"].startswith("https://storage.example/"))
         public_photo = await self.client.get(f"/reports/{report_id}/photo")
         self.assertEqual(public_photo.status_code, 200)
@@ -264,12 +268,14 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["districtName"], "Bahorok")
         self.assertEqual(report["villageName"], "Pekan Bahorok")
         self.assertEqual(report["locationPrecision"], "approximate")
-        self.assertNotIn("latitude", report)
-        self.assertNotIn("longitude", report)
+        self.assertEqual(report["latitude"], 3.76)
+        self.assertEqual(report["longitude"], 98.18)
 
         public_response = await self.client.get("/reports")
         self.assertEqual(public_response.status_code, 200, public_response.text)
         self.assertEqual(public_response.json()[0]["villageName"], "Pekan Bahorok")
+        self.assertEqual(public_response.json()[0]["latitude"], 3.76)
+        self.assertEqual(public_response.json()[0]["longitude"], 98.18)
 
     async def test_no_admin_report_or_refresh_endpoints_remain(self):
         report_id = str(uuid4())
@@ -308,6 +314,8 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         response = await self.client.get("/reports")
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual([report["id"] for report in response.json()], [exact_id])
+        self.assertEqual(response.json()[0]["latitude"], 3.6)
+        self.assertEqual(response.json()[0]["longitude"], 98.67)
 
     async def test_invalid_large_duplicate_and_spam_limits(self):
         invalid = await self.client.post(

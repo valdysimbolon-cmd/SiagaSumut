@@ -17,6 +17,18 @@ const reportsApi = await readFile(
   new URL('../src/services/reportsApi.js', import.meta.url),
   'utf8',
 )
+const regionDetailPanel = await readFile(
+  new URL('../src/components/RegionDetailPanel.jsx', import.meta.url),
+  'utf8',
+)
+const homePage = await readFile(
+  new URL('../src/pages/HomePage.jsx', import.meta.url),
+  'utf8',
+)
+const reportMapPopup = await readFile(
+  new URL('../src/components/CitizenReportMapPopup.jsx', import.meta.url),
+  'utf8',
+)
 
 test('reports navigation opens a universal public page without admin login', () => {
   assert.match(app, /label: 'Laporan Warga',\s+path: '\/laporan'/)
@@ -27,7 +39,7 @@ test('reports navigation opens a universal public page without admin login', () 
   assert.match(citizenReports, /formOpen && \(/)
   assert.match(citizenReports, /role="dialog"[\s\S]*aria-modal="true"/)
   assert.match(citizenReports, /aria-label="Tutup formulir laporan"/)
-  assert.match(citizenReports, /onSubmitted\(\)/)
+  assert.match(citizenReports, /onSubmitted\(visibleCreatedReport\)/)
   assert.match(citizenReports, /Gunakan lokasi saya/)
   assert.match(citizenReports, /Pilih sendiri/)
   assert.match(citizenReports, /navigator\.geolocation\.getCurrentPosition/)
@@ -59,4 +71,28 @@ test('report descriptions use escaped text content rather than raw HTML', () => 
   )
   assert.match(citizenReports, /<p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">\{report\.description\}<\/p>/)
   assert.doesNotMatch(citizenReports, /dangerouslySetInnerHTML/)
+})
+
+test('map report popup shows public location, timing, and unverified status as safe text', () => {
+  const description = '<script>alert(1)</script>'
+  const markup = renderToStaticMarkup(createElement('p', null, description))
+
+  assert.match(reportMapPopup, /\{report\.hazardType === 'flood' \? 'Banjir' : 'Longsor'\}/)
+  assert.match(reportMapPopup, /\{report\.regionName \|\| report\.regionCode\}/)
+  assert.match(reportMapPopup, /\{locality\}/)
+  assert.match(reportMapPopup, /Pin publik dibulatkan dua desimal/)
+  assert.match(reportMapPopup, /dilaporkan \{formatReportTime\(report\.createdAt\)\}/)
+  assert.match(reportMapPopup, /Laporan warga, belum terverifikasi resmi/)
+  assert.match(reportMapPopup, /<p className="whitespace-pre-wrap break-words">\{report\.description\}<\/p>/)
+  assert.doesNotMatch(reportMapPopup, /dangerouslySetInnerHTML/)
+  assert.match(markup, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/)
+  assert.doesNotMatch(markup, /<script>/)
+})
+
+test('submitting from a region panel immediately enables the report map layer', () => {
+  assert.match(regionDetailPanel, /Laporkan kejadian di wilayah ini/)
+  assert.match(regionDetailPanel, /formOpen=\{reportFormOpen\}[\s\S]*onSubmitted=\{handleReportSubmitted\}/)
+  assert.match(homePage, /onReportSubmitted=\{handleCitizenReportSubmitted\}/)
+  assert.match(homePage, /setMapLayers\(\(current\) => \(\{ \.\.\.current, reports: true \}\)\)/)
+  assert.match(homePage, /submittedReports=\{submittedReports\}/)
 })

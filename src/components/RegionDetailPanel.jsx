@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { X, CloudRain, Waves, Mountain, AlertTriangle, CheckCircle2, ArrowRight, Radio } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
@@ -43,10 +43,17 @@ export default function RegionDetailPanel({
   isRefreshingRisk = false,
   onRetryRisk = () => {},
   onViewAdministrativeDetail,
+  onReportSubmitted = () => {},
   onClose,
 }) {
   const [showLiveFallback, setShowLiveFallback] = useState(false)
   const [mlComparisonState, setMlComparisonState] = useState(null)
+  const [reportFormOpen, setReportFormOpen] = useState(false)
+  const closeReportForm = useCallback(() => setReportFormOpen(false), [])
+  const handleReportSubmitted = useCallback((report) => {
+    setReportFormOpen(false)
+    onReportSubmitted(report)
+  }, [onReportSubmitted])
   const comparisonRegionCode = regionData?.code || regionData?.regionCode
   const mlComparisonKey = `${comparisonRegionCode}:${hazardType}`
 
@@ -390,12 +397,23 @@ export default function RegionDetailPanel({
           regionName={regionData.name}
         />
 
+        <button
+          type="button"
+          onClick={() => setReportFormOpen(true)}
+          className="min-h-11 w-full rounded-lg bg-orange-700 px-3 text-sm font-bold text-white hover:bg-orange-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+        >
+          Laporkan kejadian di wilayah ini
+        </button>
+
         <CitizenReports
           key={`reports-${regionCode}`}
           regionCode={regionCode}
           regionName={regionData.name}
           defaultLatitude={regionData.latitude}
           defaultLongitude={regionData.longitude}
+          formOpen={reportFormOpen}
+          onClose={closeReportForm}
+          onSubmitted={handleReportSubmitted}
         />
 
         {showDibiHistory && (

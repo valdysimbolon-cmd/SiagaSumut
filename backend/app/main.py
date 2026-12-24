@@ -699,6 +699,8 @@ def _normalize_citizen_report(row: dict[str, Any]) -> dict[str, Any]:
         "district_name": row.get("district_name"),
         "village_name": row.get("village_name"),
         "location_precision": row.get("location_precision", "approximate"),
+        "latitude": round(row["latitude"], 2),
+        "longitude": round(row["longitude"], 2),
         "hazard_type": row["hazard_type"],
         "occurred_at": row["occurred_at"],
         "description": row["description"],

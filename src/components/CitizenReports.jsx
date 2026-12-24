@@ -380,7 +380,7 @@ export default function CitizenReports({
       setPhoto(null)
       if (photoInputRef.current) photoInputRef.current.value = ''
       setListError('')
-      onSubmitted()
+      onSubmitted(visibleCreatedReport)
       const requestId = ++reportListRequestId.current
       getCitizenReports()
         .then((rows) => {
@@ -424,6 +424,7 @@ export default function CitizenReports({
                 <h3 id="citizen-report-heading" className="text-lg font-bold text-slate-900">Laporkan kejadian</h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   Laporan berasal dari warga dan belum terverifikasi resmi. Jangan sertakan data pribadi.
+                  Pin publik dibulatkan dua angka desimal agar lokasinya tetap perkiraan.
                 </p>
               </div>
               <button

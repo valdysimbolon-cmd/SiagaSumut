@@ -7,7 +7,7 @@ import httpx
 import unittest
 from pathlib import Path
 from httpx import ASGITransport
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from app.main import app
 from app.config import Settings
@@ -173,6 +173,51 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(invalid_host.status_code, 422)
         self.assertEqual(invalid_region.status_code, 422)
+
+    async def test_local_push_test_requires_secret_and_uses_only_saved_subscription(self):
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            cors_origins=("http://localhost:5173",),
+            vapid_public_key="public-test-key",
+            vapid_private_key="private-test-key",
+            vapid_subject="mailto:push-test@example.org",
+            push_notifications_enabled=True,
+            push_subscription_store="memory",
+            push_test_secret="local-test-secret-with-32-chars",
+        )
+        store = PushSubscriptionStore(configured)
+        encode = lambda value: base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+        subscription = {
+            "endpoint": "https://fcm.googleapis.com/fcm/send/test",
+            "keys": {
+                "p256dh": encode(b"\x04" + b"\x01" * 64),
+                "auth": encode(b"\x02" * 16),
+            },
+        }
+        await store.upsert_subscription(
+            subscription,
+            ["1275"],
+            {"1275": {"flood": "Sedang"}},
+        )
+        body = {"subscription": subscription, "regionCode": "1275"}
+        with (
+            patch("app.main.settings", configured),
+            patch("app.main.push_subscription_store", store),
+            patch("app.main.send_browser_push", new_callable=AsyncMock) as send_push,
+        ):
+            unauthorized = await self.client.post("/notifications/push-test", json=body)
+            sent = await self.client.post(
+                "/notifications/push-test",
+                json=body,
+                headers={"Authorization": f"Bearer {configured.push_test_secret}"},
+            )
+
+        self.assertEqual(unauthorized.status_code, 401)
+        self.assertEqual(sent.status_code, 200)
+        self.assertEqual(sent.json(), {"sent": True})
+        self.assertEqual(send_push.await_args.args[2]["title"], "Tes notifikasi SiagaSumut")
 
     async def test_region_history_returns_source_dated_records_and_limitations(self):
         response = await self.client.get("/regions/1201/history")

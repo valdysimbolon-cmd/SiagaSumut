@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import ipaddress
 import json
 import logging
 import re
@@ -39,6 +40,7 @@ from app.models import (
     PushSubscriptionCreate,
     PushSubscriptionDelete,
     PushSubscriptionResponse,
+    PushTestRequest,
     RegionHistoryResponse,
     RegionResponse,
     RiskForecastResponse,
@@ -51,8 +53,11 @@ from app.notifications import (
     provider_ready,
 )
 from app.push_notifications import (
+    PushDeliveryError,
     PushNotificationError,
     PushSubscriptionStore,
+    group_current_alert_risks,
+    send_browser_push,
     validate_browser_subscription,
 )
 from app.repository import DataSourceUnavailable, Repository
@@ -286,16 +291,20 @@ async def save_push_subscription(payload: PushSubscriptionCreate):
 
     try:
         known_codes = {region["code"] for region in await repository.list_regions()}
+        current_risks = group_current_alert_risks(await repository.list_risks())
     except DataSourceUnavailable as error:
-        raise HTTPException(status_code=503, detail="Data wilayah belum tersedia.") from error
+        raise HTTPException(status_code=503, detail="Data wilayah dan risiko belum tersedia.") from error
     if any(code not in known_codes for code in payload.region_codes):
         raise HTTPException(status_code=422, detail="Pilih kabupaten/kota Sumatera Utara yang tersedia.")
+    current_levels: dict[str, dict[str, str | None]] = {}
+    for risk in current_risks:
+        current_levels.setdefault(risk["region_code"], {})[risk["hazard_type"]] = risk["level"]
 
     try:
         saved = await push_subscription_store.upsert_subscription(
             subscription,
             payload.region_codes,
-            {},
+            current_levels,
         )
     except PushNotificationError as error:
         raise HTTPException(status_code=503, detail="Langganan peringatan belum dapat disimpan.") from error
@@ -313,6 +322,58 @@ async def delete_push_subscription(payload: PushSubscriptionDelete):
         raise HTTPException(status_code=422, detail="Data langganan browser tidak valid.") from error
     except PushNotificationError as error:
         raise HTTPException(status_code=503, detail="Langganan peringatan belum dapat dihapus.") from error
+
+
+@app.post("/notifications/push-test")
+async def send_push_test(
+    payload: PushTestRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+):
+    if not settings.push_test_secret:
+        raise HTTPException(status_code=404, detail="Endpoint uji tidak tersedia.")
+    try:
+        local_client = bool(
+            request.client and ipaddress.ip_address(request.client.host).is_loopback
+        )
+    except ValueError:
+        local_client = False
+    if not local_client:
+        raise HTTPException(status_code=403, detail="Uji push hanya tersedia dari perangkat backend lokal.")
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Token uji push diperlukan.")
+    supplied_secret = authorization.removeprefix("Bearer ").strip()
+    if not hmac.compare_digest(supplied_secret, settings.push_test_secret):
+        raise HTTPException(status_code=401, detail="Token uji push tidak valid.")
+    if not settings.push_notifications_enabled or not settings.vapid_is_configured:
+        raise HTTPException(status_code=503, detail="Notifikasi browser belum dikonfigurasi.")
+    try:
+        subscription = validate_browser_subscription(payload.subscription.model_dump())
+        stored = await push_subscription_store.get_subscription_by_endpoint(
+            subscription["endpoint"],
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail="Data langganan browser tidak valid.") from error
+    except PushNotificationError as error:
+        raise HTTPException(status_code=503, detail="Data langganan belum dapat dibaca.") from error
+    if stored is None or payload.region_code not in stored.get("regions", {}):
+        raise HTTPException(status_code=404, detail="Langganan wilayah tidak ditemukan.")
+
+    test_payload = {
+        "title": "Tes notifikasi SiagaSumut",
+        "body": "Ini notifikasi uji, bukan peringatan risiko nyata.",
+        "url": f"{settings.notification_app_url}/?region={payload.region_code}",
+    }
+    try:
+        await send_browser_push(settings, stored, test_payload)
+    except PushDeliveryError as error:
+        if error.status_code in {404, 410}:
+            try:
+                await push_subscription_store.delete_by_id(stored["id"])
+            except PushNotificationError as store_error:
+                raise HTTPException(status_code=503, detail="Langganan kedaluwarsa belum dapat dihapus.") from store_error
+        raise HTTPException(status_code=503, detail="Notifikasi uji gagal dikirim.") from error
+    return {"sent": True}
 
 
 def _assistant_chat_response(

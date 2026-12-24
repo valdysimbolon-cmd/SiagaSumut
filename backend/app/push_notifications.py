@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import hashlib
 import json
@@ -5,10 +6,11 @@ import logging
 import re
 from datetime import datetime, timezone
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 from uuid import uuid4
 
 import httpx
+from requests import RequestException
 
 from app.config import Settings
 
@@ -20,14 +22,86 @@ PUSH_ENDPOINT_SUFFIXES = (
     "push.apple.com",
 )
 RISK_LEVELS = ("Rendah", "Sedang", "Tinggi", "Sangat Tinggi")
+MAX_DELIVERY_ATTEMPTS = 1
 
 
 class PushNotificationError(RuntimeError):
     pass
 
 
+class PushDeliveryError(RuntimeError):
+    def __init__(self, message: str, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+
+
 def hash_endpoint(endpoint: str) -> str:
     return hashlib.sha256(endpoint.encode("utf-8")).hexdigest()
+
+
+def alert_event_key(risk: dict[str, Any]) -> str:
+    fields = (
+        risk["region_code"],
+        risk["forecast_date"],
+        risk["hazard_type"],
+        risk["model_version"],
+        risk["level"],
+        risk.get("generated_at"),
+    )
+    return hashlib.sha256("|".join(str(value) for value in fields).encode("utf-8")).hexdigest()
+
+
+def build_push_payload(risk: dict[str, Any], app_url: str) -> dict[str, str]:
+    hazard = "banjir" if risk["hazard_type"] == "flood" else "longsor"
+    rain_summary = (
+        f"hujan 24 jam {risk.get('rainfall_mm') if risk.get('rainfall_mm') is not None else 'tidak tersedia'} mm, "
+        f"3 hari {risk.get('rainfall_3d_mm') if risk.get('rainfall_3d_mm') is not None else 'tidak tersedia'} mm"
+        if risk["hazard_type"] == "flood"
+        else f"hujan 7 hari {risk.get('rainfall_7d_mm') if risk.get('rainfall_7d_mm') is not None else 'tidak tersedia'} mm"
+    )
+    body = (
+        f"{risk['region_name']}: {hazard} naik ke {risk['level']} "
+        f"(skor {risk['score']}/100) untuk {risk['forecast_date']}. {rain_summary}. "
+        "Pantau informasi resmi BMKG dan BPBD."
+    )
+    target = f"{app_url}/?{urlencode({'region': risk['region_code'], 'hazard': risk['hazard_type']})}"
+    return {
+        "title": f"Risiko {hazard} meningkat",
+        "body": body,
+        "url": target,
+    }
+
+
+async def send_browser_push(
+    settings: Settings,
+    subscription: dict[str, Any],
+    payload: dict[str, str],
+) -> None:
+    if not settings.vapid_is_configured:
+        raise PushDeliveryError("VAPID is not configured.")
+    from pywebpush import WebPushException, webpush
+
+    try:
+        await asyncio.to_thread(
+            webpush,
+            subscription_info={
+                "endpoint": subscription["endpoint"],
+                "keys": subscription["keys"],
+            },
+            data=json.dumps(payload, ensure_ascii=False),
+            vapid_private_key=settings.vapid_private_key,
+            vapid_claims={"sub": settings.vapid_subject},
+            ttl=300,
+            timeout=10,
+        )
+    except WebPushException as error:
+        response = getattr(error, "response", None)
+        raise PushDeliveryError(
+            "Push service rejected the notification.",
+            status_code=getattr(response, "status_code", None),
+        ) from error
+    except RequestException as error:
+        raise PushDeliveryError("Push service request failed.") from error
 
 
 def _decode_key(value: str, expected_length: int, name: str) -> bytes:
@@ -286,6 +360,22 @@ class PushSubscriptionStore:
             },
         }
 
+    async def get_subscription_by_endpoint(self, endpoint: str) -> dict[str, Any] | None:
+        endpoint_hash = hash_endpoint(endpoint)
+        if self._uses_memory():
+            row = self._subscriptions.get(endpoint_hash)
+            return dict(row) if row else None
+        rows = await self.request(
+            "GET",
+            "push_subscriptions",
+            params=[
+                ("select", "id"),
+                ("endpoint_hash", f"eq.{endpoint_hash}"),
+                ("limit", "1"),
+            ],
+        )
+        return await self.get_subscription(str(rows[0]["id"])) if rows else None
+
     async def active_subscriptions(self) -> list[dict[str, Any]]:
         if self._uses_memory():
             subscriptions = list(self._subscriptions.values())
@@ -417,3 +507,164 @@ class PushSubscriptionStore:
             payload={column: level},
             prefer="return=minimal",
         )
+
+
+def group_current_alert_risks(
+    risks: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    grouped: dict[tuple[str, str], dict[str, Any]] = {}
+    for risk in risks:
+        region_code = risk.get("region_code")
+        hazard_type = risk.get("hazard_type")
+        level = risk.get("level")
+        if not isinstance(region_code, str) or hazard_type not in {"flood", "landslide"}:
+            continue
+        if level not in RISK_LEVELS:
+            continue
+        key = (region_code, hazard_type)
+        existing = grouped.get(key)
+        if (
+            existing is None
+            or RISK_LEVELS.index(level) > RISK_LEVELS.index(existing["level"])
+            or (
+                level == existing["level"]
+                and risk.get("forecast_date", "") < existing.get("forecast_date", "")
+            )
+        ):
+            grouped[key] = risk
+    return list(grouped.values())
+
+
+async def dispatch_push_alerts(
+    settings: Settings,
+    current_risks: list[dict[str, Any]],
+    store: PushSubscriptionStore,
+    *,
+    sender=send_browser_push,
+    sleep=asyncio.sleep,
+) -> dict[str, int]:
+    stats = {
+        "eligible": 0,
+        "sent": 0,
+        "failed": 0,
+        "deduplicated": 0,
+        "storageErrors": 0,
+        "expired": 0,
+    }
+    subscriptions = await store.active_subscriptions()
+    expired_ids: set[str] = set()
+    for risk in group_current_alert_risks(current_risks):
+        level = risk["level"]
+        hazard_type = risk["hazard_type"]
+        last_level_column = (
+            "last_notified_flood_level"
+            if hazard_type == "flood"
+            else "last_notified_landslide_level"
+        )
+        for subscription in subscriptions:
+            subscription_id = subscription.get("id")
+            if (
+                subscription.get("region_code") != risk["region_code"]
+                or not subscription_id
+                or subscription_id in expired_ids
+            ):
+                continue
+            previous_level = subscription.get(last_level_column)
+            if previous_level not in RISK_LEVELS:
+                try:
+                    await store.set_last_notified_level(
+                        subscription_id,
+                        risk["region_code"],
+                        hazard_type,
+                        level,
+                    )
+                except PushNotificationError:
+                    stats["storageErrors"] += 1
+                    logger.warning("Could not seed push alert level for a new subscription.")
+                continue
+            if RISK_LEVELS.index(level) <= RISK_LEVELS.index(previous_level):
+                continue
+
+            stats["eligible"] += 1
+            event_key = alert_event_key(risk)
+            try:
+                claimed = await store.claim_delivery(subscription_id, event_key)
+            except PushNotificationError:
+                stats["storageErrors"] += 1
+                logger.warning("Could not claim a browser push delivery.")
+                continue
+            if not claimed:
+                stats["deduplicated"] += 1
+                continue
+
+            try:
+                await sender(
+                    settings,
+                    subscription,
+                    build_push_payload(risk, settings.notification_app_url),
+                )
+            except Exception as error:
+                stats["failed"] += 1
+                logger.warning(
+                    "Browser push delivery failed (error_type=%s).",
+                    type(error).__name__,
+                )
+                if isinstance(error, PushDeliveryError) and error.status_code in {404, 410}:
+                    expired_ids.add(subscription_id)
+                    try:
+                        await store.delete_by_id(subscription_id)
+                        stats["expired"] += 1
+                    except PushNotificationError:
+                        stats["storageErrors"] += 1
+                        logger.warning("Could not remove an expired browser push subscription.")
+                    continue
+                try:
+                    await store.record_delivery(
+                        subscription_id,
+                        event_key,
+                        {
+                            "status": "failed",
+                            "attempts": MAX_DELIVERY_ATTEMPTS,
+                            "last_error": (
+                                f"provider-http-{error.status_code}"
+                                if isinstance(error, PushDeliveryError) and error.status_code
+                                else f"delivery-{type(error).__name__}"
+                            ),
+                            "updated_at": datetime.now(timezone.utc).isoformat(),
+                        },
+                    )
+                except PushNotificationError:
+                    stats["storageErrors"] += 1
+                    logger.warning("Could not record a failed browser push delivery.")
+                continue
+
+            stats["sent"] += 1
+            now = datetime.now(timezone.utc).isoformat()
+            try:
+                await store.record_delivery(
+                    subscription_id,
+                    event_key,
+                    {
+                        "status": "sent",
+                        "attempts": MAX_DELIVERY_ATTEMPTS,
+                        "sent_at": now,
+                        "last_error": None,
+                        "updated_at": now,
+                    },
+                )
+            except PushNotificationError:
+                stats["storageErrors"] += 1
+                logger.warning("Could not record a successful browser push delivery.")
+            try:
+                await store.set_last_notified_level(
+                    subscription_id,
+                    risk["region_code"],
+                    hazard_type,
+                    level,
+                )
+            except PushNotificationError:
+                stats["storageErrors"] += 1
+                logger.warning("Could not update the last-notified browser push level.")
+            if settings.notification_min_interval_seconds:
+                await sleep(settings.notification_min_interval_seconds)
+    return stats

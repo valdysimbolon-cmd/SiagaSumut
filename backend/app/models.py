@@ -200,6 +200,11 @@ class PushSubscriptionResponse(ApiModel):
     region_codes: list[str]
 
 
+class PushTestRequest(ApiModel):
+    subscription: BrowserPushSubscription
+    region_code: str = Field(pattern=r"^\d{4}$")
+
+
 class NotificationSubscriptionCreate(ApiModel):
     region_code: str = Field(pattern=r"^\d{4}$")
     hazard_type: Literal["flood", "landslide"]

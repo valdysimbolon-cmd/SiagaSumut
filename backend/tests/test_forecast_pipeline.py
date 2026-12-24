@@ -88,7 +88,7 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(summary["notifications"]["status"], "not-published")
         self.assertGreaterEqual(summary["refreshDurationSeconds"], 0)
 
-    async def test_publish_summary_does_not_use_legacy_message_channels(self):
+    async def test_publish_summary_reports_push_disabled(self):
         settings = Settings(
             supabase_url="https://example.supabase.co",
             supabase_anon_key="public-key",
@@ -107,6 +107,7 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
             patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=[]),
             patch.object(run_forecasts, "build_forecasts", side_effect=fake_build_forecasts),
             patch.object(run_forecasts, "publish_forecasts", new_callable=AsyncMock, return_value=[]),
+            patch.object(run_forecasts, "dispatch_push_alerts", new_callable=AsyncMock),
             patch.object(run_forecasts, "write_cache"),
             redirect_stdout(stdout),
         ):
@@ -114,8 +115,54 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
 
         summary = json.loads(stdout.getvalue())
         self.assertEqual(summary["status"], "complete")
-        self.assertEqual(summary["notifications"]["status"], "push-integration-pending")
+        self.assertEqual(summary["notifications"]["status"], "disabled")
         self.assertEqual(summary["notifications"]["sent"], 0)
+
+    async def test_push_dispatch_runs_only_after_successful_forecast_publish(self):
+        settings = Settings(
+            supabase_url="https://example.supabase.co",
+            supabase_anon_key="public-key",
+            supabase_service_role_key="secret-key",
+            cors_origins=("http://localhost:5173",),
+            vapid_public_key="public-test-key",
+            vapid_private_key="private-test-key",
+            vapid_subject="mailto:push-test@example.org",
+            push_notifications_enabled=True,
+            push_subscription_store="memory",
+        )
+        events = []
+
+        async def fake_publish(settings, weather_records, risk_records):
+            events.append("publish")
+
+        async def fake_dispatch(settings, risk_records, store):
+            events.append("push")
+            return {
+                "eligible": 1,
+                "sent": 1,
+                "failed": 0,
+                "deduplicated": 0,
+                "storageErrors": 0,
+                "expired": 0,
+            }
+
+        stdout = io.StringIO()
+        with (
+            patch.object(run_forecasts.Settings, "from_environment", return_value=settings),
+            patch.object(run_forecasts, "load_profile", return_value={"regions": [{"code": "1201"}]}),
+            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=[]),
+            patch.object(run_forecasts, "build_forecasts", return_value=([], [])),
+            patch.object(run_forecasts, "write_cache"),
+            patch.object(run_forecasts, "publish_forecasts", side_effect=fake_publish),
+            patch.object(run_forecasts, "dispatch_push_alerts", side_effect=fake_dispatch),
+            redirect_stdout(stdout),
+        ):
+            await run_forecasts.run(publish=True)
+
+        summary = json.loads(stdout.getvalue())
+        self.assertEqual(events, ["publish", "push"])
+        self.assertEqual(summary["notifications"]["status"], "complete")
+        self.assertEqual(summary["notifications"]["sent"], 1)
 
 
 if __name__ == "__main__":

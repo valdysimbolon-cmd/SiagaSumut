@@ -10,6 +10,10 @@ import httpx
 
 from app.config import Settings
 from app.explanation import ExplanationGenerator
+from app.push_notifications import (
+    PushSubscriptionStore,
+    dispatch_push_alerts,
+)
 from app.scoring import build_forecasts
 
 
@@ -87,7 +91,7 @@ async def publish_forecasts(
     settings: Settings,
     weather_records: list[dict[str, Any]],
     risk_records: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
+) -> None:
     service_key = settings.supabase_service_role_key
     if not settings.supabase_url or not service_key:
         raise RuntimeError(
@@ -100,24 +104,6 @@ async def publish_forecasts(
         for row in risk_records
     ]
     async with httpx.AsyncClient(timeout=45.0) as client:
-        region_codes = sorted({row["region_code"] for row in database_risks})
-        forecast_dates = sorted({row["forecast_date"] for row in database_risks})
-        previous_risks: list[dict[str, Any]] = []
-        if region_codes and forecast_dates:
-            response = await client.get(
-                f"{settings.supabase_url}/rest/v1/risk_forecasts",
-                params=[
-                    ("select", "region_code,forecast_date,hazard_type,level,score,model_version"),
-                    ("region_code", f"in.({','.join(region_codes)})"),
-                    ("forecast_date", f"in.({','.join(forecast_dates)})"),
-                ],
-                headers=headers,
-            )
-            response.raise_for_status()
-            payload = response.json()
-            if not isinstance(payload, list):
-                raise RuntimeError("Supabase returned an invalid prior risk forecast response.")
-            previous_risks = payload
         await _upsert(
             client,
             settings.supabase_url,
@@ -134,7 +120,6 @@ async def publish_forecasts(
             "region_code,forecast_date,hazard_type,model_version",
             database_risks,
         )
-    return previous_risks
 
 
 def write_cache(
@@ -191,11 +176,39 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
 
         if publish:
             await publish_forecasts(settings, weather_records, risk_records)
-            notification_stats = {
-                "status": "push-integration-pending",
-                "sent": 0,
-                "failed": 0,
-            }
+            if settings.push_notifications_enabled:
+                try:
+                    delivery_stats = await dispatch_push_alerts(
+                        settings,
+                        risk_records,
+                        PushSubscriptionStore(settings),
+                    )
+                except Exception as error:
+                    logger.error(
+                        "Browser push dispatch failed (error_type=%s).",
+                        type(error).__name__,
+                    )
+                    notification_stats = {
+                        "status": "failed",
+                        "sent": 0,
+                        "failed": 1,
+                        "storageErrors": 1,
+                    }
+                else:
+                    notification_stats = {
+                        "status": (
+                            "partial"
+                            if delivery_stats["failed"] or delivery_stats["storageErrors"]
+                            else "complete"
+                        ),
+                        **delivery_stats,
+                    }
+            else:
+                notification_stats = {
+                    "status": "disabled",
+                    "sent": 0,
+                    "failed": 0,
+                }
         status = "complete"
         summary = {
             "published": publish,

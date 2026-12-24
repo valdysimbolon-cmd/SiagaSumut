@@ -10,6 +10,7 @@ import { PUBLIC_CAMERA_REGISTRY } from '../data/publicCameraRegistry'
 import { buildRiskShare } from '../utils/riskSharing'
 import CitizenReports from './CitizenReports'
 import OfficialDataStatus from './OfficialDataStatus'
+import { getAnnualMlComparison } from '../services/riskApi'
 
 const showDibiHistory = import.meta.env?.VITE_ENABLE_DIBI_HISTORY !== 'false'
 const showLiveConditions = import.meta.env?.VITE_ENABLE_LIVE_CONDITIONS !== 'false'
@@ -47,6 +48,9 @@ export default function RegionDetailPanel({
   onClose,
 }) {
   const [showLiveFallback, setShowLiveFallback] = useState(false)
+  const [mlComparisonState, setMlComparisonState] = useState(null)
+  const comparisonRegionCode = regionData?.code || regionData?.regionCode
+  const mlComparisonKey = `${comparisonRegionCode}:${hazardType}`
 
   useEffect(() => {
     if (!regionData) return undefined
@@ -57,7 +61,33 @@ export default function RegionDetailPanel({
     return () => window.removeEventListener('keydown', handleEscape)
   }, [regionData, onClose])
 
+  useEffect(() => {
+    if (!comparisonRegionCode) return undefined
+    const controller = new AbortController()
+    getAnnualMlComparison(comparisonRegionCode, {
+      hazard: hazardType === 'all' ? undefined : hazardType,
+      signal: controller.signal,
+    })
+      .then((records) => setMlComparisonState({
+        key: mlComparisonKey,
+        records,
+        error: false,
+      }))
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setMlComparisonState({ key: mlComparisonKey, records: null, error: true })
+        }
+      })
+    return () => controller.abort()
+  }, [comparisonRegionCode, hazardType, mlComparisonKey])
+
   if (!regionData) return null
+
+  const activeMlComparison = mlComparisonState?.key === mlComparisonKey
+    ? mlComparisonState.records
+    : null
+  const mlComparisonError = mlComparisonState?.key === mlComparisonKey
+    && mlComparisonState.error
 
   const activeScore =
     hazardType === 'flood'
@@ -261,6 +291,38 @@ export default function RegionDetailPanel({
           <p>Diperbarui: {generatedAtLabel ? `${generatedAtLabel} WIB` : 'waktu tidak tersedia'}</p>
           {regionData.modelVersion && <p>Model skor: {regionData.modelVersion}</p>}
         </div>
+
+        <section aria-labelledby="annual-ml-title" className="rounded-xl border border-violet-200 bg-violet-50/60 p-3">
+          <h3 id="annual-ml-title" className="text-xs font-bold text-violet-950">
+            Skor pembanding ML (eksperimen tahunan)
+          </h3>
+          {mlComparisonError && (
+            <p className="mt-1 text-xs text-violet-900" role="status">
+              Skor pembanding ML tidak tersedia dari API.
+            </p>
+          )}
+          {!activeMlComparison && !mlComparisonError && (
+            <p className="mt-1 text-xs text-violet-900" role="status">Memuat skor pembanding tahunan…</p>
+          )}
+          {activeMlComparison?.map((row) => (
+            <div key={row.hazardType} className="mt-2 text-xs text-violet-950">
+              {row.available ? (
+                <>
+                  <p>
+                    Prediksi catatan DIBI tahun {row.targetCalendarYear}:
+                    {' '}Logistic Regression {row.scores.logistic_regression}%,
+                    {' '}Random Forest {row.scores.random_forest}%.
+                  </p>
+                  <p className="mt-1">
+                    Pembanding tahunan, bukan risiko harian dan tidak memengaruhi skor utama formula-v1.
+                  </p>
+                </>
+              ) : (
+                <p>Skor tahunan tidak tersedia: {row.unavailableReason}</p>
+              )}
+            </div>
+          ))}
+        </section>
 
         <section aria-labelledby="main-factors-title">
           <h3 id="main-factors-title" className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2">

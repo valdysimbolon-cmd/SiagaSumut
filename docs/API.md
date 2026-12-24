@@ -93,7 +93,13 @@ Membatasi hasil risiko pada satu kode BPS; `days` dibatasi 1–7. Jumlah tersebu
 
 ### `GET /models/metadata`
 
-Mengembalikan metadata model yang terdaftar di Supabase atau `status: "not-trained"` dengan `items: []` jika belum ada metadata terdaftar. Eksperimen ML tahunan dan harian yang non-operasional dilaporkan di halaman Metode, tidak terdaftar sebagai model inferensi API dan tidak mengisi `mlScore`.
+Mengembalikan metadata model yang terdaftar di Supabase atau `status: "not-trained"` dengan `items: []` jika belum ada metadata terdaftar.
+
+### `GET /models/annual-comparison?region_code=1275&hazard=flood`
+
+Menyajikan pembanding tahunan 2026 untuk 33 wilayah dan dua bahaya; tanpa filter, respons berisi 66 baris. Skor Logistic Regression dan Random Forest adalah persentase model untuk keberadaan catatan DIBI pada tahun kalender, bukan risiko harian atau probabilitas kejadian bencana. Tiap baris memuat `available` dan `unavailableReason`; skor utama risiko tetap `formula-v1` dan tidak digabung. Evaluasi temporal tahunan (latih 2015–2022, uji 2023–2025), precision, recall, confusion matrix, dan batas label DIBI ditampilkan di halaman Metode.
+
+Backtest skor formula dan ML khusus November 2026 belum dapat dihitung karena arsip input formula harian serta label DIBI periode tersebut tidak tersedia dalam sumber yang disimpan.
 
 ### Laporan warga dan moderasi
 

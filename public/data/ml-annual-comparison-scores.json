@@ -1,0 +1,809 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T06:38:19.899229+00:00",
+  "experimentVersion": "annual-dibi-reported-event-v1",
+  "target": "Persentase probabilitas model untuk catatan DIBI tahunan, bukan skor risiko harian.",
+  "targetCalendarYear": 2026,
+  "trainingPeriod": {
+    "startYear": 2015,
+    "endYear": 2025
+  },
+  "labelLimitations": [
+    "Nilai 0 berarti tidak ada record pada ekspor DIBI, bukan bukti tidak ada kejadian.",
+    "Prediksi tahunan ini bukan prakiraan harian atau probabilitas kejadian bencana."
+  ],
+  "records": [
+    {
+      "regionCode": "1201",
+      "regionName": "Kab. Nias",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 74.51,
+        "random_forest": 78.14
+      }
+    },
+    {
+      "regionCode": "1202",
+      "regionName": "Kab. Mandailing Natal",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 97.74,
+        "random_forest": 89.14
+      }
+    },
+    {
+      "regionCode": "1203",
+      "regionName": "Kab. Tapanuli Selatan",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 99.89,
+        "random_forest": 90.79
+      }
+    },
+    {
+      "regionCode": "1204",
+      "regionName": "Kab. Tapanuli Tengah",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 82.56,
+        "random_forest": 82.62
+      }
+    },
+    {
+      "regionCode": "1205",
+      "regionName": "Kab. Tapanuli Utara",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 62.64,
+        "random_forest": 76.24
+      }
+    },
+    {
+      "regionCode": "1206",
+      "regionName": "Kab. Toba",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 46.97,
+        "random_forest": 58.27
+      }
+    },
+    {
+      "regionCode": "1207",
+      "regionName": "Kab. Labuhanbatu",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 80.32,
+        "random_forest": 88.03
+      }
+    },
+    {
+      "regionCode": "1208",
+      "regionName": "Kab. Asahan",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 99.76,
+        "random_forest": 95.03
+      }
+    },
+    {
+      "regionCode": "1209",
+      "regionName": "Kab. Simalungun",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 94.22,
+        "random_forest": 89.18
+      }
+    },
+    {
+      "regionCode": "1210",
+      "regionName": "Kab. Dairi",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 80.81,
+        "random_forest": 79.56
+      }
+    },
+    {
+      "regionCode": "1211",
+      "regionName": "Kab. Karo",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 68.23,
+        "random_forest": 64.62
+      }
+    },
+    {
+      "regionCode": "1212",
+      "regionName": "Kab. Deli Serdang",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 99.99,
+        "random_forest": 91.14
+      }
+    },
+    {
+      "regionCode": "1213",
+      "regionName": "Kab. Langkat",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 99.99,
+        "random_forest": 94.92
+      }
+    },
+    {
+      "regionCode": "1214",
+      "regionName": "Kab. Nias Selatan",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 72.66,
+        "random_forest": 83.69
+      }
+    },
+    {
+      "regionCode": "1215",
+      "regionName": "Kab. Humbang Hasundutan",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 55.57,
+        "random_forest": 77.86
+      }
+    },
+    {
+      "regionCode": "1216",
+      "regionName": "Kab. Pakpak Bharat",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 32.75,
+        "random_forest": 51.98
+      }
+    },
+    {
+      "regionCode": "1217",
+      "regionName": "Kab. Samosir",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 53.8,
+        "random_forest": 63.34
+      }
+    },
+    {
+      "regionCode": "1218",
+      "regionName": "Kab. Serdang Bedagai",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 99.82,
+        "random_forest": 93.47
+      }
+    },
+    {
+      "regionCode": "1219",
+      "regionName": "Kab. Batu Bara",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 98.62,
+        "random_forest": 93.5
+      }
+    },
+    {
+      "regionCode": "1220",
+      "regionName": "Kab. Padang Lawas Utara",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 59.08,
+        "random_forest": 75.88
+      }
+    },
+    {
+      "regionCode": "1221",
+      "regionName": "Kab. Padang Lawas",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 98.54,
+        "random_forest": 88.75
+      }
+    },
+    {
+      "regionCode": "1222",
+      "regionName": "Kab. Labuhanbatu Selatan",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 88.42,
+        "random_forest": 87.1
+      }
+    },
+    {
+      "regionCode": "1223",
+      "regionName": "Kab. Labuhanbatu Utara",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 99.37,
+        "random_forest": 93.41
+      }
+    },
+    {
+      "regionCode": "1224",
+      "regionName": "Kab. Nias Utara",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 87.13,
+        "random_forest": 92.08
+      }
+    },
+    {
+      "regionCode": "1225",
+      "regionName": "Kab. Nias Barat",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 76.01,
+        "random_forest": 85.84
+      }
+    },
+    {
+      "regionCode": "1271",
+      "regionName": "Kota Sibolga",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 47.55,
+        "random_forest": 71.04
+      }
+    },
+    {
+      "regionCode": "1272",
+      "regionName": "Kota Tanjungbalai",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 83.32,
+        "random_forest": 91.16
+      }
+    },
+    {
+      "regionCode": "1273",
+      "regionName": "Kota Pematangsiantar",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 79.49,
+        "random_forest": 76.89
+      }
+    },
+    {
+      "regionCode": "1274",
+      "regionName": "Kota Tebing Tinggi",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 97.27,
+        "random_forest": 91.57
+      }
+    },
+    {
+      "regionCode": "1275",
+      "regionName": "Kota Medan",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 100.0,
+        "random_forest": 96.16
+      }
+    },
+    {
+      "regionCode": "1276",
+      "regionName": "Kota Binjai",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 98.01,
+        "random_forest": 91.88
+      }
+    },
+    {
+      "regionCode": "1277",
+      "regionName": "Kota Padangsidimpuan",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 95.28,
+        "random_forest": 89.71
+      }
+    },
+    {
+      "regionCode": "1278",
+      "regionName": "Kota Gunungsitoli",
+      "hazardType": "flood",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 81.34,
+        "random_forest": 85.16
+      }
+    },
+    {
+      "regionCode": "1201",
+      "regionName": "Kab. Nias",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 60.03,
+        "random_forest": 47.78
+      }
+    },
+    {
+      "regionCode": "1202",
+      "regionName": "Kab. Mandailing Natal",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 51.19,
+        "random_forest": 70.88
+      }
+    },
+    {
+      "regionCode": "1203",
+      "regionName": "Kab. Tapanuli Selatan",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 52.48,
+        "random_forest": 69.16
+      }
+    },
+    {
+      "regionCode": "1204",
+      "regionName": "Kab. Tapanuli Tengah",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 65.05,
+        "random_forest": 31.74
+      }
+    },
+    {
+      "regionCode": "1205",
+      "regionName": "Kab. Tapanuli Utara",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 53.51,
+        "random_forest": 67.46
+      }
+    },
+    {
+      "regionCode": "1206",
+      "regionName": "Kab. Toba",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 55.81,
+        "random_forest": 73.57
+      }
+    },
+    {
+      "regionCode": "1207",
+      "regionName": "Kab. Labuhanbatu",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 5.1,
+        "random_forest": 4.24
+      }
+    },
+    {
+      "regionCode": "1208",
+      "regionName": "Kab. Asahan",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 53.82,
+        "random_forest": 53.54
+      }
+    },
+    {
+      "regionCode": "1209",
+      "regionName": "Kab. Simalungun",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 53.57,
+        "random_forest": 57.99
+      }
+    },
+    {
+      "regionCode": "1210",
+      "regionName": "Kab. Dairi",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 44.13,
+        "random_forest": 63.04
+      }
+    },
+    {
+      "regionCode": "1211",
+      "regionName": "Kab. Karo",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 58.71,
+        "random_forest": 60.98
+      }
+    },
+    {
+      "regionCode": "1212",
+      "regionName": "Kab. Deli Serdang",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 34.92,
+        "random_forest": 64.04
+      }
+    },
+    {
+      "regionCode": "1213",
+      "regionName": "Kab. Langkat",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 60.56,
+        "random_forest": 50.62
+      }
+    },
+    {
+      "regionCode": "1214",
+      "regionName": "Kab. Nias Selatan",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 58.86,
+        "random_forest": 44.04
+      }
+    },
+    {
+      "regionCode": "1215",
+      "regionName": "Kab. Humbang Hasundutan",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 55.88,
+        "random_forest": 69.82
+      }
+    },
+    {
+      "regionCode": "1216",
+      "regionName": "Kab. Pakpak Bharat",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 50.34,
+        "random_forest": 72.3
+      }
+    },
+    {
+      "regionCode": "1217",
+      "regionName": "Kab. Samosir",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 54.94,
+        "random_forest": 54.35
+      }
+    },
+    {
+      "regionCode": "1218",
+      "regionName": "Kab. Serdang Bedagai",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 47.87,
+        "random_forest": 32.76
+      }
+    },
+    {
+      "regionCode": "1219",
+      "regionName": "Kab. Batu Bara",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 4.76,
+        "random_forest": 3.84
+      }
+    },
+    {
+      "regionCode": "1220",
+      "regionName": "Kab. Padang Lawas Utara",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 53.79,
+        "random_forest": 49.57
+      }
+    },
+    {
+      "regionCode": "1221",
+      "regionName": "Kab. Padang Lawas",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 45.43,
+        "random_forest": 56.82
+      }
+    },
+    {
+      "regionCode": "1222",
+      "regionName": "Kab. Labuhanbatu Selatan",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 5.69,
+        "random_forest": 7.06
+      }
+    },
+    {
+      "regionCode": "1223",
+      "regionName": "Kab. Labuhanbatu Utara",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 62.64,
+        "random_forest": 28.43
+      }
+    },
+    {
+      "regionCode": "1224",
+      "regionName": "Kab. Nias Utara",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 5.99,
+        "random_forest": 14.62
+      }
+    },
+    {
+      "regionCode": "1225",
+      "regionName": "Kab. Nias Barat",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 62.36,
+        "random_forest": 23.79
+      }
+    },
+    {
+      "regionCode": "1271",
+      "regionName": "Kota Sibolga",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 66.05,
+        "random_forest": 62.78
+      }
+    },
+    {
+      "regionCode": "1272",
+      "regionName": "Kota Tanjungbalai",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 4.18,
+        "random_forest": 4.1
+      }
+    },
+    {
+      "regionCode": "1273",
+      "regionName": "Kota Pematangsiantar",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 5.77,
+        "random_forest": 7.42
+      }
+    },
+    {
+      "regionCode": "1274",
+      "regionName": "Kota Tebing Tinggi",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 5.73,
+        "random_forest": 7.24
+      }
+    },
+    {
+      "regionCode": "1275",
+      "regionName": "Kota Medan",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 62.05,
+        "random_forest": 14.46
+      }
+    },
+    {
+      "regionCode": "1276",
+      "regionName": "Kota Binjai",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 5.72,
+        "random_forest": 7.22
+      }
+    },
+    {
+      "regionCode": "1277",
+      "regionName": "Kota Padangsidimpuan",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 60.43,
+        "random_forest": 63.76
+      }
+    },
+    {
+      "regionCode": "1278",
+      "regionName": "Kota Gunungsitoli",
+      "hazardType": "landslide",
+      "targetCalendarYear": 2026,
+      "available": true,
+      "unavailableReason": null,
+      "scores": {
+        "logistic_regression": 49.28,
+        "random_forest": 67.78
+      }
+    }
+  ]
+}

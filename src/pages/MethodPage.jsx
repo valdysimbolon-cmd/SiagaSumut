@@ -76,7 +76,7 @@ export default function MethodPage() {
       <div className="max-w-5xl mx-auto space-y-6 pb-10">
         {/* Judul */}
         <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-          <h2 className="text-2xl font-bold text-slate-900">Tentang Metode &amp; Transparansi AI</h2>
+          <h2 className="text-2xl font-bold text-slate-900">Metode &amp; Transparansi Skor</h2>
           <p className="text-sm text-slate-600 mt-1 leading-relaxed">
             Peta menggunakan skor formula jika prakiraan dari backend tersedia; bila tidak, peta tetap
             menampilkan simulasi secara eksplisit. Skor formula adalah indeks indikatif, bukan probabilitas
@@ -104,7 +104,7 @@ export default function MethodPage() {
           </ol>
         </section>
 
-        {/* Arsitektur AI 2 Lapis */}
+        {/* Komponen skor dan penjelasan */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
             <div className="flex items-center gap-2.5 mb-3">
@@ -114,11 +114,13 @@ export default function MethodPage() {
               <h3 className="font-bold text-slate-900">Lapisan 1: Machine Learning</h3>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              <strong>Eksperimen tersedia, belum aktif sebagai skor peta.</strong> Model tahunan
-              mempelajari catatan DIBI per wilayah, bukan risiko harian atau skor utama. Skor live
-              tetap memakai <code>formula-v1</code> saat <code>mlScore</code> null; eksperimen ini
-              hanya pembanding. Eksperimen harian juga tersedia, tetapi label DIBI tercatat/tidak
-              tercatat belum tervalidasi sebagai kejadian aktual untuk skor live.
+              <strong>Eksperimen tersedia, bukan skor risiko harian.</strong> Model tahunan mempelajari
+              catatan DIBI per wilayah, bukan skor utama.
+              Panel menampilkan persentase pembanding Logistic Regression dan Random Forest untuk
+              catatan DIBI tahun 2026; nilai ini bukan probabilitas kejadian bencana. Skor operasional
+              tetap memakai <code>formula-v1</code> dan tidak digabung dengan pembanding. Eksperimen
+              harian juga tersedia, tetapi label DIBI tercatat/tidak tercatat belum tervalidasi sebagai
+              kejadian aktual.
             </p>
           </div>
 
@@ -336,8 +338,11 @@ export default function MethodPage() {
           })}
           {mlReport && (
             <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">
-              Model ini adalah eksperimen tahunan untuk catatan DIBI, bukan prediksi risiko harian;
-              `mlScore` tetap null dan skor live utama tetap formula-v1.
+              Persentase pembanding pada panel wilayah adalah estimasi catatan DIBI tahunan, bukan skor
+              risiko harian. Label nol hanya berarti record tidak ada di ekspor, bukan bukti kejadian
+              tidak terjadi. Skor peta tetap formula-v1 dan tidak dipengaruhi ML.
+              {' '}Backtest khusus November 2026 belum dapat dihitung: arsip input formula harian serta
+              label DIBI untuk periode itu tidak tersedia di sumber yang disimpan.
             </p>
           )}
         </section>

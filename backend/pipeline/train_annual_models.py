@@ -28,6 +28,7 @@ PROFILE_PATH = BACKEND_DIR / "data" / "processed" / "region-profiles-2015-2025-g
 DATASET_PATH = BACKEND_DIR / "data" / "processed" / "ml-annual-reported-events-dataset.json"
 MODEL_DIR = BACKEND_DIR / "data" / "models"
 PUBLIC_REPORT_PATH = BACKEND_DIR.parent / "public" / "data" / "ml-annual-reported-events-evaluation.json"
+PUBLIC_COMPARISON_PATH = BACKEND_DIR.parent / "public" / "data" / "ml-annual-comparison-scores.json"
 TRAIN_END_YEAR = 2022
 TEST_START_YEAR = 2023
 RANDOM_STATE = 42
@@ -182,8 +183,77 @@ def _evaluate_hazard(hazard: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _build_annual_comparison_scores(
+    profile: dict[str, Any],
+    dataset: dict[str, Any],
+    generated_at: str,
+) -> dict[str, Any]:
+    records = []
+    for hazard in HAZARDS:
+        rows = dataset["hazards"][hazard]
+        x_train = [{key: row[key] for key in FEATURE_NAMES} for row in rows]
+        y_train = np.asarray([row["target_has_reported_event"] for row in rows], dtype=int)
+        if len(set(y_train)) != 2:
+            raise ValueError(f"Full annual dataset must contain both labels for {hazard}.")
+
+        models = {}
+        for model_name in ("logistic_regression", "random_forest"):
+            model = _classifier(model_name)
+            model.fit(x_train, y_train)
+            models[model_name] = model
+
+        for region in sorted(profile["regions"], key=lambda item: item["code"]):
+            annual = region["dibiHistory"][hazard]["annual"]
+            counts = {
+                year: float(annual.get(str(year), {}).get("reportedEventCount", 0))
+                for year in range(2015, 2026)
+            }
+            features = {
+                "region_code": region["code"],
+                "year": 2026,
+                "flood_susceptibility": float(region["floodSusceptibility"]),
+                "landslide_susceptibility": float(region["landslideSusceptibility"]),
+                "prior_reported_event_count": round(sum(counts.values()), 4),
+                "prior_3y_reported_event_count": round(
+                    sum(counts[year] for year in range(2023, 2026)),
+                    4,
+                ),
+                "prior_reported_year_count": sum(count > 0 for count in counts.values()),
+            }
+            scores = {
+                model_name: round(float(model.predict_proba([
+                    {key: features[key] for key in FEATURE_NAMES}
+                ])[0][1]) * 100, 2)
+                for model_name, model in models.items()
+            }
+            records.append({
+                "regionCode": region["code"],
+                "regionName": region["name"],
+                "hazardType": hazard,
+                "targetCalendarYear": 2026,
+                "available": True,
+                "unavailableReason": None,
+                "scores": scores,
+            })
+
+    return {
+        "schemaVersion": 1,
+        "generatedAt": generated_at,
+        "experimentVersion": "annual-dibi-reported-event-v1",
+        "target": "Persentase probabilitas model untuk catatan DIBI tahunan, bukan skor risiko harian.",
+        "targetCalendarYear": 2026,
+        "trainingPeriod": {"startYear": 2015, "endYear": 2025},
+        "labelLimitations": [
+            "Nilai 0 berarti tidak ada record pada ekspor DIBI, bukan bukti tidak ada kejadian.",
+            "Prediksi tahunan ini bukan prakiraan harian atau probabilitas kejadian bencana.",
+        ],
+        "records": records,
+    }
+
+
 def run() -> dict[str, Any]:
-    dataset = build_annual_dataset(_read_profile())
+    profile = _read_profile()
+    dataset = build_annual_dataset(profile)
     DATASET_PATH.parent.mkdir(parents=True, exist_ok=True)
     DATASET_PATH.write_text(
         json.dumps(dataset, ensure_ascii=False, indent=2) + "\n",
@@ -227,11 +297,18 @@ def run() -> dict[str, Any]:
         json.dumps(evaluation, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    comparison = _build_annual_comparison_scores(profile, dataset, evaluation["generatedAt"])
+    PUBLIC_COMPARISON_PATH.write_text(
+        json.dumps(comparison, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     print(json.dumps({
         "datasetPath": str(DATASET_PATH),
         "evaluationReportPath": str(PUBLIC_REPORT_PATH),
+        "comparisonScoresPath": str(PUBLIC_COMPARISON_PATH),
         "modelArtifactsPath": str(MODEL_DIR),
         "regions": 33,
+        "comparisonScores": len(comparison["records"]),
         "rowsPerHazard": 33 * 11,
         "trainYears": [2015, TRAIN_END_YEAR],
         "testYears": [TEST_START_YEAR, 2025],

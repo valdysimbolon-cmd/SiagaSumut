@@ -15,6 +15,7 @@ PROFILE_PATH = BACKEND_DIR / "data" / "processed" / "region-profiles-2015-2025-g
 DIBI_EVENTS_PATH = BACKEND_DIR / "data" / "processed" / "dibi-events-2015-2025.json"
 RISK_SAMPLE_PATH = BACKEND_DIR / "data" / "samples" / "risk-forecasts.json"
 CACHE_PATH = BACKEND_DIR / "data" / "cache" / "forecast-results.json"
+ANNUAL_COMPARISON_PATH = BACKEND_DIR.parent / "public" / "data" / "ml-annual-comparison-scores.json"
 
 
 def _mark_stale_risks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -240,6 +241,25 @@ class Repository:
                 [("select", "*"), ("order", "created_at.desc")],
             )
         return []
+
+    def list_annual_ml_comparison(
+        self,
+        region_code: str | None = None,
+        hazard_type: str | None = None,
+    ) -> list[dict[str, Any]]:
+        try:
+            data = json.loads(ANNUAL_COMPARISON_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            logger.exception("Could not read annual ML comparison scores")
+            raise DataSourceUnavailable("Annual ML comparison scores are unavailable.") from error
+        rows = data.get("records") if isinstance(data, dict) else None
+        if not isinstance(rows, list):
+            raise DataSourceUnavailable("Annual ML comparison scores have an invalid format.")
+        return [
+            row for row in rows
+            if (region_code is None or row.get("regionCode") == region_code)
+            and (hazard_type is None or row.get("hazardType") == hazard_type)
+        ]
 
     @staticmethod
     def _normalize_risk(row: dict[str, Any]) -> dict[str, Any]:

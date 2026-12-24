@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getRegionHistory, getRisks } from '../src/services/riskApi.js'
+import { getAnnualMlComparison, getRegionHistory, getRisks } from '../src/services/riskApi.js'
 
 test('getRisks requests the configured filters and returns sample API records', async () => {
   let requestedUrl
@@ -38,6 +38,42 @@ test('getRisks rejects an invalid response shape', async () => {
   await assert.rejects(
     getRisks({}, async () => ({ ok: true, json: async () => ({ items: [] }) })),
     /invalid risk response/,
+  )
+})
+
+test('getAnnualMlComparison requests one region and validates both experimental scores', async () => {
+  let requestedUrl
+  const record = {
+    regionCode: '1275',
+    hazardType: 'flood',
+    targetCalendarYear: 2026,
+    available: true,
+    unavailableReason: null,
+    scores: { logistic_regression: 43.2, random_forest: 52.1 },
+  }
+  const result = await getAnnualMlComparison(
+    '1275',
+    { hazard: 'flood' },
+    async (url) => {
+      requestedUrl = url
+      return { ok: true, json: async () => [record] }
+    },
+  )
+
+  assert.equal(requestedUrl.pathname, '/models/annual-comparison')
+  assert.equal(requestedUrl.searchParams.get('region_code'), '1275')
+  assert.equal(requestedUrl.searchParams.get('hazard'), 'flood')
+  assert.deepEqual(result, [record])
+})
+
+test('getAnnualMlComparison rejects unavailable or malformed API responses explicitly', async () => {
+  await assert.rejects(
+    getAnnualMlComparison('1275', {}, async () => ({ ok: false, status: 503 })),
+    /HTTP 503/,
+  )
+  await assert.rejects(
+    getAnnualMlComparison('1275', {}, async () => ({ ok: true, json: async () => ({}) })),
+    /invalid annual ML comparison response/,
   )
 })
 

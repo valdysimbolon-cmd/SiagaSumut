@@ -124,6 +124,28 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json()["status"], "not-trained")
         self.assertEqual(response.json()["items"], [])
 
+    async def test_annual_ml_comparison_exposes_two_hazards_for_all_33_regions(self):
+        response = await self.client.get("/models/annual-comparison")
+        self.assertEqual(response.status_code, 200)
+        records = response.json()
+        self.assertEqual(len(records), 66)
+        regions_response = await self.client.get("/regions")
+        region_codes = {region["code"] for region in regions_response.json()}
+        self.assertEqual(
+            {(row["regionCode"], row["hazardType"]) for row in records},
+            {
+                (code, hazard)
+                for code in region_codes
+                for hazard in ("flood", "landslide")
+            },
+        )
+        self.assertTrue(all(row["available"] for row in records))
+        self.assertTrue(all(
+            0 <= score <= 100
+            for row in records
+            for score in row["scores"].values()
+        ))
+
     async def test_notifications_require_explicit_consent_and_configured_provider(self):
         body = {
             "regionCode": "1275",

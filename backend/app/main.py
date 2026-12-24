@@ -222,6 +222,17 @@ async def list_model_metadata():
     }
 
 
+@app.get("/models/annual-comparison")
+async def list_annual_ml_comparison(
+    region_code: str | None = Query(default=None, pattern=r"^\d{4}$"),
+    hazard: Literal["flood", "landslide"] | None = None,
+):
+    return repository.list_annual_ml_comparison(
+        region_code=region_code,
+        hazard_type=hazard,
+    )
+
+
 def _normalize_citizen_report(row: dict[str, Any]) -> dict[str, Any]:
     relation = row.get("regions")
     if isinstance(relation, list):

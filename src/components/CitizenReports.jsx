@@ -7,6 +7,7 @@ import { createCitizenReport, getCitizenReports } from '../services/reportsApi'
 import useSumutBoundaries from '../hooks/useSumutBoundaries'
 import { findRegionAtCoordinates } from '../utils/regionLocation'
 import { getReportLocationError } from '../utils/reportLocation'
+import { formatReportTime } from '../utils/reportTime'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const reportPinIcon = L.divIcon({
@@ -447,6 +448,9 @@ export default function CitizenReports({
               <p className="text-xs font-bold text-slate-800">
                 {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
               </p>
+              <time className="mt-1 block text-[11px] text-slate-500" dateTime={report.createdAt}>
+                Dilaporkan {formatReportTime(report.createdAt)}
+              </time>
               <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">{report.description}</p>
               {report.photoUrl && (
                 <img

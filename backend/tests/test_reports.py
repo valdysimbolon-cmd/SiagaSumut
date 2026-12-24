@@ -1,7 +1,7 @@
 import asyncio
 import io
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
@@ -11,11 +11,13 @@ from app.config import Settings
 from app.main import app
 from app.reports import (
     MAX_REPORT_PHOTO_BYTES,
+    REPORT_PUBLIC_PAGE_SIZE,
     REPORT_SUBMISSION_LIMIT,
     ReportError,
     ReportRateLimiter,
     ReportStore,
     report_rate_limiter,
+    report_created_at,
     report_is_public,
     sanitize_report_image,
     validate_report_location,
@@ -54,7 +56,29 @@ class ReportStoreTests(unittest.TestCase):
         self.assertIn("created_at", params)
         self.assertTrue(params["created_at"].startswith("gte."))
         self.assertNotIn("status", params)
-        self.assertEqual(params["order"], "created_at.desc")
+        self.assertEqual(params["order"], "created_at.desc,id.desc")
+
+    def test_public_report_query_fetches_all_pages(self):
+        first_page = [{"id": str(index)} for index in range(REPORT_PUBLIC_PAGE_SIZE)]
+        final_page = [{"id": "last"}]
+        self.store.request = AsyncMock(side_effect=[first_page, final_page])
+        rows = asyncio.run(self.store.list_public_reports())
+        self.assertEqual(len(rows), REPORT_PUBLIC_PAGE_SIZE + 1)
+        offsets = [
+            dict(call.kwargs["params"])["offset"]
+            for call in self.store.request.await_args_list
+        ]
+        self.assertEqual(offsets, ["0", str(REPORT_PUBLIC_PAGE_SIZE)])
+
+    def test_exact_seven_day_boundary_is_included_and_older_report_is_excluded(self):
+        now = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+        exact_cutoff = {"created_at": (now - timedelta(days=7)).isoformat()}
+        one_microsecond_older = {
+            "created_at": (now - timedelta(days=7, microseconds=1)).isoformat(),
+        }
+        self.assertEqual(report_created_at(exact_cutoff), now - timedelta(days=7))
+        self.assertTrue(report_is_public(exact_cutoff, now))
+        self.assertFalse(report_is_public(one_microsecond_older, now))
 
     def test_moderation_updates_status_and_reason(self):
         self.store.get_report = AsyncMock(return_value={
@@ -285,6 +309,36 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(rejected.status_code, 200)
         self.assertEqual([item["id"] for item in (await self.client.get("/reports")).json()], [report_id])
         self.assertEqual((await self.client.get(f"/reports/{report_id}/photo")).status_code, 200)
+
+    async def test_public_list_includes_recent_records_and_excludes_older_records(self):
+        now = datetime.now(timezone.utc)
+        exact_id = str(uuid4())
+        old_id = str(uuid4())
+        shared = {
+            "region_code": "1275",
+            "regions": {"name": "Kota Medan"},
+            "hazard_type": "flood",
+            "occurred_at": now.isoformat(),
+            "description": "Laporan uji dengan keterangan yang cukup.",
+            "latitude": 3.5952,
+            "longitude": 98.6722,
+            "photo_path": None,
+            "status": "pending",
+        }
+        self.store.reports[exact_id] = {
+            **shared,
+            "id": exact_id,
+            "created_at": (now - timedelta(days=7) + timedelta(seconds=1)).isoformat(),
+        }
+        self.store.reports[old_id] = {
+            **shared,
+            "id": old_id,
+            "created_at": (now - timedelta(days=7, seconds=1)).isoformat(),
+        }
+
+        response = await self.client.get("/reports")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual([report["id"] for report in response.json()], [exact_id])
 
     async def test_invalid_large_duplicate_spam_and_admin_permissions(self):
         invalid = await self.client.post(

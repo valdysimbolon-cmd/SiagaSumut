@@ -27,6 +27,7 @@ MAX_REPORT_PHOTO_PIXELS = 20_000_000
 REPORT_SUBMISSION_LIMIT = 5
 REPORT_SUBMISSION_WINDOW_SECONDS = 3600
 REPORT_PUBLIC_RETENTION = timedelta(days=7)
+REPORT_PUBLIC_PAGE_SIZE = 1000
 ALLOWED_IMAGE_FORMATS = {"JPEG": ("image/jpeg", ".jpg"), "PNG": ("image/png", ".png")}
 
 
@@ -391,16 +392,24 @@ class ReportStore:
 
     async def list_public_reports(self) -> list[dict[str, Any]]:
         cutoff = (datetime.now(timezone.utc) - REPORT_PUBLIC_RETENTION).isoformat()
-        return await self.request(
-            "GET",
-            "citizen_reports",
-            params=[
-                ("select", "*,regions(name)"),
-                ("created_at", f"gte.{cutoff}"),
-                ("order", "created_at.desc"),
-                ("limit", "1000"),
-            ],
-        )
+        reports = []
+        offset = 0
+        while True:
+            page = await self.request(
+                "GET",
+                "citizen_reports",
+                params=[
+                    ("select", "*,regions(name)"),
+                    ("created_at", f"gte.{cutoff}"),
+                    ("order", "created_at.desc,id.desc"),
+                    ("limit", str(REPORT_PUBLIC_PAGE_SIZE)),
+                    ("offset", str(offset)),
+                ],
+            )
+            reports.extend(page)
+            if len(page) < REPORT_PUBLIC_PAGE_SIZE:
+                return reports
+            offset += len(page)
 
     async def get_report(self, report_id: str) -> dict[str, Any] | None:
         rows = await self.request(

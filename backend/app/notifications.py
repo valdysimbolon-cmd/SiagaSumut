@@ -64,6 +64,7 @@ def build_alert_message(risk: dict[str, Any], app_url: str) -> str:
         f"Alasan: {factors}\n"
         f"Tindakan: {actions}\n"
         f"Diperbarui: {generated_at}\n"
+        "Ini bukan peringatan resmi; ikuti informasi BMKG, BNPB, dan BPBD.\n"
         f"Lihat rincian: {app_url}"
     )
 

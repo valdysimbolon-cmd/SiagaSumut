@@ -44,6 +44,7 @@ class NotificationRulesTests(unittest.TestCase):
             "Hujan 70 mm",
             "Ikuti arahan BPBD.",
             "2026-12-20T10:00:00+07:00",
+            "bukan peringatan resmi",
             "https://siagasumut.example",
         ):
             self.assertIn(expected, message)

@@ -45,7 +45,6 @@ export default function NotificationSettings({
   const [hazard, setHazard] = useState(hazardType)
   const [threshold, setThreshold] = useState('Tinggi')
   const [consent, setConsent] = useState(false)
-  const [channel, setChannel] = useState('telegram')
   const [activationUrl, setActivationUrl] = useState('')
   const [managementTokenForCopy, setManagementTokenForCopy] = useState('')
   const [message, setMessage] = useState('')
@@ -93,7 +92,7 @@ export default function NotificationSettings({
         regionCode: targetRegionCode,
         hazardType: hazard,
         threshold,
-        ...(saved ? {} : { channel }),
+        ...(saved ? {} : { channel: 'telegram' }),
         consent: true,
       }
       const result = saved
@@ -168,7 +167,7 @@ export default function NotificationSettings({
     }
   }
 
-  const activeChannel = saved?.channel || channel
+  const activeChannel = saved?.channel || 'telegram'
   const canManage = isFavorite || Boolean(saved)
   const selectedRegionName = favoriteRegions.find((region) => region.code === targetRegionCode)?.name
     || subscription?.regionName
@@ -268,17 +267,10 @@ export default function NotificationSettings({
                 </select>
               </label>
               {!saved && (
-                <label className="block text-xs font-medium text-slate-700">
-                  Kanal resmi
-                  <select
-                    value={channel}
-                    onChange={(event) => setChannel(event.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-md border border-slate-300 bg-white px-2"
-                  >
-                    <option value="telegram">Bot Telegram SiagaSumut</option>
-                    <option value="whatsapp">WhatsApp Business</option>
-                  </select>
-                </label>
+                <p className="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
+                  Kanal yang disiapkan: Telegram. Pengiriman belum aktif sampai bot, webhook, dan
+                  migration backend diverifikasi.
+                </p>
               )}
               <label className="flex items-start gap-2 py-1 text-xs text-slate-700">
                 <input

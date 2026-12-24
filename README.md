@@ -28,6 +28,10 @@ Copy-Item .env.example .env
 
 Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, setup Supabase, konfigurasi, dan kontrak endpoint, lihat [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).
 
+## Notifikasi
+
+Telegram adalah kanal notifikasi yang direncanakan. Pengiriman live belum aktif atau terverifikasi; memerlukan migration Supabase, token bot, webhook HTTPS, dan uji penerimaan. WhatsApp Business belum terverifikasi dan tidak ditawarkan sebagai kanal notifikasi di antarmuka. Detail dan langkah aktivasi aman tercatat di [docs/PAKET_7_NOTIFIKASI_LIVE.md](docs/PAKET_7_NOTIFIKASI_LIVE.md).
+
 ## Data dan atribusi
 
 - **Riwayat kejadian:** Badan Nasional Penanggulangan Bencana (BNPB), Data dan Informasi Bencana Indonesia (DIBI), <https://dibi.bnpb.go.id/>. Ekspor terfilter Provinsi Sumatera Utara, Banjir dan Tanah Longsor, tahun 2015–2025; diunduh/diterima 19 Desember 2026 (tanggal berdasarkan timestamp file lokal). Lisensi ekspor: Open Data Commons Attribution License (ODC-By) v1.0, <https://opendatacommons.org/licenses/by/1-0/>. Atribusi: “Data kejadian: BNPB, Data dan Informasi Bencana Indonesia (DIBI); ekspor terfilter 2015–2025; ODC-By 1.0.”

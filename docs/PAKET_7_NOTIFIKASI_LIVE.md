@@ -1,6 +1,6 @@
-# Persiapan Notifikasi Telegram dan WhatsApp Paket 7.4
+# Persiapan Notifikasi Telegram Paket 7.4
 
-**Tanggal pemeriksaan:** 20 Desember 2026
+**Tanggal pemeriksaan:** 24 Desember 2026
 **Cakupan:** migration Supabase, query verifikasi, variabel environment, webhook, dan status live.
 **Rahasia:** tidak ada nilai API key/token/secret yang dibaca, dicatat, atau ditampilkan.
 
@@ -13,7 +13,7 @@ subscriptions_table = NULL
 deliveries_table = NULL
 ```
 
-Jadi migration `20261221000000_add_notification_subscriptions.sql` belum diterapkan pada project live yang diperiksa. Aktivasi Telegram/WhatsApp belum dapat diuji sampai migration dijalankan dan kredensial resmi tersedia.
+Jadi migration `20261221000000_add_notification_subscriptions.sql` belum diterapkan pada project live yang diperiksa. Token Telegram dan WhatsApp tidak tersedia di environment; pengiriman live, aktivasi webhook, dan penerimaan pesan belum terverifikasi.
 
 ## Migration dan query verifikasi
 
@@ -110,9 +110,9 @@ Jangan mengirim nilai rahasia melalui chat. `NOTIFICATIONS_ENABLED=true` hanya s
    - `/stop` dan UI menghentikan langganan;
    - provider gagal tidak menghasilkan status sukses palsu.
 
-## WhatsApp
+## WhatsApp — bukan kanal aktif
 
-WhatsApp tetap menunggu akun/provider resmi, nomor pengirim, token, phone number ID, webhook, app secret, verify token, dan template disetujui. Environment yang dipersiapkan adalah:
+WhatsApp Business tetap belum diverifikasi karena akun/provider resmi, nomor pengirim, token, phone number ID, webhook, app secret, verify token, dan template disetujui tidak tersedia. Environment backend untuk integrasi masa depan sudah disediakan, tetapi WhatsApp tidak ditawarkan sebagai kanal notifikasi pada UI. Tim memilih Telegram sebagai kanal notifikasi resmi yang direncanakan; Telegram sendiri belum aktif sampai kredensial dan pengujian manusia selesai.
 
 ```text
 WHATSAPP_ACCESS_TOKEN
@@ -130,6 +130,7 @@ Jangan mengaktifkan WhatsApp sebelum akun, nomor, template, dan callback resmi t
 ## Keputusan
 
 - Migration siap dan ditautkan, tetapi belum diterapkan pada project live yang diperiksa.
-- Uji Telegram nyata ditunda sampai Reski menerapkan migration dan mengisi environment bot.
-- WhatsApp ditunda sampai akun/provider resmi tersedia.
-- Tes mock, anti-spam, deduplikasi, status delivery, dan fallback provider tetap tersedia.
+- Telegram adalah satu-satunya kanal notifikasi yang ditawarkan UI, tetapi belum aktif/terverifikasi live.
+- WhatsApp tidak aktif dan tidak ditawarkan di UI; backend provider tetap tersedia untuk konfigurasi masa depan.
+- Tes mock, anti-spam, deduplikasi, unsubscribe, isi pesan, status delivery, dan fallback provider tersedia.
+- Langkah manusia: terapkan migration di atas, isi `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `NOTIFICATIONS_ENABLED=true`, serta `NOTIFICATION_APP_URL` hanya di secret manager/backend; daftarkan `https://<host-backend>/webhooks/telegram`; lalu uji persetujuan, terima pesan, dan `/stop` dengan akun Telegram uji.

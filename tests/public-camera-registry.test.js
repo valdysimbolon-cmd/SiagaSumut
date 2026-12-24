@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { REGIONS } from '../src/data/regions.js'
+import { PUBLIC_CAMERA_REGISTRY } from '../src/data/publicCameraRegistry.js'
+
+const targetRegionCodes = ['1275', '1273', '1208', '1211', '1213']
+
+test('registered cameras include complete, dated, official source metadata', () => {
+  for (const camera of PUBLIC_CAMERA_REGISTRY.cameras) {
+    for (const field of PUBLIC_CAMERA_REGISTRY.requiredFields) {
+      assert.ok(camera[field], `${camera.name} is missing ${field}`)
+    }
+    assert.ok(Number.isFinite(camera.latitude) && camera.latitude >= -90 && camera.latitude <= 90)
+    assert.ok(Number.isFinite(camera.longitude) && camera.longitude >= -180 && camera.longitude <= 180)
+    assert.ok(REGIONS.some((region) => region.code === camera.regionCode))
+    assert.equal(camera.status, 'online')
+    assert.match(camera.officialUrl, /^https:\/\//)
+    assert.match(camera.lastVerifiedAt, /^\d{4}-\d{2}-\d{2}$/)
+  }
+})
+
+test('unplayable or non-individual portal candidates are audited but not registered as cameras', () => {
+  assert.deepEqual(
+    targetRegionCodes.map((regionCode) => [
+      regionCode,
+      PUBLIC_CAMERA_REGISTRY.cameras.filter((camera) => camera.regionCode === regionCode).length,
+    ]),
+    [
+      ['1275', 0],
+      ['1273', 0],
+      ['1208', 0],
+      ['1211', 0],
+      ['1213', 0],
+    ],
+  )
+
+  const medanPortal = PUBLIC_CAMERA_REGISTRY.portals.find((portal) => portal.name.includes('Medan'))
+  assert.equal(medanPortal.regionCode, '1275')
+  assert.match(medanPortal.status, /player tetap kosong pada 0:00/)
+  assert.equal(PUBLIC_CAMERA_REGISTRY.verificationNotes.length, 3)
+  assert.ok(
+    PUBLIC_CAMERA_REGISTRY.verificationNotes.every((note) => note.verifiedAt === '2026-12-24'),
+  )
+  assert.ok(
+    PUBLIC_CAMERA_REGISTRY.verificationNotes.every(
+      (note) => !PUBLIC_CAMERA_REGISTRY.cameras.some((camera) => camera.name === note.candidate),
+    ),
+  )
+})

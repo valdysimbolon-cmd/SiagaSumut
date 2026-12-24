@@ -9,13 +9,14 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 ## Ringkasan akhir
 
 - Tugas 1–9 masing-masing memiliki commit tersendiri di `main`; seluruh commit tersebut sudah dipush.
-- Suite akhir frontend: `npm test` — 49 tes lulus.
+- Suite akhir frontend setelah integrasi chatbot: `npm test` — 54 tes lulus.
 - Lint frontend: `npm run lint` — lulus.
 - Build frontend: `npm run build` — lulus.
-- Suite akhir backend: `cd backend; $env:PYTHONPATH='..'; .\.venv\Scripts\python.exe -m unittest discover -s .\tests -v` — 93 tes lulus.
+- Suite akhir backend setelah integrasi chatbot: dari `backend`, dengan `PYTHONPATH` ke root repo, `.venv\Scripts\python.exe -m unittest discover -s tests -q` — 132 tes lulus.
 - Production preview lokal merespons HTTP 200 pada `/`, `/panduan`, `/metode`, dan `/asisten`. Ini bukan bukti deploy atau rewrite pada Vercel publik.
 - Tidak ada rahasia nyata yang ditemukan pada file tracked. Hasil pencarian assignment yang tampak seperti key hanya contoh literal `...` untuk `GROQ_API_KEY` dan `GEMINI_API_KEY` di `backend/README.md`.
-- Worktree sebelum penambahan laporan ini hanya memiliki `COPILOT_SIAGASUMUT_FUNGSI.md` sebagai file untracked; file instruksi itu tidak diubah atau dimasukkan commit.
+- `backend/.env` tetap diabaikan Git. File instruksi pengguna `COPILOT_SIAGASUMUT_FUNGSI.md` dan `COPILOT_CHATBOT_GEMINI_SIAGASUMUT.md` tetap untracked dan tidak dimasukkan commit.
+- Implementasi dan bukti chatbot tahap 1–6 dicatat terpisah di [LAPORAN_CHATBOT_GEMINI.md](LAPORAN_CHATBOT_GEMINI.md); hasilnya termasuk dalam hitungan tes akhir di atas.
 
 ## Tugas 1 — Refresh otomatis dan kesegaran data
 
@@ -41,7 +42,7 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 
 - Integrasi provider, validator keluaran, cache, batas uji, dan fallback template diuji dengan mock. Dry-run mencakup 33 wilayah/198 risiko, nol panggilan provider, dan template untuk seluruh record.
 - Tes mock LLM (11 tes terarah pada perubahan) dan seluruh suite backend akhir lulus. Kesalahan provider, timeout, rate limit, serta keluaran yang ditolak tidak menghentikan pipeline dan menggunakan template.
-- **Menunggu kredensial:** belum ada API key provider untuk membuktikan keluaran live. Setelah tim memilih provider, isi `LLM_PROVIDER=groq` dan `GROQ_API_KEY` (atau `LLM_PROVIDER=gemini` dan `GEMINI_API_KEY`) hanya pada environment backend. Dari folder `backend`, jalankan `.\.venv\Scripts\python.exe -m pipeline.run_forecasts --llm-max-explanations 3` tanpa `--publish`; periksa ringkasan panggilan dan `explanationSource`, lalu lakukan refresh penuh setelah hasil terbatas lolos validator.
+- **Belum terbukti live:** kredensial Gemini tersedia lokal sesuai konfigurasi tim, tetapi percobaan generasi pada model/alias yang tersedia gagal dengan HTTP 404, HTTP 503, atau timeout. Daftar model yang merespons 200 tidak membuktikan generasi berhasil. Jawaban chatbot memakai data nyata, tetapi mencatat `answerSource=template`. Verifikasi akses generasi/kuota/model dengan pemilik kredensial, lalu ulangi dry-run `.\.venv\Scripts\python.exe -m pipeline.run_forecasts --llm-max-explanations 3` dari `backend` tanpa `--publish`; periksa ringkasan panggilan dan `explanationSource` sebelum refresh penuh.
 
 ## Tugas 4 — Kanal notifikasi
 
@@ -72,7 +73,7 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 
 **Commit:** `333c372` — `Fix responsive map controls`
 
-- Pengujian browser dilakukan pada sekitar 360 dan 412 CSS px, tablet, serta desktop untuk peta, zoom/pan, pencarian, filter, bottom sheet, panduan, metode, asisten, laporan, dan pengaturan notifikasi.
+- Pengujian browser dilakukan pada sekitar 360 dan 412 CSS px, tablet, serta desktop untuk peta, zoom/pan, pencarian, filter, bottom sheet, panduan, metode, asisten, laporan, dan pengaturan notifikasi. UI chatbot baru juga diuji di viewport HP 390 px, termasuk tabel, grafik, dan pertanyaan lanjutan dengan response mock.
 - Perbaikan memindahkan status peta agar tidak menutupi kontrol, membesarkan target sentuh ponsel menjadi 44 px, dan memastikan tombol tutup panel dapat dijangkau di bawah toolbar. Tidak ditemukan horizontal overflow pada ukuran yang diuji.
 - `npm test` 44/44, `npm run lint`, dan `npm run build` lulus pada validasi tugas. Form laporan/langganan diperiksa tanpa membuat laporan atau langganan sungguhan.
 
@@ -94,11 +95,11 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 
 ## Tugas 10 — Pemeriksaan akhir
 
-- `npm test`: 49 tes lulus.
+- `npm test`: 54 tes lulus.
 - `npm run lint`: lulus.
 - `npm run build`: lulus.
-- Backend: 93 tes lulus dengan perintah yang dicatat pada Ringkasan akhir. Kedua akar impor diperlukan: tes dijalankan dari `backend` dan `PYTHONPATH=..` agar modul `app`/`pipeline` serta paket `backend` sama-sama dapat diimpor.
+- Backend: 132 tes lulus dengan virtualenv proyek; tes dijalankan dari `backend` dengan `PYTHONPATH` menunjuk root repo agar modul `app`/`pipeline` serta paket `backend` sama-sama dapat diimpor.
 - Tes UI memastikan status fallback/cache lokal/simulasi dibedakan dari data live; tes tidak memalsukan hasil layanan publik. Production preview lokal mencakup route SPA yang disebut pada Tugas 9.
 - Alur peta, pencarian, detail wilayah dan Top 5, halaman panduan/metode/asisten, serta panel/form laporan dan notifikasi telah diperiksa pada validasi browser lokal sebelumnya. Tidak ada laporan atau langganan sungguhan yang dikirim. Admin moderasi serta kondisi live/evakuasi tidak dapat diverifikasi sebagai layanan publik tanpa data/sumber dan akses yang disebut pada Tugas 5, 6, dan 9.
-- Audit file tracked menemukan tidak ada file `.env` atau private key yang masuk repo; pola assignment key hanya cocok dengan placeholder `...` pada README backend. File instruksi pengguna tetap untracked dan dikecualikan.
+- Audit file tracked menemukan tidak ada file `.env` atau private key yang masuk repo; pola assignment key hanya cocok dengan placeholder `...` pada README backend. `git check-ignore backend/.env` memastikan file lokal tetap diabaikan. Kedua file instruksi pengguna tetap untracked dan dikecualikan.
 - Push final Tugas 10 dilakukan setelah tes di atas lulus; deployment publik dan semua langkah yang secara eksplisit menunggu akses manusia tetap belum dapat diklaim.

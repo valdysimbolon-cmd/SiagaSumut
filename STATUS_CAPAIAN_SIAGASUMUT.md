@@ -3,19 +3,20 @@
 ## Status aktual setelah Tugas 1–10 — 24 Desember 2026
 
 Laporan bukti, tes akhir, commit per tugas, dan langkah operasional yang masih menunggu tersedia di [docs/LAPORAN_PENYELESAIAN_FUNGSI.md](docs/LAPORAN_PENYELESAIAN_FUNGSI.md).
+Laporan implementasi dan bukti chatbot tersedia di [docs/LAPORAN_CHATBOT_GEMINI.md](docs/LAPORAN_CHATBOT_GEMINI.md).
 
 Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk status operasional terkini, gunakan ringkasan ini dan definisi status data di [README.md](README.md), [docs/API.md](docs/API.md), dan halaman Metode.
 
 - Verifikasi API lokal: `/health` mengembalikan `status=ok`, `dataSource=supabase`, `regionCount=33`. `/risks?date=2026-12-24` mengembalikan 66 record; semua berstatus `live`.
-- **Tugas 1 — refresh data (`b75bda8`):** workflow terjadwal aktif; refresh manual/API telah diverifikasi. Workflow GitHub Actions belum memiliki run, jadi refresh terjadwal berurutan belum terbukti.
+- **Tugas 1 — refresh data (`b75bda8`):** workflow terjadwal aktif; refresh manual/API telah diverifikasi. Pemeriksaan Actions terkini masih menunjukkan nol workflow run, jadi refresh terjadwal berurutan belum terbukti.
 - **Tugas 2 — pembanding ML (`4cf8603`):** 66 skor eksperimen tahunan tersedia, terpisah dari risiko harian `formula-v1`. Backtest November 2026 tidak dapat direkonstruksi tanpa arsip forecast dan label harian terkait.
-- **Tugas 3 — penjelasan LLM (`a1f7dd1`):** template dan fallback teruji; uji live menunggu kredensial provider.
+- **Tugas 3 — penjelasan LLM (`a1f7dd1`):** template dan fallback teruji; key Gemini ada di environment lokal, tetapi generasi gagal dengan HTTP 404, HTTP 503, atau timeout. Jangan klaim Gemini live sampai pertanyaan uji lolos validator dan mengembalikan `answerSource=gemini`.
 - **Tugas 4 — notifikasi (`7f12f0a`):** Telegram adalah kanal yang direncanakan; pengiriman live menunggu migration dan token bot.
 - **Tugas 5 — radar/kamera (`91193aa`):** tautan radar BMKG resmi tersedia; kamera individual Sumatera Utara belum terverifikasi.
 - **Tugas 6 — sensor/evakuasi (`62fefb4`):** tidak ada registri titik sensor atau evakuasi resmi yang dapat diverifikasi; UI tidak mengarang titik maupun jarak.
-- **Tugas 7 — responsivitas (`333c372`):** peta, zoom/pan, pencarian, filter, bottom sheet, panduan, metode, asisten, laporan, dan notifikasi diuji pada ponsel sekitar 360/412 CSS px, tablet, dan desktop. Tidak ditemukan horizontal overflow; tombol/zoom ponsel memenuhi target sentuh 44 px.
-- **Tugas 8 — status dan teks:** definisi Live, Fallback, Parsial, Simulasi, Error, Cache lokal/Offline, dan Memuat diselaraskan di README, halaman Metode, dan dokumentasi API. Pemeriksaan tracked source/docs tidak menemukan karakter encoding rusak; smoke browser menampilkan `Live · formula-v1 · Open-Meteo`.
-- **Tugas 9 — deploy:** konfigurasi Vite/Vercel dan instruksi manual sudah disiapkan; production build menolak API URL localhost/non-HTTPS. Production preview lokal memberi HTTP 200 pada `/`, `/panduan`, `/metode`, dan `/asisten`. Belum ada akses akun/proyek Vercel atau origin API publik, sehingga deployment dan rewrite publik belum dapat diverifikasi.
+- **Tugas 7 — responsivitas (`333c372`):** peta, zoom/pan, pencarian, filter, bottom sheet, panduan, metode, asisten, laporan, dan notifikasi diuji pada ponsel sekitar 360/412 CSS px, tablet, dan desktop. UI chatbot baru juga diuji pada viewport HP 390 px. Tidak ditemukan horizontal overflow; tombol/zoom ponsel memenuhi target sentuh 44 px.
+- **Tugas 8 — status dan teks:** definisi Live, Fallback, Parsial, Simulasi, Error, Cache lokal/Offline, dan Memuat diselaraskan di README, halaman Metode, dan dokumentasi API. Pemeriksaan source dan dokumentasi tidak menemukan karakter encoding rusak; smoke browser menampilkan `Live · formula-v1 · Open-Meteo`.
+- **Tugas 9 — deploy:** konfigurasi Vite/Vercel dan instruksi manual sudah disiapkan; production build menolak API URL localhost/non-HTTPS. Production preview lokal memberi HTTP 200 pada `/`, `/panduan`, `/metode`, dan `/asisten`. Belum ada akses akun/proyek Vercel atau origin API publik, sehingga deployment dan rewrite publik belum dapat diverifikasi. Tidak ada deploy yang dilakukan.
 
 ## Paket Kerja 3 - Selesai
 

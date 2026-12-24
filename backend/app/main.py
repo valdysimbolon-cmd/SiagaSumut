@@ -251,6 +251,13 @@ async def list_annual_ml_comparison(
     )
 
 
+@app.get("/notifications/vapid-public-key")
+async def get_vapid_public_key():
+    if not settings.push_notifications_enabled or not settings.vapid_is_configured:
+        raise HTTPException(status_code=503, detail="Notifikasi browser belum dikonfigurasi.")
+    return {"publicKey": settings.vapid_public_key}
+
+
 def _assistant_chat_response(
     answer: str,
     status: str,

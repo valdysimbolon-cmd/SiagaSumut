@@ -76,6 +76,26 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.get("/regions/not-a-code")).status_code, 422)
         self.assertEqual((await self.client.get("/regions/9999")).status_code, 404)
 
+    async def test_vapid_public_key_is_only_exposed_when_push_is_configured(self):
+        unavailable = await self.client.get("/notifications/vapid-public-key")
+        self.assertEqual(unavailable.status_code, 503)
+
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            cors_origins=("http://localhost:5173",),
+            vapid_public_key="public-test-key",
+            vapid_private_key="private-test-key",
+            vapid_subject="mailto:push-test@example.org",
+            push_notifications_enabled=True,
+        )
+        with patch("app.main.settings", configured):
+            response = await self.client.get("/notifications/vapid-public-key")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"publicKey": "public-test-key"})
+        self.assertNotIn("private", response.text)
+
     async def test_region_history_returns_source_dated_records_and_limitations(self):
         response = await self.client.get("/regions/1201/history")
         self.assertEqual(response.status_code, 200)

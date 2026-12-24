@@ -1,5 +1,9 @@
+import base64
 import os
 import unittest
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 from unittest.mock import patch
 
 from app.config import Settings
@@ -132,4 +136,62 @@ class NotificationSettingsTests(unittest.TestCase):
             clear=True,
         ):
             with self.assertRaisesRegex(ValueError, "between 0.1 and 60"):
+                Settings.from_environment()
+
+
+class VapidSettingsTests(unittest.TestCase):
+    @staticmethod
+    def _vapid_pair():
+        private_key = ec.generate_private_key(ec.SECP256R1())
+        private_bytes = private_key.private_numbers().private_value.to_bytes(32, "big")
+        public_bytes = private_key.public_key().public_bytes(
+            serialization.Encoding.X962,
+            serialization.PublicFormat.UncompressedPoint,
+        )
+        encode = lambda value: base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+        return encode(public_bytes), encode(private_bytes)
+
+    def test_validates_and_hides_vapid_private_key(self):
+        public_key, private_key = self._vapid_pair()
+        environment = {
+            "CORS_ORIGINS": "http://localhost:5173",
+            "VAPID_PUBLIC_KEY": public_key,
+            "VAPID_PRIVATE_KEY": private_key,
+            "VAPID_SUBJECT": "mailto:push-test@example.org",
+            "PUSH_NOTIFICATIONS_ENABLED": "true",
+        }
+        with patch.dict(os.environ, environment, clear=True):
+            settings = Settings.from_environment()
+
+        self.assertTrue(settings.push_notifications_enabled)
+        self.assertTrue(settings.vapid_is_configured)
+        self.assertNotIn(private_key, repr(settings))
+
+    def test_requires_complete_vapid_configuration_when_enabled(self):
+        with patch.dict(
+            os.environ,
+            {
+                "CORS_ORIGINS": "http://localhost:5173",
+                "PUSH_NOTIFICATIONS_ENABLED": "true",
+            },
+            clear=True,
+        ):
+            with self.assertRaisesRegex(ValueError, "VAPID configuration is required"):
+                Settings.from_environment()
+
+    def test_rejects_mismatched_vapid_key_pair(self):
+        public_key, _ = self._vapid_pair()
+        _, private_key = self._vapid_pair()
+        with patch.dict(
+            os.environ,
+            {
+                "CORS_ORIGINS": "http://localhost:5173",
+                "VAPID_PUBLIC_KEY": public_key,
+                "VAPID_PRIVATE_KEY": private_key,
+                "VAPID_SUBJECT": "mailto:push-test@example.org",
+                "PUSH_NOTIFICATIONS_ENABLED": "true",
+            },
+            clear=True,
+        ):
+            with self.assertRaisesRegex(ValueError, "does not match"):
                 Settings.from_environment()

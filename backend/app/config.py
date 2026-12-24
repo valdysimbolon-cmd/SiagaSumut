@@ -1,3 +1,5 @@
+import base64
+import hmac
 import os
 import re
 from dataclasses import dataclass, field
@@ -6,6 +8,18 @@ from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+def _decode_vapid_key(value: str, expected_length: int, name: str) -> bytes:
+    if not re.fullmatch(r"[A-Za-z0-9_-]+={0,2}", value):
+        raise ValueError(f"{name} must be URL-safe base64.")
+    try:
+        decoded = base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+    except ValueError as error:
+        raise ValueError(f"{name} must be URL-safe base64.") from error
+    if len(decoded) != expected_length:
+        raise ValueError(f"{name} has an invalid length.")
+    return decoded
 
 
 @dataclass(frozen=True)
@@ -34,6 +48,14 @@ class Settings:
     whatsapp_api_version: str = "v22.0"
     notification_min_interval_seconds: float = 1.0
     notifications_enabled: bool = False
+    vapid_public_key: str | None = None
+    vapid_private_key: str | None = field(default=None, repr=False)
+    vapid_subject: str | None = None
+    push_notifications_enabled: bool = False
+
+    @property
+    def vapid_is_configured(self) -> bool:
+        return bool(self.vapid_public_key and self.vapid_private_key and self.vapid_subject)
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -129,6 +151,64 @@ class Settings:
         if notifications_enabled_value not in {"true", "false"}:
             raise ValueError("NOTIFICATIONS_ENABLED must be true or false.")
 
+        vapid_public_key = os.getenv("VAPID_PUBLIC_KEY", "").strip() or None
+        vapid_private_key = os.getenv("VAPID_PRIVATE_KEY", "").strip() or None
+        vapid_subject = os.getenv("VAPID_SUBJECT", "").strip() or None
+        push_notifications_enabled_value = os.getenv(
+            "PUSH_NOTIFICATIONS_ENABLED",
+            "false",
+        ).strip().lower()
+        if push_notifications_enabled_value not in {"true", "false"}:
+            raise ValueError("PUSH_NOTIFICATIONS_ENABLED must be true or false.")
+        push_notifications_enabled = push_notifications_enabled_value == "true"
+
+        if any((vapid_public_key, vapid_private_key, vapid_subject)):
+            if not all((vapid_public_key, vapid_private_key, vapid_subject)):
+                raise ValueError(
+                    "VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and VAPID_SUBJECT must be set together."
+                )
+        if push_notifications_enabled and not all(
+            (vapid_public_key, vapid_private_key, vapid_subject)
+        ):
+            raise ValueError("VAPID configuration is required when push notifications are enabled.")
+
+        if vapid_public_key and vapid_private_key and vapid_subject:
+            public_bytes = _decode_vapid_key(vapid_public_key, 65, "VAPID_PUBLIC_KEY")
+            if public_bytes[0] != 4:
+                raise ValueError("VAPID_PUBLIC_KEY must be an uncompressed P-256 public key.")
+            private_bytes = _decode_vapid_key(vapid_private_key, 32, "VAPID_PRIVATE_KEY")
+            try:
+                from cryptography.hazmat.primitives import serialization
+                from cryptography.hazmat.primitives.asymmetric import ec
+
+                private_number = int.from_bytes(private_bytes, "big")
+                private_key = ec.derive_private_key(private_number, ec.SECP256R1())
+                derived_public = private_key.public_key().public_bytes(
+                    serialization.Encoding.X962,
+                    serialization.PublicFormat.UncompressedPoint,
+                )
+            except (ImportError, ValueError) as error:
+                raise ValueError("VAPID_PRIVATE_KEY is not a valid P-256 private key.") from error
+            if not hmac.compare_digest(public_bytes, derived_public):
+                raise ValueError("VAPID_PUBLIC_KEY does not match VAPID_PRIVATE_KEY.")
+
+            subject_url = urlparse(vapid_subject)
+            valid_mailto = (
+                subject_url.scheme == "mailto"
+                and bool(subject_url.path)
+                and "@" in subject_url.path
+                and not subject_url.query
+                and not subject_url.fragment
+            )
+            valid_https = (
+                subject_url.scheme == "https"
+                and bool(subject_url.hostname)
+                and not subject_url.username
+                and not subject_url.password
+            )
+            if not (valid_mailto or valid_https):
+                raise ValueError("VAPID_SUBJECT must be a mailto: address or HTTPS URL.")
+
         return cls(
             supabase_url=url or None,
             supabase_anon_key=key or None,
@@ -154,4 +234,8 @@ class Settings:
             whatsapp_api_version=whatsapp_api_version,
             notification_min_interval_seconds=notification_min_interval_seconds,
             notifications_enabled=notifications_enabled_value == "true",
+            vapid_public_key=vapid_public_key,
+            vapid_private_key=vapid_private_key,
+            vapid_subject=vapid_subject,
+            push_notifications_enabled=push_notifications_enabled,
         )

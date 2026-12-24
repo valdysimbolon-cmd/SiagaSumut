@@ -340,7 +340,7 @@ def _explicit_location_matches(text: str) -> dict[str, object]:
         }
 
     region_mentions = []
-    place_candidates = []
+    place_mentions = []
     tokens = normalize_location_text(text).split()
     for start, _, _, candidates in matches:
         prefix = tokens[start - 1] if start else ""
@@ -358,47 +358,68 @@ def _explicit_location_matches(text: str) -> dict[str, object]:
             ]
         else:
             preferred = list(candidates)
+        places_for_mention = []
         for candidate in preferred:
             if candidate["kind"] == "region":
                 region_mentions.append(candidate)
             else:
-                place_candidates.append(candidate)
+                places_for_mention.append(candidate)
+        if places_for_mention:
+            place_mentions.append(places_for_mention)
 
     unique_regions = {
         candidate["region_code"]: candidate
         for candidate in region_mentions
     }
     mentioned_region_codes = set(unique_regions)
-    if mentioned_region_codes:
-        place_candidates = [
+    normalized_place_mentions = []
+    for mention in place_mentions:
+        unique_places = {
+            (
+                candidate["region_code"],
+                candidate["matched_place"],
+                candidate["place_level"],
+                candidate["administrative_code"],
+            ): candidate
+            for candidate in mention
+        }
+        place_candidates = list(unique_places.values())
+        matching_parent = [
             candidate for candidate in place_candidates
             if candidate["region_code"] in mentioned_region_codes
         ]
-    unique_places = {
-        (candidate["region_code"], candidate["matched_place"], candidate["place_level"], candidate["administrative_code"]): candidate
-        for candidate in place_candidates
-    }
-    place_candidates = list(unique_places.values())
-    if len(place_candidates) > 1:
+        if matching_parent:
+            place_candidates = matching_parent
+        normalized_place_mentions.append(place_candidates)
+    ambiguous_places = [
+        candidate
+        for mention in normalized_place_mentions
+        if len(mention) > 1
+        for candidate in mention
+    ]
+    if ambiguous_places:
         return {
             "status": "ambiguous",
             "location": None,
             "regions": list(unique_regions.values()),
-            "candidates": place_candidates[:5],
+            "candidates": ambiguous_places[:5],
         }
+    place_candidates = [mention[0] for mention in normalized_place_mentions if mention]
     if place_candidates:
         location = place_candidates[0]
-        parent = {
-            "kind": "region",
-            "region_code": location["region_code"],
-            "region_name": location["region_name"],
-            "matched_place": location["region_name"],
-            "place_level": "kabupaten_kota",
-        }
+        all_regions = dict(unique_regions)
+        for place in place_candidates:
+            all_regions[place["region_code"]] = {
+                "kind": "region",
+                "region_code": place["region_code"],
+                "region_name": place["region_name"],
+                "matched_place": place["region_name"],
+                "place_level": "kabupaten_kota",
+            }
         return {
             "status": "found",
             "location": location,
-            "regions": [parent],
+            "regions": list(all_regions.values()),
             "candidates": [],
         }
     if unique_regions:

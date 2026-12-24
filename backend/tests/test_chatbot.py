@@ -86,6 +86,15 @@ class ChatbotLocationTests(unittest.TestCase):
         self.assertEqual(result["location"]["region_code"], "1206")
         self.assertEqual(result["location"]["matched_place"], "Balige")
 
+    def test_explicit_comparison_preserves_both_county_contexts(self):
+        result = resolve_location("Bandingkan Balige dengan Kota Medan.")
+
+        self.assertEqual(result["status"], "found")
+        self.assertEqual(
+            {item["region_code"] for item in result["regions"]},
+            {"1206", "1275"},
+        )
+
     def test_dropdown_is_used_only_when_no_question_or_history_location_exists(self):
         result = resolve_location(
             "Apa yang harus disiapkan?",

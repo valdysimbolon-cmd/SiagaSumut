@@ -20,6 +20,7 @@ from app.chatbot import (
     classify_question,
     resolve_location,
 )
+from app.chatbot_data import build_grounded_forecast
 from app.models import (
     AssistantChatRequest,
     AssistantChatResponse,
@@ -251,6 +252,12 @@ def _assistant_chat_response(
     regions: list[dict[str, Any]] | None = None,
     candidates: list[dict[str, Any]] | None = None,
     hazards: list[str] | None = None,
+    data_status: str | None = None,
+    generated_at: datetime | None = None,
+    answer_source: str = "template",
+    risk_facts: list[dict[str, Any]] | None = None,
+    table_data: list[dict[str, Any]] | None = None,
+    chart_data: list[dict[str, Any]] | None = None,
 ) -> AssistantChatResponse:
     def public_region(item: dict[str, Any]) -> AssistantChatRegion:
         return AssistantChatRegion(
@@ -269,7 +276,12 @@ def _assistant_chat_response(
         regions=[public_region(item) for item in (regions or [])],
         candidates=[public_region(item) for item in (candidates or [])],
         hazards=hazards or [],
-        answer_source="template",
+        data_status=data_status,
+        generated_at=generated_at,
+        answer_source=answer_source,
+        risk_facts=risk_facts or [],
+        table_data=table_data or [],
+        chart_data=chart_data or [],
         references=ASSISTANT_REFERENCES,
     )
 
@@ -285,10 +297,24 @@ async def chat_with_assistant(
             "Tuliskan pertanyaan tentang risiko atau panduan banjir dan longsor.",
             "clarification",
         )
+    intent = classify_question(question, payload.selected_hazard)
+    hazards = intent["hazards"]
+    if intent["emergency"]:
+        return _assistant_chat_response(
+            "Jika Anda sedang dalam bahaya, segera hubungi BPBD/perangkat desa atau layanan darurat setempat. Jangan menunggu jawaban aplikasi dan jangan menerobos arus banjir. Ikuti instruksi petugas.",
+            "answered",
+            hazards=hazards,
+        )
     if len(question) > MAX_ASSISTANT_QUESTION_LENGTH:
         return _assistant_chat_response(
             f"Pertanyaan terlalu panjang. Ringkas menjadi maksimal {MAX_ASSISTANT_QUESTION_LENGTH} karakter, lalu coba lagi.",
             "too_long",
+        )
+
+    if intent["out_of_scope"]:
+        return _assistant_chat_response(
+            "Saya dapat membantu soal banjir, longsor, indeks risiko, cuaca, dan panduan keselamatan SiagaSumut. Apa yang ingin Anda ketahui?",
+            "answered",
         )
 
     client_host = request.client.host if request.client else "unknown"
@@ -304,6 +330,20 @@ async def chat_with_assistant(
             headers={"Retry-After": str(max(1, int(retry_after + 0.999)))},
         )
 
+    wants_data = bool(
+        intent["requests_conditions"]
+        or intent["comparison"]
+        or intent["highest_risk"]
+        or intent["table_requested"]
+        or intent["chart_requested"]
+    )
+    if not wants_data and intent["requests_guidance"]:
+        return _assistant_chat_response(
+            "Saya akan memberikan panduan keselamatan banjir/longsor dari panduan SiagaSumut. Untuk keadaan darurat, hubungi petugas setempat dan jangan menunggu aplikasi.",
+            "answered",
+            hazards=hazards,
+        )
+
     try:
         location = resolve_location(
             question,
@@ -314,14 +354,6 @@ async def chat_with_assistant(
         return _assistant_chat_response(
             "Data batas administrasi SiagaSumut sedang tidak tersedia. Sebutkan kabupaten/kota dari daftar pilihan agar saya tidak menebak.",
             "unavailable",
-        )
-    intent = classify_question(question, payload.selected_hazard)
-    hazards = intent["hazards"]
-    if intent["emergency"]:
-        return _assistant_chat_response(
-            "Jika Anda sedang dalam bahaya, segera hubungi BPBD/perangkat desa atau layanan darurat setempat. Jangan menunggu jawaban aplikasi dan jangan menerobos arus banjir. Ikuti instruksi petugas.",
-            "answered",
-            hazards=hazards,
         )
     if location["status"] == "ambiguous":
         options = "; ".join(
@@ -334,7 +366,13 @@ async def chat_with_assistant(
             candidates=location["candidates"],
             hazards=hazards,
         )
-    if location["status"] != "found":
+    if location["status"] != "found" and not intent["highest_risk"]:
+        if not wants_data and intent["requests_guidance"]:
+            return _assistant_chat_response(
+                "Berikut panduan umum untuk banjir dan longsor. Sebutkan lokasi bila Anda juga ingin melihat indeks risiko wilayah.",
+                "answered",
+                hazards=hazards,
+            )
         candidates = location["candidates"]
         options = "; ".join(
             f"{item['matched_place']} ({item.get('parent_name', item['region_name'])})"
@@ -349,20 +387,53 @@ async def chat_with_assistant(
         )
 
     region = location["location"]
-    if intent["out_of_scope"]:
-        answer = "Saya dapat membantu soal banjir, longsor, risiko, cuaca, dan panduan keselamatan SiagaSumut. Apa yang ingin Anda ketahui?"
-    else:
-        answer = (
-            f"Lokasi dikenali: {region['matched_place']} pada {region['region_name']} "
-            f"(kode wilayah {region['region_code']}). Saya belum menyimpulkan skor dari nama lokasi saja; "
-            "data prakiraan SiagaSumut akan diperiksa sebelum menjawab."
+    regions = location["regions"]
+    if intent["comparison"] and len(regions) < 2:
+        return _assistant_chat_response(
+            "Untuk membandingkan, sebutkan dua nama wilayah yang ingin dibandingkan.",
+            "clarification",
+            region=region,
+            regions=regions,
+            hazards=hazards,
         )
+    if len(regions) > 1 and not intent["comparison"]:
+        names = ", ".join(item["region_name"] for item in regions)
+        return _assistant_chat_response(
+            f"Saya menemukan lebih dari satu wilayah: {names}. Apakah Anda ingin membandingkannya?",
+            "clarification",
+            region=region,
+            regions=regions,
+            hazards=hazards,
+        )
+    try:
+        records = await repository.list_risks() if wants_data else []
+    except DataSourceUnavailable:
+        return _assistant_chat_response(
+            "Data prakiraan SiagaSumut sedang tidak dapat diakses. Saya tidak akan menggantinya dengan angka simulasi; periksa kembali nanti atau lihat informasi resmi BPBD/BMKG.",
+            "unavailable",
+            region=region,
+            regions=regions,
+            hazards=hazards,
+            data_status="error",
+        )
+    grounded = build_grounded_forecast(
+        intent=intent,
+        location=region,
+        regions=regions,
+        records=records,
+    )
+    response_status = "answered" if grounded["risk_facts"] else "unavailable"
     return _assistant_chat_response(
-        answer,
-        "clarification",
+        grounded["answer"],
+        response_status,
         region=region,
-        regions=location["regions"],
+        regions=regions,
         hazards=hazards,
+        data_status=grounded["data_status"],
+        generated_at=grounded["generated_at"],
+        risk_facts=grounded["risk_facts"],
+        table_data=grounded["table_data"],
+        chart_data=grounded["chart_data"],
     )
 
 

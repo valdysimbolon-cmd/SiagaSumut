@@ -116,6 +116,23 @@ class AssistantChartSeries(ApiModel):
     points: list[AssistantChartPoint]
 
 
+class AssistantRiskFact(ApiModel):
+    region_code: str
+    region_name: str
+    administrative_scope: str
+    hazard_type: Literal["flood", "landslide"]
+    forecast_date: date
+    score: float | None = None
+    level: str | None = None
+    rainfall_mm: float | None = None
+    rainfall_3d_mm: float | None = None
+    rainfall_7d_mm: float | None = None
+    main_factors: list[str] = Field(default_factory=list)
+    weather_source: str | None = None
+    data_status: Literal["live", "fallback", "partial", "simulation", "error"]
+    generated_at: datetime | None = None
+
+
 class AssistantChatResponse(ApiModel):
     answer: str
     status: Literal["answered", "clarification", "too_long", "rate_limited", "unavailable"]
@@ -126,6 +143,8 @@ class AssistantChatResponse(ApiModel):
     data_status: Literal["live", "fallback", "partial", "simulation", "error"] | None = None
     generated_at: datetime | None = None
     answer_source: Literal["gemini", "groq", "template"]
+    risk_facts: list[AssistantRiskFact] = Field(default_factory=list)
+    table_data: list[AssistantRiskFact] = Field(default_factory=list)
     references: list[AssistantChatReference] = Field(default_factory=list)
     chart_data: list[AssistantChartSeries] = Field(default_factory=list)
 

@@ -120,6 +120,8 @@ class AssistantChatResponse(ApiModel):
     answer: str
     status: Literal["answered", "clarification", "too_long", "rate_limited", "unavailable"]
     region: AssistantChatRegion | None = None
+    regions: list[AssistantChatRegion] = Field(default_factory=list)
+    candidates: list[AssistantChatRegion] = Field(default_factory=list)
     hazards: list[Literal["flood", "landslide"]] = Field(default_factory=list)
     data_status: Literal["live", "fallback", "partial", "simulation", "error"] | None = None
     generated_at: datetime | None = None

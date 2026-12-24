@@ -17,6 +17,8 @@ from app.chatbot import (
     ASSISTANT_REFERENCES,
     MAX_ASSISTANT_QUESTION_LENGTH,
     assistant_rate_limiter,
+    classify_question,
+    resolve_location,
 )
 from app.models import (
     AssistantChatRequest,
@@ -246,19 +248,26 @@ def _assistant_chat_response(
     status: str,
     *,
     region: dict[str, Any] | None = None,
+    regions: list[dict[str, Any]] | None = None,
+    candidates: list[dict[str, Any]] | None = None,
     hazards: list[str] | None = None,
 ) -> AssistantChatResponse:
+    def public_region(item: dict[str, Any]) -> AssistantChatRegion:
+        return AssistantChatRegion(
+            code=item["region_code"] if "region_code" in item else item["code"],
+            name=item["region_name"] if "region_name" in item else item["name"],
+            matched_place=item.get("matched_place"),
+            place_level=item.get("place_level"),
+            parent_code=item.get("parent_code"),
+            parent_name=item.get("parent_name"),
+        )
+
     return AssistantChatResponse(
         answer=answer,
         status=status,
-        region=(
-            AssistantChatRegion(
-                code=region["code"],
-                name=region["name"],
-            )
-            if region
-            else None
-        ),
+        region=public_region(region) if region else None,
+        regions=[public_region(item) for item in (regions or [])],
+        candidates=[public_region(item) for item in (candidates or [])],
         hazards=hazards or [],
         answer_source="template",
         references=ASSISTANT_REFERENCES,
@@ -295,28 +304,65 @@ async def chat_with_assistant(
             headers={"Retry-After": str(max(1, int(retry_after + 0.999)))},
         )
 
-    region = None
-    if payload.selected_region_code:
-        try:
-            region = await repository.get_region(payload.selected_region_code)
-        except DataSourceUnavailable:
-            return _assistant_chat_response(
-                "Data wilayah SiagaSumut sedang tidak dapat diakses. Coba lagi nanti atau periksa sumber resmi BPBD/BMKG.",
-                "unavailable",
-                hazards=[payload.selected_hazard] if payload.selected_hazard else [],
-            )
-        if region is None:
-            return _assistant_chat_response(
-                "Wilayah pilihan tidak ditemukan. Pilih kabupaten/kota yang tersedia atau sebutkan nama wilayah pada pertanyaan.",
-                "clarification",
-                hazards=[payload.selected_hazard] if payload.selected_hazard else [],
-            )
+    try:
+        location = resolve_location(
+            question,
+            history=[turn.model_dump() for turn in payload.history[-8:]],
+            selected_region_code=payload.selected_region_code,
+        )
+    except ValueError:
+        return _assistant_chat_response(
+            "Data batas administrasi SiagaSumut sedang tidak tersedia. Sebutkan kabupaten/kota dari daftar pilihan agar saya tidak menebak.",
+            "unavailable",
+        )
+    intent = classify_question(question, payload.selected_hazard)
+    hazards = intent["hazards"]
+    if intent["emergency"]:
+        return _assistant_chat_response(
+            "Jika Anda sedang dalam bahaya, segera hubungi BPBD/perangkat desa atau layanan darurat setempat. Jangan menunggu jawaban aplikasi dan jangan menerobos arus banjir. Ikuti instruksi petugas.",
+            "answered",
+            hazards=hazards,
+        )
+    if location["status"] == "ambiguous":
+        options = "; ".join(
+            f"{item['matched_place']} ({item['parent_name']})"
+            for item in location["candidates"]
+        )
+        return _assistant_chat_response(
+            f"Nama wilayah itu cocok dengan beberapa tempat. Sebutkan kabupaten/kota induknya agar saya tidak menebak. Kandidat: {options}.",
+            "clarification",
+            candidates=location["candidates"],
+            hazards=hazards,
+        )
+    if location["status"] != "found":
+        candidates = location["candidates"]
+        options = "; ".join(
+            f"{item['matched_place']} ({item.get('parent_name', item['region_name'])})"
+            for item in candidates
+        )
+        suggestion = f" Mungkin yang Anda maksud: {options}." if options else ""
+        return _assistant_chat_response(
+            "Saya belum dapat menemukan wilayah yang dimaksud. Sebutkan nama kecamatan/desa beserta kabupaten/kotanya, atau pilih wilayah dari daftar." + suggestion,
+            "clarification",
+            candidates=candidates,
+            hazards=hazards,
+        )
 
+    region = location["location"]
+    if intent["out_of_scope"]:
+        answer = "Saya dapat membantu soal banjir, longsor, risiko, cuaca, dan panduan keselamatan SiagaSumut. Apa yang ingin Anda ketahui?"
+    else:
+        answer = (
+            f"Lokasi dikenali: {region['matched_place']} pada {region['region_name']} "
+            f"(kode wilayah {region['region_code']}). Saya belum menyimpulkan skor dari nama lokasi saja; "
+            "data prakiraan SiagaSumut akan diperiksa sebelum menjawab."
+        )
     return _assistant_chat_response(
-        "Pertanyaan diterima. Saya belum menyimpulkan kondisi wilayah dari teks saja; jawaban berbasis prakiraan akan ditampilkan setelah pencocokan wilayah dan data SiagaSumut.",
+        answer,
         "clarification",
         region=region,
-        hazards=[payload.selected_hazard] if payload.selected_hazard else [],
+        regions=location["regions"],
+        hazards=hazards,
     )
 
 

@@ -6,7 +6,6 @@ from httpx import ASGITransport
 
 from app.chatbot import AssistantRateLimiter
 from app.main import app
-from app.repository import DataSourceUnavailable
 
 
 class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
@@ -51,13 +50,13 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
             {
                 "code": "1206",
                 "name": "Kab. Toba",
-                "matchedPlace": None,
-                "placeLevel": None,
-                "parentCode": None,
-                "parentName": None,
+                "matchedPlace": "Balige",
+                "placeLevel": "kecamatan",
+                "parentCode": "1206",
+                "parentName": "Kecamatan Balige, Kab. Toba",
             },
         )
-        self.assertEqual(body["hazards"], ["flood"])
+        self.assertEqual(body["hazards"], ["flood", "landslide"])
         self.assertIsNone(body["dataStatus"])
         self.assertIsNone(body["generatedAt"])
         self.assertEqual(body["chartData"], [])
@@ -96,10 +95,10 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(second.json()["status"], "rate_limited")
         self.assertIn("Tunggu sebentar", second.json()["answer"])
 
-    async def test_unavailable_region_source_does_not_expose_internal_errors(self):
+    async def test_unavailable_boundary_source_does_not_expose_internal_errors(self):
         with patch(
-            "app.main.repository.get_region",
-            side_effect=DataSourceUnavailable("internal backend detail"),
+            "app.main.resolve_location",
+            side_effect=ValueError("internal backend detail"),
         ):
             response = await self.client.post(
                 "/assistant/chat",

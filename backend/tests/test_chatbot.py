@@ -118,6 +118,7 @@ class ChatbotIntentTests(unittest.TestCase):
         self.assertEqual(intent["hazards"], ["flood", "landslide"])
         self.assertTrue(intent["requests_conditions"])
         self.assertTrue(intent["requests_guidance"])
+        self.assertEqual(intent["guidance_hazards"], ["flood"])
         self.assertIn("during", intent["guide_phases"])
         self.assertFalse(intent["emergency"])
         self.assertEqual(intent["personal_context"]["floor_count"], 2)

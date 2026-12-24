@@ -1,7 +1,7 @@
 # Persiapan Uji LLM Provider Nyata Paket 7
 
 **Tanggal pemeriksaan:** 24 Desember 2026
-**Status:** adapter, validator, cache, rate limit, fallback, dan tes mock tersedia; provider nyata belum diuji karena API key Groq/Gemini tidak tersedia di environment.
+**Status:** adapter, validator, cache, rate limit, fallback, dan tes mock tersedia. Gemini nyata sudah diuji terbatas dari endpoint chatbot, tetapi belum berhasil menghasilkan jawaban tervalidasi; jangan menyebut Gemini live.
 
 ## Pilihan provider
 
@@ -22,7 +22,7 @@ Gemini:
 ```dotenv
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=
-LLM_MODEL=gemini-2.0-flash
+LLM_MODEL=gemini-flash-latest
 LLM_TIMEOUT_SECONDS=12
 LLM_MIN_INTERVAL_SECONDS=1
 ```
@@ -61,6 +61,12 @@ provider=none, calls=0, templateOnly=198, status=complete
 
 Ini membuktikan alur refresh terbatas tanpa publish, bukan panggilan LLM live. Tes mock backend membuktikan validator menerima/menolak keluaran, template dipakai saat provider offline, timeout, HTTP 429, atau isi tidak valid, serta pembatasan maksimal tiga panggilan. Panel menunjukkan sumber `LLM Groq tervalidasi`, `LLM Gemini tervalidasi`, atau `template` sesuai `explanationSource`.
 
+### Uji Gemini chatbot terbatas
+
+Daftar model dari API Gemini merespons HTTP 200 dan mencantumkan alias `gemini-flash-latest`. Pemanggilan endpoint chatbot untuk pertanyaan gabungan Balige dengan fakta Live SiagaSumut berhasil mengambil indeks banjir `9.66` dan longsor `16.58`, tetapi panggilan generasi model yang dikonfigurasi lama menghasilkan HTTP 404 `NOT_FOUND`. Percobaan terbatas dengan alias yang tersedia menghasilkan HTTP 503 `UNAVAILABLE`; percobaan model lain yang terdaftar melewati timeout 12 detik. Semua respons jatuh dengan benar ke template dan panduan deterministik, sehingga hasil ini **bukan** bukti Gemini live.
+
+Runtime menormalkan konfigurasi lama `gemini-2.0-flash` ke `gemini-flash-latest` tanpa mengubah `backend/.env`. `GROQ_API_KEY` tidak dikonfigurasi pada environment uji, jadi provider cadangan Groq tidak diuji live.
+
 ## Kriteria penerimaan manusia
 
 - bahasa Indonesia mudah dipahami;
@@ -76,10 +82,10 @@ LLM hanya memparafrase fakta terstruktur; tidak menghitung skor, level, hujan, a
 
 ## Keputusan saat ini
 
-Uji provider nyata ditunda sampai API key disediakan secara aman. Tidak ada key yang dibaca atau dicatat. Untuk membuka blokir:
+Uji provider nyata untuk chatbot masih terblokir oleh respons model 404/503/timeout, bukan oleh pembacaan atau pencatatan key. Untuk membuka blokir:
 
-1. Isi `LLM_PROVIDER=groq` dan `GROQ_API_KEY` di `backend/.env` (atau pilih Gemini dengan `LLM_PROVIDER=gemini` dan `GEMINI_API_KEY`); jangan kirim key melalui chat atau commit.
-2. Dari PowerShell, jalankan `Set-Location backend` lalu `.\.venv\Scripts\python.exe -m pipeline.run_forecasts --llm-max-explanations 3`.
-3. Periksa JSON ringkasan serta penjelasan lolos validator; baru kemudian putuskan apakah akan menjalankan refresh penuh dengan `--publish`.
+1. Periksa status model, kuota, dan akses `generateContent` untuk proyek Gemini melalui Google AI Studio; jangan kirim atau catat key.
+2. Setelah endpoint provider pulih/akses model tersedia, jalankan ulang pertanyaan contoh chatbot melalui `/assistant/chat` dan pastikan `answerSource=gemini` serta fakta melewati validator.
+3. Jika Groq akan dipakai sebagai cadangan, isi `GROQ_API_KEY` secara lokal pada `backend/.env`, lalu uji HTTP 429/timeout Gemini dengan provider Groq mock atau live terbatas.
 
-Tanpa provider aktif, pipeline tetap memakai template dan statusnya tidak boleh disebut live.
+Tanpa provider yang berhasil menghasilkan output tervalidasi, chatbot/pipeline tetap memakai template dan sumber jawaban tidak boleh disebut Gemini live.

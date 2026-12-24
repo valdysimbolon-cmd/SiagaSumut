@@ -19,6 +19,29 @@ class SupabaseSettingsTests(unittest.TestCase):
 
 
 class LlmSettingsTests(unittest.TestCase):
+    def test_gemini_default_uses_a_model_available_to_the_configured_api(self):
+        environment = {
+            "LLM_PROVIDER": "gemini",
+            "GEMINI_API_KEY": "test-key",
+            "CORS_ORIGINS": "http://localhost:5173",
+        }
+        with patch.dict(os.environ, environment, clear=True):
+            settings = Settings.from_environment()
+
+        self.assertEqual(settings.llm_model, "gemini-flash-latest")
+
+    def test_retired_gemini_2_flash_setting_is_upgraded_without_editing_env(self):
+        environment = {
+            "LLM_PROVIDER": "gemini",
+            "GEMINI_API_KEY": "test-key",
+            "LLM_MODEL": "gemini-2.0-flash",
+            "CORS_ORIGINS": "http://localhost:5173",
+        }
+        with patch.dict(os.environ, environment, clear=True):
+            settings = Settings.from_environment()
+
+        self.assertEqual(settings.llm_model, "gemini-flash-latest")
+
     def test_provider_uses_provider_key_default_model_and_call_spacing(self):
         environment = {
             "LLM_PROVIDER": "groq",
@@ -33,6 +56,19 @@ class LlmSettingsTests(unittest.TestCase):
         self.assertEqual(settings.llm_api_key, "test-key")
         self.assertEqual(settings.llm_model, "llama-3.3-70b-versatile")
         self.assertEqual(settings.llm_min_interval_seconds, 2)
+
+    def test_groq_key_is_available_for_gemini_provider_fallback(self):
+        environment = {
+            "LLM_PROVIDER": "gemini",
+            "GEMINI_API_KEY": "test-gemini-key",
+            "GROQ_API_KEY": "test-groq-key",
+            "CORS_ORIGINS": "http://localhost:5173",
+        }
+        with patch.dict(os.environ, environment, clear=True):
+            settings = Settings.from_environment()
+
+        self.assertEqual(settings.llm_provider, "gemini")
+        self.assertEqual(settings.groq_api_key, "test-groq-key")
 
     def test_rejects_call_interval_over_sixty_seconds(self):
         with patch.dict(

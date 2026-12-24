@@ -82,17 +82,23 @@ Alternatif Gemini:
 ```dotenv
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=...
-LLM_MODEL=gemini-2.0-flash
+LLM_MODEL=gemini-flash-latest
 LLM_TIMEOUT_SECONDS=12
 ```
 
-Key hanya dibaca backend. Output LLM divalidasi untuk panjang, wilayah, level, skor, larangan kepastian mutlak, dan instruksi evakuasi tambahan. Jika provider gagal, timeout, atau output tidak lolos, pipeline menyimpan `explanationSource: "template"` dan tetap menggunakan template. LLM tidak mengubah skor, level, hujan, atau `mlScore`.
+Key hanya dibaca backend. Default aktif adalah alias API `gemini-flash-latest`; konfigurasi lama `gemini-2.0-flash` dinormalisasi ke alias tersebut karena model lama tidak lagi tersedia pada API. Output LLM divalidasi untuk panjang, wilayah, level, skor, larangan kepastian mutlak, dan instruksi evakuasi tambahan. Jika provider gagal, timeout, atau output tidak lolos, pipeline menyimpan `explanationSource: "template"` dan tetap menggunakan template. LLM tidak mengubah skor, level, hujan, atau `mlScore`.
 
 LLM dipanggil hanya ketika `pipeline.run_forecasts` menghitung record; route API dan pembukaan halaman hanya membaca penjelasan tersimpan. Satu refresh penuh dapat membutuhkan sampai 198 penjelasan (33 wilayah × 3 hari × 2 bahaya), tetapi hasil tervalidasi disimpan dalam `backend/data/cache/llm-explanations.json` dan dipakai ulang pada refresh selanjutnya bila fakta, provider, dan model sama. Cache key berupa SHA-256 dari fakta terstruktur, provider, dan model; perubahan cuaca/skor/faktor/tindakan, provider, atau model menghasilkan key baru. Cache lama dibatasi 2.048 entri dan pemangkasan memakai LRU. File cache diabaikan Git.
 
 Panggilan dalam satu proses diserialkan (konkurensi maksimum 1) dan diberi jarak minimal `LLM_MIN_INTERVAL_SECONDS` (default 1 detik). Timeout default 12 detik per panggilan, maksimum 60. Belum ada retry otomatis; timeout, kegagalan jaringan, HTTP 429/provider rate limit, respons invalid, atau output yang ditolak menghasilkan warning dan template fallback. Pipeline mencetak JSON ringkasan dengan jumlah panggilan provider, cache hit, fallback, penolakan validator, panggilan yang dilewati karena limit, durasi panggilan dan total refresh.
 
 Untuk tes terbatas tanpa publish, gunakan `--llm-max-explanations 3` (nilai yang diizinkan 1–3). Cache hit tetap dipakai; setelah batas panggilan uncached tercapai, record berikutnya memakai template. Flag ini ditolak bersama `--publish`.
+
+## Chatbot Asisten SiagaSumut
+
+`POST /assistant/chat` menggunakan konfigurasi provider LLM yang sama. Gemini menjadi provider utama saat `LLM_PROVIDER=gemini`; bila `GROQ_API_KEY` tersedia, Groq dicoba setelah kegagalan atau penolakan validator Gemini, lalu template berbasis fakta menjadi fallback terakhir. Panggilan Gemini memakai header `x-goog-api-key`, bukan parameter URL. Error provider hanya dicatat sebagai kelas error/status agar key, prompt, dan pertanyaan pengguna tidak ikut masuk log.
+
+Setiap giliran hanya mengirim pertanyaan, beberapa pesan percakapan terakhir, fakta risiko terstruktur dari repository, dan panduan keselamatan yang relevan. Chatbot tidak menyimpan atau meng-cache prompt, konteks pribadi, atau jawabannya. Validator menolak angka, wilayah, bahaya, level, waktu, faktor, sumber cuaca, atau saran yang tidak cocok dengan fakta; pertanyaan yang melibatkan banyak record atau data yang tidak aktual tetap dijawab dari template. Tabel berasal dari fakta backend, grafik dikembalikan sebagai titik data terstruktur, dan panduan mitigasi bersama dibaca dari `src/data/mitigationGuidance.json` oleh backend maupun frontend.
 
 ## Notifikasi Telegram dan WhatsApp Paket Kerja 7.4
 

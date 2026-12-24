@@ -1,6 +1,6 @@
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 from dotenv import load_dotenv
@@ -16,7 +16,8 @@ class Settings:
     admin_refresh_token: str | None
     cors_origins: tuple[str, ...]
     llm_provider: str = "none"
-    llm_api_key: str | None = None
+    llm_api_key: str | None = field(default=None, repr=False)
+    groq_api_key: str | None = field(default=None, repr=False)
     llm_model: str = ""
     llm_timeout_seconds: float = 12.0
     llm_min_interval_seconds: float = 1.0
@@ -72,9 +73,11 @@ class Settings:
         if not llm_model:
             llm_model = (
                 "llama-3.3-70b-versatile" if llm_provider == "groq"
-                else "gemini-2.0-flash" if llm_provider == "gemini"
+                else "gemini-flash-latest" if llm_provider == "gemini"
                 else ""
             )
+        if llm_provider == "gemini" and llm_model == "gemini-2.0-flash":
+            llm_model = "gemini-flash-latest"
         try:
             llm_timeout_seconds = float(os.getenv("LLM_TIMEOUT_SECONDS", "12"))
         except ValueError as error:
@@ -135,6 +138,7 @@ class Settings:
             cors_origins=origins,
             llm_provider=llm_provider,
             llm_api_key=llm_api_key,
+            groq_api_key=os.getenv("GROQ_API_KEY", "").strip() or None,
             llm_model=llm_model,
             llm_timeout_seconds=llm_timeout_seconds,
             llm_min_interval_seconds=llm_min_interval_seconds,

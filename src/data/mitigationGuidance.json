@@ -1,0 +1,58 @@
+{
+  "GUIDES": {
+    "flood": {
+      "title": "Panduan Menghadapi Banjir",
+      "subtitle": "Langkah keselamatan untuk warga di dataran rendah dan sekitar aliran sungai.",
+      "before": [
+        "Kenali rute evakuasi dan lokasi pengungsian atau dataran tinggi terdekat dari rumah.",
+        "Siapkan Tas Siaga Bencana berisi dokumen penting dalam plastik kedap air, obat, senter, powerbank, dan air minum.",
+        "Bersihkan selokan dan saluran air di sekitar rumah dari sampah agar aliran tidak tersumbat.",
+        "Simpan barang elektronik dan dokumen berharga di tempat yang lebih tinggi."
+      ],
+      "during": [
+        "Jika air mulai naik cepat atau ada arahan evakuasi, keluar lebih awal melalui jalur yang masih kering dan aman menuju tempat yang diarahkan petugas.",
+        "Jangan berjalan atau menerobos arus air banjir, baik berjalan kaki maupun mengendarai motor atau mobil.",
+        "Jika jalur keluar sudah tidak aman dan bangunan bagian atas masih kokoh, pindah ke lantai atas dan beri tahu BPBD atau perangkat desa tentang lokasi Anda.",
+        "Matikan listrik dari MCB atau sekering hanya jika panel dan jalan menuju panel masih kering serta aman; jika air sudah mendekati panel, jangan menyentuhnya dan hubungi petugas.",
+        "Jauhi kabel, stopkontak, peralatan listrik, dan regulator gas yang basah atau tergenang.",
+        "Waspadai tanda bangunan goyah, miring, retak, atau bagian-bagiannya terlepas; keluar lebih awal hanya melalui jalur yang aman.",
+        "Bawa tas darurat, obat, dokumen, senter, dan powerbank hanya jika bisa dilakukan tanpa menunda keselamatan.",
+        "Pantau informasi resmi dari BPBD, BMKG, atau perangkat desa setempat."
+      ],
+      "after": [
+        "Tunggu arahan petugas sebelum kembali; jangan masuk jika air masih menggenang atau struktur bangunan tampak rusak.",
+        "Waspadai kabel listrik yang putus atau tergenang air; jangan menyalakan listrik kembali sebelum dinyatakan aman.",
+        "Gunakan alas kaki tertutup dan sarung tangan saat membersihkan lumpur untuk mencegah penyakit.",
+        "Pastikan sumber air bersih dan makanan layak konsumsi sebelum digunakan."
+      ]
+    },
+    "landslide": {
+      "title": "Panduan Menghadapi Tanah Longsor",
+      "subtitle": "Langkah kewaspadaan untuk warga di perbukitan, lereng curam, dan tebing.",
+      "before": [
+        "Perhatikan tanda awal di sekitar lereng: retakan tanah baru, pintu atau jendela tiba-tiba sulit ditutup, atau pohon miring.",
+        "Pastikan saluran drainase lereng tidak tersumbat sehingga air hujan tidak meresap berlebihan ke dalam tanah.",
+        "Hindari mendirikan bangunan atau beraktivitas lama tepat di bawah tebing curam saat hujan deras.",
+        "Siapkan Tas Siaga Bencana di tempat yang mudah diraih dalam hitungan detik."
+      ],
+      "during": [
+        "Jika terdengar suara gemuruh dari arah tebing atau muncul air keruh tiba-tiba dari lereng, segera menjauh ke area datar yang terbuka.",
+        "Jangan kembali ke dalam rumah untuk menyelamatkan barang saat tanda-tanda longsor sudah terlihat.",
+        "Jika terjebak dan tidak sempat berlari, lindungi kepala Anda dengan benda kokoh atau posisi meringkuk melindungi kepala.",
+        "Segera laporkan ke perangkat desa atau BPBD jika ada jalan tertutup material atau warga yang terjebak."
+      ],
+      "after": [
+        "Tetap menjauh dari area longsoran karena longsor susulan dapat terjadi setelah kejadian.",
+        "Periksa kondisi tiang listrik, pipa air, atau bangunan sekitar sebelum melintas.",
+        "Ikuti arahan petugas evakuasi dan jangan mendekati lokasi kejadian hanya untuk menonton.",
+        "Bantu tetangga lansia, anak-anak, dan penyandang disabilitas di pos pengungsian."
+      ]
+    }
+  },
+  "EMERGENCY_NUMBERS": [
+    { "name": "Basarnas (SAR)", "number": "115", "desc": "Pertolongan dan evakuasi darurat" },
+    { "name": "Darurat Nasional", "number": "112", "desc": "Layanan panggilan darurat terpadu" },
+    { "name": "BNPB (Kebencanaan)", "number": "117", "desc": "Pusat informasi dan koordinasi bencana" },
+    { "name": "PLN (Listrik)", "number": "123", "desc": "Laporan kabel putus atau gardu terendam" }
+  ]
+}

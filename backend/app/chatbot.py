@@ -563,6 +563,7 @@ def classify_question(question: str, selected_hazard: str | None = None) -> dict
     )
     return {
         "hazards": hazards,
+        "guidance_hazards": mentioned_hazards or ([selected_hazard] if selected_hazard else hazards),
         "requests_conditions": condition or bool(mentioned_hazards and "bagaimana" in text),
         "requests_guidance": guide_requested or emergency,
         "guide_phases": phase_matches or (["during"] if guide_requested else []),

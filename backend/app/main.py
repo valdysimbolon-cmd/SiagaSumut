@@ -11,6 +11,7 @@ from uuid import UUID
 from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
 from app.chatbot import (
@@ -21,6 +22,8 @@ from app.chatbot import (
     resolve_location,
 )
 from app.chatbot_data import build_grounded_forecast
+from app.chatbot_llm import ChatbotAnswerGenerator, compose_generated_answer
+from app.chatbot_safety import build_safety_guidance
 from app.models import (
     AssistantChatRequest,
     AssistantChatResponse,
@@ -57,6 +60,7 @@ settings = Settings.from_environment()
 repository = Repository(settings)
 notification_store = NotificationStore(settings)
 report_store = ReportStore(settings)
+chatbot_answer_generator = ChatbotAnswerGenerator(settings)
 
 
 class ReportUploadBodyTooLarge(Exception):
@@ -299,16 +303,23 @@ async def chat_with_assistant(
         )
     intent = classify_question(question, payload.selected_hazard)
     hazards = intent["hazards"]
-    if intent["emergency"]:
-        return _assistant_chat_response(
-            "Jika Anda sedang dalam bahaya, segera hubungi BPBD/perangkat desa atau layanan darurat setempat. Jangan menunggu jawaban aplikasi dan jangan menerobos arus banjir. Ikuti instruksi petugas.",
-            "answered",
-            hazards=hazards,
-        )
     if len(question) > MAX_ASSISTANT_QUESTION_LENGTH:
         return _assistant_chat_response(
             f"Pertanyaan terlalu panjang. Ringkas menjadi maksimal {MAX_ASSISTANT_QUESTION_LENGTH} karakter, lalu coba lagi.",
             "too_long",
+        )
+    if intent["emergency"]:
+        safety_guidance = build_safety_guidance(
+            intent["guidance_hazards"],
+            intent["guide_phases"],
+            intent["personal_context"],
+            emergency=True,
+        )
+        return _assistant_chat_response(
+            "Jika Anda sedang dalam bahaya, segera hubungi BPBD/perangkat desa atau layanan darurat setempat. Jangan menunggu jawaban aplikasi. Ikuti arahan petugas.\n\n"
+            + safety_guidance,
+            "answered",
+            hazards=hazards,
         )
 
     if intent["out_of_scope"]:
@@ -338,8 +349,14 @@ async def chat_with_assistant(
         or intent["chart_requested"]
     )
     if not wants_data and intent["requests_guidance"]:
+        safety_guidance = build_safety_guidance(
+            intent["guidance_hazards"],
+            intent["guide_phases"],
+            intent["personal_context"],
+        )
         return _assistant_chat_response(
-            "Saya akan memberikan panduan keselamatan banjir/longsor dari panduan SiagaSumut. Untuk keadaan darurat, hubungi petugas setempat dan jangan menunggu aplikasi.",
+            safety_guidance
+            + "\n\nUntuk keadaan darurat, hubungi petugas setempat dan jangan menunggu aplikasi.",
             "answered",
             hazards=hazards,
         )
@@ -369,7 +386,12 @@ async def chat_with_assistant(
     if location["status"] != "found" and not intent["highest_risk"]:
         if not wants_data and intent["requests_guidance"]:
             return _assistant_chat_response(
-                "Berikut panduan umum untuk banjir dan longsor. Sebutkan lokasi bila Anda juga ingin melihat indeks risiko wilayah.",
+                build_safety_guidance(
+                    intent["guidance_hazards"],
+                    intent["guide_phases"],
+                    intent["personal_context"],
+                )
+                + "\n\nSebutkan lokasi bila Anda juga ingin melihat indeks risiko wilayah.",
                 "answered",
                 hazards=hazards,
             )
@@ -422,7 +444,82 @@ async def chat_with_assistant(
         regions=regions,
         records=records,
     )
-    response_status = "answered" if grounded["risk_facts"] else "unavailable"
+    template_answer = grounded["answer"]
+    safety_guidance = ""
+    if intent["requests_guidance"]:
+        safety_guidance = build_safety_guidance(
+            intent["guidance_hazards"],
+            intent["guide_phases"],
+            intent["personal_context"],
+        )
+        disclaimer = (
+            "Skor adalah indeks kewaspadaan formula-v1, bukan probabilitas kejadian dan bukan peringatan resmi. "
+            "Untuk peringatan dan arahan saat darurat, ikuti informasi BMKG, BNPB, dan BPBD setempat."
+        )
+        if disclaimer in grounded["answer"]:
+            grounded["answer"] = grounded["answer"].replace(
+                disclaimer,
+                safety_guidance + "\n\n" + disclaimer,
+                1,
+            )
+        else:
+            grounded["answer"] += "\n\n" + safety_guidance
+
+    answer_source = "template"
+    if (
+        grounded["risk_facts"]
+        and len(grounded["risk_facts"]) <= 16
+        and grounded["data_status"] in {"live", "fallback"}
+        and all(
+            fact["score"] is not None
+            and fact["level"]
+            and fact["generated_at"] is not None
+            for fact in grounded["risk_facts"]
+        )
+    ):
+        required_regions = []
+        for item in [*regions, *([region] if region else [])]:
+            for value in (item.get("region_name"), item.get("matched_place")):
+                if isinstance(value, str) and value not in required_regions:
+                    required_regions.append(value)
+        county_scope_required = bool(
+            region
+            and region.get("place_level") in {"kecamatan", "desa"}
+        )
+        allowed_hazards = sorted({
+            fact["hazard_type"]
+            for fact in grounded["risk_facts"]
+        })
+        history = [
+            {
+                "role": turn.role,
+                "content": turn.content[-500:],
+            }
+            for turn in payload.history[-4:]
+        ]
+        generated_answer, answer_source = await run_in_threadpool(
+            chatbot_answer_generator.generate,
+            question=question,
+            history=history,
+            risk_facts=grounded["risk_facts"],
+            safety_guidance=safety_guidance,
+            required_regions=required_regions,
+            allowed_hazards=allowed_hazards,
+            county_scope_required=county_scope_required,
+        )
+        if generated_answer:
+            grounded["answer"] = compose_generated_answer(
+                generated_answer,
+                template_answer,
+                safety_guidance=safety_guidance,
+                include_table=intent["table_requested"],
+            )
+
+    response_status = (
+        "answered"
+        if grounded["risk_facts"] or safety_guidance
+        else "unavailable"
+    )
     return _assistant_chat_response(
         grounded["answer"],
         response_status,
@@ -431,6 +528,7 @@ async def chat_with_assistant(
         hazards=hazards,
         data_status=grounded["data_status"],
         generated_at=grounded["generated_at"],
+        answer_source=answer_source,
         risk_facts=grounded["risk_facts"],
         table_data=grounded["table_data"],
         chart_data=grounded["chart_data"],

@@ -3,7 +3,7 @@ import { MapContainer, Marker, TileLayer, GeoJSON, useMap, useMapEvents } from '
 import L from 'leaflet'
 import { AlertTriangle, CheckCircle2, LoaderCircle, LocateFixed, Send } from 'lucide-react'
 import { REGIONS, REGIONS_BY_CODE } from '../data/regions'
-import { createCitizenReport, getVerifiedCitizenReports } from '../services/reportsApi'
+import { createCitizenReport, getCitizenReports } from '../services/reportsApi'
 import useSumutBoundaries from '../hooks/useSumutBoundaries'
 import { findRegionAtCoordinates } from '../utils/regionLocation'
 import { getReportLocationError } from '../utils/reportLocation'
@@ -70,10 +70,11 @@ export default function CitizenReports({
   const [locationMessage, setLocationMessage] = useState('')
   const [locating, setLocating] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [verifiedReports, setVerifiedReports] = useState([])
+  const [publicReports, setPublicReports] = useState([])
   const [reportsLoaded, setReportsLoaded] = useState(false)
   const [listError, setListError] = useState('')
   const photoInputRef = useRef(null)
+  const reportListRequestId = useRef(0)
   const { data: boundaryData, loading: boundariesLoading, error: boundariesError } = useSumutBoundaries()
   const features = boundaryData?.features || []
   const selectedRegion = REGIONS_BY_CODE.get(selectedRegionCode)
@@ -83,20 +84,23 @@ export default function CitizenReports({
     let cancelled = false
     if (!showAllReports && !selectedRegionCode) return undefined
 
-    getVerifiedCitizenReports()
+    const requestId = ++reportListRequestId.current
+    getCitizenReports()
       .then((rows) => {
-        if (!cancelled) {
-          setVerifiedReports(showAllReports
+        if (!cancelled && requestId === reportListRequestId.current) {
+          setPublicReports(showAllReports
             ? rows
             : rows.filter((row) => row.regionCode === selectedRegionCode))
           setListError('')
         }
       })
       .catch(() => {
-        if (!cancelled) setListError('Daftar laporan tidak dapat dimuat saat ini.')
+        if (!cancelled && requestId === reportListRequestId.current) {
+          setListError('Daftar laporan tidak dapat dimuat saat ini.')
+        }
       })
       .finally(() => {
-        if (!cancelled) setReportsLoaded(true)
+        if (!cancelled && requestId === reportListRequestId.current) setReportsLoaded(true)
       })
     return () => {
       cancelled = true
@@ -212,12 +216,38 @@ export default function CitizenReports({
       report.set('latitude', String(coordinates.latitude))
       report.set('longitude', String(coordinates.longitude))
       if (photo) report.set('photo', photo)
-      await createCitizenReport(report)
-      setStatus('Laporan berhasil dikirim.')
+      const createdReport = await createCitizenReport(report)
+      const visibleCreatedReport = {
+        ...createdReport,
+        regionName: createdReport.regionName || selectedRegion.name,
+      }
+      setPublicReports((current) => [
+        visibleCreatedReport,
+        ...current.filter((item) => item.id !== visibleCreatedReport.id),
+      ])
+      setReportsLoaded(true)
+      setStatus('Laporan berhasil dikirim dan langsung tampil di daftar.')
       setDescription('')
       setLocality('')
       setPhoto(null)
       if (photoInputRef.current) photoInputRef.current.value = ''
+      setListError('')
+      const requestId = ++reportListRequestId.current
+      getCitizenReports()
+        .then((rows) => {
+          if (requestId !== reportListRequestId.current) return
+          setPublicReports(showAllReports
+            ? rows
+            : rows.filter((row) => row.regionCode === selectedRegionCode))
+        })
+        .catch(() => {
+          if (requestId === reportListRequestId.current) {
+            setListError('Laporan tersimpan, tetapi daftar belum dapat diperbarui. Muat ulang halaman untuk memastikan.')
+          }
+        })
+        .finally(() => {
+          if (requestId === reportListRequestId.current) setReportsLoaded(true)
+        })
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Laporan gagal dikirim.')
     } finally {
@@ -230,7 +260,7 @@ export default function CitizenReports({
       <div>
         <h3 id="citizen-report-heading" className="text-sm font-bold text-slate-900">Laporkan kejadian</h3>
         <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-          Laporan menunggu verifikasi dan tidak tampil publik sebelum disetujui admin.
+          Laporan berasal dari warga dan belum terverifikasi resmi. Jangan sertakan data pribadi.
         </p>
       </div>
 
@@ -409,10 +439,10 @@ export default function CitizenReports({
         {(showAllReports || selectedRegionCode) && !reportsLoaded && (
           <p className="text-xs text-slate-600">Memuat laporan...</p>
         )}
-        {reportsLoaded && !listError && verifiedReports.length === 0 && (
+        {reportsLoaded && !listError && publicReports.length === 0 && (
           <p className="text-xs text-slate-600">Belum ada laporan yang tampil.</p>
         )}
-        {verifiedReports.map((report) => (
+        {publicReports.map((report) => (
             <article key={report.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
               <p className="text-xs font-bold text-slate-800">
                 {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}

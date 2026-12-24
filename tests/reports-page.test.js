@@ -15,7 +15,8 @@ const citizenReports = await readFile(
 test('reports navigation opens a universal public page without admin login', () => {
   assert.match(app, /label: 'Laporan Warga',\s+path: '\/laporan'/)
   assert.match(reportsPage, /<CitizenReports showAllReports \/>/)
-  assert.doesNotMatch(reportsPage, /Token admin|Masuk|moderator/i)
+  assert.doesNotMatch(reportsPage, /admin|moderator/i)
+  assert.doesNotMatch(citizenReports, /admin|moderator/i)
   assert.match(reportsPage, /belum\s+terverifikasi resmi/)
   assert.match(reportsPage, /bukan peringatan BMKG/)
   assert.match(reportsPage, /selama tujuh hari/)

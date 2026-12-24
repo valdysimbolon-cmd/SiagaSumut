@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createCitizenReport, getVerifiedCitizenReports } from '../src/services/reportsApi.js'
+import { createCitizenReport, getCitizenReports } from '../src/services/reportsApi.js'
 
 test('citizen report API submits multipart form data without overriding its content type', async () => {
   let received
@@ -24,17 +24,18 @@ test('citizen report API submits multipart form data without overriding its cont
   const result = await createCitizenReport(payload, fetchImpl)
   assert.equal(received.body, payload)
   assert.equal(received.headers['Content-Type'], undefined)
+  assert.equal(received.headers['X-Admin-Token'], undefined)
   assert.equal(received.body.get('regionCode'), '1275')
   assert.equal(received.body.get('photo').type, 'image/jpeg')
   assert.equal(result.status, 'pending')
 })
 
-test('verified citizen report API reads public reports', async () => {
+test('citizen report API reads public reports', async () => {
   const fetchImpl = async () => ({
     ok: true,
     status: 200,
     json: async () => [{ id: 'report-1', status: 'approved' }],
   })
-  const rows = await getVerifiedCitizenReports(fetchImpl)
+  const rows = await getCitizenReports(fetchImpl)
   assert.equal(rows[0].status, 'approved')
 })

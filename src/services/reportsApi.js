@@ -37,7 +37,7 @@ export function createCitizenReport(payload, fetchImpl) {
   return request('/reports', { method: 'POST', body: payload, fetchImpl })
 }
 
-export function getVerifiedCitizenReports(fetchImpl) {
+export function getCitizenReports(fetchImpl) {
   return request('/reports', { fetchImpl })
 }
 

@@ -16,6 +16,7 @@ from app.reports import (
     ReportRateLimiter,
     ReportStore,
     report_rate_limiter,
+    report_is_public,
     sanitize_report_image,
     validate_report_location,
 )
@@ -45,6 +46,15 @@ class ReportStoreTests(unittest.TestCase):
         self.store.request = AsyncMock(side_effect=ReportError("duplicate", status_code=409))
         with self.assertRaises(ReportError):
             asyncio.run(self.store.create_report(payload, report_id=str(uuid4()), photo_path=None))
+
+    def test_public_report_query_uses_recent_creation_time_without_status_filter(self):
+        self.store.request = AsyncMock(return_value=[])
+        asyncio.run(self.store.list_public_reports())
+        params = dict(self.store.request.await_args.kwargs["params"])
+        self.assertIn("created_at", params)
+        self.assertTrue(params["created_at"].startswith("gte."))
+        self.assertNotIn("status", params)
+        self.assertEqual(params["order"], "created_at.desc")
 
     def test_moderation_updates_status_and_reason(self):
         self.store.get_report = AsyncMock(return_value={
@@ -211,7 +221,7 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
             files=files,
         )
 
-    async def test_report_photo_is_private_until_approval_and_removable(self):
+    async def test_report_without_token_is_visible_immediately_and_removable(self):
         response = await self.submit("Air menutup jalan dekat pasar.", "2026-12-20T05:30:00Z")
         self.assertEqual(response.status_code, 201, response.text)
         report = response.json()
@@ -222,8 +232,11 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
 
         public_before = await self.client.get("/reports")
         self.assertEqual(public_before.status_code, 200)
-        self.assertEqual(public_before.json(), [])
-        self.assertEqual((await self.client.get(f"/reports/{report_id}/photo")).status_code, 404)
+        self.assertEqual([item["id"] for item in public_before.json()], [report_id])
+        self.assertTrue(public_before.json()[0]["photoUrl"].startswith("https://storage.example/"))
+        public_photo = await self.client.get(f"/reports/{report_id}/photo")
+        self.assertEqual(public_photo.status_code, 200)
+        self.assertTrue(public_photo.json()["photoUrl"].startswith("https://storage.example/"))
         unauthorized = await self.client.get("/admin/reports")
         self.assertEqual(unauthorized.status_code, 403)
 
@@ -260,7 +273,7 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(report_id, self.store.photos)
         self.assertNotIn(report_id, self.store.reports)
 
-    async def test_rejected_report_and_photo_never_appear_in_public_list(self):
+    async def test_report_remains_public_even_if_legacy_moderation_changes_its_status(self):
         response = await self.submit("Genangan terjadi di ruas utama.", "2026-12-20T06:30:00Z")
         report_id = response.json()["id"]
         headers = {"X-Admin-Token": "test-admin-token"}
@@ -270,8 +283,8 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
             json={"status": "rejected", "reason": "Bukti tidak sesuai lokasi."},
         )
         self.assertEqual(rejected.status_code, 200)
-        self.assertEqual((await self.client.get("/reports")).json(), [])
-        self.assertEqual((await self.client.get(f"/reports/{report_id}/photo")).status_code, 404)
+        self.assertEqual([item["id"] for item in (await self.client.get("/reports")).json()], [report_id])
+        self.assertEqual((await self.client.get(f"/reports/{report_id}/photo")).status_code, 200)
 
     async def test_invalid_large_duplicate_spam_and_admin_permissions(self):
         invalid = await self.client.post(
@@ -384,11 +397,11 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
             return row
 
         async def list_public_reports(self):
-            return [
-                {**row, "photo_path": row["photo_path"]}
-                for row in self.reports.values()
-                if row["status"] == "approved"
-            ]
+            return sorted(
+                (row for row in self.reports.values() if report_is_public(row)),
+                key=lambda row: row["created_at"],
+                reverse=True,
+            )
 
         async def list_pending_reports(self):
             return [

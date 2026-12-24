@@ -4,7 +4,7 @@ import io
 import json
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -26,6 +26,7 @@ MAX_REPORT_PHOTO_BYTES = 5 * 1024 * 1024
 MAX_REPORT_PHOTO_PIXELS = 20_000_000
 REPORT_SUBMISSION_LIMIT = 5
 REPORT_SUBMISSION_WINDOW_SECONDS = 3600
+REPORT_PUBLIC_RETENTION = timedelta(days=7)
 ALLOWED_IMAGE_FORMATS = {"JPEG": ("image/jpeg", ".jpg"), "PNG": ("image/png", ".png")}
 
 
@@ -33,6 +34,28 @@ class ReportError(RuntimeError):
     def __init__(self, message: str, *, status_code: int = 503):
         super().__init__(message)
         self.status_code = status_code
+
+
+def report_created_at(row: dict[str, Any]) -> datetime:
+    value = row.get("created_at")
+    try:
+        created_at = (
+            datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if isinstance(value, str)
+            else value
+        )
+    except ValueError as error:
+        raise ReportError("Waktu pembuatan laporan tidak valid.") from error
+    if not isinstance(created_at, datetime):
+        raise ReportError("Waktu pembuatan laporan tidak valid.")
+    if created_at.tzinfo is None:
+        created_at = created_at.replace(tzinfo=timezone.utc)
+    return created_at.astimezone(timezone.utc)
+
+
+def report_is_public(row: dict[str, Any], now: datetime | None = None) -> bool:
+    current_time = now or datetime.now(timezone.utc)
+    return report_created_at(row) >= current_time - REPORT_PUBLIC_RETENTION
 
 
 @lru_cache(maxsize=1)
@@ -367,14 +390,15 @@ class ReportStore:
         return rows[0]
 
     async def list_public_reports(self) -> list[dict[str, Any]]:
+        cutoff = (datetime.now(timezone.utc) - REPORT_PUBLIC_RETENTION).isoformat()
         return await self.request(
             "GET",
             "citizen_reports",
             params=[
                 ("select", "*,regions(name)"),
-                ("status", "eq.approved"),
-                ("order", "occurred_at.desc"),
-                ("limit", "200"),
+                ("created_at", f"gte.{cutoff}"),
+                ("order", "created_at.desc"),
+                ("limit", "1000"),
             ],
         )
 

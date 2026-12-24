@@ -53,6 +53,8 @@ from app.reports import (
     ReportError,
     ReportStore,
     report_rate_limiter,
+    report_created_at,
+    report_is_public,
     validate_report_location,
 )
 
@@ -650,7 +652,9 @@ async def create_citizen_report(
             raise
     except ReportError as error:
         raise HTTPException(status_code=error.status_code, detail=str(error)) from error
-    return _normalize_citizen_report(row)
+    normalized = _normalize_citizen_report(row)
+    normalized["region_name"] = region["name"]
+    return normalized
 
 
 @app.get("/reports", response_model=list[CitizenReportResponse])
@@ -661,7 +665,9 @@ async def list_verified_citizen_reports():
         raise HTTPException(status_code=503, detail=str(error)) from error
     normalized = []
     try:
-        for row in rows:
+        visible_rows = [row for row in rows if report_is_public(row)]
+        visible_rows.sort(key=report_created_at, reverse=True)
+        for row in visible_rows:
             report = _normalize_citizen_report(row)
             if row.get("photo_path"):
                 report["photo_url"] = await report_store.signed_photo_url(row["photo_path"])
@@ -672,11 +678,11 @@ async def list_verified_citizen_reports():
 
 
 @app.get("/reports/{report_id}/photo")
-async def get_verified_report_photo(report_id: UUID):
+async def get_public_report_photo(report_id: UUID):
     try:
         row = await report_store.get_report(str(report_id))
-        if row is None or row["status"] != "approved" or not row.get("photo_path"):
-            raise HTTPException(status_code=404, detail="Foto laporan terverifikasi tidak ditemukan.")
+        if row is None or not report_is_public(row) or not row.get("photo_path"):
+            raise HTTPException(status_code=404, detail="Foto laporan tidak ditemukan.")
         signed_url = await report_store.signed_photo_url(row["photo_path"])
     except ReportError as error:
         raise HTTPException(status_code=error.status_code, detail=str(error)) from error

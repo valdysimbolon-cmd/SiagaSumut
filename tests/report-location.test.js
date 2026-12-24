@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { getReportLocationError } from '../src/utils/reportLocation.js'
-import { findRegionAtCoordinates } from '../src/utils/regionLocation.js'
+import {
+  findDetailedAreaAtCoordinates,
+  findRegionAtCoordinates,
+} from '../src/utils/regionLocation.js'
 
 const boundaryData = JSON.parse(
   await readFile(new URL('../public/data/sumut-kabkota.geojson', import.meta.url), 'utf8'),
@@ -35,4 +38,29 @@ test('report pin validation explains outside-Sumut and selected-region mismatche
     getReportLocationError(boundaryData.features, '1213', Number.NaN, 98.177587),
     /belum dipilih atau koordinatnya tidak valid/,
   )
+})
+
+test('device coordinates resolve the most detailed available administrative boundary', () => {
+  const features = [
+    {
+      type: 'Feature',
+      properties: { level: 'kecamatan', NAME_3: 'Kecamatan Contoh' },
+      geometry: { type: 'Polygon', coordinates: [[[98, 3], [99, 3], [99, 4], [98, 4], [98, 3]]] },
+    },
+    {
+      type: 'Feature',
+      properties: { level: 'desa', NAME_3: 'Kecamatan Contoh', NAME_4: 'Desa Contoh' },
+      geometry: { type: 'Polygon', coordinates: [[[98.4, 3.4], [98.6, 3.4], [98.6, 3.6], [98.4, 3.6], [98.4, 3.4]]] },
+    },
+  ]
+
+  assert.equal(
+    findDetailedAreaAtCoordinates(features, 3.5, 98.5)?.properties.NAME_4,
+    'Desa Contoh',
+  )
+  assert.equal(
+    findDetailedAreaAtCoordinates(features, 3.2, 98.2)?.properties.NAME_3,
+    'Kecamatan Contoh',
+  )
+  assert.equal(findDetailedAreaAtCoordinates(features, Number.NaN, 98.5), null)
 })

@@ -42,18 +42,31 @@ function geometryContainsPoint(point, geometry) {
   return false
 }
 
+function isValidCoordinate(latitude, longitude) {
+  return Number.isFinite(latitude)
+    && Number.isFinite(longitude)
+    && latitude >= -90
+    && latitude <= 90
+    && longitude >= -180
+    && longitude <= 180
+}
+
 export function findRegionAtCoordinates(features, latitude, longitude) {
-  if (
-    !Number.isFinite(latitude)
-    || !Number.isFinite(longitude)
-    || latitude < -90
-    || latitude > 90
-    || longitude < -180
-    || longitude > 180
-  ) {
-    return null
-  }
+  if (!isValidCoordinate(latitude, longitude)) return null
 
   const point = [longitude, latitude]
   return features.find((feature) => geometryContainsPoint(point, feature.geometry)) || null
+}
+
+export function findDetailedAreaAtCoordinates(features, latitude, longitude) {
+  if (!isValidCoordinate(latitude, longitude)) return null
+
+  const point = [longitude, latitude]
+  for (const level of ['desa', 'kecamatan']) {
+    const match = features.find((feature) =>
+      feature.properties?.level === level
+      && geometryContainsPoint(point, feature.geometry))
+    if (match) return match
+  }
+  return null
 }

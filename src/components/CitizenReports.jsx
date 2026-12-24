@@ -5,7 +5,10 @@ import { AlertTriangle, LoaderCircle, LocateFixed, Send, X } from 'lucide-react'
 import { REGIONS, REGIONS_BY_CODE } from '../data/regions'
 import { createCitizenReport, getCitizenReports } from '../services/reportsApi'
 import useSumutBoundaries from '../hooks/useSumutBoundaries'
-import { findRegionAtCoordinates } from '../utils/regionLocation'
+import {
+  findDetailedAreaAtCoordinates,
+  findRegionAtCoordinates,
+} from '../utils/regionLocation'
 import { getReportLocationError } from '../utils/reportLocation'
 import { formatReportTime } from '../utils/reportTime'
 
@@ -64,6 +67,7 @@ export default function CitizenReports({
   const [selectedRegionCode, setSelectedRegionCode] = useState(regionCode || '')
   const [mapCenter, setMapCenter] = useState([initialLatitude, initialLongitude])
   const [pin, setPin] = useState(null)
+  const [locationMode, setLocationMode] = useState('manual')
   const [hazardType, setHazardType] = useState('flood')
   const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString().slice(0, 16))
   const [locality, setLocality] = useState('')
@@ -143,25 +147,64 @@ export default function CitizenReports({
   function useDeviceLocation() {
     setError('')
     setLocationMessage('')
+    setLocationMode('device')
     if (!navigator.geolocation) {
-      setLocationMessage('Perangkat ini tidak menyediakan lokasi otomatis. Pilih titik di peta atau isi alamat/patokan.')
+      setLocationMode('manual')
+      setLocationMessage('Perangkat ini tidak menyediakan lokasi otomatis. Gunakan opsi Pilih sendiri.')
       return
     }
 
     setLocating(true)
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+        const { latitude, longitude } = coords
+        const regionFeature = findRegionAtCoordinates(features, latitude, longitude)
         setLocating(false)
-        choosePin(coords.latitude, coords.longitude)
+        if (!regionFeature?.properties?.CC_2) {
+          setLocationMode('manual')
+          setLocationMessage('Lokasi perangkat tidak dapat dicocokkan ke kabupaten/kota Sumatera Utara. Gunakan opsi Pilih sendiri.')
+          return
+        }
+
+        const nextRegionCode = regionFeature.properties.CC_2
+        setPin({ latitude, longitude })
+        setSelectedRegionCode(nextRegionCode)
+        setMapCenter([latitude, longitude])
+        try {
+          const response = await fetch(`/data/sumut-big/${nextRegionCode}.geojson`)
+          if (!response.ok) throw new Error(`HTTP ${response.status}`)
+          const detailBoundaries = await response.json()
+          if (!Array.isArray(detailBoundaries?.features)) {
+            throw new Error('Data batas wilayah tidak valid')
+          }
+          const area = findDetailedAreaAtCoordinates(
+            detailBoundaries.features,
+            latitude,
+            longitude,
+          )
+          const district = area?.properties?.NAME_3 || ''
+          const village = area?.properties?.level === 'desa'
+            ? area.properties.NAME_4 || ''
+            : ''
+          setLocationMessage([
+            REGIONS_BY_CODE.get(nextRegionCode)?.name,
+            district,
+            village,
+          ].filter(Boolean).join(' · ') || `Koordinat ${latitude.toFixed(5)}, ${longitude.toFixed(5)} berhasil didapat; nama wilayah detail belum tersedia.`)
+        } catch {
+          setLocationMessage(
+            `Koordinat ${latitude.toFixed(5)}, ${longitude.toFixed(5)} didapat di ${REGIONS_BY_CODE.get(nextRegionCode)?.name}; pencocokan kecamatan/desa belum tersedia. Anda dapat lanjut atau memilih sendiri.`,
+          )
+        }
       },
       (locationError) => {
         setLocating(false)
+        setLocationMode('manual')
         if (locationError.code === 1) {
-          setLocationMessage('Izin lokasi ditolak. Anda tetap bisa mengetuk peta atau mengisi alamat/patokan.')
+          setLocationMessage('Izin lokasi ditolak. Pilih sendiri lokasi kejadian untuk melanjutkan.')
         } else if (locationError.code === 3) {
-          setLocationMessage('Pengambilan lokasi terlalu lama. Coba lagi, pilih pin di peta, atau isi alamat/patokan.')
+          setLocationMessage('Pengambilan lokasi terlalu lama. Coba lagi atau pilih sendiri lokasi kejadian.')
         } else {
-          setLocationMessage('Lokasi perangkat tidak tersedia. Pilih pin di peta atau isi alamat/patokan.')
+          setLocationMessage('Lokasi perangkat tidak tersedia. Pilih sendiri lokasi kejadian untuk melanjutkan.')
         }
       },
       { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
@@ -337,17 +380,31 @@ export default function CitizenReports({
 
         <div>
           <p className="text-xs font-semibold text-slate-700">Lokasi kejadian</p>
-          <button
-            type="button"
-            onClick={useDeviceLocation}
-            disabled={locating || boundariesLoading || Boolean(boundariesError)}
-            className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 disabled:opacity-60"
-          >
-            {locating ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
-            {locating ? 'Mencari lokasi...' : 'Gunakan lokasi saya'}
-          </button>
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={useDeviceLocation}
+              disabled={locating}
+              aria-pressed={locationMode === 'device'}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold disabled:opacity-60 ${locationMode === 'device' ? 'border-orange-600 bg-orange-50 text-orange-900' : 'border-slate-300 text-slate-800'}`}
+            >
+              {locating ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+              Gunakan lokasi saya
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLocationMode('manual')
+                setLocationMessage('')
+              }}
+              aria-pressed={locationMode === 'manual'}
+              className={`min-h-11 rounded-lg border px-3 text-sm font-semibold ${locationMode === 'manual' ? 'border-orange-600 bg-orange-50 text-orange-900' : 'border-slate-300 text-slate-800'}`}
+            >
+              Pilih sendiri
+            </button>
+          </div>
           <p className="my-2 text-[11px] text-slate-600">
-            Izin lokasi hanya diminta setelah tombol ditekan. Anda juga bisa mengetuk peta atau menggeser pin.
+            Izin lokasi hanya diminta setelah opsi ini dipilih. Bila gagal, gunakan Pilih sendiri.
           </p>
 
           {boundaryData && (

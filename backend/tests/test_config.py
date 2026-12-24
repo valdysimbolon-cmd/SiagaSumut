@@ -28,7 +28,7 @@ class LlmSettingsTests(unittest.TestCase):
         with patch.dict(os.environ, environment, clear=True):
             settings = Settings.from_environment()
 
-        self.assertEqual(settings.llm_model, "gemini-flash-latest")
+        self.assertEqual(settings.llm_model, "gemini-3.8-flash")
 
     def test_retired_gemini_2_flash_setting_is_upgraded_without_editing_env(self):
         environment = {
@@ -40,7 +40,7 @@ class LlmSettingsTests(unittest.TestCase):
         with patch.dict(os.environ, environment, clear=True):
             settings = Settings.from_environment()
 
-        self.assertEqual(settings.llm_model, "gemini-flash-latest")
+        self.assertEqual(settings.llm_model, "gemini-3.8-flash")
 
     def test_provider_uses_provider_key_default_model_and_call_spacing(self):
         environment = {

@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -23,7 +24,7 @@ def settings(*, groq_api_key=None):
         llm_provider="gemini",
         llm_api_key="gemini-secret-test",
         groq_api_key=groq_api_key,
-        llm_model="gemini-flash-latest",
+        llm_model="gemini-3.8-flash",
         llm_timeout_seconds=1,
         llm_min_interval_seconds=0,
     )
@@ -170,12 +171,20 @@ class AssistantProviderFallbackTests(unittest.TestCase):
         post.return_value = self.gemini_response(valid_answer())
         generator = ChatbotAnswerGenerator(settings())
 
-        answer, source = generator.generate(**self.arguments)
+        answer, source = generator.generate(
+            **{
+                **self.arguments,
+                "safety_guidance": "PRIVATE GUIDANCE MUST REMAIN OUTSIDE THE MODEL SUMMARY",
+            }
+        )
 
         self.assertEqual((answer, source), (valid_answer(), "gemini"))
         kwargs = post.call_args.kwargs
         self.assertEqual(kwargs["headers"]["x-goog-api-key"], "gemini-secret-test")
         self.assertNotIn("key=", post.call_args.args[0])
+        request = json.loads(kwargs["json"]["contents"][0]["parts"][0]["text"])
+        self.assertNotIn("safety_guidance", request)
+        self.assertNotIn("PRIVATE GUIDANCE MUST REMAIN OUTSIDE THE MODEL SUMMARY", str(request))
 
     @patch("app.chatbot_llm.httpx.post")
     def test_provider_failure_falls_back_to_groq_without_logging_secret(self, post):

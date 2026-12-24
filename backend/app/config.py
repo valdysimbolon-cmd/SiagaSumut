@@ -73,11 +73,11 @@ class Settings:
         if not llm_model:
             llm_model = (
                 "llama-3.3-70b-versatile" if llm_provider == "groq"
-                else "gemini-flash-latest" if llm_provider == "gemini"
+                else "gemini-3.8-flash" if llm_provider == "gemini"
                 else ""
             )
         if llm_provider == "gemini" and llm_model == "gemini-2.0-flash":
-            llm_model = "gemini-flash-latest"
+            llm_model = "gemini-3.8-flash"
         try:
             llm_timeout_seconds = float(os.getenv("LLM_TIMEOUT_SECONDS", "12"))
         except ValueError as error:

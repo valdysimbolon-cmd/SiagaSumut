@@ -2,7 +2,7 @@
 
 ## Status
 
-Alur chat bebas, pengenalan wilayah dan maksud, pengambilan fakta backend, validator provider, fallback, panduan keselamatan, serta UI responsif sudah diimplementasikan. Gemini belum terbukti menghasilkan jawaban yang lolos validator; jawaban yang diuji ditampilkan sebagai `template`, bukan diklaim sebagai jawaban Gemini.
+Alur chat bebas, pengenalan wilayah dan maksud, pengambilan fakta backend, validator provider, fallback, panduan keselamatan, serta UI responsif sudah diimplementasikan. Uji live 24 Desember 2026 membuktikan model pembanding `gemini-3.5-flash-lite` menghasilkan jawaban `answerSource=gemini` yang lolos validator. Model bawaan `gemini-3.8-flash` masih menerima HTTP 503 dari provider; rincian uji ada di bawah.
 
 API key tetap hanya berada di konfigurasi lokal backend. Nilainya tidak dibaca ke laporan, frontend, atau commit. `backend/.env` tetap diabaikan Git.
 
@@ -29,16 +29,19 @@ Semua commit di atas sudah dipush ke `main`.
 - Tes backend mencakup pertanyaan gabungan persis yang diminta, Balige → Kab. Toba, angka dan status dari fixture, konteks rumah kayu dua lantai, panduan aman, kelanjutan konteks, wilayah ambigu/tidak dikenal, perbandingan, risiko tertinggi, prakiraan, tabel/grafik, status fallback/simulasi/error, validasi angka provider, timeout/429, dan pertanyaan di luar cakupan.
 - Browser `/asisten` diuji pada viewport HP dengan respons endpoint di-mock untuk verifikasi UI: wilayah berubah ke Kab. Toba; tabel dan grafik tampil; HTML mentah tampil sebagai teks (tidak membuat elemen gambar); status, waktu, sumber dan rujukan terlihat; composer tersedia. Uji dua giliran berikutnya memastikan pertanyaan “kalau longsornya bagaimana?” mengirim `selectedRegionCode=1206` dan riwayat percakapan sebelumnya. Screenshot uji browser ditampilkan pada percakapan ini. Uji UI tersebut memakai mock response, bukan bukti Gemini live.
 - Uji endpoint lokal dengan repository nyata sebelumnya menghasilkan data `live` untuk Kab. Toba pada prakiraan 24 Desember 2026: indeks banjir **9.66/Rendah**, longsor **16.58/Rendah**, hujan **2.0/20.0/60.4 mm** untuk 1/3/7 hari, waktu pembaruan tercatat **13:35 WIB**. Nilai ini berskala kabupaten/kota, bukan pengukuran khusus Balige. `answerSource` hasil uji adalah **template**.
+- Uji live terbaru mengirim pertanyaan gabungan Balige tentang kondisi risiko dan tindakan saat banjir melalui `POST /assistant/chat`. Data respons menunjukkan Balige → **Kab. Toba** (cakupan kabupaten/kota), `dataStatus=live`, prakiraan **2026-12-24**, banjir **9.66/Rendah**, longsor **16.58/Rendah**, hujan 1/3/7 hari **2.0/20.0/60.4 mm**, dan pembaruan **24 Desember 2026 pukul 13:35 WIB** (`generatedAt=2026-12-24T06:35:14.998350Z`). Faktor, skor, level, tanggal, status, waktu, dan sumber cuaca cocok dengan `riskFacts` backend. Saran keselamatan rumah kayu dua lantai berasal dari panduan deterministik backend, bukan keluaran Gemini.
+- Dengan `LLM_MODEL=gemini-3.8-flash`, endpoint mengembalikan HTTP **200** dan `answerSource=template`; panggilan Gemini sendiri gagal HTTP **503**, status provider `UNAVAILABLE`, dengan pesan persis: `This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.`
+- Model pembanding `gemini-3.5-flash-lite` awalnya menjawab HTTP 200 tetapi ditolak validator. Setelah instruksi prompt diperjelas dan panduan keselamatan dikeluarkan dari konteks generasi (tetap ditambahkan secara deterministik), uji ulang menghasilkan HTTP **200**, `answerSource=gemini`, dan validator **PASS**. Override pembanding hanya untuk proses uji; `backend/.env` lokal tetap memakai `LLM_MODEL=gemini-3.8-flash`.
 - `git check-ignore backend/.env` mengembalikan `backend/.env`; file tersebut tidak masuk commit.
 
 ## Status provider Gemini
 
-Daftar model Gemini berhasil diakses dengan HTTP 200, tetapi percobaan generasi pada model/alias yang tersedia gagal dengan HTTP 404, HTTP 503, atau timeout. Daftar model yang bisa dibaca bukan bukti generasi berhasil. Karena itu Gemini **belum dinyatakan live**. Uji endpoint dengan data nyata tetap memberikan jawaban template yang menggunakan fakta SiagaSumut.
+Model default `gemini-3.8-flash` **belum menghasilkan jawaban Gemini live** pada uji ini karena provider mengembalikan HTTP 503 `UNAVAILABLE`; endpoint tetap aman dengan jawaban template berbasis fakta. Sebagai pembanding, `gemini-3.5-flash-lite` berhasil menghasilkan jawaban Gemini yang tervalidasi setelah perbaikan format prompt. Keberhasilan pembanding tidak mengubah default lokal.
 
-Langkah berikutnya untuk pemilik kredensial: periksa akses generasi, model yang diizinkan, kuota, dan ketersediaan pada Google AI Studio untuk key yang sudah disimpan lokal; jangan memindahkan key ke frontend atau repository. Setelah akses pulih, jalankan ulang pertanyaan gabungan persis di atas melalui `POST /assistant/chat` dan pastikan `answerSource=gemini`, fakta cocok, serta jawaban lolos validator. Jika kredensial/model harus diganti, lakukan hanya pada variabel lingkungan backend yang sudah ada (`LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, dan bila perlu `LLM_MODEL`).
+Langkah berikutnya: periksa ketersediaan/kuota `gemini-3.8-flash` di Google AI Studio dan ulangi pertanyaan melalui `POST /assistant/chat`. Jangan memindahkan key ke frontend, laporan, atau repository. Pengujian ini tidak membaca atau mencatat nilai API key.
 
 ## Batas yang masih ada
 
-- Keberhasilan jawaban Gemini secara live masih menunggu akses generasi provider yang valid; Groq belum dikonfigurasi untuk uji live.
+- Keberhasilan generasi `gemini-3.8-flash` masih menunggu provider pulih; `gemini-3.5-flash-lite` tervalidasi sebagai pembanding, bukan default.
 - Grafik ditampilkan hanya dari `chartData` backend; data kosong tidak menghasilkan grafik dan seri simulasi diberi label eksplisit.
 - Asisten menyajikan data cakupan kabupaten/kota dan bukan pemantauan langsung di tingkat rumah/kecamatan; bukan pengganti peringatan BMKG/BNPB/BPBD.

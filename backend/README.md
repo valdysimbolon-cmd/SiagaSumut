@@ -82,11 +82,11 @@ Alternatif Gemini:
 ```dotenv
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=...
-LLM_MODEL=gemini-flash-latest
+LLM_MODEL=gemini-3.8-flash
 LLM_TIMEOUT_SECONDS=12
 ```
 
-Key hanya dibaca backend. Default aktif adalah alias API `gemini-flash-latest`; konfigurasi lama `gemini-2.0-flash` dinormalisasi ke alias tersebut karena model lama tidak lagi tersedia pada API. Output LLM divalidasi untuk panjang, wilayah, level, skor, larangan kepastian mutlak, dan instruksi evakuasi tambahan. Jika provider gagal, timeout, atau output tidak lolos, pipeline menyimpan `explanationSource: "template"` dan tetap menggunakan template. LLM tidak mengubah skor, level, hujan, atau `mlScore`.
+Key hanya dibaca backend. Default model Gemini adalah `gemini-3.8-flash`; konfigurasi lama `gemini-2.0-flash` dinormalisasi ke model tersebut karena model lama tidak lagi tersedia pada API. Output LLM divalidasi untuk panjang, wilayah, level, skor, larangan kepastian mutlak, dan instruksi evakuasi tambahan. Jika provider gagal, timeout, atau output tidak lolos, pipeline menyimpan `explanationSource: "template"` dan tetap menggunakan template. LLM tidak mengubah skor, level, hujan, atau `mlScore`.
 
 LLM dipanggil hanya ketika `pipeline.run_forecasts` menghitung record; route API dan pembukaan halaman hanya membaca penjelasan tersimpan. Satu refresh penuh dapat membutuhkan sampai 198 penjelasan (33 wilayah × 3 hari × 2 bahaya), tetapi hasil tervalidasi disimpan dalam `backend/data/cache/llm-explanations.json` dan dipakai ulang pada refresh selanjutnya bila fakta, provider, dan model sama. Cache key berupa SHA-256 dari fakta terstruktur, provider, dan model; perubahan cuaca/skor/faktor/tindakan, provider, atau model menghasilkan key baru. Cache lama dibatasi 2.048 entri dan pemangkasan memakai LRU. File cache diabaikan Git.
 

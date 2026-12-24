@@ -22,7 +22,7 @@ Gemini:
 ```dotenv
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=
-LLM_MODEL=gemini-flash-latest
+LLM_MODEL=gemini-3.8-flash
 LLM_TIMEOUT_SECONDS=12
 LLM_MIN_INTERVAL_SECONDS=1
 ```
@@ -65,7 +65,11 @@ Ini membuktikan alur refresh terbatas tanpa publish, bukan panggilan LLM live. T
 
 Daftar model dari API Gemini merespons HTTP 200 dan mencantumkan alias `gemini-flash-latest`. Pemanggilan endpoint chatbot untuk pertanyaan gabungan Balige dengan fakta Live SiagaSumut berhasil mengambil indeks banjir `9.66` dan longsor `16.58`, tetapi panggilan generasi model yang dikonfigurasi lama menghasilkan HTTP 404 `NOT_FOUND`. Percobaan terbatas dengan alias yang tersedia menghasilkan HTTP 503 `UNAVAILABLE`; percobaan model lain yang terdaftar melewati timeout 12 detik. Semua respons jatuh dengan benar ke template dan panduan deterministik, sehingga hasil ini **bukan** bukti Gemini live.
 
-Runtime menormalkan konfigurasi lama `gemini-2.0-flash` ke `gemini-flash-latest` tanpa mengubah `backend/.env`. `GROQ_API_KEY` tidak dikonfigurasi pada environment uji, jadi provider cadangan Groq tidak diuji live.
+Runtime menormalkan konfigurasi lama `gemini-2.0-flash` ke `gemini-3.8-flash` tanpa mengubah `backend/.env`. `GROQ_API_KEY` tidak dikonfigurasi pada environment uji sebelumnya, jadi provider cadangan Groq tidak diuji live.
+
+### Uji ulang chatbot 24 Desember 2026
+
+Dengan default `gemini-3.8-flash`, `POST /assistant/chat` menjawab HTTP 200 melalui template karena panggilan provider mendapat HTTP 503 `UNAVAILABLE`: `This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.` Sebagai pembanding, `gemini-3.5-flash-lite` setelah penyesuaian instruksi grounding menghasilkan `answerSource=gemini` dan lolos validator pada pertanyaan gabungan Balige. Fakta backend yang tervalidasi: Kab. Toba, banjir 9.66/Rendah, longsor 16.58/Rendah, hujan 2.0/20.0/60.4 mm, status live, pembaruan 24 Desember 2026 pukul 13:35 WIB. Nilai berlaku pada cakupan kabupaten/kota, bukan pengukuran khusus Balige. API key tidak dicatat.
 
 ## Kriteria penerimaan manusia
 

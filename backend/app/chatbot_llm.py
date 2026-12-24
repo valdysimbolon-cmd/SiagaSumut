@@ -27,9 +27,14 @@ SUMMARY_SYSTEM_PROMPT = (
     "angka, skor, tanggal, wilayah, level, status, sumber, cuaca, faktor, atau kepastian yang tidak ada "
     "di fakta. Jelaskan bahwa indeks adalah tingkat kewaspadaan formula-v1, bukan probabilitas kejadian "
     "dan bukan peringatan resmi; arahkan pengguna ke BMKG/BPBD untuk peringatan resmi. Mulai dengan "
-    "ringkasan sederhana, lalu sebutkan seluruh fakta wilayah/bahaya, skor dan level, tanggal prakiraan, "
-    "curah hujan 1/3/7 hari beserta satuan, faktor utama, status dan waktu pembaruan. Jelaskan bahwa "
-    "data Balige/kecamatan hanya tersedia pada cakupan kabupaten/kota, bukan pengukuran khusus kecamatan/desa. "
+    "ringkasan sederhana dan sebutkan semua nama pada allowed_regions secara persis. Untuk setiap risiko, "
+    "tulis satu kalimat naratif yang memuat nama bahaya, "
+    "wilayah, tanggal prakiraan, skor persis dalam format <skor>/100, dan level secara bersamaan. "
+    "Lanjutkan dengan curah hujan 1/3/7 hari beserta satuan, semua faktor utama dan sumber cuaca "
+    "persis seperti fakta, status, serta waktu pembaruan. Jangan pisahkan fakta risiko menjadi label, "
+    "daftar, atau bullet. Jangan menghilangkan satu pun nilai atau menambah angka. Jika lokasi berada "
+    "di tingkat kecamatan/desa, tulis persis: 'Data tersedia pada cakupan kabupaten/kota, bukan "
+    "pengukuran khusus kecamatan atau desa.' "
     "Jangan membuat tabel/grafik, jangan memberi tindakan atau rute evakuasi; bagian tabel dan panduan "
     "keselamatan tepercaya ditambahkan terpisah. Gunakan kalimat pendek. Akhiri persis "
     f"dengan kalimat: {FINAL_DISCLAIMER}"
@@ -246,7 +251,6 @@ class ChatbotAnswerGenerator:
         context = {
             "question": question,
             "history": history[-4:],
-            "safety_guidance": safety_guidance,
             "allowed_regions": required_regions,
             "allowed_hazards": allowed_hazards,
             "county_scope_required": county_scope_required,

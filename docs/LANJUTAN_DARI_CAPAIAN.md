@@ -9,6 +9,8 @@
 >
 > **Catatan status:** baris-baris di atas adalah snapshot historis per 20 Desember, sebelum pekerjaan Tugas 1–7 berikutnya. Status operasional sesudahnya dicatat di [STATUS_CAPAIAN_SIAGASUMUT.md](../STATUS_CAPAIAN_SIAGASUMUT.md); definisi Live/Fallback/Parsial/Simulasi/Error ada di [README.md](../README.md) dan [docs/API.md](API.md).
 >
+> **Pembaruan notifikasi:** rencana Telegram/WhatsApp di bagian historis dokumen ini sudah diganti dengan Web Push browser. Tahap 1–4 sudah dipush, bukti perangkat saat tab tertutup belum didapat karena izin browser ditolak, dan Tahap 7 menunggu deploy HTTPS. Lihat [panduan notifikasi browser](PAKET_7_NOTIFIKASI_LIVE.md) dan [status terbaru](../STATUS_CAPAIAN_SIAGASUMUT.md).
+>
 > Dokumen pendamping:
 > - `Konsep_SiagaSumut.txt` — target produk.
 > - `STATUS_CAPAIAN_SIAGASUMUT.md` — bukti capaian dan gap per 19 Desember 2026.
@@ -73,7 +75,7 @@
 7. Wilayah Saya, wilayah favorit, tautan bagikan risiko, checklist kesiapsiagaan yang dicentang pengguna sendiri, dan mode offline data terakhir.
 8. Riwayat kejadian DIBI per wilayah.
 9. Lihat Kondisi Langsung melalui kamera publik terverifikasi dan radar resmi BMKG.
-10. Notifikasi Telegram dan WhatsApp saat risiko wilayah favorit naik.
+10. Notifikasi browser saat risiko wilayah pilihan naik.
 11. Laporan warga universal: kirim tanpa login dan baca laporan yang langsung tampil selama tujuh hari.
 12. Tinggi muka air sungai dan integrasi sensor IoT.
 13. Titik evakuasi resmi terverifikasi BPBD/instansi berwenang.
@@ -85,7 +87,7 @@
 1. **Machine Learning** mengevaluasi catatan banjir/longsor tahunan dan harian dari DIBI, cuaca, topografi, lokasi, dan riwayat. Kedua eksperimen belum menjadi model risiko operasional karena label laporan tidak membuktikan kejadian aktual.
 2. **LLM** adalah opsi pada pipeline penjelasan, tetapi provider nyata belum diuji. Halaman `/asisten` saat ini memakai panduan dan aturan deterministik bersumber, bukan LLM.
 
-Tidak ada fitur di atas yang dikategorikan sebagai pekerjaan setelah lomba. Ketergantungan eksternal—akses WhatsApp resmi, data BPBD, data tinggi muka air, sensor terpasang, batas kecamatan/desa berlisensi, dan kamera terverifikasi—harus dipenuhi atau dilaporkan apa adanya; data dan status live tidak boleh dikarang.
+Tidak ada fitur di atas yang dikategorikan sebagai pekerjaan setelah lomba. Ketergantungan eksternal—deploy HTTPS untuk Web Push publik, data BPBD, data tinggi muka air, sensor terpasang, batas kecamatan/desa berlisensi, dan kamera terverifikasi—harus dipenuhi atau dilaporkan apa adanya; data dan status live tidak boleh dikarang.
 
 ### Subtema
 
@@ -120,7 +122,7 @@ Titik evakuasi BPBD ──┘        ├─ ambil dan validasi data
                                           │
               ┌───────────────────────────┼───────────────────────────┐
               v                           v                           v
-        Live demo publik        Telegram + WhatsApp          Laporan warga
+        Live demo publik        Browser push                 Laporan warga
 ```
 
 ### Keputusan implementasi
@@ -786,7 +788,7 @@ Pengguna baru dapat membuka website, memilih wilayah melalui daftar, memahami ri
 
 ## 11. Paket kerja 7 — Pengembangan penuh SiagaSumut
 
-Keputusan Reski pada 20 Desember 2026: tidak ada lagi kategori “setelah lomba” dan tidak ada target MVP. Seluruh subpaket di bawah dikembangkan sekarang dan diselesaikan sebelum Paket Kerja 8. “100%” berarti setiap fitur memiliki implementasi, integrasi sumber yang sah, pengujian, dokumentasi, dan status operasional yang jujur. Data, titik evakuasi, pembacaan sensor, kamera, persetujuan WhatsApp, dan label ML tidak boleh dikarang.
+Keputusan Reski pada 20 Desember 2026: tidak ada lagi kategori “setelah lomba” dan tidak ada target MVP. Seluruh subpaket di bawah dikembangkan sekarang dan diselesaikan sebelum Paket Kerja 8. “100%” berarti setiap fitur memiliki implementasi, integrasi sumber yang sah, pengujian, dokumentasi, dan status operasional yang jujur. Data, titik evakuasi, pembacaan sensor, kamera, dan label ML tidak boleh dikarang.
 
 ### Status awal Paket 7
 
@@ -826,17 +828,17 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - [x] Jelaskan kamera lalu lintas hanya menunjukkan titik kamera, bukan kondisi seluruh wilayah, sungai, atau lereng.
 - [x] Tidak mengakses CCTV pribadi, endpoint tersembunyi, atau pembatasan penyedia; tidak menjanjikan kamera untuk 33 kabupaten/kota.
 
-### 7.4 Notifikasi Telegram dan WhatsApp
+### 7.4 Notifikasi browser (Web Push)
 
-- [x] UI favorit menyediakan pilihan bahaya, ambang, kanal, dan checkbox persetujuan; aktivasi meminta pengguna memulai percakapan pada kanal resmi.
-- [x] Pipeline publish mengirim hanya saat level meningkat mencapai ambang; ada deduplikasi per langganan/event, konkurensi serial, jeda konfigurabel, dan tiga percobaan terbatas.
-- [x] Pesan memuat wilayah, bahaya, skor, level, tanggal, faktor, tindakan, waktu pembaruan, dan tautan website.
-- [x] Tersedia status, perubahan pengaturan dengan konfirmasi ulang, berhenti melalui UI, `/stop` Telegram, atau `STOP` WhatsApp.
-- [ ] Adapter Telegram memakai Bot API resmi dan token tetap di backend, tetapi username/token bot resmi tim belum tersedia untuk konfigurasi atau uji live.
-- [ ] Integrasi WhatsApp Business memakai Graph API dan template resmi, tetapi akun/token/nomor/template yang disetujui belum tersedia untuk konfigurasi atau uji live.
-- [x] Tes mock mencakup kenaikan, level tetap/turun, deduplikasi, provider gagal, tiga percobaan, dan status delivery. Uji kanal live serta alur berhenti melalui provider tertunda.
+- [x] UI meminta izin browser dan mengizinkan pilihan satu atau lebih wilayah; subscription dapat diperbarui dan dihapus.
+- [x] Backend menyimpan subscription tanpa data identitas, dengan hash endpoint unik, wilayah, dan baseline level per bahaya. Migration privat Supabase tersedia.
+- [x] Pipeline publish mengirim hanya saat level naik, mendeduplikasi event, menghapus endpoint HTTP 404/410, dan melanjutkan ke penerima lain bila satu gagal.
+- [x] Pesan berisi wilayah, bahaya, level/skor, tanggal, ringkasan hujan, arahan BMKG/BPBD, dan tautan wilayah.
+- [x] Tes backend memakai store memory dan sender palsu, termasuk level naik/tetap/turun, deduplikasi, kegagalan penerima, serta cleanup 410.
+- [ ] Bukti nyata push saat tab tertutup dan klik menuju wilayah belum didapat karena izin browser uji ditolak.
+- [ ] Uji origin publik menunggu deploy HTTPS ke Vercel dan backend publik pada Tahap 7.
 
-**Status: implementasi backend/UI dan tes mock tersedia; aktivasi operasional diblokir oleh dependensi akun resmi.** Query Supabase live pada 20 Desember 2026 mengembalikan `notification_subscriptions` dan `notification_deliveries` sebagai `NULL`, sehingga migration belum diterapkan. `NOTIFICATIONS_ENABLED` default `false`; endpoint pendaftaran menolak fitur/provider yang belum dikonfigurasi. Tidak ada nilai rahasia yang dibaca atau dicatat. Lanjutkan verifikasi live setelah tim mengisi `backend/.env`, menerapkan migration, dan mendaftarkan webhook resmi. Langkah dan query ada di [`docs/PAKET_7_NOTIFIKASI_LIVE.md`](PAKET_7_NOTIFIKASI_LIVE.md).
+**Status:** Tahap 1–4 telah dipush ke `main` pada commit `86ad3aa`, `870ca00`, `465d4af`, dan `a0946fc`. Tes mock backend lulus; migration `20261225000000_add_browser_push_subscriptions.sql` belum diterapkan pada Supabase live. Telegram/WhatsApp bukan kanal yang digunakan. Nama konfigurasi dan instruksi teknis ada di [`docs/PAKET_7_NOTIFIKASI_LIVE.md`](PAKET_7_NOTIFIKASI_LIVE.md).
 
 ### 7.5 Resolusi kecamatan dan desa
 
@@ -911,7 +913,7 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 
 ### Ketergantungan eksternal yang harus dipenuhi tim
 
-- Token bot Telegram serta akses WhatsApp Business Platform/provider resmi.
+- Deploy frontend/backend publik HTTPS, konfigurasi VAPID/Supabase, dan bukti uji push publik.
 - Sumber data kecamatan/desa BIG telah dipilih dengan atribusi; faktor dan skor kecamatan/desa masih perlu sumber/validasi.
 - Kamera publik dengan pemilik, akses, lokasi, dan ketentuan yang terverifikasi.
 - Data titik evakuasi resmi BPBD/instansi dan tanggal verifikasinya.
@@ -957,7 +959,7 @@ Paket ini adalah paket terakhir setelah pengembangan penuh Paket Kerja 7.
 - Nama kelompok, asal kampus, anggota, dan ketua tim.
 - Platform deploy final dan akses loginnya.
 - Provider LLM final dan API key.
-- Akses Telegram/WhatsApp resmi.
+- Konfigurasi VAPID/Supabase yang aman dan deploy HTTPS untuk uji Web Push publik.
 - Data BPBD, kamera, tinggi muka air/sensor, dan batas kecamatan/desa.
 - Status akhir ML harian sebagai skor live, pendamping, atau pembanding berdasarkan evaluasi.
 
@@ -975,14 +977,14 @@ Paket Kerja 0–6 dan awal Paket Kerja 7 sudah selesai secara lokal pada 20 Dese
 
 - Perbarui dokumen ini menjadi cakupan pengembangan penuh.
 - Selesaikan Wilayah Saya, favorit, bagikan risiko, checklist, dan offline.
-- Mulai pengumpulan akses/data eksternal: Telegram, WhatsApp resmi, batas kecamatan/desa, kamera, BPBD, tinggi muka air/sensor, dan provider LLM.
+- Mulai pengumpulan akses/data eksternal: batas kecamatan/desa, kamera, BPBD, tinggi muka air/sensor, dan provider LLM.
 - Administrasi: nama kelompok, kampus, ketua/anggota, KTM, screenshot Instagram, dan pembayaran.
 
 **Checkpoint:** 7.1 teruji dan daftar ketergantungan eksternal memiliki penanggung jawab serta status yang jelas.
 
 ### 21 Desember — Notifikasi dan resolusi wilayah
 
-- Paket 7.4 notifikasi Telegram dan WhatsApp.
+- Paket 7.4 notifikasi browser (Web Push).
 - Paket 7.5 batas, kode, DEM, dan skor kecamatan/desa.
 - Lanjutkan verifikasi kamera untuk 7.3.
 
@@ -1084,7 +1086,7 @@ Setiap orang wajib memahami alur keseluruhan. Review silang dilakukan sebelum pe
 
 - Branch kecil per paket kerja.
 - Satu pull request untuk satu perubahan yang dapat diuji.
-- Jangan commit `.env`, API key, token Telegram, atau service-role key.
+- Jangan commit `.env`, API key, VAPID private key, `PUSH_TEST_SECRET`, atau service-role key.
 - Sebelum merge frontend: `npm run lint` dan `npm run build`.
 - Sebelum merge backend: jalankan tes dan uji endpoint utama.
 - Commit message menjelaskan hasil perubahan.
@@ -1116,9 +1118,15 @@ LLM_PROVIDER=
 GROQ_API_KEY=
 GEMINI_API_KEY=
 LLM_MODEL=
-TELEGRAM_BOT_TOKEN=
-WHATSAPP_PROVIDER_API_KEY=
-WHATSAPP_PHONE_NUMBER_ID=
+PUSH_NOTIFICATIONS_ENABLED=
+PUSH_SUBSCRIPTION_STORE=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=
+PUSH_TEST_SECRET=
+NOTIFICATION_APP_URL=
+NOTIFICATION_MIN_INTERVAL_SECONDS=
+CORS_ORIGINS=
 IOT_MQTT_URL=
 IOT_MQTT_USERNAME=
 IOT_MQTT_PASSWORD=
@@ -1173,7 +1181,7 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 3. Perdalam wilayah ke kecamatan/desa dan pilih satu lokasi.
 4. Jelaskan skor, hujan, faktor pendorong, riwayat DIBI, kondisi langsung, sungai/IoT, dan saran tindakan.
 5. Ganti Hari Ini/Besok/Lusa dan Banjir/Longsor; tunjukkan checklist kesiapsiagaan dan bagikan risiko.
-6. Tunjukkan notifikasi Telegram/WhatsApp, daftar laporan warga (belum terverifikasi resmi), titik evakuasi, dan chatbot.
+6. Tunjukkan notifikasi browser hanya jika bukti push nyata tersedia; jika belum, jelaskan status izin/deploy, lalu tampilkan daftar laporan warga (belum terverifikasi resmi), titik evakuasi, dan chatbot.
 7. Buka halaman Metode: data, rumus, ML harian, metrik, feature importance, LLM, validator, dan fallback.
 8. Tunjukkan simulator skenario dan panduan mitigasi.
 9. Jelaskan keterbatasan sumber eksternal dan rencana perluasan cakupan terverifikasi.
@@ -1191,7 +1199,7 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 - Apa peran LLM dan bagaimana mencegah halusinasi?
 - Apa yang terjadi jika API atau backend gagal?
 - Bagaimana skor kabupaten/kota diperdalam ke kecamatan/desa dan apa tingkat kepercayaan datanya?
-- Bagaimana notifikasi Telegram/WhatsApp mencegah spam dan memperoleh persetujuan pengguna?
+- Bagaimana Web Push meminta izin, membatasi wilayah, mencegah pengiriman berulang, dan menangani service worker saat tab tertutup?
 - Bagaimana laporan warga ditampilkan tanpa menganggap isinya terverifikasi, dan bagaimana data pribadi pelapor dilindungi?
 - Dari mana data kamera, tinggi muka air/IoT, dan titik evakuasi berasal?
 - Bagaimana lisensi data dan peta dipenuhi?
@@ -1210,7 +1218,7 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 - [ ] Penjelasan dan saran tindakan tampil.
 - [ ] Wilayah Saya, favorit, bagikan risiko, checklist, dan offline berfungsi.
 - [ ] Riwayat DIBI dan kondisi langsung/radar berfungsi; status kamera dinyatakan apa adanya.
-- [ ] Notifikasi Telegram dan WhatsApp berfungsi melalui kanal resmi.
+- [ ] Notifikasi Web Push nyata terbukti saat tab tertutup dan kliknya membuka wilayah yang benar.
 - [x] Semua laporan warga yang terkirim langsung tampil, berlabel belum terverifikasi resmi, dan otomatis tidak tampil dari API publik setelah tujuh hari.
 - [ ] Tinggi muka air/IoT dan titik evakuasi hanya berasal dari sumber terverifikasi.
 - [ ] Panduan mitigasi lengkap.
@@ -1264,8 +1272,8 @@ Aturan:
 3. Skor adalah estimasi tingkat risiko, bukan prediksi pasti.
 4. LLM hanya memparafrase fakta terstruktur, wajib divalidasi, dan memiliki fallback template.
 5. Jangan commit secret, token, API key, atau .env.
-6. Jangan mengarang kamera, data BPBD, titik evakuasi, pembacaan sensor, batas wilayah, label ML, atau persetujuan WhatsApp.
-7. WhatsApp harus memakai Business Platform/provider resmi; laporan warga tampil langsung tanpa moderasi dan selalu dinyatakan belum terverifikasi resmi.
+6. Jangan mengarang kamera, data BPBD, titik evakuasi, pembacaan sensor, batas wilayah, atau label ML.
+7. Telegram/WhatsApp bukan kanal notifikasi; laporan warga tampil langsung tanpa moderasi dan selalu dinyatakan belum terverifikasi resmi.
 8. Setiap perubahan harus diuji di HP dan desktop serta dijelaskan cara verifikasinya.
 9. Dokumentasikan sumber data, lisensi, metrik, status integrasi, dan keterbatasan.
 10. Jaga peta, skor, panel detail, panduan, dan metode tetap stabil.

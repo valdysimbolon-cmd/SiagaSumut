@@ -68,7 +68,7 @@ Backend harus lebih dahulu tersedia di host publik dan lulus `GET /health` serta
 
 Langkah manual setelah pemilik akun memberikan akses:
 
-1. Deploy backend FastAPI ke host publik yang disetujui tim; set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `CORS_ORIGINS` di lingkungan server. Pertahankan `NOTIFICATIONS_ENABLED=false` sampai integrasi dan kredensial kanal benar-benar diuji.
+1. Deploy backend FastAPI ke host publik yang disetujui tim; set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `CORS_ORIGINS` di lingkungan server. Pertahankan `PUSH_NOTIFICATIONS_ENABLED=false` sampai migration browser push, VAPID, HTTPS, dan pengiriman uji terverifikasi.
 2. Di Vercel Dashboard pilih **Add New → Project**, import `valdysimbolon-cmd/SiagaSumut`, pilih branch `main`, dan pastikan pengaturan build/output di atas.
 3. Isi `VITE_API_BASE_URL` dengan origin HTTPS backend, lalu deploy Production dari `main`.
 4. Buka URL Vercel, periksa `/`, `/panduan`, `/metode`, dan `/asisten` langsung serta setelah refresh. Pastikan `/health` backend sehat, status data di peta sesuai respons API, pencarian/detail berfungsi, dan browser console tidak memiliki error yang menghalangi.
@@ -78,7 +78,9 @@ Belum ada URL live yang dapat dicatat atau diuji dari luar; langkah deploy publi
 
 ## Notifikasi
 
-Telegram adalah kanal notifikasi yang direncanakan. Pengiriman live belum aktif atau terverifikasi; memerlukan migration Supabase, token bot, webhook HTTPS, dan uji penerimaan. WhatsApp Business belum terverifikasi dan tidak ditawarkan sebagai kanal notifikasi di antarmuka. Detail dan langkah aktivasi aman tercatat di [docs/PAKET_7_NOTIFIKASI_LIVE.md](docs/PAKET_7_NOTIFIKASI_LIVE.md).
+Kanal peringatan otomatis adalah **notifikasi browser (Web Push)**, bukan Telegram atau WhatsApp. Pengguna mengaktifkannya sekali dari panel wilayah, memilih satu atau lebih kabupaten/kota, lalu dapat menerima push saat tab situs tertutup. Pengiriman mensyaratkan izin browser, service worker, backend HTTPS, pasangan kunci VAPID, dan migration Supabase; `localhost` diizinkan untuk uji lokal. Di iPhone/iPad, tambahkan situs ke Layar Utama dan buka dari ikon tersebut (iOS/iPadOS 16.4 atau lebih baru).
+
+Implementasi dan pengujian backend tersedia, termasuk uji lokal terkunci yang hanya menerima loopback dan `PUSH_TEST_SECRET`. Bukti notifikasi nyata ketika tab tertutup belum didapat karena izin browser uji ditolak; notifikasi di origin publik juga belum diuji. Tahap 7 menunggu deploy HTTPS ke Vercel dan backend publik. Petunjuk, endpoint, migration, dan variabel lingkungan ada di [docs/PAKET_7_NOTIFIKASI_LIVE.md](docs/PAKET_7_NOTIFIKASI_LIVE.md) dan [docs/API.md](docs/API.md).
 
 ## Data dan atribusi
 

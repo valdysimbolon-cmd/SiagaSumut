@@ -1,45 +1,60 @@
-# Persiapan Notifikasi Telegram Paket 7.4
+# Notifikasi browser SiagaSumut
 
-**Tanggal pemeriksaan:** 24 Desember 2026
-**Cakupan:** migration Supabase, query verifikasi, variabel environment, webhook, dan status live.
-**Rahasia:** tidak ada nilai API key/token/secret yang dibaca, dicatat, atau ditampilkan.
+## Keputusan dan status
 
-## Status live saat ini
+Kanal peringatan otomatis SiagaSumut adalah **Web Push di browser**. Telegram dan WhatsApp bukan kanal yang digunakan. Pengguna mengaktifkan peringatan satu kali dari website dan memilih satu atau lebih kabupaten/kota; service worker menerima push meskipun tab website tertutup.
 
-Pemeriksaan SQL Editor pada project Supabase terkonfigurasi menemukan:
+Backend subscription, penyimpanan, dispatch level naik, dan endpoint uji lokal telah diimplementasikan dan diuji dengan layanan push palsu. Backend lokal sehat dan VAPID aktif. **Uji nyata saat tab tertutup belum terbukti** karena izin notifikasi browser uji berstatus ditolak. Deployment publik juga belum dilakukan; Tahap 7 menunggu HTTPS Vercel dan backend publik.
 
-```text
-subscriptions_table = NULL
-deliveries_table = NULL
-```
+## Persyaratan browser
 
-Jadi migration `20261221000000_add_notification_subscriptions.sql` belum diterapkan pada project live yang diperiksa. Token Telegram dan WhatsApp tidak tersedia di environment; pengiriman live, aktivasi webhook, dan penerimaan pesan belum terverifikasi.
+- Website dan API memakai HTTPS untuk pemakaian publik. `localhost`/`127.0.0.1` diizinkan sebagai secure context untuk pengujian lokal.
+- Browser harus mendukung Notification API, Push API, dan service worker, serta pengguna harus mengizinkan notifikasi untuk origin website.
+- Di iPhone/iPad, tambahkan website ke Layar Utama lalu buka dari ikon tersebut. Web Push untuk web app terpasang tersedia pada iOS/iPadOS 16.4 atau lebih baru.
+- Klik notifikasi membuka `/?region=<kode>&hazard=<bahaya>` pada origin website yang sama.
 
-## Migration dan query verifikasi
+## Environment backend
 
-Migration:
+Isi rahasia hanya pada `backend/.env` lokal yang diabaikan Git atau secret manager backend. Jangan mengirimkan nilainya melalui chat atau menaruh rahasia di frontend:
 
 ```text
-backend/supabase/migrations/20261221000000_add_notification_subscriptions.sql
+PUSH_NOTIFICATIONS_ENABLED
+PUSH_SUBSCRIPTION_STORE
+VAPID_PUBLIC_KEY
+VAPID_PRIVATE_KEY
+VAPID_SUBJECT
+PUSH_TEST_SECRET
+NOTIFICATION_APP_URL
+NOTIFICATION_MIN_INTERVAL_SECONDS
+SUPABASE_URL
+SUPABASE_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY
+CORS_ORIGINS
 ```
 
-Setelah Reski menjalankan migration melalui Supabase SQL Editor, jalankan query berikut:
+VAPID public/private key dan subject harus diisi berpasangan; private key hanya berada di backend. Untuk lokal, store `memory` hanya diizinkan bila CORS origins seluruhnya localhost dan datanya hilang saat proses backend berhenti. Produksi harus memakai Supabase dan service-role key backend-only. `PUSH_TEST_SECRET` hanya untuk localhost, minimal 32 karakter, dan tidak boleh diisi pada server publik. Pertahankan `PUSH_NOTIFICATIONS_ENABLED=false` sampai konfigurasi dan migration siap.
+
+## Migration penyimpanan
+
+Terapkan `backend/supabase/migrations/20261225000000_add_browser_push_subscriptions.sql` pada proyek Supabase sebelum mengaktifkan store Supabase. Migration membuat tabel:
+
+- `push_subscriptions` — endpoint push, hash endpoint unik, dan kunci subscription;
+- `push_subscription_regions` — wilayah terpilih serta level terakhir per bahaya;
+- `push_notification_deliveries` — deduplikasi dan status pengiriman.
+
+Ketiga tabel mengaktifkan RLS, tidak memberi akses kepada `anon`/`authenticated`, dan hanya memberi akses backend `service_role`. Verifikasi setelah migration:
 
 ```sql
 select
-  to_regclass('public.notification_subscriptions') as subscriptions_table,
-  to_regclass('public.notification_deliveries') as deliveries_table;
-
-select
   c.relname,
-  c.relrowsecurity,
-  c.relforcerowsecurity
+  c.relrowsecurity
 from pg_class c
 join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public'
   and c.relname in (
-    'notification_subscriptions',
-    'notification_deliveries'
+    'push_subscriptions',
+    'push_subscription_regions',
+    'push_notification_deliveries'
   )
 order by c.relname;
 
@@ -47,90 +62,31 @@ select
   tablename,
   policyname,
   roles,
-  cmd,
-  qual,
-  with_check
+  cmd
 from pg_policies
 where schemaname = 'public'
   and tablename in (
-    'notification_subscriptions',
-    'notification_deliveries'
+    'push_subscriptions',
+    'push_subscription_regions',
+    'push_notification_deliveries'
   )
 order by tablename, policyname;
-
-select
-  has_table_privilege('anon', 'public.notification_subscriptions', 'SELECT') as anon_subscriptions_select,
-  has_table_privilege('authenticated', 'public.notification_subscriptions', 'SELECT') as authenticated_subscriptions_select,
-  has_table_privilege('service_role', 'public.notification_subscriptions', 'ALL') as service_subscriptions_all,
-  has_table_privilege('service_role', 'public.notification_deliveries', 'ALL') as service_deliveries_all;
 ```
 
-Hasil yang diharapkan:
+Pastikan ketiga tabel ditemukan dan `relrowsecurity` bernilai `true`. Jangan membuat policy publik untuk tabel subscription/delivery.
 
-- Kedua tabel muncul.
-- `relrowsecurity = true`.
-- Tidak ada policy publik `anon/authenticated` untuk tabel notifikasi.
-- `service_role` memiliki hak tabel yang dibutuhkan.
-- Tabel tidak boleh dapat dibaca atau ditulis oleh frontend/anon.
+## Endpoint dan dispatch
 
-## Environment Telegram
+- `GET /notifications/vapid-public-key` — mengembalikan VAPID public key bila push aktif.
+- `POST /notifications/push-subscriptions` — menyimpan subscription dan kode wilayah. Endpoint yang sama memperbarui daftar wilayah tanpa membuat duplikat.
+- `DELETE /notifications/push-subscriptions` — menghapus subscription saat pengguna mematikan peringatan.
+- `POST /notifications/push-test` — uji satu subscription tersimpan; hanya loopback, butuh bearer `PUSH_TEST_SECRET`, dan tidak tersedia bila secret kosong. Jangan mengekspos secret uji ke frontend atau mengaktifkannya pada layanan publik.
 
-Isi hanya di `backend/.env` atau secret manager server; jangan masukkan ke frontend atau chat:
+Setelah forecast tersimpan melalui `python -m pipeline.run_forecasts --publish`, backend mengelompokkan forecast per wilayah/bahaya dan membandingkannya dengan level terakhir subscription. Hanya kenaikan yang mengirim push; level awal menjadi baseline dan level tetap/turun tidak mengirim. Isi notifikasi mencakup nama wilayah, bahaya, level dan skor, ringkasan hujan, tanggal prakiraan, arahan memantau BMKG/BPBD, dan tautan ke wilayah terkait. HTTP 404/410 dari push service membersihkan subscription kedaluwarsa. Kegagalan satu penerima dicatat tanpa endpoint/kunci dan tidak menghentikan forecast atau penerima lain.
 
-```dotenv
-NOTIFICATIONS_ENABLED=false
-NOTIFICATION_APP_URL=https://alamat-frontend-resmi.example
-NOTIFICATION_MIN_INTERVAL_SECONDS=1
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_BOT_USERNAME=
-TELEGRAM_WEBHOOK_SECRET=
-```
+## Bukti dan langkah berikutnya
 
-Jangan mengirim nilai rahasia melalui chat. `NOTIFICATIONS_ENABLED=true` hanya setelah migration, bot, webhook, dan HTTPS siap.
-
-## Langkah webhook Telegram
-
-1. Buat bot resmi melalui BotFather dan catat username bot.
-2. Simpan bot token dan secret webhook hanya di backend.
-3. Daftarkan callback:
-
-   ```text
-   https://<host-backend>/webhooks/telegram
-   ```
-
-4. Gunakan secret token webhook yang sama dengan `TELEGRAM_WEBHOOK_SECRET`.
-5. Pastikan backend menerima update Bot API dan memverifikasi secret sebelum memproses `/start` atau `/stop`.
-6. Uji dengan akun Telegram uji:
-   - pengguna memilih wilayah/bahaya/ambang dan memberi persetujuan;
-   - pengguna membuka bot dan mengirim `/start <kode>`;
-   - risiko naik mencapai ambang;
-   - tepat satu pesan dikirim;
-   - pesan memuat wilayah, bahaya, skor, level, tanggal, faktor, tindakan, waktu pembaruan, dan tautan;
-   - event sama tidak mengirim ulang;
-   - `/stop` dan UI menghentikan langganan;
-   - provider gagal tidak menghasilkan status sukses palsu.
-
-## WhatsApp — bukan kanal aktif
-
-WhatsApp Business tetap belum diverifikasi karena akun/provider resmi, nomor pengirim, token, phone number ID, webhook, app secret, verify token, dan template disetujui tidak tersedia. Environment backend untuk integrasi masa depan sudah disediakan, tetapi WhatsApp tidak ditawarkan sebagai kanal notifikasi pada UI. Tim memilih Telegram sebagai kanal notifikasi resmi yang direncanakan; Telegram sendiri belum aktif sampai kredensial dan pengujian manusia selesai.
-
-```text
-WHATSAPP_ACCESS_TOKEN
-WHATSAPP_PHONE_NUMBER_ID
-WHATSAPP_BUSINESS_PHONE
-WHATSAPP_APP_SECRET
-WHATSAPP_VERIFY_TOKEN
-WHATSAPP_TEMPLATE_NAME
-WHATSAPP_TEMPLATE_LANGUAGE
-WHATSAPP_API_VERSION
-```
-
-Jangan mengaktifkan WhatsApp sebelum akun, nomor, template, dan callback resmi tersedia. Tidak ada nilai rahasia yang perlu dikirim melalui chat.
-
-## Keputusan
-
-- Migration siap dan ditautkan, tetapi belum diterapkan pada project live yang diperiksa.
-- Telegram adalah satu-satunya kanal notifikasi yang ditawarkan UI, tetapi belum aktif/terverifikasi live.
-- WhatsApp tidak aktif dan tidak ditawarkan di UI; backend provider tetap tersedia untuk konfigurasi masa depan.
-- Tes mock, anti-spam, deduplikasi, unsubscribe, isi pesan, status delivery, dan fallback provider tersedia.
-- Langkah manusia: terapkan migration di atas, isi `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `NOTIFICATIONS_ENABLED=true`, serta `NOTIFICATION_APP_URL` hanya di secret manager/backend; daftarkan `https://<host-backend>/webhooks/telegram`; lalu uji persetujuan, terima pesan, dan `/stop` dengan akun Telegram uji.
+- Tes backend mencakup validasi endpoint, deduplikasi/update pilihan wilayah, penghapusan, baseline, kenaikan/level tetap/penurunan, cleanup HTTP 410, kegagalan terisolasi, dan batas keamanan endpoint uji loopback.
+- Di sesi ini backend lokal mengembalikan HTTP 200 untuk `/health` dan `/notifications/vapid-public-key`; izin browser uji ditolak sehingga subscription nyata tidak dibuat.
+- Jangan menyatakan notifikasi muncul saat tab tertutup atau klik notifikasi sudah tervalidasi sampai dibuktikan pada browser/perangkat nyata.
+- Tahap 7 tetap menunggu deploy HTTPS ke Vercel dan backend publik. Setelah deploy, terapkan migration, set `VITE_API_BASE_URL`, `CORS_ORIGINS`, konfigurasi VAPID dan Supabase pada host yang benar, kemudian ulangi uji end-to-end.

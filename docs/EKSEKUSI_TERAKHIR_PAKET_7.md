@@ -4,6 +4,8 @@
 **Status:** eksekusi pengembangan terakhir sebelum tahap pengecekan dan pengembangan lanjutan.
 **Batas kerja:** jangan masuk Paket Kerja 8, jangan push, dan jangan deploy sebelum Reski memerintahkan.
 
+> Arsip instruksi per 20 Desember 2026; larangan push di dokumen ini telah digantikan oleh permintaan pengguna yang lebih baru. Spesifikasi notifikasi Telegram/WhatsApp juga telah diganti dengan browser push. Lihat [panduan notifikasi browser](PAKET_7_NOTIFIKASI_LIVE.md) dan [status terbaru](../STATUS_CAPAIAN_SIAGASUMUT.md).
+
 Dokumen ini adalah instruksi kerja untuk agent Copilot. Kerjakan lima poin berikut secara berurutan, buat commit lokal terpisah untuk setiap poin yang menghasilkan perubahan kode/dokumentasi, dan laporkan hasilnya dengan bukti pengujian.
 
 Keputusan jadwal terbaru:

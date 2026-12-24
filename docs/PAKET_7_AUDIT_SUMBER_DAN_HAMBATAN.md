@@ -81,35 +81,33 @@ Tidak ada kamera individual yang memenuhi metadata minimum untuk registri (lokas
 
 **Keputusan:** belum ada kandidat yang sekaligus memiliki lisensi data terverifikasi, modality foto yang sesuai, dan label target `banjir / longsor / bukan kejadian`. Tidak ada classifier ataupun alur moderasi; laporan warga langsung tampil sebagai belum terverifikasi resmi. Foto warga tidak dikirim ke provider pihak ketiga dan tidak ada confidence otomatis.
 
-## 6. Notifikasi Telegram/WhatsApp
+## 6. Notifikasi browser (Web Push)
 
-Migration yang tersedia: [`backend/supabase/migrations/20261221000000_add_notification_subscriptions.sql`](../backend/supabase/migrations/20261221000000_add_notification_subscriptions.sql). Terapkan dan verifikasi migration ini pada proyek Supabase sebelum mengaktifkan pendaftaran langganan.
+Kanal peringatan otomatis yang digunakan adalah browser push, bukan Telegram atau WhatsApp. Implementasi Tahap 1–4 telah dipush. Migration produksi yang perlu diterapkan adalah [`backend/supabase/migrations/20261225000000_add_browser_push_subscriptions.sql`](../backend/supabase/migrations/20261225000000_add_browser_push_subscriptions.sql); penerapannya pada Supabase live belum diverifikasi.
 
-Environment backend yang relevan:
+Variabel backend yang relevan:
 
 ```text
-NOTIFICATIONS_ENABLED
+PUSH_NOTIFICATIONS_ENABLED
+PUSH_SUBSCRIPTION_STORE
+VAPID_PUBLIC_KEY
+VAPID_PRIVATE_KEY
+VAPID_SUBJECT
+PUSH_TEST_SECRET
 NOTIFICATION_APP_URL
 NOTIFICATION_MIN_INTERVAL_SECONDS
-TELEGRAM_BOT_TOKEN
-TELEGRAM_BOT_USERNAME
-TELEGRAM_WEBHOOK_SECRET
-WHATSAPP_ACCESS_TOKEN
-WHATSAPP_PHONE_NUMBER_ID
-WHATSAPP_BUSINESS_PHONE
-WHATSAPP_APP_SECRET
-WHATSAPP_VERIFY_TOKEN
-WHATSAPP_TEMPLATE_NAME
-WHATSAPP_TEMPLATE_LANGUAGE
-WHATSAPP_API_VERSION
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+CORS_ORIGINS
 ```
 
-`VITE_ENABLE_NOTIFICATIONS` hanya mengendalikan tampilan UI; bukan tempat menyimpan secret. Nilai token/secret tidak boleh ditempel di chat, commit, atau frontend.
+VAPID private key, `PUSH_TEST_SECRET`, dan service-role key hanya untuk backend, bukan frontend, chat, atau Git. Store `memory` hanya untuk origin localhost. `PUSH_TEST_SECRET` hanya untuk loopback/local, minimal 32 karakter, dan tidak boleh dipasang pada server publik.
 
-1. Simpan nilai rahasia di secret manager atau `backend/.env` lokal yang diabaikan Git. Pastikan API/backend dan frontend memakai HTTPS serta `NOTIFICATION_APP_URL` menunjuk origin yang benar.
-2. Telegram: daftarkan callback `https://<host-backend>/webhooks/telegram` pada Bot API resmi; gunakan `TELEGRAM_WEBHOOK_SECRET` sebagai secret token webhook. Pastikan username bot sesuai.
-3. WhatsApp: daftarkan callback `https://<host-backend>/webhooks/whatsapp` pada Meta/provider WhatsApp Business; gunakan `WHATSAPP_VERIFY_TOKEN` untuk verifikasi callback dan `WHATSAPP_APP_SECRET` untuk validasi signature. Langganan event pesan dan pakai template yang telah disetujui serta phone number ID/business phone yang sesuai.
-4. Jalankan uji callback dan persetujuan/berhenti berlangganan pada akun uji tanpa menampilkan credential. Aktifkan `NOTIFICATIONS_ENABLED=true` hanya setelah migration, akun, callback, template, HTTPS, dan uji end-to-end sukses.
+1. Isi secret backend melalui secret manager atau `backend/.env` lokal yang diabaikan Git. Untuk publik, siapkan HTTPS frontend/backend dan origin tepat pada `NOTIFICATION_APP_URL` serta `CORS_ORIGINS`.
+2. Terapkan migration dan verifikasi RLS aktif pada tiga tabel `push_subscriptions`, `push_subscription_regions`, dan `push_notification_deliveries`; `anon`/`authenticated` tidak diberi akses.
+3. Aktifkan `PUSH_NOTIFICATIONS_ENABLED=true` hanya setelah konfigurasi VAPID, migration, HTTPS, dan uji end-to-end siap. Pengguna memilih wilayah sekali dari website dan memberi izin browser.
+4. Di iPhone/iPad, pengguna perlu menambahkan website ke Layar Utama dan membuka dari ikon; Web Push perlu iOS/iPadOS 16.4 atau lebih baru.
+5. Tes backend dengan sender mock lulus untuk kenaikan level, level tetap/turun, deduplikasi, cleanup 410, dan isolasi kegagalan. Bukti perangkat ketika tab tertutup belum didapat karena izin browser uji ditolak; uji publik menunggu Tahap 7/deploy.
 
 ## 7. Rekonsiliasi jumlah tes frontend
 
@@ -126,6 +124,6 @@ WHATSAPP_API_VERSION
 | 7.7 | Tidak menampilkan stasiun/pembacaan. Menunggu API/CSV/telemetri resmi dan metadata minimum. |
 | 7.8 | Tidak menampilkan titik evakuasi. Menunggu registri/dokumen resmi dengan lokasi dan status verifikasi. |
 | 7.10 classifier | Tidak mengaktifkan classifier. Kandidat yang diperiksa belum memenuhi lisensi dataset dan/atau modality/kelas target. |
-| 7.4 notifications | Migration dan nama environment/webhook didokumentasikan; aktivasi live tetap menunggu konfigurasi aman dan verifikasi provider. |
+| 7.4 notifications | Browser push Tahap 1–4 telah dipush dan tes mock lulus; bukti perangkat ketika tab tertutup belum ada, migration Supabase belum diterapkan live, dan uji publik menunggu deploy HTTPS. |
 
 **Paket 8 tetap ditutup.** Keputusan ini membedakan hal yang sudah diimplementasikan dari ketergantungan data yang masih menunggu, tanpa mengarang feed, stasiun, titik, lisensi, atau label.

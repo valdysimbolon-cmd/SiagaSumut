@@ -11,12 +11,22 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 - **Tugas 1 — refresh data (`b75bda8`):** workflow terjadwal aktif; refresh manual/API telah diverifikasi. Pemeriksaan Actions terkini masih menunjukkan nol workflow run, jadi refresh terjadwal berurutan belum terbukti.
 - **Tugas 2 — pembanding ML (`4cf8603`):** 66 skor eksperimen tahunan tersedia, terpisah dari risiko harian `formula-v1`. Backtest November 2026 tidak dapat direkonstruksi tanpa arsip forecast dan label harian terkait.
 - **Tugas 3 — penjelasan LLM (`a1f7dd1`):** template dan fallback teruji; key Gemini ada di environment lokal, tetapi generasi gagal dengan HTTP 404, HTTP 503, atau timeout. Jangan klaim Gemini live sampai pertanyaan uji lolos validator dan mengembalikan `answerSource=gemini`.
-- **Tugas 4 — notifikasi (`7f12f0a`):** Telegram adalah kanal yang direncanakan; pengiriman live menunggu migration dan token bot.
+- **Tugas 4 — notifikasi:** spesifikasi Telegram/WhatsApp lama telah diganti dengan Web Push browser; status terbaru dirinci pada bagian berikut.
 - **Tugas 5 — radar/kamera (`91193aa`):** tautan radar BMKG resmi tersedia; kamera individual Sumatera Utara belum terverifikasi.
 - **Tugas 6 — sensor/evakuasi (`62fefb4`):** tidak ada registri titik sensor atau evakuasi resmi yang dapat diverifikasi; UI tidak mengarang titik maupun jarak.
 - **Tugas 7 — responsivitas (`333c372`):** peta, zoom/pan, pencarian, filter, bottom sheet, panduan, metode, asisten, laporan, dan notifikasi diuji pada ponsel sekitar 360/412 CSS px, tablet, dan desktop. UI chatbot baru juga diuji pada viewport HP 390 px. Tidak ditemukan horizontal overflow; tombol/zoom ponsel memenuhi target sentuh 44 px.
 - **Tugas 8 — status dan teks:** definisi Live, Fallback, Parsial, Simulasi, Error, Cache lokal/Offline, dan Memuat diselaraskan di README, halaman Metode, dan dokumentasi API. Pemeriksaan source dan dokumentasi tidak menemukan karakter encoding rusak; smoke browser menampilkan `Live · formula-v1 · Open-Meteo`.
 - **Tugas 9 — deploy:** konfigurasi Vite/Vercel dan instruksi manual sudah disiapkan; production build menolak API URL localhost/non-HTTPS. Production preview lokal memberi HTTP 200 pada `/`, `/panduan`, `/metode`, dan `/asisten`. Belum ada akses akun/proyek Vercel atau origin API publik, sehingga deployment dan rewrite publik belum dapat diverifikasi. Tidak ada deploy yang dilakukan.
+
+## Notifikasi Browser — status implementasi
+
+- **Tahap 1–4 selesai dan dipush ke `main`:** VAPID `86ad3aa`; service worker/UI `870ca00`; subscription, migration, dan store `465d4af`; dispatch setelah forecast tersimpan `a0946fc`.
+- Backend memvalidasi dan mendeduplikasi subscription, menyimpan pilihan wilayah dan level baseline, mengirim hanya saat level naik, menghapus endpoint HTTP 404/410, dan mengisolasi kegagalan per subscription. Endpoint uji `POST /notifications/push-test` dibatasi loopback dan bearer secret uji.
+- **Bukti tes tahap 3–4:** 46 tes backend terarah lulus (6 tes kanal pesan lama dilewati karena sudah dipensiunkan); `compileall` berhasil. Suite backend penuh mencatat dua kegagalan E2E laporan warga saat repository Supabase uji tidak tersedia; bagian itu tidak terkait push.
+- Backend lokal `/health` dan `/notifications/vapid-public-key` mengembalikan HTTP 200. Penyimpanan lokal memakai mode memory; nilai rahasia tidak dicatat pada status ini.
+- **Tahap 5 belum selesai:** izin browser uji saat ini ditolak, dan interaksi Chrome terhenti saat pengguna sedang memakai browser. Karena itu tidak ada subscription uji nyata, bukti notifikasi ketika tab tertutup, atau bukti klik menuju wilayah. Jangan mengklaim pengujian perangkat tersebut lulus.
+- Migration `20261225000000_add_browser_push_subscriptions.sql` sudah dipush tetapi belum diterapkan pada Supabase live.
+- **Tahap 7 menunggu deploy:** belum ada website Vercel/backend publik HTTPS dan belum ada uji push publik. Telegram/WhatsApp bukan saluran yang dipakai.
 
 ## Laporan Warga — revisi 24 Desember 2026
 

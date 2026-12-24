@@ -101,59 +101,34 @@ Untuk tes terbatas tanpa publish, gunakan `--llm-max-explanations 3` (nilai yang
 
 Setiap giliran hanya mengirim pertanyaan, beberapa pesan percakapan terakhir, fakta risiko terstruktur dari repository, dan panduan keselamatan yang relevan. Chatbot tidak menyimpan atau meng-cache prompt, konteks pribadi, atau jawabannya. Validator menolak angka, wilayah, bahaya, level, waktu, faktor, sumber cuaca, atau saran yang tidak cocok dengan fakta; pertanyaan yang melibatkan banyak record atau data yang tidak aktual tetap dijawab dari template. Tabel berasal dari fakta backend, grafik dikembalikan sebagai titik data terstruktur, dan panduan mitigasi bersama dibaca dari `src/data/mitigationGuidance.json` oleh backend maupun frontend.
 
-## Notifikasi Telegram dan WhatsApp Paket Kerja 7.4
+## Notifikasi browser (Web Push)
 
-Notifikasi hanya diproses setelah pipeline menerbitkan forecast baru dengan `--publish`; permintaan halaman/API biasa tidak mengirim pesan. Pengguna harus memilih wilayah favorit, bahaya, ambang, dan menyetujui notifikasi. Aktivasi baru terjadi setelah pengguna sendiri membuka bot/akun resmi dan mengirim kode satu kali. Telegram menggunakan `/start <kode>`; WhatsApp menggunakan pesan `AKTIFKAN <kode>` pada WhatsApp Business. Kode aktivasi berlaku 20 menit. Pengguna dapat mengubah pengaturan dari tab sesi yang sama atau menghentikan langganan dengan `STOP` di kanal.
+Saluran otomatis adalah browser push, bukan Telegram atau WhatsApp. Pengguna mengaktifkan peringatan dari website dan memilih wilayah. Service worker menerima notifikasi walaupun tab website tertutup; penggunaan publik mensyaratkan website dan backend HTTPS, izin notifikasi, VAPID, dan service worker aktif. `localhost` diperbolehkan untuk pengujian. Pada iPhone/iPad, pengguna perlu menambahkan website ke Layar Utama dan membuka dari ikon (iOS/iPadOS 16.4+).
 
-Terapkan migration `supabase/migrations/20261221000000_add_notification_subscriptions.sql` sebelum pendaftaran. Isi konfigurasi berikut hanya di `backend/.env`:
+Terapkan `supabase/migrations/20261225000000_add_browser_push_subscriptions.sql` sebelum memakai penyimpanan Supabase. Tabel `push_subscriptions`, `push_subscription_regions`, dan `push_notification_deliveries` mengaktifkan RLS serta hanya dapat diakses backend melalui `service_role`. `PUSH_SUBSCRIPTION_STORE=memory` hanya untuk origin localhost dan datanya sementara.
 
-```dotenv
-NOTIFICATION_APP_URL=https://alamat-frontend-resmi.example
-NOTIFICATION_MIN_INTERVAL_SECONDS=1
-NOTIFICATIONS_ENABLED=false
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_BOT_USERNAME=
-TELEGRAM_WEBHOOK_SECRET=
-WHATSAPP_ACCESS_TOKEN=
-WHATSAPP_PHONE_NUMBER_ID=
-WHATSAPP_BUSINESS_PHONE=
-WHATSAPP_APP_SECRET=
-WHATSAPP_VERIFY_TOKEN=
-WHATSAPP_TEMPLATE_NAME=
-WHATSAPP_TEMPLATE_LANGUAGE=id
-WHATSAPP_API_VERSION=v22.0
+Variabel backend terkait (isi hanya di `backend/.env` yang diabaikan Git atau secret manager server):
+
+```text
+PUSH_NOTIFICATIONS_ENABLED
+PUSH_SUBSCRIPTION_STORE
+VAPID_PUBLIC_KEY
+VAPID_PRIVATE_KEY
+VAPID_SUBJECT
+PUSH_TEST_SECRET
+NOTIFICATION_APP_URL
+NOTIFICATION_MIN_INTERVAL_SECONDS
+SUPABASE_URL
+SUPABASE_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY
+CORS_ORIGINS
 ```
 
-Setelah migration dijalankan, verifikasi tabel/RLS/hak tabel melalui SQL Editor:
+Jangan memasukkan VAPID private key, service-role key, atau test secret ke frontend, `VITE_*`, repository, atau chat. `PUSH_TEST_SECRET` minimal 32 karakter dan hanya untuk loopback/local; route `POST /notifications/push-test` tidak tersedia bila secret kosong dan tidak boleh dipakai pada server publik.
 
-```sql
-select
-  to_regclass('public.notification_subscriptions') as subscriptions_table,
-  to_regclass('public.notification_deliveries') as deliveries_table;
+API melayani `GET /notifications/vapid-public-key`, `POST /notifications/push-subscriptions`, `DELETE /notifications/push-subscriptions`, serta endpoint uji lokal tersebut. Pipeline mengirim hanya ketika level tertinggi wilayah/bahaya naik dari baseline; level tetap/turun tidak mengirim. Isi push memuat wilayah, bahaya, level/skor, ringkasan hujan, tanggal prakiraan, arahan memantau BMKG/BPBD, dan tautan ke wilayah. Push service 404/410 menghapus subscription kedaluwarsa; kegagalan penerima tidak membatalkan publish forecast atau penerima lain.
 
-select c.relname, c.relrowsecurity, c.relforcerowsecurity
-from pg_class c
-join pg_namespace n on n.oid = c.relnamespace
-where n.nspname = 'public'
-  and c.relname in ('notification_subscriptions', 'notification_deliveries')
-order by c.relname;
-
-select tablename, policyname, roles, cmd, qual, with_check
-from pg_policies
-where schemaname = 'public'
-  and tablename in ('notification_subscriptions', 'notification_deliveries')
-order by tablename, policyname;
-```
-
-Kedua tabel harus ada dan RLS aktif. Jangan memberi policy baca/tulis publik; `service_role` adalah hak server-side yang dibutuhkan.
-
-Daftarkan URL callback `https://alamat-backend-resmi.example/webhooks/telegram` di Bot API dengan secret token yang sama; daftarkan `/webhooks/whatsapp` di Meta/provider resmi memakai verify token dan app secret yang sama. Jangan kirim kredensial melalui frontend atau commit `.env`. Gunakan template WhatsApp Business yang sudah disetujui dengan sembilan parameter body teks berurutan: wilayah, bahaya, skor, level, tanggal, faktor, saran, waktu pembaruan, dan URL aplikasi.
-
-Fitur backend mati secara default. Aktifkan `NOTIFICATIONS_ENABLED=true` hanya setelah migration, bot/webhook/provider resmi, template, dan URL HTTPS siap. UI juga dapat disembunyikan independen lewat `VITE_ENABLE_NOTIFICATIONS=false`.
-
-Peringatan dikirim saat level naik dan mencapai ambang untuk wilayah/tanggal/bahaya/model yang sama; level tetap/turun atau refresh tanpa perubahan tidak memicu pengiriman. Delivery dideduplikasi per langganan dan event risiko, panggilan provider diserialkan dengan jeda konfigurabel, dan kegagalan dicoba maksimal tiga kali dengan jeda eksponensial 1/2 detik. Status `failed` dicatat tanpa mengubah forecast. Tidak ada retry otomatis pada refresh berikutnya untuk event yang sudah tercatat.
-
-Kredensial provider belum tersedia pada environment lokal saat ini, sehingga pengiriman aktual dan verifikasi webhook eksternal tertunda. Tes menggunakan provider mock; endpoint pendaftaran tetap menolak kanal yang belum dikonfigurasi, tidak membuat status sukses simulasi.
+Tes backend memverifikasi kenaikan, level tetap/turun, deduplikasi, cleanup 410, kegagalan terisolasi, upsert wilayah, serta proteksi endpoint uji. Bukti perangkat nyata ketika tab tertutup belum didapat karena izin browser uji ditolak. Deployment publik dan verifikasi HTTPS tetap menunggu Tahap 7.
 
 ## Pengujian
 

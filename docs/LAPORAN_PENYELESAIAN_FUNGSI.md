@@ -44,7 +44,7 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 - Tes mock LLM (11 tes terarah pada perubahan) dan seluruh suite backend akhir lulus. Kesalahan provider, timeout, rate limit, serta keluaran yang ditolak tidak menghentikan pipeline dan menggunakan template.
 - **Belum terbukti live:** kredensial Gemini tersedia lokal sesuai konfigurasi tim, tetapi percobaan generasi pada model/alias yang tersedia gagal dengan HTTP 404, HTTP 503, atau timeout. Daftar model yang merespons 200 tidak membuktikan generasi berhasil. Jawaban chatbot memakai data nyata, tetapi mencatat `answerSource=template`. Verifikasi akses generasi/kuota/model dengan pemilik kredensial, lalu ulangi dry-run `.\.venv\Scripts\python.exe -m pipeline.run_forecasts --llm-max-explanations 3` dari `backend` tanpa `--publish`; periksa ringkasan panggilan dan `explanationSource` sebelum refresh penuh.
 
-## Tugas 4 — Kanal notifikasi
+## Tugas 4 — Kanal notifikasi (catatan historis)
 
 **Commit:** `7f12f0a` — `Mark Telegram as planned notification channel`
 
@@ -52,6 +52,8 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 - Telegram ditandai sebagai kanal yang direncanakan, bukan pengiriman live terverifikasi. WhatsApp Business tidak ditawarkan sebagai kanal aktif di antarmuka.
 - Tes backend terkait serta suite akhir 93/93 lulus.
 - **Menunggu manusia:** terapkan migration `backend/supabase/migrations/20261221000000_add_notification_subscriptions.sql`; isi token, username bot, webhook secret, URL HTTPS, dan `NOTIFICATIONS_ENABLED=true` hanya pada secret manager backend. Daftarkan webhook `/webhooks/telegram`, uji langganan dan penerimaan pesan dengan akun uji, lalu kirim `/stop` dan pastikan pesan selanjutnya berhenti. Jangan aktifkan layanan sebelum tes end-to-end sukses.
+
+**Pembaruan:** rencana historis di atas telah diganti dengan browser push; Telegram/WhatsApp bukan kanal peringatan yang digunakan. Tahap 1–4 Web Push dipush pada `86ad3aa`, `870ca00`, `465d4af`, dan `a0946fc`. Izin browser uji saat ini ditolak, sehingga notifikasi nyata ketika tab tertutup belum terbukti. Lihat [panduan browser push](PAKET_7_NOTIFIKASI_LIVE.md) dan [status terbaru](../STATUS_CAPAIAN_SIAGASUMUT.md).
 
 ## Tugas 5 — Kondisi langsung
 

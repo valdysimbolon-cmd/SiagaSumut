@@ -4,6 +4,8 @@
 **Status:** eksekusi pengembangan terakhir selesai sampai hambatan eksternal yang terdokumentasi.
 **Batas:** Paket 8 belum dimulai, tidak ada push, dan tidak ada deploy.
 
+> Catatan historis per 20 Desember 2026. Arahan dan status notifikasi Telegram/WhatsApp di bawah telah diganti oleh spesifikasi browser push; Tahap 1–4 Web Push sekarang dipush ke `main`, bukti notifikasi nyata saat tab tertutup belum ada, dan deployment publik tetap menunggu Tahap 7. Lihat [panduan notifikasi browser](PAKET_7_NOTIFIKASI_LIVE.md) serta [status terbaru](../STATUS_CAPAIAN_SIAGASUMUT.md).
+
 ## Ringkasan eksekusi
 
 Eksekusi mengikuti `docs/EKSEKUSI_TERAKHIR_PAKET_7.md` secara berurutan:

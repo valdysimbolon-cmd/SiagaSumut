@@ -262,6 +262,7 @@ def _assistant_chat_response(
     answer_source: str = "template",
     risk_facts: list[dict[str, Any]] | None = None,
     table_data: list[dict[str, Any]] | None = None,
+    region_ranking: list[dict[str, Any]] | None = None,
     chart_data: list[dict[str, Any]] | None = None,
 ) -> AssistantChatResponse:
     def public_region(item: dict[str, Any]) -> AssistantChatRegion:
@@ -286,6 +287,7 @@ def _assistant_chat_response(
         answer_source=answer_source,
         risk_facts=risk_facts or [],
         table_data=table_data or [],
+        region_ranking=region_ranking or [],
         chart_data=chart_data or [],
         references=ASSISTANT_REFERENCES,
     )
@@ -309,7 +311,7 @@ async def chat_with_assistant(
         }
         for turn in payload.history[-8:]
     ]
-    intent = classify_question(question, payload.selected_hazard, history)
+    intent = classify_question(question, history=history)
     if len(question) > MAX_ASSISTANT_QUESTION_LENGTH:
         return _assistant_chat_response(
             f"Pertanyaan terlalu panjang. Ringkas menjadi maksimal {MAX_ASSISTANT_QUESTION_LENGTH} karakter, lalu coba lagi.",
@@ -319,7 +321,6 @@ async def chat_with_assistant(
     personal_context = personal_context_from_history(
         question,
         history,
-        payload.selected_hazard,
     )
     if intent["emergency"]:
         safety_guidance = build_safety_guidance(
@@ -352,7 +353,6 @@ async def chat_with_assistant(
         location = resolve_location(
             question,
             history=history,
-            selected_region_code=payload.selected_region_code,
         )
     except ValueError:
         logger.warning("Assistant location directory is unavailable; continuing without resolved location.")
@@ -365,10 +365,31 @@ async def chat_with_assistant(
     region = location["location"] if location["status"] == "found" else None
     regions = location["regions"] if location["status"] == "found" else []
     location_candidates = location["candidates"]
+    region_required = bool(
+        intent["requests_risk_snapshot"]
+        or intent["history_requested"]
+        or intent["chart_requested"]
+        or (intent["table_requested"] and intent["hazards"])
+    ) and not intent["highest_risk"] and not intent["all_regions_weather"]
+    if region_required and region is None:
+        return _assistant_chat_response(
+            "Saya perlu tahu wilayah yang dimaksud agar bisa mengambil fakta yang tepat. "
+            "Kabupaten/kota mana yang ingin Anda tanyakan?",
+            "clarification",
+            candidates=location_candidates,
+            hazards=intent["hazards"],
+        )
+
     records = []
+    all_regions = []
     risk_data_error = False
     region_history = None
-    if region or intent["highest_risk"]:
+    if intent["all_regions_weather"]:
+        try:
+            all_regions = await repository.list_regions()
+        except DataSourceUnavailable:
+            risk_data_error = True
+    if region or intent["highest_risk"] or intent["all_regions_weather"]:
         try:
             records = await repository.list_risks()
         except DataSourceUnavailable:
@@ -397,6 +418,7 @@ async def chat_with_assistant(
         location=region,
         regions=regions,
         records=records,
+        all_regions=all_regions,
     )
     template_answer = grounded["answer"]
     safety_guidance = ""
@@ -430,6 +452,11 @@ async def chat_with_assistant(
             value = fact.get("region_name")
             if isinstance(value, str) and value not in required_regions:
                 required_regions.append(value)
+    if intent["all_regions_weather"]:
+        for item in grounded["region_ranking"][:3]:
+            value = item.get("region_name")
+            if isinstance(value, str) and value not in required_regions:
+                required_regions.append(value)
     for item in location_candidates:
         value = item.get("region_name")
         if isinstance(value, str) and value not in required_regions:
@@ -437,13 +464,16 @@ async def chat_with_assistant(
     county_scope_required = bool(
         region
         and region.get("place_level") in {"kecamatan", "desa"}
+        and intent["requests_risk_snapshot"]
     )
     allowed_hazards = sorted({
         fact["hazard_type"]
         for fact in grounded["risk_facts"]
     })
     usable_risk_facts = bool(
-        grounded["risk_facts"]
+        region
+        and not intent["all_regions_weather"]
+        and grounded["risk_facts"]
         and len(grounded["risk_facts"]) <= 16
         and grounded["data_status"] in {"live", "fallback"}
         and all(
@@ -459,11 +489,7 @@ async def chat_with_assistant(
         "matched_place": region.get("matched_place"),
         "place_level": region.get("place_level"),
         "parent_name": region.get("parent_name"),
-    } if region else (
-        {"region_code": payload.selected_region_code}
-        if payload.selected_region_code
-        else None
-    )
+    } if region else None
     generated_answer, answer_source = await run_in_threadpool(
         chatbot_answer_generator.generate,
         question=question,
@@ -474,30 +500,39 @@ async def chat_with_assistant(
         allowed_hazards=allowed_hazards,
         county_scope_required=county_scope_required,
         selected_region=selected_region_context,
-        selected_hazard=payload.selected_hazard,
         location_candidates=location_candidates,
         personal_context=personal_context,
         region_history=region_history,
-        risk_summary_required=bool(intent["requests_risk_snapshot"] and usable_risk_facts),
+        risk_facts_required=bool(intent["requests_risk_snapshot"] and usable_risk_facts),
+        all_regions_weather=bool(intent["all_regions_weather"]),
+        region_ranking=grounded["region_ranking"],
         table_requested=intent["table_requested"],
         chart_requested=intent["chart_requested"],
         data_status=(
             grounded["data_status"]
-            if region or intent["highest_risk"]
+            if region or intent["highest_risk"] or intent["all_regions_weather"]
             else None
         ),
     )
     if generated_answer:
-        generated_text = generated_answer["reply"]
-        risk_summary = generated_answer["risk_summary"]
-        if risk_summary:
-            generated_text = f"{generated_text}\n\n{risk_summary}"
         grounded["answer"] = compose_generated_answer(
-            generated_text,
+            generated_answer,
             template_answer,
             safety_guidance=safety_guidance,
             include_table=intent["table_requested"],
-            include_disclaimer=bool(risk_summary),
+            include_disclaimer=bool(
+                grounded["risk_facts"]
+                and (intent["requests_risk_snapshot"] or intent["all_regions_weather"])
+            ),
+            explain_levels=(
+                list(dict.fromkeys(
+                    fact["level"]
+                    for fact in grounded["risk_facts"]
+                    if isinstance(fact.get("level"), str)
+                ))
+                if intent["requests_risk_snapshot"] and not intent["all_regions_weather"]
+                else []
+            ),
         )
 
     response_status = "answered" if (
@@ -520,6 +555,7 @@ async def chat_with_assistant(
         answer_source=answer_source,
         risk_facts=grounded["risk_facts"],
         table_data=grounded["table_data"],
+        region_ranking=grounded["region_ranking"],
         chart_data=grounded["chart_data"],
     )
 

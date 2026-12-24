@@ -6,7 +6,6 @@ import httpx
 from httpx import ASGITransport
 
 from app.chatbot import AssistantRateLimiter
-from app.chatbot_data import INDONESIAN_MONTHS
 from app.chatbot_llm import FINAL_DISCLAIMER
 from app.main import app
 
@@ -33,25 +32,6 @@ def risk_rows(region_code="1206", region_name="Kab. Toba"):
             "generated_at": generated_at,
         })
     return rows
-
-
-def gemini_toba_summary(rows):
-    generated_at = datetime.fromisoformat(rows[0]["generated_at"]).astimezone(
-        timezone(timedelta(hours=7))
-    )
-    updated_at = (
-        f"{generated_at.day} {INDONESIAN_MONTHS[generated_at.month - 1]} "
-        f"{generated_at.year} pukul {generated_at:%H:%M} WIB"
-    )
-    return (
-        f"Untuk Balige, prakiraan SiagaSumut merujuk pada Kab. Toba dengan cakupan kabupaten/kota, "
-        "bukan pengukuran khusus kecamatan atau desa. "
-        f"Pada {rows[0]['forecast_date']}, indeks banjir di Kab. Toba adalah 9.66/100 berlevel Rendah, "
-        "sedangkan indeks tanah longsor adalah 16.58/100 berlevel Rendah. Curah hujan 1, 3, dan 7 "
-        "hari tercatat 2.0, 20.0, dan 60.4 mm; faktor utama adalah Akumulasi hujan 3 hari 20.0 mm. "
-        f"Data berstatus Live, diperbarui {updated_at}, dari Open-Meteo Forecast API. "
-        + FINAL_DISCLAIMER
-    )
 
 
 class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
@@ -88,8 +68,6 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
                         "jika terjadi banjir secara tiba tiba, apa yg harus saya lakukan"
                     ),
                     "history": [{"role": "user", "content": "Kondisi Toba?"}],
-                    "selectedRegionCode": "1206",
-                    "selectedHazard": "flood",
                 },
             )
 
@@ -114,8 +92,8 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(body["riskFacts"][1]["score"], 16.58)
         self.assertIn("9.66/100", body["answer"])
         self.assertIn("16.58/100", body["answer"])
-        self.assertIn("bukan pengukuran khusus kecamatan atau desa", body["answer"])
-        self.assertIn("bukan probabilitas kejadian", body["answer"])
+        self.assertIn("bukan pengukuran khusus kecamatan", body["answer"])
+        self.assertIn("bukan persentase peluang kejadian", body["answer"])
         self.assertIn("rumah Anda bertingkat dan berbahan kayu", body["answer"])
         self.assertIn("lantai atas hanya bila strukturnya masih kokoh", body["answer"])
         self.assertIn("jangan berjalan atau menerobos arus air banjir", body["answer"].casefold())
@@ -130,10 +108,8 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_validated_gemini_answer_keeps_data_and_safe_guidance(self):
         self.generator_mock.return_value = (
-            {
-                "reply": "Berikut penjelasan kondisi wilayah dan langkah keselamatan yang sesuai.",
-                "risk_summary": gemini_toba_summary(risk_rows()),
-            },
+            "Untuk Balige (Kab. Toba), skor indeks banjir 9.66/100 (Rendah) dan "
+            "tanah longsor 16.58/100 (Rendah). Skor adalah indeks kewaspadaan, bukan peluang kejadian.",
             "gemini",
         )
         with (
@@ -148,8 +124,6 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
                         "berbahan kayu, bagaimana kondisi balige sekarang, dan "
                         "jika terjadi banjir secara tiba tiba, apa yg harus saya lakukan"
                     ),
-                    "selectedRegionCode": "1206",
-                    "selectedHazard": "flood",
                 },
             )
 
@@ -183,14 +157,10 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
                 "content": "Saya bisa menjelaskan pemicu umum dan kondisi setempat.",
             },
         ]
-        generated = {
-            "reply": (
-                "Hujan deras, luapan sungai, saluran tersumbat, dan limpasan dari wilayah "
-                "tinggi dapat menjadi pemicu umum; itu bukan laporan bahwa kejadian tersebut "
-                "sedang berlangsung di Sibolga."
-            ),
-            "risk_summary": None,
-        }
+        generated = (
+            "Secara umum, hujan deras dan saluran tersumbat dapat menjadi pemicu banjir, "
+            "tetapi penjelasan ini bukan kondisi terverifikasi di lokasi."
+        )
         calls = []
 
         def capture_generate(**kwargs):
@@ -212,8 +182,6 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
                     json={
                         "question": question,
                         "history": conversation_history if index == 3 else [],
-                        "selectedRegionCode": "1275",
-                        "selectedHazard": "flood",
                     },
                 )
                 self.assertEqual(response.status_code, 200)
@@ -222,26 +190,119 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual([call["question"] for call in calls], list(questions))
         self.assertEqual(calls[0]["selected_region"]["region_code"], "1271")
-        self.assertFalse(calls[0]["risk_summary_required"])
-        self.assertFalse(calls[1]["risk_summary_required"])
+        self.assertFalse(calls[0]["risk_facts_required"])
+        self.assertFalse(calls[1]["risk_facts_required"])
         self.assertTrue(calls[2]["safety_guidance"])
         self.assertEqual(calls[3]["selected_region"]["region_code"], "1271")
         self.assertEqual(calls[3]["history"], conversation_history)
-        self.assertEqual(calls[3]["selected_hazard"], "flood")
         self.assertEqual(calls[3]["personal_context"]["floor_count"], 2)
         self.assertEqual(calls[3]["personal_context"]["building_material"], "kayu")
         self.assertIn("rumah Anda bertingkat dan berbahan kayu", calls[3]["safety_guidance"])
-        self.assertTrue(calls[4]["risk_summary_required"])
+        self.assertTrue(calls[4]["risk_facts_required"])
         self.assertEqual(calls[4]["risk_facts"][0]["region_name"], "Kota Sibolga")
 
+    async def test_taput_percentage_question_uses_flood_fact_and_explains_score_scale(self):
+        generated = (
+            "Untuk Kab. Tapanuli Utara, indeks banjir adalah 9.66/100 (level Rendah). "
+            "Skor ini indeks kewaspadaan, bukan persentase peluang kejadian."
+        )
+        self.generator_mock.return_value = (generated, "gemini")
+        rows = risk_rows("1205", "Kab. Tapanuli Utara")
+        with (
+            patch("app.main.repository.list_risks", return_value=rows),
+            patch("app.main.assistant_rate_limiter", AssistantRateLimiter()),
+        ):
+            response = await self.client.post(
+                "/assistant/chat",
+                json={
+                    "question": (
+                        "berapa kemungkinan banjir di taput saat ini, dalam bentuk presentase"
+                    ),
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["answerSource"], "gemini")
+        self.assertEqual(body["region"]["code"], "1205")
+        self.assertEqual([fact["hazardType"] for fact in body["riskFacts"]], ["flood"])
+        self.assertIn("bukan persentase peluang kejadian", body["answer"])
+        self.assertNotIn("Ringkasan Fakta Risiko", body["answer"])
+        self.assertTrue(self.generator_mock.call_args.kwargs["risk_facts_required"])
+
+    async def test_region_dependent_question_without_location_asks_for_clarification(self):
+        response = await self.client.post(
+            "/assistant/chat",
+            json={"question": "Berapa kemungkinan banjir saat ini?"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "clarification")
+        self.assertIn("Kabupaten/kota mana", response.json()["answer"])
+        self.generator_mock.assert_not_called()
+
+    async def test_all_region_rainfall_query_ranks_backend_data_for_all_33_regions(self):
+        all_regions = [
+            {"code": str(1200 + index), "name": f"Kab. Wilayah {index:02d}"}
+            for index in range(1, 34)
+        ]
+        rows = []
+        for index, region in enumerate(all_regions, start=1):
+            region_rows = risk_rows(region["code"], region["name"])
+            for row in region_rows:
+                row["score"] = float(index + (10 if row["hazard_type"] == "flood" else 20))
+                row["rainfall_3d_mm"] = float(index * 2)
+                row["rainfall_7d_mm"] = float(index * 5)
+                rows.append(row)
+        answer = (
+            "Data yang tersedia berupa akumulasi prakiraan hujan. Data ini tidak bisa membuktikan "
+            "hujan turun berturut-turut atau sedang berlangsung; tabel membandingkan wilayah teratas."
+        )
+        calls = []
+
+        def capture_generate(**kwargs):
+            calls.append(kwargs)
+            return answer, "gemini"
+
+        self.generator_mock.side_effect = capture_generate
+        with (
+            patch("app.main.repository.list_regions", return_value=all_regions),
+            patch("app.main.repository.list_risks", return_value=rows),
+            patch("app.main.assistant_rate_limiter", AssistantRateLimiter()),
+        ):
+            response = await self.client.post(
+                "/assistant/chat",
+                json={
+                    "question": (
+                        "apa daerah yg sedang hujan 3 hari berturut turut sampai sekarang??"
+                    ),
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["answerSource"], "gemini")
+        self.assertEqual(body["dataStatus"], "live")
+        self.assertEqual(len(body["regionRanking"]), 5)
+        self.assertEqual(body["regionRanking"][0]["regionCode"], "1233")
+        self.assertEqual(body["regionRanking"][0]["rainfall3dMm"], 66.0)
+        self.assertEqual(body["regionRanking"][0]["rainfall7dMm"], 165.0)
+        self.assertEqual(body["regionRanking"][0]["floodScore"], 43.0)
+        self.assertEqual(body["regionRanking"][0]["landslideScore"], 53.0)
+        self.assertEqual(len(calls[0]["risk_facts"]), 66)
+        self.assertTrue(calls[0]["all_regions_weather"])
+        self.assertFalse(calls[0]["risk_facts_required"])
+        self.assertEqual(
+            calls[0]["required_regions"],
+            [row["regionName"] for row in body["regionRanking"][:3]],
+        )
+        self.assertNotIn("Ringkasan Fakta Risiko", body["answer"])
+
     async def test_history_question_sends_backend_dibi_records_to_gemini_context(self):
-        response_text = {
-            "reply": (
-                "Catatan DIBI membantu melihat laporan terdahulu, tetapi tidak membuktikan "
-                "bahwa kejadian sedang berlangsung sekarang."
-            ),
-            "risk_summary": None,
-        }
+        response_text = (
+            "Catatan DIBI membantu melihat laporan terdahulu, tetapi tidak membuktikan "
+            "bahwa kejadian sedang berlangsung sekarang."
+        )
         history_data = {
             "region_code": "1271",
             "region_name": "Kota Sibolga",
@@ -260,8 +321,6 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
                 "/assistant/chat",
                 json={
                     "question": "Apa riwayat banjir di Sibolga?",
-                    "selectedRegionCode": "1275",
-                    "selectedHazard": "flood",
                 },
             )
 
@@ -299,11 +358,11 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
         ):
             first = await self.client.post(
                 "/assistant/chat",
-                json={"question": "Apa kondisi Toba?", "selectedRegionCode": "1206"},
+                json={"question": "Apa kondisi Toba?"},
             )
             second = await self.client.post(
                 "/assistant/chat",
-                json={"question": "Apa risiko banjir?", "selectedRegionCode": "1206"},
+                json={"question": "Apa risiko banjir?"},
             )
 
         self.assertEqual(first.status_code, 200)
@@ -319,11 +378,11 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
         ):
             response = await self.client.post(
                 "/assistant/chat",
-                json={"question": "Kondisi Toba?", "selectedRegionCode": "1206"},
+                json={"question": "Kondisi Toba?"},
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], "unavailable")
+        self.assertEqual(response.json()["status"], "clarification")
         self.assertNotIn("internal backend detail", response.text)
 
 

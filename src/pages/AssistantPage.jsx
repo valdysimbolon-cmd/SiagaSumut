@@ -11,7 +11,6 @@ import {
 } from 'recharts'
 import { MessageCircle, Send } from 'lucide-react'
 
-import { REGIONS } from '../data/regions'
 import { postAssistantChat } from '../services/assistantApi'
 import { parseAssistantMarkdown } from '../utils/assistantMarkdown'
 
@@ -205,6 +204,55 @@ function AssistantCharts({ seriesList }) {
   )
 }
 
+function AssistantRegionRainfallRanking({ rows }) {
+  if (!rows.length) return null
+  const scoreLabel = (score, level) => (
+    Number.isFinite(score) ? `${score}/100 (${level || 'level tidak tersedia'})` : 'Data tidak tersedia'
+  )
+
+  return (
+    <div className="mt-3 overflow-x-auto rounded-lg border border-slate-300 bg-white">
+      <p className="px-3 pt-2 text-xs text-slate-600">
+        mm menunjukkan banyaknya hujan yang terkumpul. Skor adalah indeks kewaspadaan,
+        bukan persen peluang; level menunjukkan kelompok indeks.
+      </p>
+      <table className="min-w-full text-left text-xs sm:text-sm">
+        <caption className="px-3 py-2 text-left font-semibold text-slate-800">
+          Lima wilayah teratas menurut akumulasi hujan prakiraan 3 hari
+        </caption>
+        <thead className="bg-slate-100 text-slate-800">
+          <tr>
+            <th scope="col" className="px-3 py-2">Kabupaten/kota</th>
+            <th scope="col" className="px-3 py-2">Hujan 3 hari (mm)</th>
+            <th scope="col" className="px-3 py-2">Hujan 7 hari (mm)</th>
+            <th scope="col" className="px-3 py-2">Skor banjir</th>
+            <th scope="col" className="px-3 py-2">Skor longsor</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200">
+          {rows.map((row) => (
+            <tr key={row.regionCode}>
+              <th scope="row" className="whitespace-nowrap px-3 py-2 font-medium">
+                {row.regionName}
+              </th>
+              <td className="px-3 py-2">{row.rainfall3dMm} mm</td>
+              <td className="px-3 py-2">
+                {Number.isFinite(row.rainfall7dMm) ? `${row.rainfall7dMm} mm` : 'Data tidak tersedia'}
+              </td>
+              <td className="whitespace-nowrap px-3 py-2">
+                {scoreLabel(row.floodScore, row.floodLevel)}
+              </td>
+              <td className="whitespace-nowrap px-3 py-2">
+                {scoreLabel(row.landslideScore, row.landslideLevel)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function MessageMetadata({ message }) {
   const regionLabels = [
     ...(message.region ? [message.region] : []),
@@ -217,12 +265,18 @@ function MessageMetadata({ message }) {
     groq: 'Groq (cadangan)',
     template: 'Template data',
   }[message.answerSource]
+  const weatherSources = [...new Set(
+    (message.riskFacts || [])
+      .map((fact) => fact.weatherSource)
+      .filter((source) => typeof source === 'string' && source),
+  )]
 
   if (
     uniqueRegions.length === 0
     && !message.dataStatus
     && !generatedAt
     && !sourceLabel
+    && weatherSources.length === 0
     && (!message.hazards || message.hazards.length === 0)
   ) return null
 
@@ -245,6 +299,11 @@ function MessageMetadata({ message }) {
       )}
       {generatedAt && <span className="rounded-full bg-white px-2 py-1">Diperbarui: {generatedAt} WIB</span>}
       {sourceLabel && <span className="rounded-full bg-white px-2 py-1">Sumber jawaban: {sourceLabel}</span>}
+      {weatherSources.map((source) => (
+        <span key={source} className="rounded-full bg-white px-2 py-1">
+          Sumber cuaca: {source}
+        </span>
+      ))}
     </div>
   )
 }
@@ -282,8 +341,6 @@ function ReferenceLinks({ references }) {
 
 export default function AssistantPage() {
   const [question, setQuestion] = useState('')
-  const [regionCode, setRegionCode] = useState('1275')
-  const [hazard, setHazard] = useState('flood')
   const [messages, setMessages] = useState([INITIAL_MESSAGE])
   const [busy, setBusy] = useState(false)
   const [requestError, setRequestError] = useState('')
@@ -312,11 +369,7 @@ export default function AssistantPage() {
       const response = await postAssistantChat({
         question: submittedQuestion,
         history,
-        selectedRegionCode: regionCode,
-        selectedHazard: hazard,
       })
-      if (response.region?.code) setRegionCode(response.region.code)
-      if (response.hazards.length === 1) setHazard(response.hazards[0])
       setMessages((current) => [
         ...current,
         {
@@ -344,37 +397,7 @@ export default function AssistantPage() {
             </div>
             <div className="min-w-0">
               <h2 className="text-xl font-bold text-slate-900">Asisten SiagaSumut</h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Tanya bebas tentang pemicu bencana, istilah, persiapan, kondisi wilayah, atau percakapan lain.
-                Jawaban dapat bersumber dari Gemini, Groq cadangan, atau template data; sumbernya dicantumkan.
-                Asisten bukan peringatan resmi.
-              </p>
             </div>
-          </div>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-sm font-medium text-slate-700">
-              Kabupaten/kota (konteks awal)
-              <select
-                value={regionCode}
-                onChange={(event) => setRegionCode(event.target.value)}
-                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
-              >
-                {REGIONS.map((region) => (
-                  <option key={region.code} value={region.code}>{region.name}</option>
-                ))}
-              </select>
-            </label>
-            <label className="text-sm font-medium text-slate-700">
-              Jenis bahaya (konteks awal)
-              <select
-                value={hazard}
-                onChange={(event) => setHazard(event.target.value)}
-                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
-              >
-                <option value="flood">Banjir</option>
-                <option value="landslide">Tanah longsor</option>
-              </select>
-            </label>
           </div>
         </div>
       </section>
@@ -400,6 +423,7 @@ export default function AssistantPage() {
                   <>
                     <MarkdownAnswer answer={message.answer || ''} />
                     <MessageMetadata message={message} />
+                    <AssistantRegionRainfallRanking rows={message.regionRanking || []} />
                     <AssistantCharts seriesList={message.chartData || []} />
                     <ReferenceLinks references={message.references} />
                   </>
@@ -457,9 +481,6 @@ export default function AssistantPage() {
               <span className="hidden sm:inline">Kirim</span>
             </button>
           </form>
-          <p className="mt-2 text-xs text-slate-500">
-            Jika sedang dalam bahaya, hubungi petugas setempat dan jangan menunggu aplikasi.
-          </p>
         </div>
       </section>
     </div>

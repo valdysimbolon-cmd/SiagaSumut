@@ -57,6 +57,19 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 REGION_PROFILE_PATH = ROOT_DIR / "backend" / "data" / "processed" / "region-profiles-2015-2025-glo30.json"
 ADMIN_BOUNDARY_DIR = ROOT_DIR / "public" / "data" / "sumut-big"
 REGION_ALIASES = {
+    "taput": "1205",
+    "tapsel": "1203",
+    "tapteng": "1204",
+    "sergai": "1218",
+    "delser": "1212",
+    "madina": "1202",
+    "palas": "1221",
+    "paluta": "1220",
+    "labura": "1223",
+    "labusel": "1222",
+    "humbahas": "1215",
+    "tobasa": "1206",
+    "batubara": "1219",
     "toba samosir": "1206",
     "pematang siantar": "1273",
     "tanjung balai": "1272",
@@ -135,7 +148,6 @@ GUIDE_WORDS = {
     "jika terjadi",
     "kalau terjadi",
     "sebelum",
-    "saat",
     "setelah",
     "sesudah",
 }
@@ -447,7 +459,6 @@ def _explicit_location_matches(text: str) -> dict[str, object]:
 def resolve_location(
     question: str,
     history: list[dict[str, str]] | None = None,
-    selected_region_code: str | None = None,
 ) -> dict[str, object]:
     current = _explicit_location_matches(question)
     if current["status"] != "not_found":
@@ -458,25 +469,6 @@ def resolve_location(
         previous = _explicit_location_matches(turn.get("content", ""))
         if previous["status"] != "not_found":
             return previous
-    if selected_region_code:
-        region = next(
-            (row for row in _region_directory() if row["code"] == selected_region_code),
-            None,
-        )
-        if region:
-            location = {
-                "kind": "region",
-                "region_code": region["code"],
-                "region_name": region["name"],
-                "matched_place": region["name"],
-                "place_level": "kabupaten_kota",
-            }
-            return {
-                "status": "found",
-                "location": location,
-                "regions": [location],
-                "candidates": [],
-            }
     return current
 
 
@@ -506,7 +498,11 @@ def classify_question(
     condition = any(word in text for word in CONDITION_WORDS)
     hazards = mentioned_hazards or ([selected_hazard] if selected_hazard else [])
     specific_hazard_question = bool(
-        re.search(r"\b(?:risiko|resiko|skor|level|prakiraan)\s+(?:banjir|longsor)(?:nya)?\b", text)
+        re.search(
+            r"\b(?:risiko|resiko|skor|level|prakiraan|kemungkinan|peluang|persentase|persen)"
+            r"\s+(?:banjir|longsor)(?:nya)?\b",
+            text,
+        )
         or re.search(r"\b(?:kondisi|keadaan)\s+(?:banjir|longsor)(?:nya)?\b", text)
     )
     if condition and not specific_hazard_question:
@@ -522,7 +518,10 @@ def classify_question(
     ):
         emergency = False
 
-    guide_requested = any(word in text for word in GUIDE_WORDS)
+    guide_requested = any(
+        re.search(rf"\b{re.escape(word)}\b", text)
+        for word in GUIDE_WORDS
+    )
     phase_matches = []
     if re.search(
         r"\b(?:sebelum|persiapan|siapkan|disiapkan|menyiapkan|tas darurat|tas siaga)\b",
@@ -540,6 +539,10 @@ def classify_question(
     highest_risk = bool(re.search(r"\b(?:tertinggi|paling berisiko|top\s*5|lima tertinggi)\b", text))
     table_requested = bool(re.search(r"\b(?:tabel|buatkan tabel)\b", text))
     chart_requested = bool(re.search(r"\b(?:grafik|visualisasi|diagram)\b", text))
+    all_regions_weather = bool(
+        re.search(r"\b(?:daerah|wilayah|kabupaten|kota|seluruh wilayah|semua daerah)\b", text)
+        and re.search(r"\b(?:hujan|curah hujan|hujannya)\b", text)
+    )
     trigger_question = bool(
         re.search(r"\b(?:pemicu|penyebab)\b", text)
         or re.search(
@@ -581,6 +584,8 @@ def classify_question(
         offsets.append(2)
     if re.search(r"\b3\s+hari\b|\btiga hari\b", text):
         offsets.extend((0, 1, 2))
+    if all_regions_weather:
+        offsets = [0]
     if not offsets and history and (
         table_requested
         or chart_requested
@@ -627,6 +632,7 @@ def classify_question(
         or highest_risk
         or chart_requested
         or table_requested
+        or all_regions_weather
         or re.search(r"\b(?:kamera|sensor|titik evakuasi|laporan warga)\b", text)
     )
     return {
@@ -640,6 +646,7 @@ def classify_question(
         "evacuation": evacuation,
         "comparison": comparison,
         "highest_risk": highest_risk,
+        "all_regions_weather": all_regions_weather,
         "table_requested": table_requested,
         "chart_requested": chart_requested,
         "history_requested": history_requested,

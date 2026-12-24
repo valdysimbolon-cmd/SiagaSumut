@@ -60,7 +60,7 @@ class GroundedForecastTests(unittest.TestCase):
             forecast(hazard_type="landslide", score=16.58, level="Rendah"),
         ]
 
-    def test_exact_facts_are_returned_and_scope_is_clear_for_balige(self):
+    def test_exact_facts_are_returned_without_raw_fact_block(self):
         result = build_grounded_forecast(
             intent=self.intent,
             location=self.location,
@@ -75,14 +75,13 @@ class GroundedForecastTests(unittest.TestCase):
             {(fact["hazard_type"], fact["score"], fact["level"]) for fact in result["risk_facts"]},
             {("flood", 9.66, "Rendah"), ("landslide", 16.58, "Rendah")},
         )
-        self.assertIn("bukan pengukuran khusus kecamatan atau desa", result["answer"])
         self.assertIn("9.66/100", result["answer"])
         self.assertIn("16.58/100", result["answer"])
-        self.assertIn("2.0/20.0/60.4 mm", result["answer"])
-        self.assertIn("2015–2025", result["answer"])
-        self.assertIn("24 Desember 2026 pukul 13:35 WIB", result["answer"])
-        self.assertIn("formula-v1", result["answer"])
-        self.assertIn("bukan peringatan resmi", result["answer"])
+        self.assertIn("bukan persentase peluang kejadian", result["answer"])
+        self.assertIn("level Rendah: kategori indeks kewaspadaan rendah", result["answer"])
+        self.assertIn("bukan pengukuran khusus kecamatan", result["answer"])
+        self.assertNotIn("Ringkasan Fakta Risiko", result["answer"])
+        self.assertNotIn("Faktor Utama:", result["answer"])
 
     def test_simulation_and_error_values_are_never_returned_as_current_scores(self):
         for status in ("simulation", "error"):
@@ -127,8 +126,6 @@ class GroundedForecastTests(unittest.TestCase):
         )
 
         self.assertEqual(result["data_status"], "fallback")
-        self.assertIn("Fallback/cache", result["answer"])
-        self.assertIn("cache, bukan pembaruan live", result["answer"])
         self.assertTrue(all(fact["generated_at"] is not None for fact in result["risk_facts"]))
 
     def test_table_and_chart_are_built_only_from_structured_facts(self):
@@ -188,6 +185,49 @@ class GroundedForecastTests(unittest.TestCase):
         self.assertEqual({fact["region_code"] for fact in comparison["risk_facts"]}, {"1206", "1275"})
         self.assertEqual(highest["risk_facts"][0]["region_code"], "1217")
         self.assertIn("2026-12-24", highest["answer"])
+
+    def test_all_region_rainfall_ranking_compares_33_regions_without_claiming_daily_streaks(self):
+        all_regions = [
+            {"code": str(1200 + index), "name": f"Kabupaten {index:02d}"}
+            for index in range(1, 34)
+        ]
+        records = []
+        for index, region in enumerate(all_regions, start=1):
+            for hazard, score in (("flood", index), ("landslide", index + 10)):
+                row = forecast(
+                    region_code=region["code"],
+                    region_name=region["name"],
+                    hazard_type=hazard,
+                    score=score,
+                    level="Rendah",
+                )
+                row["rainfall_3d_mm"] = float(index * 2)
+                row["rainfall_7d_mm"] = float(index * 5)
+                records.append(row)
+
+        result = build_grounded_forecast(
+            intent={
+                "hazards": ["flood", "landslide"],
+                "all_regions_weather": True,
+                "forecast_offsets": [0],
+            },
+            location=None,
+            regions=[],
+            records=records,
+            all_regions=all_regions,
+            today=date(2026, 12, 24),
+        )
+
+        self.assertEqual(result["data_status"], "live")
+        self.assertEqual(len(result["risk_facts"]), 66)
+        self.assertEqual(len(result["region_ranking"]), 5)
+        self.assertEqual(result["region_ranking"][0]["region_code"], "1233")
+        self.assertEqual(result["region_ranking"][0]["rainfall_3d_mm"], 66.0)
+        self.assertEqual(result["region_ranking"][0]["rainfall_7d_mm"], 165.0)
+        self.assertEqual(result["region_ranking"][0]["flood_score"], 33)
+        self.assertEqual(result["region_ranking"][0]["landslide_score"], 43)
+        self.assertIn("tidak membuktikan", result["answer"])
+        self.assertNotIn("Ringkasan Fakta Risiko", result["answer"])
 
 
 if __name__ == "__main__":

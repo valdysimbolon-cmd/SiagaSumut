@@ -4,6 +4,7 @@ from typing import Any
 
 JAKARTA = timezone(timedelta(hours=7))
 VALID_DATA_STATUSES = {"live", "fallback", "simulation"}
+SUMUT_REGION_COUNT = 33
 INDONESIAN_MONTHS = (
     "Januari",
     "Februari",
@@ -175,6 +176,55 @@ def _regions_from_location(
     return result
 
 
+def _region_rainfall_ranking(
+    facts: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    grouped: dict[str, dict[str, Any]] = {}
+    for fact in facts:
+        region_code = fact["region_code"]
+        row = grouped.setdefault(
+            region_code,
+            {
+                "region_code": region_code,
+                "region_name": fact["region_name"],
+                "rainfall_values": set(),
+                "rainfall_7d_values": set(),
+                "flood_score": None,
+                "flood_level": None,
+                "landslide_score": None,
+                "landslide_level": None,
+            },
+        )
+        rainfall_3d = fact.get("rainfall_3d_mm")
+        rainfall_7d = fact.get("rainfall_7d_mm")
+        if rainfall_3d is not None:
+            row["rainfall_values"].add(rainfall_3d)
+        if rainfall_7d is not None:
+            row["rainfall_7d_values"].add(rainfall_7d)
+        hazard = fact["hazard_type"]
+        row[f"{hazard}_score"] = fact.get("score")
+        row[f"{hazard}_level"] = fact.get("level")
+
+    if len(grouped) != SUMUT_REGION_COUNT:
+        return []
+
+    ranking = []
+    for row in grouped.values():
+        rainfall_values = row.pop("rainfall_values")
+        rainfall_7d_values = row.pop("rainfall_7d_values")
+        if len(rainfall_values) != 1 or len(rainfall_7d_values) != 1:
+            return []
+        row["rainfall_3d_mm"] = next(iter(rainfall_values))
+        row["rainfall_7d_mm"] = next(iter(rainfall_7d_values))
+        ranking.append(row)
+    if len(ranking) != SUMUT_REGION_COUNT:
+        return []
+    return sorted(
+        ranking,
+        key=lambda row: (-row["rainfall_3d_mm"], row["region_name"]),
+    )[:5]
+
+
 def _requested_dates(intent: dict[str, Any], today: date) -> list[date]:
     offsets = intent.get("forecast_offsets")
     if not isinstance(offsets, list) or not offsets:
@@ -186,6 +236,15 @@ def _format_value(value: float | None) -> str:
     if value is None:
         return "tidak tersedia"
     return str(value)
+
+
+def level_meaning(level: str) -> str:
+    return {
+        "Rendah": "kategori indeks kewaspadaan rendah, bukan jaminan tanpa risiko",
+        "Sedang": "kategori indeks menengah; tetap pantau keadaan sekitar",
+        "Tinggi": "kategori indeks tinggi; tingkatkan kewaspadaan",
+        "Sangat Tinggi": "kategori indeks sangat tinggi; ikuti arahan resmi",
+    }.get(level, "kategori kewaspadaan sesuai data backend")
 
 
 def _row_for_answer(fact: dict[str, Any]) -> str:
@@ -278,19 +337,30 @@ def build_grounded_forecast(
     location: dict[str, Any] | None,
     regions: list[dict[str, Any]],
     records: list[dict[str, Any]],
+    all_regions: list[dict[str, Any]] | None = None,
     today: date | None = None,
 ) -> dict[str, Any]:
     current_date = today or datetime.now(JAKARTA).date()
     region_contexts = _regions_from_location(location, regions)
+    all_region_contexts = (
+        _regions_from_location(None, all_regions or [])
+        if intent.get("all_regions_weather")
+        else []
+    )
+    if all_region_contexts:
+        region_contexts = all_region_contexts
     region_by_code = {item["code"]: item for item in region_contexts}
     hazard_types = intent.get("hazards")
     if not isinstance(hazard_types, list) or not hazard_types:
         hazard_types = ["flood", "landslide"]
     dates = _requested_dates(intent, current_date)
-    wants_all_regions = bool(intent.get("highest_risk"))
+    all_regions_weather = bool(intent.get("all_regions_weather"))
+    wants_all_regions = bool(intent.get("highest_risk") or all_regions_weather)
     requested_region_codes = set() if wants_all_regions else set(region_by_code)
     expected_count = (
-        None
+        SUMUT_REGION_COUNT * len(hazard_types) * len(dates)
+        if all_regions_weather
+        else None
         if wants_all_regions
         else len(requested_region_codes) * len(hazard_types) * len(dates)
     )
@@ -322,8 +392,16 @@ def build_grounded_forecast(
     ]
     facts.sort(key=lambda fact: (fact["region_name"], fact["forecast_date"], fact["hazard_type"]))
     data_status = _combined_status(facts, expected_count)
+    if (
+        all_regions_weather
+        and len({fact["region_code"] for fact in facts}) != SUMUT_REGION_COUNT
+    ):
+        data_status = "partial" if facts else "error"
 
-    if wants_all_regions:
+    region_ranking = _region_rainfall_ranking(facts) if all_regions_weather else []
+    if all_regions_weather:
+        facts_for_answer = []
+    elif wants_all_regions:
         top_facts = []
         for hazard in hazard_types:
             top_facts.extend(
@@ -356,7 +434,19 @@ def build_grounded_forecast(
     elif wants_all_regions:
         location_note = "Peringkat dihitung hanya dari data SiagaSumut pada tanggal dan status yang sama.\n"
 
-    if not facts:
+    if all_regions_weather:
+        if not region_ranking:
+            answer = (
+                "Data akumulasi hujan yang lengkap untuk membandingkan wilayah belum tersedia. "
+                "Saya tidak dapat memastikan daerah mana yang paling basah dari data yang ada."
+            )
+        else:
+            answer = (
+                "Daftar di bawah mengurutkan akumulasi prakiraan hujan 3 hari dan membandingkannya "
+                "dengan akumulasi 7 hari serta skor risiko. Data akumulasi ini tidak membuktikan "
+                "hujan turun pada setiap hari berturut-turut atau sedang berlangsung saat ini."
+            )
+    elif not facts:
         answer = (
             "Data prakiraan yang cocok dengan wilayah, tanggal, dan bahaya yang diminta tidak tersedia. "
             "Saya tidak akan mengisi kekosongan dengan angka simulasi. Periksa kembali pilihan tanggal "
@@ -371,20 +461,44 @@ def build_grounded_forecast(
             "Periksa pembaruan resmi BPBD/BMKG."
         )
     else:
-        header = "Ringkasan risiko tertinggi" if wants_all_regions else "Ringkasan kondisi SiagaSumut"
-        answer_lines = [header, location_note.rstrip()]
+        answer_lines = []
+        if wants_all_regions:
+            answer_lines.append("Berikut wilayah dengan skor risiko tertinggi pada data yang tersedia:")
+            answer_lines.extend(_row_for_answer(fact) for fact in facts_for_answer)
+        else:
+            name = location.get("region_name") if location else facts[0]["region_name"]
+            relevant_facts = [
+                fact
+                for fact in facts
+                if fact["score"] is not None and fact["level"]
+            ]
+            descriptions = [
+                f"indeks kewaspadaan {('banjir' if fact['hazard_type'] == 'flood' else 'tanah longsor')} "
+                f"{fact['score']}/100 (level {fact['level']}: {level_meaning(fact['level'])})"
+                for fact in relevant_facts
+            ]
+            scope_note = ""
+            if location and location.get("matched_place") and location.get("place_level") in {
+                "kecamatan",
+                "desa",
+            }:
+                scope_note = (
+                    f" Data untuk {location['matched_place']} hanya tersedia pada cakupan "
+                    f"kabupaten/kota {location['region_name']}, bukan pengukuran khusus "
+                    f"{location.get('place_level')} tersebut."
+                )
+            answer_lines.append(
+                f"Untuk {name}, " + "; ".join(descriptions)
+                + ". Skor adalah indeks kewaspadaan, bukan persentase peluang kejadian."
+                + scope_note
+            )
         if data_status == "partial":
-            answer_lines.append("Sebagian pasangan wilayah/bahaya atau status datanya tidak lengkap; tiap baris menampilkan statusnya sendiri.")
-        if any(fact["data_status"] == "fallback" for fact in facts_for_answer):
-            answer_lines.append("Baris berstatus Fallback memakai cache, bukan pembaruan live.")
-        answer_lines.extend(_row_for_answer(fact) for fact in facts_for_answer)
+            answer_lines.append(
+                "Sebagian data wilayah atau bahaya belum lengkap; angka yang tersedia hanya mencakup data terverifikasi."
+            )
         if intent.get("table_requested"):
             answer_lines.extend(["", "Rincian terstruktur:", _markdown_table(facts_for_answer)])
-        answer_lines.extend([
-            "",
-            "Skor adalah indeks kewaspadaan formula-v1, bukan probabilitas kejadian dan bukan peringatan resmi. "
-            "Untuk peringatan dan arahan saat darurat, ikuti informasi BMKG, BNPB, dan BPBD setempat.",
-        ])
+        answer_lines.extend(["", "Untuk peringatan resmi, ikuti informasi BMKG, BNPB, dan BPBD setempat."])
         answer = "\n".join(line for line in answer_lines if line is not None)
 
     common_timestamps = {fact["generated_at"] for fact in facts}
@@ -398,4 +512,5 @@ def build_grounded_forecast(
         "risk_facts": facts,
         "table_data": table_data,
         "chart_data": chart_data,
+        "region_ranking": region_ranking,
     }

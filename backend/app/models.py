@@ -85,8 +85,6 @@ class AssistantChatTurn(ApiModel):
 class AssistantChatRequest(ApiModel):
     question: str
     history: list[AssistantChatTurn] = Field(default_factory=list)
-    selected_region_code: str | None = Field(default=None, pattern=r"^\d{4}$")
-    selected_hazard: Literal["flood", "landslide"] | None = None
 
 
 class AssistantChatRegion(ApiModel):
@@ -133,6 +131,17 @@ class AssistantRiskFact(ApiModel):
     generated_at: datetime | None = None
 
 
+class AssistantRegionRainfallRanking(ApiModel):
+    region_code: str
+    region_name: str
+    rainfall_3d_mm: float = Field(ge=0)
+    rainfall_7d_mm: float | None = Field(default=None, ge=0)
+    flood_score: float | None = Field(default=None, ge=0, le=100)
+    flood_level: str | None = None
+    landslide_score: float | None = Field(default=None, ge=0, le=100)
+    landslide_level: str | None = None
+
+
 class AssistantChatResponse(ApiModel):
     answer: str
     status: Literal["answered", "clarification", "too_long", "rate_limited", "unavailable"]
@@ -145,6 +154,7 @@ class AssistantChatResponse(ApiModel):
     answer_source: Literal["gemini", "groq", "template"]
     risk_facts: list[AssistantRiskFact] = Field(default_factory=list)
     table_data: list[AssistantRiskFact] = Field(default_factory=list)
+    region_ranking: list[AssistantRegionRainfallRanking] = Field(default_factory=list)
     references: list[AssistantChatReference] = Field(default_factory=list)
     chart_data: list[AssistantChartSeries] = Field(default_factory=list)
 

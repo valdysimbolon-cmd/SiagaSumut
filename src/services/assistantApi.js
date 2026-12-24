@@ -70,6 +70,30 @@ function isValidChartSeries(series) {
   )
 }
 
+function isValidRegionRankingRow(row) {
+  const isOptionalScore = (value) => (
+    value === null
+    || (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100)
+  )
+  const isOptionalLevel = (value) => value === null || typeof value === 'string'
+  return (
+    row
+    && typeof row.regionCode === 'string'
+    && typeof row.regionName === 'string'
+    && typeof row.rainfall3dMm === 'number'
+    && Number.isFinite(row.rainfall3dMm)
+    && row.rainfall3dMm >= 0
+    && (
+      row.rainfall7dMm === null
+      || (typeof row.rainfall7dMm === 'number' && Number.isFinite(row.rainfall7dMm) && row.rainfall7dMm >= 0)
+    )
+    && isOptionalScore(row.floodScore)
+    && isOptionalLevel(row.floodLevel)
+    && isOptionalScore(row.landslideScore)
+    && isOptionalLevel(row.landslideLevel)
+  )
+}
+
 function isValidResponse(body) {
   return (
     body
@@ -85,6 +109,8 @@ function isValidResponse(body) {
     && ['gemini', 'groq', 'template'].includes(body.answerSource)
     && Array.isArray(body.riskFacts)
     && Array.isArray(body.tableData)
+    && Array.isArray(body.regionRanking)
+    && body.regionRanking.every(isValidRegionRankingRow)
     && Array.isArray(body.references)
     && body.references.every(isSafeReference)
     && Array.isArray(body.chartData)

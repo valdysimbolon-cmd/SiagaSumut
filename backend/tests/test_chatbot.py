@@ -4,10 +4,9 @@ from app.chatbot import classify_question, personal_context_from_history, resolv
 
 
 class ChatbotLocationTests(unittest.TestCase):
-    def test_balige_resolves_to_toba_and_overrides_selected_region(self):
+    def test_balige_resolves_to_toba_from_question(self):
         result = resolve_location(
             "saya tinggal di balige skrg, bagaimana kondisi sekarang?",
-            selected_region_code="1275",
         )
 
         self.assertEqual(result["status"], "found")
@@ -72,14 +71,13 @@ class ChatbotLocationTests(unittest.TestCase):
         self.assertEqual(result["status"], "not_found")
         self.assertTrue(any(item["matched_place"] == "Balige" for item in result["candidates"]))
 
-    def test_follow_up_uses_latest_explicit_user_location_before_dropdown(self):
+    def test_follow_up_uses_latest_explicit_user_location_from_history(self):
         result = resolve_location(
             "kalau longsornya bagaimana?",
             history=[
                 {"role": "user", "content": "Bagaimana kondisi Balige sekarang?"},
                 {"role": "assistant", "content": "Kab. Toba berstatus live."},
             ],
-            selected_region_code="1275",
         )
 
         self.assertEqual(result["status"], "found")
@@ -95,14 +93,34 @@ class ChatbotLocationTests(unittest.TestCase):
             {"1206", "1275"},
         )
 
-    def test_dropdown_is_used_only_when_no_question_or_history_location_exists(self):
-        result = resolve_location(
-            "Apa yang harus disiapkan?",
-            selected_region_code="1275",
-        )
+    def test_missing_location_is_not_guessed_from_a_default(self):
+        result = resolve_location("Apa yang harus disiapkan?")
 
-        self.assertEqual(result["location"]["region_code"], "1275")
-        self.assertEqual(result["location"]["matched_place"], "Kota Medan")
+        self.assertEqual(result["status"], "not_found")
+        self.assertIsNone(result["location"])
+
+    def test_common_sumut_region_abbreviations_resolve_to_full_names(self):
+        aliases = {
+            "Taput": ("1205", "Kab. Tapanuli Utara"),
+            "Tapsel": ("1203", "Kab. Tapanuli Selatan"),
+            "Tapteng": ("1204", "Kab. Tapanuli Tengah"),
+            "Sergai": ("1218", "Kab. Serdang Bedagai"),
+            "Delser": ("1212", "Kab. Deli Serdang"),
+            "Madina": ("1202", "Kab. Mandailing Natal"),
+            "Palas": ("1221", "Kab. Padang Lawas"),
+            "Paluta": ("1220", "Kab. Padang Lawas Utara"),
+            "Labura": ("1223", "Kab. Labuhanbatu Utara"),
+            "Labusel": ("1222", "Kab. Labuhanbatu Selatan"),
+            "Humbahas": ("1215", "Kab. Humbang Hasundutan"),
+            "Tobasa": ("1206", "Kab. Toba"),
+            "Batubara": ("1219", "Kab. Batu Bara"),
+        }
+        for alias, (code, name) in aliases.items():
+            with self.subTest(alias=alias):
+                result = resolve_location(f"Bagaimana risiko banjir di {alias}?")
+                self.assertEqual(result["status"], "found")
+                self.assertEqual(result["location"]["region_code"], code)
+                self.assertEqual(result["location"]["region_name"], name)
 
 
 class ChatbotIntentTests(unittest.TestCase):
@@ -169,6 +187,10 @@ class ChatbotIntentTests(unittest.TestCase):
         definition = classify_question("Apa arti istilah banjir bandang?", "flood")
         preparation = classify_question("Apa saja yang perlu disiapkan di tas darurat?", "flood")
         condition = classify_question("Bagaimana kondisi Sibolga sekarang?", "flood")
+        percentage = classify_question(
+            "berapa kemungkinan banjir di taput saat ini, dalam bentuk presentase"
+        )
+        general_explanation = classify_question("Secara umum, apa arti level risiko?")
 
         self.assertTrue(trigger["trigger_question"])
         self.assertFalse(trigger["requests_risk_snapshot"])
@@ -176,6 +198,9 @@ class ChatbotIntentTests(unittest.TestCase):
         self.assertTrue(preparation["requests_guidance"])
         self.assertEqual(preparation["guide_phases"], ["before"])
         self.assertTrue(condition["requests_risk_snapshot"])
+        self.assertTrue(percentage["requests_risk_snapshot"])
+        self.assertFalse(percentage["requests_guidance"])
+        self.assertFalse(general_explanation["requests_guidance"])
 
     def test_short_follow_up_inherits_hazard_and_user_personal_context(self):
         history = [
@@ -186,11 +211,10 @@ class ChatbotIntentTests(unittest.TestCase):
             {"role": "assistant", "content": "Saya sudah melihat konteks wilayahnya."},
         ]
 
-        intent = classify_question("terus saya harus apa?", "flood", history)
+        intent = classify_question("terus saya harus apa?", history=history)
         personal_context = personal_context_from_history(
             "terus saya harus apa?",
             history,
-            "flood",
         )
 
         self.assertEqual(intent["hazards"], ["landslide"])

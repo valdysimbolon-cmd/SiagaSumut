@@ -16,6 +16,7 @@ function assistantResponse(overrides = {}) {
     answerSource: 'template',
     riskFacts: [],
     tableData: [],
+    regionRanking: [],
     references: [{ label: 'Peta risiko', href: '/#map' }],
     chartData: [{
       label: 'Indeks banjir',
@@ -33,8 +34,6 @@ test('postAssistantChat sends the conversation context and validates structured 
   const payload = {
     question: 'Bagaimana kondisi Balige?',
     history: [{ role: 'user', content: 'Saya tinggal di Balige.' }],
-    selectedRegionCode: '1206',
-    selectedHazard: 'flood',
   }
   const result = await postAssistantChat(
     payload,
@@ -102,6 +101,28 @@ test('postAssistantChat rejects HTTP errors, unsafe references, and malformed ch
         ok: true,
         json: async () => assistantResponse({
           references: [{ label: 'Invalid path', href: '/\\example' }],
+        }),
+      }),
+    ),
+    /invalid assistant response/,
+  )
+  await assert.rejects(
+    postAssistantChat(
+      {},
+      {},
+      async () => ({
+        ok: true,
+        json: async () => assistantResponse({
+          regionRanking: [{
+            regionCode: '1206',
+            regionName: 'Kab. Toba',
+            rainfall3dMm: 20,
+            rainfall7dMm: 60,
+            floodScore: 120,
+            floodLevel: 'Rendah',
+            landslideScore: null,
+            landslideLevel: null,
+          }],
         }),
       }),
     ),

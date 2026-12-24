@@ -8,6 +8,12 @@ import { formatGeoName } from '../data/mockRiskData'
 import { REGIONS } from '../data/regions'
 import { getRegionForecastRisk } from '../data/forecastRiskData'
 import { getForecastState } from '../utils/forecastState'
+import {
+  getMapLegendVisibility,
+  INITIAL_MAP_LAYERS,
+  MAP_LAYERS,
+  toggleMapLayerVisibility,
+} from '../utils/mapLayers'
 import { getRisks } from '../services/riskApi'
 import {
   getSnapshotDates,
@@ -100,6 +106,7 @@ export default function HomePage() {
     () => REGIONS.some((region) => region.code === requestedRegionCode) ? requestedRegionCode : null,
   )
   const [mapAdminLevel, setMapAdminLevel] = useState('kabkota')
+  const [mapLayers, setMapLayers] = useState(INITIAL_MAP_LAYERS)
   const [selectedKecamatanCode, setSelectedKecamatanCode] = useState(null)
   const [selectedDesaCode, setSelectedDesaCode] = useState(null)
   const [adminGeoData, setAdminGeoData] = useState(null)
@@ -633,13 +640,17 @@ export default function HomePage() {
             ? forecast.landslideScore
             : Math.max(forecast.floodScore, forecast.landslideScore)
         : null
-      const fillColor = score == null ? '#f8fafc' : getRiskMeta(score).color
+      const fillColor = !mapLayers.risk || score == null
+        ? '#f8fafc'
+        : getRiskMeta(score).color
       return {
-        fillColor: isSelected ? '#bfdbfe' : fillColor,
+        fillColor: mapLayers.risk && isSelected ? '#bfdbfe' : fillColor,
         weight: isSelected ? 2.2 : 1,
         opacity: 1,
         color: isSelected ? '#1d4ed8' : '#334155',
-        fillOpacity: isSelected ? 0.58 : score == null ? 0.12 : 0.68,
+        fillOpacity: !mapLayers.risk
+          ? (isSelected ? 0.2 : 0.04)
+          : isSelected ? 0.58 : score == null ? 0.12 : 0.68,
       }
     }
 
@@ -657,11 +668,11 @@ export default function HomePage() {
       selectedFeature.properties?.CC_2 === feature.properties?.CC_2
 
     return {
-      fillColor: color,
+      fillColor: mapLayers.risk ? color : '#f8fafc',
       weight: isSelected ? 3 : 1.35,
       opacity: 1,
       color: isSelected ? '#0f172a' : '#ffffff',
-      fillOpacity: isSelected ? 0.84 : 0.78,
+      fillOpacity: mapLayers.risk ? (isSelected ? 0.84 : 0.78) : 0.04,
     }
   }
 
@@ -716,16 +727,19 @@ export default function HomePage() {
       hazardType,
       selectedDay,
     )
-    const score = getScoreByFilter(risk)
-    const { level } = getRiskMeta(score)
-
-    layer.bindTooltip(
-      `<div style="font-family:sans-serif;font-size:12px;">
-        <strong>${risk.name}</strong><br/>
-        Risiko: <b>${level}</b> (${score}/100)
-      </div>`,
-      { sticky: true }
-    )
+    if (mapLayers.risk) {
+      const score = getScoreByFilter(risk)
+      const { level } = getRiskMeta(score)
+      layer.bindTooltip(
+        `<div style="font-family:sans-serif;font-size:12px;">
+          <strong>${risk.name}</strong><br/>
+          Risiko: <b>${level}</b> (${score}/100)
+        </div>`,
+        { sticky: true }
+      )
+    } else {
+      layer.bindTooltip(risk.name, { sticky: true })
+    }
 
     layer.on({
       click: () => selectRegion(feature.properties?.CC_2 || null),
@@ -853,6 +867,11 @@ export default function HomePage() {
                 : 'Simulasi'
 
   const cacheSavedAtLabel = formatGeneratedAt(riskCacheSavedAt)
+  const mapLegendVisibility = getMapLegendVisibility(mapLayers, mapAdminLevel)
+  const hasMapLegend = mapLegendVisibility.risk
+    || mapLegendVisibility.reports
+    || mapLegendVisibility.cameras
+    || mapLegendVisibility.administrative
 
   return (
     <div className="relative flex-1 w-full h-full overflow-hidden">
@@ -957,6 +976,30 @@ export default function HomePage() {
           ))}
         </div>
 
+        <div
+          className="pointer-events-auto grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
+          role="group"
+          aria-label="Filter lapisan peta"
+        >
+          {MAP_LAYERS.map((layer) => (
+            <button
+              key={layer.id}
+              type="button"
+              aria-pressed={mapLayers[layer.id]}
+              onClick={() => setMapLayers((current) => (
+                toggleMapLayerVisibility(current, layer.id)
+              ))}
+              className={`min-h-11 min-w-0 rounded-lg px-1.5 text-[10px] font-semibold leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 sm:px-3 sm:text-xs ${
+                mapLayers[layer.id]
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              {layer.label}
+            </button>
+          ))}
+        </div>
+
         {/* Menu Alat Peta */}
         <details className="pointer-events-auto relative w-full sm:w-auto">
           <summary className="list-none cursor-pointer select-none inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-white/95 backdrop-blur border border-slate-200 shadow-md text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">
@@ -1049,12 +1092,11 @@ export default function HomePage() {
           </div>
         )}
       </div>
-      {/* Legenda Risiko */}
-      <div
-        className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[1000] w-[min(14rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur"
-        aria-label={mapAdminLevel === 'kabkota' ? 'Legenda tingkat risiko' : 'Catatan peta administratif'}
+      {hasMapLegend && <div
+        className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(14rem,calc(100vw-1.5rem))]"
+        aria-label="Legenda lapisan peta"
       >
-        {mapAdminLevel === 'kabkota' ? (
+        {mapLegendVisibility.risk && (
           <>
             <div className="mb-2 flex items-center justify-between">
               <p className="font-bold text-sm text-slate-900">Legenda Risiko</p>
@@ -1091,7 +1133,8 @@ export default function HomePage() {
               </div>
             </div>
           </>
-        ) : (
+        )}
+        {mapLegendVisibility.administrative && (
           <div className="space-y-2">
             <p className="font-bold text-sm text-slate-900">Catatan Peta Administratif</p>
             <p className="text-xs leading-relaxed text-slate-700">
@@ -1116,12 +1159,24 @@ export default function HomePage() {
             </a>
           </div>
         )}
-      </div>
+        {mapLegendVisibility.reports && (
+          <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
+            <span className="mt-0.5 h-3 w-3 shrink-0 rounded-full border-2 border-white bg-orange-700 shadow" />
+            <span>Pin laporan warga · belum terverifikasi resmi.</span>
+          </div>
+        )}
+        {mapLegendVisibility.cameras && (
+          <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
+            <span className="mt-0.5 h-3 w-3 shrink-0 rounded-sm border-2 border-white bg-sky-800 shadow" />
+            <span>Kamera kondisi jalan dari sumber publik; bukan sensor bencana.</span>
+          </div>
+        )}
+      </div>}
 
       {/* Status Data */}
       {mapAdminLevel === 'kabkota' && (
         <div
-          className="absolute bottom-40 right-3 sm:right-4 z-[1000] w-[min(16rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur"
+          className="absolute bottom-40 right-3 sm:right-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(16rem,calc(100vw-1.5rem))]"
           role="status"
           aria-live="polite"
           aria-label="Status data risiko"
@@ -1187,7 +1242,7 @@ export default function HomePage() {
       )}
       {/* Top 5 Wilayah Berisiko */}
       {!selectedFeature && (
-        <div className="absolute top-[14rem] right-3 left-auto sm:top-20 sm:right-4 sm:left-auto z-[1000] w-[min(19rem,calc(100vw-1.5rem))] max-h-[28vh] sm:max-h-[55vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-xl backdrop-blur">
+        <div className="absolute top-[14rem] right-3 left-auto sm:top-[18rem] sm:right-4 sm:left-auto 2xl:top-20 z-[1000] w-[min(19rem,calc(100vw-1.5rem))] max-h-[28vh] 2xl:max-h-[55vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-xl backdrop-blur">
           <div className="mb-3 flex items-start justify-between gap-2">
             <div>
               <p className="font-bold text-sm text-slate-900">
@@ -1540,7 +1595,7 @@ export default function HomePage() {
         />
         {displayedGeoData && (
           <GeoJSON
-            key={`${mapAdminLevel}-${selectedDay}-${hazardType}-${riskForecasts.length}-${selectedRegionCode || 'none'}-${selectedKecamatanCode || 'none'}`}
+            key={`${mapAdminLevel}-${selectedDay}-${hazardType}-${riskForecasts.length}-${mapLayers.risk}-${selectedRegionCode || 'none'}-${selectedKecamatanCode || 'none'}`}
             data={displayedGeoData}
             style={styleFeature}
             onEachFeature={onEachFeature}

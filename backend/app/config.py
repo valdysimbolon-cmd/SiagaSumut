@@ -35,23 +35,13 @@ class Settings:
     llm_timeout_seconds: float = 12.0
     llm_min_interval_seconds: float = 1.0
     notification_app_url: str = "http://localhost:5173"
-    telegram_bot_token: str | None = None
-    telegram_bot_username: str | None = None
-    telegram_webhook_secret: str | None = None
-    whatsapp_access_token: str | None = None
-    whatsapp_phone_number_id: str | None = None
-    whatsapp_business_phone: str | None = None
-    whatsapp_app_secret: str | None = None
-    whatsapp_verify_token: str | None = None
-    whatsapp_template_name: str | None = None
-    whatsapp_template_language: str = "id"
-    whatsapp_api_version: str = "v22.0"
     notification_min_interval_seconds: float = 1.0
-    notifications_enabled: bool = False
     vapid_public_key: str | None = None
     vapid_private_key: str | None = field(default=None, repr=False)
     vapid_subject: str | None = None
     push_notifications_enabled: bool = False
+    push_subscription_store: str = "supabase"
+    push_test_secret: str | None = field(default=None, repr=False)
 
     @property
     def vapid_is_configured(self) -> bool:
@@ -127,18 +117,6 @@ class Settings:
             or (app_url.scheme != "https" and not local_http)
         ):
             raise ValueError("NOTIFICATION_APP_URL must use HTTPS outside localhost.")
-        telegram_bot_username = os.getenv("TELEGRAM_BOT_USERNAME", "").strip().lstrip("@") or None
-        telegram_webhook_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip() or None
-        whatsapp_business_phone = os.getenv("WHATSAPP_BUSINESS_PHONE", "").strip().lstrip("+") or None
-        whatsapp_api_version = os.getenv("WHATSAPP_API_VERSION", "v22.0").strip() or "v22.0"
-        if telegram_bot_username and not re.fullmatch(r"[A-Za-z0-9_]{5,32}", telegram_bot_username):
-            raise ValueError("TELEGRAM_BOT_USERNAME has an invalid format.")
-        if telegram_webhook_secret and not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", telegram_webhook_secret):
-            raise ValueError("TELEGRAM_WEBHOOK_SECRET has an invalid format.")
-        if whatsapp_business_phone and not whatsapp_business_phone.isdigit():
-            raise ValueError("WHATSAPP_BUSINESS_PHONE must contain digits only.")
-        if not re.fullmatch(r"v[0-9]+\.[0-9]+", whatsapp_api_version):
-            raise ValueError("WHATSAPP_API_VERSION must have a format such as v22.0.")
         try:
             notification_min_interval_seconds = float(
                 os.getenv("NOTIFICATION_MIN_INTERVAL_SECONDS", "1")
@@ -147,9 +125,6 @@ class Settings:
             raise ValueError("NOTIFICATION_MIN_INTERVAL_SECONDS must be a number.") from error
         if notification_min_interval_seconds < 0.1 or notification_min_interval_seconds > 60:
             raise ValueError("NOTIFICATION_MIN_INTERVAL_SECONDS must be between 0.1 and 60.")
-        notifications_enabled_value = os.getenv("NOTIFICATIONS_ENABLED", "false").strip().lower()
-        if notifications_enabled_value not in {"true", "false"}:
-            raise ValueError("NOTIFICATIONS_ENABLED must be true or false.")
 
         vapid_public_key = os.getenv("VAPID_PUBLIC_KEY", "").strip() or None
         vapid_private_key = os.getenv("VAPID_PRIVATE_KEY", "").strip() or None
@@ -171,6 +146,22 @@ class Settings:
             (vapid_public_key, vapid_private_key, vapid_subject)
         ):
             raise ValueError("VAPID configuration is required when push notifications are enabled.")
+
+        push_subscription_store = os.getenv(
+            "PUSH_SUBSCRIPTION_STORE",
+            "supabase",
+        ).strip().lower()
+        if push_subscription_store not in {"supabase", "memory"}:
+            raise ValueError("PUSH_SUBSCRIPTION_STORE must be supabase or memory.")
+        if push_subscription_store == "memory" and any(
+            urlparse(origin).hostname not in {"localhost", "127.0.0.1"}
+            or urlparse(origin).scheme != "http"
+            for origin in origins
+        ):
+            raise ValueError("The memory push store is only allowed for localhost origins.")
+        push_test_secret = os.getenv("PUSH_TEST_SECRET", "").strip() or None
+        if push_test_secret and len(push_test_secret) < 32:
+            raise ValueError("PUSH_TEST_SECRET must contain at least 32 characters.")
 
         if vapid_public_key and vapid_private_key and vapid_subject:
             public_bytes = _decode_vapid_key(vapid_public_key, 65, "VAPID_PUBLIC_KEY")
@@ -221,21 +212,11 @@ class Settings:
             llm_timeout_seconds=llm_timeout_seconds,
             llm_min_interval_seconds=llm_min_interval_seconds,
             notification_app_url=notification_app_url,
-            telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or None,
-            telegram_bot_username=telegram_bot_username,
-            telegram_webhook_secret=telegram_webhook_secret,
-            whatsapp_access_token=os.getenv("WHATSAPP_ACCESS_TOKEN", "").strip() or None,
-            whatsapp_phone_number_id=os.getenv("WHATSAPP_PHONE_NUMBER_ID", "").strip() or None,
-            whatsapp_business_phone=whatsapp_business_phone,
-            whatsapp_app_secret=os.getenv("WHATSAPP_APP_SECRET", "").strip() or None,
-            whatsapp_verify_token=os.getenv("WHATSAPP_VERIFY_TOKEN", "").strip() or None,
-            whatsapp_template_name=os.getenv("WHATSAPP_TEMPLATE_NAME", "").strip() or None,
-            whatsapp_template_language=os.getenv("WHATSAPP_TEMPLATE_LANGUAGE", "id").strip() or "id",
-            whatsapp_api_version=whatsapp_api_version,
             notification_min_interval_seconds=notification_min_interval_seconds,
-            notifications_enabled=notifications_enabled_value == "true",
             vapid_public_key=vapid_public_key,
             vapid_private_key=vapid_private_key,
             vapid_subject=vapid_subject,
             push_notifications_enabled=push_notifications_enabled,
+            push_subscription_store=push_subscription_store,
+            push_test_secret=push_test_secret,
         )

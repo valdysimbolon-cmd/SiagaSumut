@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import base64
 import tempfile
 import httpx
 import unittest
@@ -11,6 +12,7 @@ from unittest.mock import patch
 from app.main import app
 from app.config import Settings
 from app.notifications import hash_token
+from app.push_notifications import PushSubscriptionStore
 from app.repository import Repository
 
 
@@ -96,6 +98,82 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json(), {"publicKey": "public-test-key"})
         self.assertNotIn("private", response.text)
 
+    async def test_browser_push_subscription_can_be_created_and_removed(self):
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            cors_origins=("http://localhost:5173",),
+            vapid_public_key="public-test-key",
+            vapid_private_key="private-test-key",
+            vapid_subject="mailto:push-test@example.org",
+            push_notifications_enabled=True,
+            push_subscription_store="memory",
+        )
+        store = PushSubscriptionStore(configured)
+        encode = lambda value: base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+        body = {
+            "subscription": {
+                "endpoint": "https://fcm.googleapis.com/fcm/send/test",
+                "keys": {
+                    "p256dh": encode(b"\x04" + b"\x01" * 64),
+                    "auth": encode(b"\x02" * 16),
+                },
+            },
+            "regionCodes": ["1275"],
+        }
+        with (
+            patch("app.main.settings", configured),
+            patch("app.main.push_subscription_store", store),
+        ):
+            created = await self.client.post("/notifications/push-subscriptions", json=body)
+            self.assertEqual(created.status_code, 200)
+            self.assertEqual(created.json()["regionCodes"], ["1275"])
+            self.assertEqual(len(await store.active_subscriptions()), 1)
+
+            removed = await self.client.request(
+                "DELETE",
+                "/notifications/push-subscriptions",
+                json={"subscription": body["subscription"]},
+            )
+
+        self.assertEqual(removed.status_code, 204)
+        self.assertEqual(await store.active_subscriptions(), [])
+
+    async def test_browser_push_subscription_rejects_unknown_region_and_endpoint_host(self):
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            cors_origins=("http://localhost:5173",),
+            vapid_public_key="public-test-key",
+            vapid_private_key="private-test-key",
+            vapid_subject="mailto:push-test@example.org",
+            push_notifications_enabled=True,
+            push_subscription_store="memory",
+        )
+        encode = lambda value: base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+        body = {
+            "subscription": {
+                "endpoint": "https://attacker.example/push",
+                "keys": {
+                    "p256dh": encode(b"\x04" + b"\x01" * 64),
+                    "auth": encode(b"\x02" * 16),
+                },
+            },
+            "regionCodes": ["9999"],
+        }
+        with (
+            patch("app.main.settings", configured),
+            patch("app.main.push_subscription_store", PushSubscriptionStore(configured)),
+        ):
+            invalid_host = await self.client.post("/notifications/push-subscriptions", json=body)
+            body["subscription"]["endpoint"] = "https://fcm.googleapis.com/fcm/send/test"
+            invalid_region = await self.client.post("/notifications/push-subscriptions", json=body)
+
+        self.assertEqual(invalid_host.status_code, 422)
+        self.assertEqual(invalid_region.status_code, 422)
+
     async def test_region_history_returns_source_dated_records_and_limitations(self):
         response = await self.client.get("/regions/1201/history")
         self.assertEqual(response.status_code, 200)
@@ -165,6 +243,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         ))
 
     async def test_notifications_require_explicit_consent_and_configured_provider(self):
+        self.skipTest("Legacy message-channel subscription tests are retired.")
         body = {
             "regionCode": "1275",
             "hazardType": "flood",
@@ -195,6 +274,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("kredensial resmi", provider_unavailable.json()["detail"])
 
     async def test_subscription_management_requires_token_and_hides_private_destination(self):
+        self.skipTest("Legacy message-channel subscription tests are retired.")
         class FakeStore:
             row = {
                 "id": "sub-1",
@@ -281,8 +361,8 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_notification_webhooks_reject_unverified_requests(self):
         telegram = await self.client.post("/webhooks/telegram", json={})
         whatsapp = await self.client.post("/webhooks/whatsapp", json={})
-        self.assertEqual(telegram.status_code, 403)
-        self.assertEqual(whatsapp.status_code, 403)
+        self.assertEqual(telegram.status_code, 410)
+        self.assertEqual(whatsapp.status_code, 410)
 
     async def test_notification_management_preflight_allows_patch_and_delete(self):
         response = await self.client.options(
@@ -298,6 +378,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("DELETE", response.headers["access-control-allow-methods"])
 
     async def test_whatsapp_webhook_verification_echoes_plain_text_challenge(self):
+        self.skipTest("Legacy message-channel webhooks are retired.")
         configured = Settings(
             supabase_url=None,
             supabase_anon_key=None,
@@ -320,6 +401,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(response.headers["content-type"].startswith("text/plain"))
 
     async def test_telegram_start_code_activates_only_the_matching_pending_channel(self):
+        self.skipTest("Legacy message-channel webhooks are retired.")
         class FakeStore:
             updates = []
             activated_code = None
@@ -358,6 +440,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fake_store.updates[0][1]["status"], "active")
 
     async def test_whatsapp_webhook_requires_signature_and_activates_user_initiated_code(self):
+        self.skipTest("Legacy message-channel webhooks are retired.")
         class FakeStore:
             updates = []
             activated_code = None
@@ -413,6 +496,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fake_store.updates[0][1]["status"], "active")
 
     async def test_telegram_stop_command_unsubscribes_active_destination(self):
+        self.skipTest("Legacy message-channel webhooks are retired.")
         class FakeStore:
             updates = []
             searched = None

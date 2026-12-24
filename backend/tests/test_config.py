@@ -84,35 +84,44 @@ class LlmSettingsTests(unittest.TestCase):
                 Settings.from_environment()
 
 
-class NotificationSettingsTests(unittest.TestCase):
-    def test_reads_official_channel_configuration_and_rate_limit(self):
+class PushStorageSettingsTests(unittest.TestCase):
+    def test_reads_notification_site_and_push_delivery_interval(self):
         environment = {
             "CORS_ORIGINS": "http://localhost:5173",
             "NOTIFICATION_APP_URL": "https://siagasumut.example",
-            "TELEGRAM_BOT_TOKEN": "test-token",
-            "TELEGRAM_BOT_USERNAME": "@siagasumut_bot",
-            "TELEGRAM_WEBHOOK_SECRET": "webhook-secret",
             "NOTIFICATION_MIN_INTERVAL_SECONDS": "2",
+            "PUSH_SUBSCRIPTION_STORE": "supabase",
         }
         with patch.dict(os.environ, environment, clear=True):
             settings = Settings.from_environment()
 
-        self.assertEqual(settings.telegram_bot_token, "test-token")
-        self.assertEqual(settings.telegram_bot_username, "siagasumut_bot")
+        self.assertEqual(settings.notification_app_url, "https://siagasumut.example")
         self.assertEqual(settings.notification_min_interval_seconds, 2)
-        self.assertFalse(settings.notifications_enabled)
+        self.assertEqual(settings.push_subscription_store, "supabase")
 
-    def test_notifications_require_an_explicit_true_feature_switch(self):
+    def test_memory_push_store_is_local_only(self):
+        with patch.dict(
+            os.environ,
+            {
+                "CORS_ORIGINS": "https://siagasumut.example",
+                "PUSH_SUBSCRIPTION_STORE": "memory",
+            },
+            clear=True,
+        ):
+            with self.assertRaisesRegex(ValueError, "only allowed for localhost"):
+                Settings.from_environment()
+
+    def test_push_test_secret_must_be_long_enough(self):
         with patch.dict(
             os.environ,
             {
                 "CORS_ORIGINS": "http://localhost:5173",
-                "NOTIFICATIONS_ENABLED": "true",
+                "PUSH_TEST_SECRET": "short",
             },
             clear=True,
         ):
-            settings = Settings.from_environment()
-        self.assertTrue(settings.notifications_enabled)
+            with self.assertRaisesRegex(ValueError, "at least 32 characters"):
+                Settings.from_environment()
 
     def test_rejects_non_https_public_notification_site(self):
         with patch.dict(
@@ -126,7 +135,7 @@ class NotificationSettingsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "must use HTTPS"):
                 Settings.from_environment()
 
-    def test_rejects_notification_rate_limit_over_sixty_seconds(self):
+    def test_rejects_push_delivery_rate_limit_over_sixty_seconds(self):
         with patch.dict(
             os.environ,
             {

@@ -29,12 +29,16 @@ from app.models import (
     AssistantChatRequest,
     AssistantChatResponse,
     AssistantChatRegion,
+    BrowserPushSubscription,
     CitizenReportResponse,
     ModelMetadataResponse,
     NotificationSubscriptionCreate,
     NotificationSubscriptionCreated,
     NotificationSubscriptionResponse,
     NotificationSubscriptionUpdate,
+    PushSubscriptionCreate,
+    PushSubscriptionDelete,
+    PushSubscriptionResponse,
     RegionHistoryResponse,
     RegionResponse,
     RiskForecastResponse,
@@ -45,6 +49,11 @@ from app.notifications import (
     activation_url,
     hash_token,
     provider_ready,
+)
+from app.push_notifications import (
+    PushNotificationError,
+    PushSubscriptionStore,
+    validate_browser_subscription,
 )
 from app.repository import DataSourceUnavailable, Repository
 from app.reports import (
@@ -62,6 +71,7 @@ logger = logging.getLogger(__name__)
 settings = Settings.from_environment()
 repository = Repository(settings)
 notification_store = NotificationStore(settings)
+push_subscription_store = PushSubscriptionStore(settings)
 report_store = ReportStore(settings)
 chatbot_answer_generator = ChatbotAnswerGenerator(settings)
 
@@ -256,6 +266,53 @@ async def get_vapid_public_key():
     if not settings.push_notifications_enabled or not settings.vapid_is_configured:
         raise HTTPException(status_code=503, detail="Notifikasi browser belum dikonfigurasi.")
     return {"publicKey": settings.vapid_public_key}
+
+
+@app.post(
+    "/notifications/push-subscriptions",
+    response_model=PushSubscriptionResponse,
+)
+async def save_push_subscription(payload: PushSubscriptionCreate):
+    if not settings.push_notifications_enabled or not settings.vapid_is_configured:
+        raise HTTPException(status_code=503, detail="Notifikasi browser belum dikonfigurasi.")
+    if len(set(payload.region_codes)) != len(payload.region_codes):
+        raise HTTPException(status_code=422, detail="Pilihan wilayah tidak boleh berulang.")
+    try:
+        subscription = validate_browser_subscription(
+            payload.subscription.model_dump(),
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail="Data langganan browser tidak valid.") from error
+
+    try:
+        known_codes = {region["code"] for region in await repository.list_regions()}
+    except DataSourceUnavailable as error:
+        raise HTTPException(status_code=503, detail="Data wilayah belum tersedia.") from error
+    if any(code not in known_codes for code in payload.region_codes):
+        raise HTTPException(status_code=422, detail="Pilih kabupaten/kota Sumatera Utara yang tersedia.")
+
+    try:
+        saved = await push_subscription_store.upsert_subscription(
+            subscription,
+            payload.region_codes,
+            {},
+        )
+    except PushNotificationError as error:
+        raise HTTPException(status_code=503, detail="Langganan peringatan belum dapat disimpan.") from error
+    return saved
+
+
+@app.delete("/notifications/push-subscriptions", status_code=204)
+async def delete_push_subscription(payload: PushSubscriptionDelete):
+    try:
+        subscription = validate_browser_subscription(
+            payload.subscription.model_dump(),
+        )
+        await push_subscription_store.delete_subscription(subscription["endpoint"])
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail="Data langganan browser tidak valid.") from error
+    except PushNotificationError as error:
+        raise HTTPException(status_code=503, detail="Langganan peringatan belum dapat dihapus.") from error
 
 
 def _assistant_chat_response(
@@ -767,6 +824,10 @@ def _activation_response(
     status_code=201,
 )
 async def create_notification_subscription(payload: NotificationSubscriptionCreate):
+    raise HTTPException(
+        status_code=410,
+        detail="Kanal pesan lama tidak digunakan; gunakan peringatan browser SiagaSumut.",
+    )
     if payload.consent is not True:
         raise HTTPException(status_code=422, detail="Persetujuan eksplisit wajib diberikan.")
     if not settings.notifications_enabled:
@@ -798,6 +859,10 @@ async def get_notification_subscription(
     subscription_id: str,
     authorization: str | None = Header(default=None),
 ):
+    raise HTTPException(
+        status_code=410,
+        detail="Kanal pesan lama tidak digunakan; gunakan peringatan browser SiagaSumut.",
+    )
     row = await _authorized_subscription(subscription_id, authorization)
     return _subscription_public_fields(row)
 
@@ -811,6 +876,10 @@ async def update_notification_subscription(
     payload: NotificationSubscriptionUpdate,
     authorization: str | None = Header(default=None),
 ):
+    raise HTTPException(
+        status_code=410,
+        detail="Kanal pesan lama tidak digunakan; gunakan peringatan browser SiagaSumut.",
+    )
     row = await _authorized_subscription(subscription_id, authorization)
     if row["status"] == "unsubscribed":
         raise HTTPException(status_code=409, detail="Langganan sudah dihentikan.")
@@ -853,6 +922,10 @@ async def delete_notification_subscription(
     subscription_id: str,
     authorization: str | None = Header(default=None),
 ):
+    raise HTTPException(
+        status_code=410,
+        detail="Kanal pesan lama tidak digunakan; gunakan peringatan browser SiagaSumut.",
+    )
     await _authorized_subscription(subscription_id, authorization)
     try:
         await notification_store.update_subscription(
@@ -874,6 +947,7 @@ async def telegram_webhook(
     request: Request,
     telegram_secret: str | None = Header(default=None, alias="X-Telegram-Bot-Api-Secret-Token"),
 ):
+    raise HTTPException(status_code=410, detail="Webhook kanal lama sudah dinonaktifkan.")
     expected = settings.telegram_webhook_secret
     if not expected or not telegram_secret or not hmac.compare_digest(telegram_secret, expected):
         raise HTTPException(status_code=403, detail="Webhook Telegram tidak terverifikasi.")
@@ -922,6 +996,7 @@ async def telegram_webhook(
 
 @app.get("/webhooks/whatsapp")
 async def verify_whatsapp_webhook(request: Request):
+    raise HTTPException(status_code=410, detail="Webhook kanal lama sudah dinonaktifkan.")
     query = request.query_params
     if (
         query.get("hub.mode") != "subscribe"
@@ -940,6 +1015,7 @@ async def whatsapp_webhook(
     request: Request,
     signature: str | None = Header(default=None, alias="X-Hub-Signature-256"),
 ):
+    raise HTTPException(status_code=410, detail="Webhook kanal lama sudah dinonaktifkan.")
     secret = settings.whatsapp_app_secret
     payload, body = await _read_webhook_payload(request)
     expected = "sha256=" + hmac.new(

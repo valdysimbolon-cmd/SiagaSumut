@@ -176,6 +176,30 @@ class ModelMetadataResponse(ApiModel):
     message: str | None = None
 
 
+class BrowserPushKeys(ApiModel):
+    p256dh: str = Field(min_length=80, max_length=128)
+    auth: str = Field(min_length=16, max_length=32)
+
+
+class BrowserPushSubscription(ApiModel):
+    endpoint: str = Field(min_length=1, max_length=2048)
+    keys: BrowserPushKeys
+
+
+class PushSubscriptionCreate(ApiModel):
+    subscription: BrowserPushSubscription
+    region_codes: list[str] = Field(min_length=1, max_length=33)
+
+
+class PushSubscriptionDelete(ApiModel):
+    subscription: BrowserPushSubscription
+
+
+class PushSubscriptionResponse(ApiModel):
+    subscription_id: str
+    region_codes: list[str]
+
+
 class NotificationSubscriptionCreate(ApiModel):
     region_code: str = Field(pattern=r"^\d{4}$")
     hazard_type: Literal["flood", "landslide"]

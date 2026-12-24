@@ -1,5 +1,4 @@
 ﻿import argparse
-import asyncio
 import json
 import logging
 import os
@@ -11,12 +10,6 @@ import httpx
 
 from app.config import Settings
 from app.explanation import ExplanationGenerator
-from app.notifications import (
-    NotificationError,
-    NotificationStore,
-    dispatch_risk_alerts,
-    provider_ready,
-)
 from app.scoring import build_forecasts
 
 
@@ -168,12 +161,8 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
     summary: dict[str, Any] = {}
     notification_stats: dict[str, Any] = {
         "status": "not-published",
-        "eligible": 0,
         "sent": 0,
         "failed": 0,
-        "deduplicated": 0,
-        "attempts": 0,
-        "storageErrors": 0,
     }
     try:
         settings = Settings.from_environment()
@@ -201,57 +190,12 @@ async def run(publish: bool, llm_max_explanations: int | None = None) -> None:
         write_cache(weather_records, risk_records)
 
         if publish:
-            previous_risks = await publish_forecasts(settings, weather_records, risk_records)
-            configured_channels = [
-                channel
-                for channel in ("telegram", "whatsapp")
-                if settings.notifications_enabled and provider_ready(settings, channel)
-            ]
-            if configured_channels:
-                try:
-                    delivery_stats = await dispatch_risk_alerts(
-                        settings,
-                        previous_risks,
-                        risk_records,
-                        NotificationStore(settings),
-                        asyncio.sleep,
-                        settings.notification_min_interval_seconds,
-                    )
-                    notification_stats = {
-                        "status": (
-                            "partial"
-                            if delivery_stats["failed"] or delivery_stats["storageErrors"]
-                            else "complete"
-                        ),
-                        **delivery_stats,
-                    }
-                except NotificationError as error:
-                    logger.exception("Notification dispatch failed after forecast publish")
-                    notification_stats = {
-                        "status": "failed",
-                        "eligible": 0,
-                        "sent": 0,
-                        "failed": 0,
-                        "deduplicated": 0,
-                        "attempts": 0,
-                        "storageErrors": 1,
-                        "error": str(error),
-                    }
-            else:
-                notification_stats = {
-                    "status": "disabled",
-                    "eligible": 0,
-                    "sent": 0,
-                    "failed": 0,
-                    "deduplicated": 0,
-                    "attempts": 0,
-                    "storageErrors": 0,
-                    "reason": (
-                        "Notifications are disabled by NOTIFICATIONS_ENABLED."
-                        if not settings.notifications_enabled
-                        else "No official notification provider is fully configured."
-                    ),
-                }
+            await publish_forecasts(settings, weather_records, risk_records)
+            notification_stats = {
+                "status": "push-integration-pending",
+                "sent": 0,
+                "failed": 0,
+            }
         status = "complete"
         summary = {
             "published": publish,

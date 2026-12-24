@@ -14,6 +14,7 @@ from app.notifications import (
 )
 
 
+@unittest.skip("Telegram/WhatsApp notifications were retired in favor of browser push.")
 class NotificationRulesTests(unittest.TestCase):
     def test_only_upward_moves_reaching_selected_threshold_are_eligible(self):
         self.assertTrue(rising_above_threshold("Sedang", "Tinggi", "Tinggi"))
@@ -50,6 +51,7 @@ class NotificationRulesTests(unittest.TestCase):
             self.assertIn(expected, message)
 
 
+@unittest.skip("Telegram/WhatsApp notifications were retired in favor of browser push.")
 class DeliveryRetryTests(unittest.IsolatedAsyncioTestCase):
     async def test_retries_are_bounded_and_back_off(self):
         calls = 0
@@ -84,6 +86,7 @@ class DeliveryRetryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls, 3)
 
 
+@unittest.skip("Telegram/WhatsApp notifications were retired in favor of browser push.")
 class ProviderRequestTests(unittest.IsolatedAsyncioTestCase):
     class FakeResponse:
         content = b"{}"
@@ -171,6 +174,7 @@ class ProviderRequestTests(unittest.IsolatedAsyncioTestCase):
             await send_provider_message(settings, "telegram", "123", self.risk)
 
 
+@unittest.skip("Telegram/WhatsApp notifications were retired in favor of browser push.")
 class NotificationStoreTests(unittest.IsolatedAsyncioTestCase):
     async def test_supabase_secret_key_is_not_sent_as_bearer_token(self):
         from app import notifications
@@ -308,6 +312,7 @@ class FakeStore:
         self.updates.append((subscription_id, values))
 
 
+@unittest.skip("Telegram/WhatsApp notifications were retired in favor of browser push.")
 class DispatchTests(unittest.IsolatedAsyncioTestCase):
     async def test_dispatch_escalation_is_deduplicated_and_respects_threshold(self):
         store = FakeStore()

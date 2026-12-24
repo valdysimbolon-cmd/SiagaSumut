@@ -88,38 +88,17 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(summary["notifications"]["status"], "not-published")
         self.assertGreaterEqual(summary["refreshDurationSeconds"], 0)
 
-    async def test_publish_summary_reports_notification_delivery_metrics(self):
+    async def test_publish_summary_does_not_use_legacy_message_channels(self):
         settings = Settings(
             supabase_url="https://example.supabase.co",
             supabase_anon_key="public-key",
             supabase_service_role_key="secret-key",
             cors_origins=("http://localhost:5173",),
-            telegram_bot_token="bot-token",
-            telegram_bot_username="siagasumut_bot",
-            telegram_webhook_secret="webhook-secret",
-            notifications_enabled=True,
         )
         regions = [{"code": f"12{index:02d}"} for index in range(33)]
-        previous = [{
-            "region_code": "1275",
-            "forecast_date": "2026-12-20",
-            "hazard_type": "flood",
-            "model_version": "formula-v1",
-            "level": "Sedang",
-        }]
 
         def fake_build_forecasts(regions, locations, settings, explanation_generator):
-            return [], [{
-                "region_code": "1275",
-                "region_name": "Kota Medan",
-                "forecast_date": "2026-12-20",
-                "hazard_type": "flood",
-                "model_version": "formula-v1",
-                "level": "Tinggi",
-                "score": 65,
-                "main_factors": [],
-                "actions": [],
-            }]
+            return [], []
 
         stdout = io.StringIO()
         with (
@@ -127,19 +106,7 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
             patch.object(run_forecasts, "load_profile", return_value={"regions": regions}),
             patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=[]),
             patch.object(run_forecasts, "build_forecasts", side_effect=fake_build_forecasts),
-            patch.object(run_forecasts, "publish_forecasts", new_callable=AsyncMock, return_value=previous),
-            patch.object(
-                run_forecasts,
-                "dispatch_risk_alerts",
-                new_callable=AsyncMock,
-                return_value={
-                    "eligible": 2,
-                    "sent": 1,
-                    "failed": 1,
-                    "deduplicated": 0,
-                    "attempts": 4,
-                },
-            ) as dispatch,
+            patch.object(run_forecasts, "publish_forecasts", new_callable=AsyncMock, return_value=[]),
             patch.object(run_forecasts, "write_cache"),
             redirect_stdout(stdout),
         ):
@@ -147,11 +114,8 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
 
         summary = json.loads(stdout.getvalue())
         self.assertEqual(summary["status"], "complete")
-        self.assertEqual(summary["notifications"]["status"], "partial")
-        self.assertEqual(summary["notifications"]["sent"], 1)
-        self.assertEqual(summary["notifications"]["failed"], 1)
-        self.assertEqual(summary["notifications"]["attempts"], 4)
-        dispatch.assert_awaited_once()
+        self.assertEqual(summary["notifications"]["status"], "push-integration-pending")
+        self.assertEqual(summary["notifications"]["sent"], 0)
 
 
 if __name__ == "__main__":

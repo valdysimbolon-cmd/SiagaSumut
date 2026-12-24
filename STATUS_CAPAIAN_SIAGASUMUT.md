@@ -1,6 +1,8 @@
 # Status Capaian SiagaSumut
 
-## Status aktual setelah Tugas 1–7 — 24 Desember 2026
+## Status aktual setelah Tugas 1–10 — 24 Desember 2026
+
+Laporan bukti, tes akhir, commit per tugas, dan langkah operasional yang masih menunggu tersedia di [docs/LAPORAN_PENYELESAIAN_FUNGSI.md](docs/LAPORAN_PENYELESAIAN_FUNGSI.md).
 
 Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk status operasional terkini, gunakan ringkasan ini dan definisi status data di [README.md](README.md), [docs/API.md](docs/API.md), dan halaman Metode.
 

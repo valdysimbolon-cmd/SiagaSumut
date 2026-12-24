@@ -1,0 +1,104 @@
+# Laporan Penyelesaian Fungsi SiagaSumut
+
+Status verifikasi: 24 Desember 2026
+
+Branch: `main`
+
+Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Status "selesai" pada implementasi berarti bagian kode dan tes lokalnya sudah dikerjakan; pengoperasian yang memerlukan akun, token, migration, atau sumber resmi tetap ditandai menunggu dan tidak diklaim berhasil.
+
+## Ringkasan akhir
+
+- Tugas 1–9 masing-masing memiliki commit tersendiri di `main`; seluruh commit tersebut sudah dipush.
+- Suite akhir frontend: `npm test` — 49 tes lulus.
+- Lint frontend: `npm run lint` — lulus.
+- Build frontend: `npm run build` — lulus.
+- Suite akhir backend: `cd backend; $env:PYTHONPATH='..'; .\.venv\Scripts\python.exe -m unittest discover -s .\tests -v` — 93 tes lulus.
+- Production preview lokal merespons HTTP 200 pada `/`, `/panduan`, `/metode`, dan `/asisten`. Ini bukan bukti deploy atau rewrite pada Vercel publik.
+- Tidak ada rahasia nyata yang ditemukan pada file tracked. Hasil pencarian assignment yang tampak seperti key hanya contoh literal `...` untuk `GROQ_API_KEY` dan `GEMINI_API_KEY` di `backend/README.md`.
+- Worktree sebelum penambahan laporan ini hanya memiliki `COPILOT_SIAGASUMUT_FUNGSI.md` sebagai file untracked; file instruksi itu tidak diubah atau dimasukkan commit.
+
+## Tugas 1 — Refresh otomatis dan kesegaran data
+
+**Commit:** `b75bda8` — `Add scheduled forecast refresh`
+
+- Workflow refresh berkala tersedia dengan interval di bawah 12 jam dan konfigurasi rahasia melalui GitHub Actions secrets.
+- API Supabase pernah diverifikasi memberi `/health` sehat, 33 wilayah, serta 66 record risiko harian berstatus `live`. Urutan pipeline menyimpan cache lokal sebelum publikasi; validasi kesegaran menolak timestamp kosong, tidak valid, dan masa depan.
+- Tes backend kesegaran, fallback publikasi, dan urutan cache/publish lulus pada validasi tugas; cakupannya termasuk dalam suite akhir backend 93/93.
+- **Menunggu manusia:** workflow belum mempunyai dua run terjadwal berurutan yang tercatat. Jalankan workflow dari tab **Actions** dengan secrets Supabase yang benar, lalu pastikan dua run terjadwal berturut-turut sukses dan periksa `/health` serta `/risks` setelah tiap run. Status Live yang pernah diamati tidak membuktikan run terjadwal.
+
+## Tugas 2 — Machine Learning sebagai pembanding
+
+**Commit:** `4cf8603` — `Expose annual ML comparison scores`
+
+- 66 skor eksperimen tahunan ditampilkan sebagai pembanding untuk 33 wilayah × dua bahaya, terpisah dari skor operasional `formula-v1`.
+- UI dan dokumentasi menjelaskan label DIBI sebagai record pada ekspor, bukan kepastian kejadian maupun ketiadaan kejadian. Eksperimen tidak dipasarkan sebagai prediksi harian atau prediksi AI.
+- Tes API dan frontend untuk ketersediaan serta label pembanding lulus; hasilnya termasuk dalam suite akhir 93 tes backend dan 49 tes frontend.
+- **Batasan:** skor merupakan eksperimen tahunan non-operasional. Uji balik November 2026 tidak dapat direkonstruksi tanpa arsip forecast dan label harian historis yang diperlukan.
+
+## Tugas 3 — Penjelasan LLM dan fallback template
+
+**Commit:** `a1f7dd1` — `Document bounded LLM fallback verification`
+
+- Integrasi provider, validator keluaran, cache, batas uji, dan fallback template diuji dengan mock. Dry-run mencakup 33 wilayah/198 risiko, nol panggilan provider, dan template untuk seluruh record.
+- Tes mock LLM (11 tes terarah pada perubahan) dan seluruh suite backend akhir lulus. Kesalahan provider, timeout, rate limit, serta keluaran yang ditolak tidak menghentikan pipeline dan menggunakan template.
+- **Menunggu kredensial:** belum ada API key provider untuk membuktikan keluaran live. Setelah tim memilih provider, isi `LLM_PROVIDER=groq` dan `GROQ_API_KEY` (atau `LLM_PROVIDER=gemini` dan `GEMINI_API_KEY`) hanya pada environment backend. Dari folder `backend`, jalankan `.\.venv\Scripts\python.exe -m pipeline.run_forecasts --llm-max-explanations 3` tanpa `--publish`; periksa ringkasan panggilan dan `explanationSource`, lalu lakukan refresh penuh setelah hasil terbatas lolos validator.
+
+## Tugas 4 — Kanal notifikasi
+
+**Commit:** `7f12f0a` — `Mark Telegram as planned notification channel`
+
+- Endpoint dan alur notifikasi diuji dengan mock penyedia, termasuk pengelolaan langganan, penghentian, deduplikasi, dan kegagalan pengiriman.
+- Telegram ditandai sebagai kanal yang direncanakan, bukan pengiriman live terverifikasi. WhatsApp Business tidak ditawarkan sebagai kanal aktif di antarmuka.
+- Tes backend terkait serta suite akhir 93/93 lulus.
+- **Menunggu manusia:** terapkan migration `backend/supabase/migrations/20261221000000_add_notification_subscriptions.sql`; isi token, username bot, webhook secret, URL HTTPS, dan `NOTIFICATIONS_ENABLED=true` hanya pada secret manager backend. Daftarkan webhook `/webhooks/telegram`, uji langganan dan penerimaan pesan dengan akun uji, lalu kirim `/stop` dan pastikan pesan selanjutnya berhenti. Jangan aktifkan layanan sebelum tes end-to-end sukses.
+
+## Tugas 5 — Kondisi langsung
+
+**Commit:** `91193aa` — `Label verified BMKG radar source accurately`
+
+- Fitur diberi label radar BMKG dengan tautan sumber resmi; tidak menjanjikan kamera publik Sumatera Utara yang belum diverifikasi. Dokumentasi mencatat keterbatasan sumber dan status kamera.
+- Tes UI terkait dan suite akhir lulus.
+- **Batasan:** belum ditemukan kamera publik resmi yang dapat diverifikasi dari segi izin, sumber, dan kestabilan. Jika radar gagal dimuat, gunakan tautan resmi; tidak ada klaim bahwa umpan radar pihak ketiga dijamin tersedia.
+
+## Tugas 6 — Sensor dan titik evakuasi
+
+**Commit:** `62fefb4` — `Clarify unavailable official sensor and evacuation data`
+
+- Antarmuka dan dokumentasi menyatakan sensor live serta registri titik evakuasi resmi tidak tersedia untuk diverifikasi; aplikasi tidak mengarang titik atau jarak. Validasi skema mensyaratkan metadata verifikasi resmi sebelum data evakuasi dapat diterima.
+- Tes validasi data dan suite akhir backend lulus.
+- **Menunggu sumber resmi:** sediakan registri titik evakuasi yang dapat diaudit beserta tanggal data, lisensi, koordinat, dan cakupan wilayah. Setelah sumber disetujui, impor dan uji tampilan titik serta jarak terdekat. Sampai itu tersedia, fitur titik evakuasi bukan data live yang terverifikasi.
+
+## Tugas 7 — Responsivitas
+
+**Commit:** `333c372` — `Fix responsive map controls`
+
+- Pengujian browser dilakukan pada sekitar 360 dan 412 CSS px, tablet, serta desktop untuk peta, zoom/pan, pencarian, filter, bottom sheet, panduan, metode, asisten, laporan, dan pengaturan notifikasi.
+- Perbaikan memindahkan status peta agar tidak menutupi kontrol, membesarkan target sentuh ponsel menjadi 44 px, dan memastikan tombol tutup panel dapat dijangkau di bawah toolbar. Tidak ditemukan horizontal overflow pada ukuran yang diuji.
+- `npm test` 44/44, `npm run lint`, dan `npm run build` lulus pada validasi tugas. Form laporan/langganan diperiksa tanpa membuat laporan atau langganan sungguhan.
+
+## Tugas 8 — Konsistensi status dan encoding
+
+**Commit:** `7f6cb0a` — `Clarify forecast status and fix encoding`
+
+- README, halaman Metode, API, dan UI menyelaraskan arti Live, Fallback, Parsial, Simulasi, Error, Cache lokal/Offline, dan Memuat.
+- Pencarian pada source dan dokumentasi tracked tidak menemukan karakter mojibake; smoke browser menampilkan `Live · formula-v1 · Open-Meteo`.
+- `npm test` 44/44, `npm run lint`, dan `npm run build` lulus pada validasi tugas. Tes status frontend juga memastikan fallback dan simulasi tidak dinyatakan sebagai risiko live.
+
+## Tugas 9 — Persiapan deployment
+
+**Commit:** `6a37a69` — `Prepare Vercel production deployment`
+
+- Konfigurasi Vercel, `.env.example`, validasi build untuk `VITE_API_BASE_URL`, serta instruksi deployment dan rewrite SPA disiapkan. Production build menolak URL API yang kosong, lokal, bukan HTTPS, atau mempunyai path.
+- Tes konfigurasi Vercel 5/5 dan suite frontend saat validasi tugas 49/49 lulus; lint dan build lulus. Production preview lokal memberi HTTP 200 untuk `/`, `/panduan`, `/metode`, dan `/asisten`.
+- **Menunggu akses manusia:** tidak tersedia Vercel CLI/token/proyek maupun origin publik backend FastAPI. Deploy publik, refresh route publik, dan verifikasi eksternal belum terjadi. Langkah deploy dan nilai environment yang harus disediakan tercatat di bagian **Deploy ke Vercel** pada README. Setelah backend HTTPS dan CORS siap, pemilik akun perlu mengimpor repo `valdysimbolon-cmd/SiagaSumut` pada branch `main`, mengisi `VITE_API_BASE_URL`, deploy Production, menguji route langsung/refresh dan alur UI, lalu mencatat URL publik di README.
+
+## Tugas 10 — Pemeriksaan akhir
+
+- `npm test`: 49 tes lulus.
+- `npm run lint`: lulus.
+- `npm run build`: lulus.
+- Backend: 93 tes lulus dengan perintah yang dicatat pada Ringkasan akhir. Kedua akar impor diperlukan: tes dijalankan dari `backend` dan `PYTHONPATH=..` agar modul `app`/`pipeline` serta paket `backend` sama-sama dapat diimpor.
+- Tes UI memastikan status fallback/cache lokal/simulasi dibedakan dari data live; tes tidak memalsukan hasil layanan publik. Production preview lokal mencakup route SPA yang disebut pada Tugas 9.
+- Alur peta, pencarian, detail wilayah dan Top 5, halaman panduan/metode/asisten, serta panel/form laporan dan notifikasi telah diperiksa pada validasi browser lokal sebelumnya. Tidak ada laporan atau langganan sungguhan yang dikirim. Admin moderasi serta kondisi live/evakuasi tidak dapat diverifikasi sebagai layanan publik tanpa data/sumber dan akses yang disebut pada Tugas 5, 6, dan 9.
+- Audit file tracked menemukan tidak ada file `.env` atau private key yang masuk repo; pola assignment key hanya cocok dengan placeholder `...` pada README backend. File instruksi pengguna tetap untracked dan dikecualikan.
+- Push final Tugas 10 dilakukan setelah tes di atas lulus; deployment publik dan semua langkah yang secara eksplisit menunggu akses manusia tetap belum dapat diklaim.

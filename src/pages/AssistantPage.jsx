@@ -509,7 +509,7 @@ export default function AssistantPage() {
                   key={example}
                   type="button"
                   onClick={() => setQuestion(example)}
-                  className="min-h-10 shrink-0 rounded-full border border-emerald-100 bg-emerald-50 px-4 text-xs font-semibold text-emerald-950 transition hover:bg-lime-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+                  className="min-h-11 shrink-0 rounded-full border border-emerald-100 bg-emerald-50 px-4 text-xs font-semibold text-emerald-950 transition hover:bg-lime-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
                 >
                   {example.length > 58 ? `${example.slice(0, 55)}...` : example}
                 </button>

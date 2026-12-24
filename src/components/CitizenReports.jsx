@@ -431,7 +431,7 @@ export default function CitizenReports({
             role="dialog"
             aria-modal="true"
             aria-labelledby="citizen-report-heading"
-            className="mx-auto min-h-dvh max-w-3xl space-y-4 overflow-y-auto border border-emerald-100 bg-white p-5 shadow-2xl sm:my-6 sm:max-h-[calc(100dvh-3rem)] sm:min-h-0 sm:rounded-3xl sm:p-7"
+            className="mx-auto h-dvh max-h-dvh max-w-3xl space-y-4 overflow-y-auto border border-emerald-100 bg-white p-5 shadow-2xl sm:my-6 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:p-7"
           >
             <div className="sticky top-0 z-10 -mx-5 -mt-5 flex items-start justify-between gap-4 border-b border-emerald-100 bg-white/95 px-5 py-4 backdrop-blur sm:-mx-7 sm:-mt-7 sm:px-7">
               <div>

@@ -8,7 +8,7 @@ export default function ReportsPage() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-8 sm:px-6 lg:px-8">
-      <main className="mx-auto max-w-[1240px] space-y-8">
+      <div className="mx-auto max-w-[1240px] space-y-8">
         <header className="flex flex-col gap-5 border-b border-emerald-100 pb-7 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-950">
@@ -52,7 +52,7 @@ export default function ReportsPage() {
             setSuccessMessage('Laporan berhasil dikirim dan langsung tampil di daftar.')
           }}
         />
-      </main>
+      </div>
     </div>
   )
 }

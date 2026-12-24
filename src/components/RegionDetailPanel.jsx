@@ -1,6 +1,16 @@
 
 import { useCallback, useEffect, useState } from 'react'
-import { X, CloudRain, Waves, Mountain, AlertTriangle, CheckCircle2, ArrowRight, Radio } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  CloudRain,
+  Mountain,
+  Radio,
+  ShieldCheck,
+  Waves,
+  X,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
 import RegionHistory from './RegionHistory'
@@ -136,15 +146,15 @@ export default function RegionDetailPanel({
   return (
     <aside
       aria-label={`Rincian risiko ${regionData.name}`}
-      className="fixed inset-x-0 bottom-0 md:absolute md:inset-y-0 md:right-0 md:left-auto z-[1100] w-full md:w-[min(27rem,40vw)] max-h-[calc(100dvh-20rem)] md:max-h-none bg-white rounded-t-2xl md:rounded-none shadow-2xl border border-slate-200 md:border-l md:border-y-0 md:border-r-0 flex flex-col overflow-hidden"
+      className="fixed inset-x-2 bottom-2 z-[1400] flex w-auto max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-[28px] border border-[#DCE5DE] bg-white shadow-2xl md:absolute md:inset-y-2 md:right-2 md:left-auto md:max-h-none md:w-[min(27rem,42vw)]"
     >
       {/* Garis pegangan untuk tampilan HP */}
-      <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 md:hidden shrink-0" />
+      <div className="mx-auto mt-2.5 h-1.5 w-12 shrink-0 rounded-full bg-[#B7F34A] md:hidden" />
 
       {/* Header Panel */}
-      <div className="shrink-0 bg-[#192f48] p-5 text-white border-b border-slate-200 flex items-start justify-between gap-3">
+      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/15 bg-[#063B2A] p-5 text-white">
         <div className="min-w-0">
-          <span className={`text-xs font-medium ${isSimulation ? 'text-amber-700' : 'text-blue-700'}`}>
+          <span className={`text-xs font-semibold ${isSimulation ? 'text-[#FDE68A]' : 'text-[#B7F34A]'}`}>
             {statusLabel} · {dayLabel}{forecastDateLabel ? `, ${forecastDateLabel}` : ''}
           </span>
           <h2 className="mt-1 text-xl font-bold text-white leading-snug">
@@ -154,27 +164,27 @@ export default function RegionDetailPanel({
 
         <button
           onClick={onClose}
-          className="min-w-11 min-h-11 shrink-0 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A]"
           aria-label="Tutup panel"
         >
-          <X className="w-5 h-5" />
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
       {/* Konten Scrollable */}
-      <div className="min-h-0 flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-5 bg-slate-50/70">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-[#EFFAF2] p-4 sm:p-5">
         {onViewAdministrativeDetail && (
           <button
             type="button"
             onClick={onViewAdministrativeDetail}
-            className="min-h-11 w-full rounded-lg border border-blue-200 bg-blue-50 px-3 text-left text-sm font-semibold text-blue-900 hover:bg-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            className="min-h-11 w-full rounded-full border border-[#DCE5DE] bg-white px-4 text-left text-sm font-semibold text-[#0A4D33] hover:bg-[#F7FFF9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
           >
             Telusuri batas kecamatan dan desa/kelurahan
           </button>
         )}
 
         {isUsingCachedData && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2">
             <div className="text-xs text-amber-900">
               <p>Data ini tersimpan di perangkat, bukan live.</p>
               <p>{cacheSavedAtLabel ? `Disimpan ${cacheSavedAtLabel} WIB` : 'Waktu penyimpanan tidak tersedia.'}</p>
@@ -183,7 +193,7 @@ export default function RegionDetailPanel({
               type="button"
               onClick={onRetryRisk}
               disabled={isRefreshingRisk}
-              className="min-h-11 shrink-0 rounded-md bg-slate-900 px-2 text-[10px] font-semibold text-white disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              className="min-h-11 shrink-0 rounded-full bg-[#063B2A] px-3 text-[10px] font-semibold text-white disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
             >
               {isRefreshingRisk ? 'Memeriksa…' : 'Coba lagi'}
             </button>
@@ -191,39 +201,44 @@ export default function RegionDetailPanel({
         )}
 
         {/* Status Utama */}
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div>
-            <p className="text-xs text-slate-500 mb-1">Tingkat Risiko</p>
-            <span className={`inline-block px-3 py-1 rounded-full text-sm font-bold border ${meta.badgeClass}`}>
-              {meta.level} ({activeScore}/100)
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-3xl border border-[#DCE5DE] bg-white p-4 shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
+            <p className="mt-3 text-xs font-medium text-[#4A5D54]">Tingkat risiko</p>
+            <span className={`mt-1 inline-block rounded-full border px-3 py-1 text-sm font-bold ${meta.badgeClass}`}>
+              {meta.level}
+            </span>
+            <p className="mt-2 text-lg font-bold text-[#063B2A]">{activeScore}/100</p>
           </div>
 
-          <div className="text-right">
-            <p className="text-xs text-slate-500 mb-1 flex items-center justify-end gap-1">
-              <CloudRain className="w-3.5 h-3.5 text-blue-500" /> Hujan
-            </p>
-            <p className="text-base font-bold text-slate-800">
+          <div className="rounded-3xl border border-[#DCE5DE] bg-white p-4 shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+              <CloudRain className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="mt-3 text-xs font-medium text-[#4A5D54]">Hujan pada tanggal dipilih</p>
+            <p className="mt-2 text-lg font-bold text-[#063B2A]">
               {displayedRainfall == null ? '—' : `${displayedRainfall} mm`}
             </p>
           </div>
         </div>
 
-        <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-relaxed text-amber-900">
           {isSimulation
             ? 'Angka ini hanya data contoh untuk demonstrasi, bukan prakiraan cuaca atau peringatan resmi.'
             : 'Ini indeks formula berbasis prakiraan, bukan probabilitas terkalibrasi atau peringatan resmi.'}
         </p>
 
         {!isSimulation && (
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded-lg bg-blue-50 p-2.5">
-              <p className="text-slate-500">Akumulasi 3 hari</p>
-              <p className="font-bold text-slate-800">{regionData.rainfall3dMm ?? '—'} mm</p>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="rounded-3xl border border-[#DCE5DE] bg-[#EFFAF2] p-3">
+              <p className="font-medium text-[#4A5D54]">Prakiraan hujan 3 hari</p>
+              <p className="mt-1 text-lg font-bold text-[#063B2A]">{regionData.rainfall3dMm ?? '—'} mm</p>
             </div>
-            <div className="rounded-lg bg-blue-50 p-2.5">
-              <p className="text-slate-500">Akumulasi 7 hari</p>
-              <p className="font-bold text-slate-800">{regionData.rainfall7dMm ?? '—'} mm</p>
+            <div className="rounded-3xl border border-[#DCE5DE] bg-[#EFFAF2] p-3">
+              <p className="font-medium text-[#4A5D54]">Hujan 7 hari terakhir</p>
+              <p className="mt-1 text-lg font-bold text-[#063B2A]">{regionData.rainfall7dMm ?? '—'} mm</p>
             </div>
           </div>
         )}
@@ -231,35 +246,38 @@ export default function RegionDetailPanel({
         {/* Rincian Banjir vs Longsor */}
         <div className="space-y-2.5">
           <div>
-            <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-              <span className="flex items-center gap-1.5">
-                <Waves className="w-3.5 h-3.5 text-blue-600" /> Risiko Banjir
+            <div className="mb-1 flex justify-between text-xs font-medium text-[#1F4F3D]">
+              <span className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+                  <Waves className="h-4 w-4" aria-hidden="true" />
+                </span>
+                Risiko Banjir
               </span>
-              <span>{regionData.floodScore}/100</span>
+              <span className="self-center font-bold text-[#063B2A]">{regionData.floodScore}/100</span>
             </div>
 
-            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCE5DE]">
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${regionData.floodScore}%`,
-                  backgroundColor: getRiskMeta(regionData.floodScore).color,
+                  backgroundColor: '#B7F34A',
                 }}
               />
             </div>
           </div>
 
           {trendData.length > 0 && (
-            <div className="rounded-xl border border-slate-200 p-3">
-              <h3 className="text-xs font-bold text-slate-800 mb-2">
+            <div className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
+              <h3 className="mb-2 text-xs font-bold text-[#063B2A]">
                 Tren indeks 3 hari
               </h3>
               <div className="space-y-2">
                 {trendData.map(({ id, label, date, risk }) => (
-                  <div key={id} className="grid grid-cols-[76px_1fr_1fr] items-center gap-2 text-[11px]">
-                    <span className="text-slate-600">{label} {formatForecastDate(date)}</span>
-                    <span className="text-blue-700">Banjir {risk.floodScore}</span>
-                    <span className="text-amber-700">Longsor {risk.landslideScore}</span>
+                  <div key={id} className="grid grid-cols-1 items-center gap-1 rounded-2xl bg-[#EFFAF2] p-2 text-[11px] sm:grid-cols-[100px_1fr_1fr] sm:gap-2">
+                    <span className="text-[#4A5D54]">{label} {formatForecastDate(date)}</span>
+                    <span className="font-medium text-[#1F4F3D]">Banjir {risk.floodScore}/100</span>
+                    <span className="font-medium text-[#1F4F3D]">Longsor {risk.landslideScore}/100</span>
                   </div>
                 ))}
               </div>
@@ -267,45 +285,48 @@ export default function RegionDetailPanel({
           )}
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-              <span className="flex items-center gap-1.5">
-                <Mountain className="w-3.5 h-3.5 text-amber-700" /> Risiko Longsor
+            <div className="mb-1 flex justify-between text-xs font-medium text-[#1F4F3D]">
+              <span className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+                  <Mountain className="h-4 w-4" aria-hidden="true" />
+                </span>
+                Risiko Longsor
               </span>
-              <span>{regionData.landslideScore}/100</span>
+              <span className="self-center font-bold text-[#063B2A]">{regionData.landslideScore}/100</span>
             </div>
 
-            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCE5DE]">
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${regionData.landslideScore}%`,
-                  backgroundColor: getRiskMeta(regionData.landslideScore).color,
+                  backgroundColor: '#063B2A',
                 }}
               />
             </div>
           </div>
         </div>
 
-        <div className="text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+        <div className="border-t border-[#DCE5DE] pt-2 text-[11px] text-[#4A5D54]">
           <p>Sumber hujan: {regionData.weatherSource || 'Simulasi lokal'}</p>
           <p>Diperbarui: {generatedAtLabel ? `${generatedAtLabel} WIB` : 'waktu tidak tersedia'}</p>
           {regionData.modelVersion && <p>Model skor: {regionData.modelVersion}</p>}
         </div>
 
-        <section aria-labelledby="annual-ml-title" className="rounded-xl border border-violet-200 bg-violet-50/60 p-3">
-          <h3 id="annual-ml-title" className="text-xs font-bold text-violet-950">
+        <section aria-labelledby="annual-ml-title" className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
+          <h3 id="annual-ml-title" className="text-xs font-bold text-[#063B2A]">
             Skor pembanding ML (eksperimen tahunan)
           </h3>
           {mlComparisonError && (
-            <p className="mt-1 text-xs text-violet-900" role="status">
+            <p className="mt-1 text-xs text-[#4A5D54]" role="status">
               Skor pembanding ML tidak tersedia dari API.
             </p>
           )}
           {!activeMlComparison && !mlComparisonError && (
-            <p className="mt-1 text-xs text-violet-900" role="status">Memuat skor pembanding tahunan…</p>
+            <p className="mt-1 text-xs text-[#4A5D54]" role="status">Memuat skor pembanding tahunan…</p>
           )}
           {activeMlComparison?.map((row) => (
-            <div key={row.hazardType} className="mt-2 text-xs text-violet-950">
+            <div key={row.hazardType} className="mt-2 text-xs text-[#1F4F3D]">
               {row.available ? (
                 <>
                   <p>
@@ -325,31 +346,36 @@ export default function RegionDetailPanel({
         </section>
 
         <section aria-labelledby="main-factors-title">
-          <h3 id="main-factors-title" className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2">
+          <h3 id="main-factors-title" className="mb-2 text-xs font-bold uppercase tracking-wide text-[#063B2A]">
             Faktor Pendorong Utama
           </h3>
 
           {regionData.mainFactors?.length ? (
-            <ol className="list-decimal list-inside space-y-1 text-sm text-slate-700">
+            <ol className="space-y-2 text-sm text-[#1F4F3D]">
               {regionData.mainFactors.slice(0, 3).map((factor) => (
-                <li key={factor}>{factor}</li>
+                <li key={factor} className="flex items-start gap-2 rounded-2xl border border-[#DCE5DE] bg-white p-3">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#B7F34A] text-[#063B2A]">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>{factor}</span>
+                </li>
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-[#4A5D54]">
               Rincian faktor tidak tersedia pada data simulasi ini.
             </p>
           )}
         </section>
 
         {/* Penjelasan Risiko */}
-        <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5">
+        <div className="rounded-3xl border border-amber-200/80 bg-amber-50/70 p-3.5">
           <h3 className="text-xs font-bold text-amber-900 uppercase tracking-wide flex items-center gap-1.5 mb-1.5">
             <AlertTriangle className="w-4 h-4 text-amber-600" />
             Kenapa Risikonya Segini?
           </h3>
 
-          <p className="text-sm text-slate-700 leading-relaxed">
+          <p className="text-sm leading-relaxed text-[#1F4F3D]">
             {regionData.explanation}
           </p>
 
@@ -368,14 +394,14 @@ export default function RegionDetailPanel({
 
         {/* Saran Tindakan */}
         <div>
-          <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2">
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#063B2A]">
             Saran Tindakan
           </h3>
 
           <ul className="space-y-2">
             {regionData.actions.map((action, idx) => (
-              <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <li key={idx} className="flex items-start gap-2 text-sm text-[#1F4F3D]">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0A4D33]" />
                 <span>{action}</span>
               </li>
             ))}
@@ -400,31 +426,31 @@ export default function RegionDetailPanel({
           regionName={regionData.name}
         />
 
-        <section aria-labelledby="public-cameras-title" className="rounded-xl border border-sky-200 bg-sky-50 p-3">
-          <h3 id="public-cameras-title" className="flex items-center gap-2 text-sm font-bold text-sky-950">
+        <section aria-labelledby="public-cameras-title" className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
+          <h3 id="public-cameras-title" className="flex items-center gap-2 text-sm font-bold text-[#063B2A]">
             <Radio className="h-4 w-4" aria-hidden="true" />
             Kamera publik
           </h3>
           {cameras.length > 0 ? (
             <ul className="mt-2 space-y-2">
               {cameras.map((camera) => (
-                <li key={camera.id} className="rounded-lg bg-white p-2">
+                <li key={camera.id} className="rounded-2xl border border-[#DCE5DE] bg-[#EFFAF2] p-2">
                   <button
                     type="button"
                     onClick={() => onFocusCamera(camera)}
-                    className="min-h-11 w-full text-left text-sm font-semibold text-sky-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                    className="min-h-11 w-full text-left text-sm font-semibold text-[#0A4D33] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
                   >
                     {camera.name}
                   </button>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-[#4A5D54]">
                     {camera.owner} · diverifikasi {camera.lastVerifiedAt}
                   </p>
-                  <p className="mt-1 text-xs text-slate-600">{camera.attribution}</p>
+                  <p className="mt-1 text-xs text-[#4A5D54]">{camera.attribution}</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">
+            <p className="mt-2 text-sm leading-relaxed text-[#4A5D54]">
               Belum ada kamera individual di {regionData.name} yang terverifikasi menampilkan siaran langsung.
             </p>
           )}
@@ -433,7 +459,7 @@ export default function RegionDetailPanel({
               href={cameraPortal.officialUrl}
               target="_blank"
               rel="noreferrer"
-              className="mt-2 inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-2"
+              className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#0A4D33] underline underline-offset-2"
             >
               Buka portal resmi {cameraPortal.name}
             </a>
@@ -443,7 +469,7 @@ export default function RegionDetailPanel({
         <button
           type="button"
           onClick={() => setReportFormOpen(true)}
-          className="min-h-11 w-full rounded-lg bg-orange-700 px-3 text-sm font-bold text-white hover:bg-orange-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          className="min-h-12 w-full rounded-full bg-[#B7F34A] px-4 text-sm font-bold text-[#063B2A] hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           Laporkan kejadian di wilayah ini
         </button>
@@ -464,16 +490,16 @@ export default function RegionDetailPanel({
         )}
 
         {showLiveConditions && (
-          <section aria-labelledby="live-conditions-title" className="rounded-xl border border-slate-200 p-3">
+          <section aria-labelledby="live-conditions-title" className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
             <button
               type="button"
               onClick={() => setShowLiveFallback((isOpen) => !isOpen)}
               aria-expanded={showLiveFallback}
               aria-controls="live-conditions-content"
-              className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-semibold text-[#063B2A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
             >
               <span id="live-conditions-title" className="flex items-center gap-2">
-                <Radio className="h-4 w-4 text-blue-700" />
+                <Radio className="h-4 w-4 text-[#0A4D33]" />
                 Radar cuaca BMKG (tautan resmi)
               </span>
               <span aria-hidden="true">{showLiveFallback ? '−' : '+'}</span>
@@ -482,7 +508,7 @@ export default function RegionDetailPanel({
             <div
               id="live-conditions-content"
               hidden={!showLiveFallback}
-              className="mt-2 space-y-2 text-xs text-slate-700"
+              className="mt-2 space-y-2 text-xs text-[#4A5D54]"
             >
               <p>
                 Ini tautan ke peta radar cuaca resmi BMKG untuk Indonesia, bukan feed yang disematkan
@@ -498,7 +524,7 @@ export default function RegionDetailPanel({
                 href="https://www.bmkg.go.id/cuaca/radar"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center font-semibold text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+                className="inline-flex min-h-11 items-center font-semibold text-[#0A4D33] underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
               >
                 Buka Peta Radar Cuaca BMKG (sumber resmi)
               </a>
@@ -511,18 +537,18 @@ export default function RegionDetailPanel({
         {/* Link ke Panduan */}
         <Link
           to="/panduan"
-          className="flex items-center justify-center gap-2 w-full min-h-11 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#063B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0A4D33] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           <span>Lihat Panduan Mitigasi Lengkap</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
 
-        <div className="flex items-center justify-center gap-4 text-xs font-semibold">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-semibold">
           <a
             href="https://www.bmkg.go.id/"
             target="_blank"
             rel="noreferrer"
-            className="min-h-11 flex items-center text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+            className="flex min-h-11 items-center text-[#0A4D33] underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
           >
             Informasi resmi BMKG
           </a>
@@ -531,7 +557,7 @@ export default function RegionDetailPanel({
             href="https://bpbd.sumutprov.go.id/"
             target="_blank"
             rel="noreferrer"
-            className="min-h-11 flex items-center text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+            className="flex min-h-11 items-center text-[#0A4D33] underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
           >
             BPBD Sumut
           </a>

@@ -7,17 +7,17 @@ export default function OfficialDataStatus({ regionCode }) {
   return (
     <section
       aria-labelledby="official-data-status-title"
-      className="rounded-xl border border-slate-200 p-3"
+      className="rounded-3xl border border-[#DCE5DE] bg-white p-4"
     >
       <h3
         id="official-data-status-title"
-        className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2"
+        className="mb-2 text-xs font-bold uppercase tracking-wide text-[#063B2A]"
       >
         Sensor dan titik evakuasi resmi
       </h3>
-      <div className="space-y-2 text-xs text-slate-700">
+      <div className="space-y-2 text-xs text-[#4A5D54]">
         <div className="flex items-start gap-2">
-          <Radio className="h-4 w-4 shrink-0 text-slate-500" />
+          <Radio className="h-4 w-4 shrink-0 text-[#0A4D33]" />
           <p>
             <strong>Sensor sungai/IoT:</strong>{' '}
             {status.sensorStatus === 'available'
@@ -26,7 +26,7 @@ export default function OfficialDataStatus({ regionCode }) {
           </p>
         </div>
         <div className="flex items-start gap-2">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-slate-500" />
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#0A4D33]" />
           <p>
             <strong>Titik evakuasi:</strong>{' '}
             {status.evacuationStatus === 'available'

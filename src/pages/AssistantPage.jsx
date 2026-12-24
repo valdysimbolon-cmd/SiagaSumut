@@ -9,10 +9,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { MessageCircle, Send } from 'lucide-react'
+import { Bot, Send } from 'lucide-react'
 
 import { postAssistantChat } from '../services/assistantApi'
 import { parseAssistantMarkdown } from '../utils/assistantMarkdown'
+import { getAssistantScoreFacts } from '../utils/assistantScoreFacts'
 
 const INITIAL_MESSAGE = {
   id: 0,
@@ -73,7 +74,7 @@ function MarkdownAnswer({ answer }) {
         if (block.type === 'heading') {
           const Heading = block.level === 1 ? 'h3' : block.level === 2 ? 'h4' : 'h5'
           return (
-            <Heading key={index} className="font-bold text-slate-950">
+            <Heading key={index} className="font-bold text-emerald-950">
               {formatInlineText(block.text)}
             </Heading>
           )
@@ -95,9 +96,9 @@ function MarkdownAnswer({ answer }) {
         }
         if (block.type === 'table') {
           return (
-            <div key={index} className="max-w-full overflow-x-auto rounded-lg border border-slate-300">
+            <div key={index} className="max-w-full overflow-x-auto rounded-2xl border border-emerald-100">
               <table className="min-w-full text-left text-xs sm:text-sm">
-                <thead className="bg-slate-100 text-slate-800">
+                <thead className="bg-emerald-50 text-emerald-950">
                   <tr>
                     {block.headers.map((cell, cellIndex) => (
                       <th key={cellIndex} scope="col" className="whitespace-nowrap px-3 py-2 font-semibold">
@@ -134,9 +135,63 @@ function MarkdownAnswer({ answer }) {
 function ChartStatus({ status }) {
   const label = DATA_STATUS_LABELS[status] || DATA_STATUS_LABELS.error
   return (
-    <span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700">
+    <span className="rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-semibold text-emerald-950">
       Data: {label}
     </span>
+  )
+}
+
+function AssistantScoreCards({ facts }) {
+  const scoreFacts = getAssistantScoreFacts(facts)
+  if (scoreFacts.length === 0) return null
+
+  return (
+    <div className="mt-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {scoreFacts.map((fact, index) => {
+          const hazardLabel = HAZARD_LABELS[fact.hazardType]
+          const forecastDate = typeof fact.forecastDate === 'string'
+            && Number.isFinite(Date.parse(fact.forecastDate))
+            ? new Intl.DateTimeFormat('id-ID', {
+              dateStyle: 'medium',
+              timeZone: 'UTC',
+            }).format(new Date(fact.forecastDate))
+            : null
+
+          return (
+            <section
+              key={`${fact.regionCode}-${fact.hazardType}-${fact.forecastDate || index}`}
+              aria-label={`Skor ${hazardLabel} ${fact.regionName}`}
+              className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h4 className="font-semibold text-emerald-950">{fact.regionName}</h4>
+                  <p className="text-xs text-slate-600">{hazardLabel}</p>
+                </div>
+                <ChartStatus status={fact.dataStatus} />
+              </div>
+              <p className="mt-3 text-3xl font-bold tabular-nums text-emerald-950">
+                {fact.score.toLocaleString('id-ID', { maximumFractionDigits: 2 })}
+                <span className="ml-1 text-sm font-medium text-slate-600">/ 100</span>
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                Indeks kewaspadaan{typeof fact.level === 'string' ? ` · ${fact.level}` : ''}
+                {forecastDate && ` · Prakiraan ${forecastDate}`}
+              </p>
+              {fact.dataStatus === 'simulation' && (
+                <p className="mt-2 text-xs font-medium text-amber-800">
+                  Data simulasi, bukan kondisi aktual.
+                </p>
+              )}
+            </section>
+          )
+        })}
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-slate-600">
+        Skor adalah indeks kewaspadaan, bukan persentase peluang kejadian.
+      </p>
+    </div>
   )
 }
 
@@ -161,7 +216,7 @@ function AssistantCharts({ seriesList }) {
           <section
             key={`${series.label}-${index}`}
             aria-label={`Grafik ${series.label}`}
-            className="min-w-0 rounded-lg border border-slate-200 bg-white p-3"
+            className="min-w-0 rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-5"
           >
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -211,16 +266,16 @@ function AssistantRegionRainfallRanking({ rows }) {
   )
 
   return (
-    <div className="mt-3 overflow-x-auto rounded-lg border border-slate-300 bg-white">
-      <p className="px-3 pt-2 text-xs text-slate-600">
+    <div className="mt-3 overflow-x-auto rounded-2xl border border-emerald-100 bg-white">
+      <p className="px-4 pt-3 text-xs leading-relaxed text-slate-600">
         mm menunjukkan banyaknya hujan yang terkumpul. Skor adalah indeks kewaspadaan,
         bukan persen peluang; level menunjukkan kelompok indeks.
       </p>
       <table className="min-w-full text-left text-xs sm:text-sm">
-        <caption className="px-3 py-2 text-left font-semibold text-slate-800">
+        <caption className="px-4 py-3 text-left font-semibold text-emerald-950">
           Lima wilayah teratas menurut akumulasi hujan prakiraan 3 hari
         </caption>
-        <thead className="bg-slate-100 text-slate-800">
+        <thead className="bg-emerald-50 text-emerald-950">
           <tr>
             <th scope="col" className="px-3 py-2">Kabupaten/kota</th>
             <th scope="col" className="px-3 py-2">Hujan 3 hari (mm)</th>
@@ -229,7 +284,7 @@ function AssistantRegionRainfallRanking({ rows }) {
             <th scope="col" className="px-3 py-2">Skor longsor</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200">
+        <tbody className="divide-y divide-emerald-100">
           {rows.map((row) => (
             <tr key={row.regionCode}>
               <th scope="row" className="whitespace-nowrap px-3 py-2 font-medium">
@@ -281,26 +336,26 @@ function MessageMetadata({ message }) {
   ) return null
 
   return (
-    <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-300/70 pt-2 text-xs text-slate-600">
+    <div className="mt-3 flex flex-wrap gap-2 border-t border-emerald-200 pt-3 text-xs text-slate-600">
       {uniqueRegions.map((region) => (
-        <span key={region.code} className="rounded-full bg-white px-2 py-1">
+        <span key={region.code} className="rounded-full border border-emerald-100 bg-white px-3 py-1">
           Wilayah: {region.matchedPlace ? `${region.matchedPlace} — ${region.name}` : region.name}
         </span>
       ))}
       {message.hazards?.map((hazard) => (
-        <span key={hazard} className="rounded-full bg-white px-2 py-1">
+        <span key={hazard} className="rounded-full border border-emerald-100 bg-white px-3 py-1">
           {HAZARD_LABELS[hazard] || hazard}
         </span>
       ))}
       {message.dataStatus && (
-        <span className="rounded-full bg-white px-2 py-1">
+        <span className="rounded-full border border-emerald-100 bg-white px-3 py-1">
           Data: {DATA_STATUS_LABELS[message.dataStatus] || 'Error'}
         </span>
       )}
-      {generatedAt && <span className="rounded-full bg-white px-2 py-1">Diperbarui: {generatedAt} WIB</span>}
-      {sourceLabel && <span className="rounded-full bg-white px-2 py-1">Sumber jawaban: {sourceLabel}</span>}
+      {generatedAt && <span className="rounded-full border border-emerald-100 bg-white px-3 py-1">Diperbarui: {generatedAt} WIB</span>}
+      {sourceLabel && <span className="rounded-full border border-emerald-100 bg-white px-3 py-1">Sumber jawaban: {sourceLabel}</span>}
       {weatherSources.map((source) => (
-        <span key={source} className="rounded-full bg-white px-2 py-1">
+        <span key={source} className="rounded-full border border-emerald-100 bg-white px-3 py-1">
           Sumber cuaca: {source}
         </span>
       ))}
@@ -311,14 +366,14 @@ function MessageMetadata({ message }) {
 function ReferenceLinks({ references }) {
   if (!references?.length) return null
   return (
-    <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-300/70 pt-2 text-xs">
+    <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-emerald-200 pt-3 text-xs">
       {references.map((reference) => (
         reference.href.startsWith('/')
           ? (
             <Link
               key={`${reference.href}-${reference.label}`}
               to={reference.href}
-              className="font-semibold underline underline-offset-2"
+              className="font-semibold text-emerald-800 underline underline-offset-2"
             >
               {reference.label}
             </Link>
@@ -329,7 +384,7 @@ function ReferenceLinks({ references }) {
               href={reference.href}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold underline underline-offset-2"
+              className="font-semibold text-emerald-800 underline underline-offset-2"
             >
               {reference.label}
             </a>
@@ -388,66 +443,73 @@ export default function AssistantPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-50">
-      <section className="shrink-0 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
-        <div className="mx-auto max-w-4xl">
-          <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-blue-100 p-2 text-blue-800">
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
+      <section className="shrink-0 border-b border-emerald-100 bg-white px-4 py-4 sm:px-6 sm:py-5">
+        <div className="mx-auto flex max-w-4xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+              <Bot className="h-6 w-6" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xl font-bold text-slate-900">Asisten SiagaSumut</h2>
+              <h1 className="text-xl font-bold tracking-tight text-emerald-950 sm:text-2xl">
+                Asisten SiagaSumut
+              </h1>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                Tanyakan kondisi wilayah, curah hujan, atau langkah keselamatan banjir dan longsor.
+              </p>
             </div>
           </div>
+          <span className="inline-flex min-h-9 shrink-0 items-center self-start rounded-full border border-emerald-100 bg-emerald-50 px-4 text-xs font-semibold text-slate-600 sm:self-center">
+            Skala data: Kabupaten/Kota
+          </span>
         </div>
       </section>
 
       <section
         aria-label="Percakapan asisten"
         aria-live="polite"
-        className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6"
+        className="min-h-0 flex-1 overflow-y-auto bg-white px-3 py-5 sm:px-6 sm:py-6"
       >
-        <div className="mx-auto flex max-w-4xl flex-col gap-3">
-          {messages.map((message) => (
-            <article
-              key={message.id}
-              className={`min-w-0 max-w-[98%] break-words rounded-xl p-3 text-sm shadow-sm sm:max-w-[94%] ${
-                message.role === 'user'
-                  ? 'ml-auto bg-blue-700 text-white'
-                  : 'mr-auto bg-slate-100 text-slate-800'
-              }`}
-            >
-              {message.role === 'user'
-                ? <p className="whitespace-pre-wrap leading-relaxed">{message.text}</p>
-                : (
-                  <>
-                    <MarkdownAnswer answer={message.answer || ''} />
-                    <MessageMetadata message={message} />
-                    <AssistantRegionRainfallRanking rows={message.regionRanking || []} />
-                    <AssistantCharts seriesList={message.chartData || []} />
-                    <ReferenceLinks references={message.references} />
-                  </>
-                )}
-            </article>
+        <div className="mx-auto flex max-w-4xl flex-col gap-5">
+          {messages.map((message) => message.role === 'user' ? (
+            <div key={message.id} className="flex min-w-0 justify-end">
+              <article className="min-w-0 max-w-[min(92%,38rem)] break-words rounded-3xl rounded-br-md bg-emerald-950 px-4 py-3 text-sm text-white shadow-sm sm:px-5">
+                <p className="whitespace-pre-wrap leading-relaxed">{message.text}</p>
+              </article>
+            </div>
+          ) : (
+            <div key={message.id} className="flex min-w-0 items-end gap-2 sm:gap-3">
+              <span className="mb-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+                <Bot className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <article className="min-w-0 w-full max-w-[40rem] break-words rounded-3xl rounded-bl-md border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-950 shadow-sm sm:p-6">
+                <MarkdownAnswer answer={message.answer || ''} />
+                <MessageMetadata message={message} />
+                <AssistantScoreCards facts={message.riskFacts || []} />
+                <AssistantRegionRainfallRanking rows={message.regionRanking || []} />
+                <AssistantCharts seriesList={message.chartData || []} />
+                <ReferenceLinks references={message.references} />
+              </article>
+            </div>
           ))}
           {busy && (
-            <p className="mr-auto rounded-lg bg-white px-3 py-2 text-sm text-slate-600" role="status">
+            <p className="ml-10 w-fit rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
               Menyiapkan jawaban dari data SiagaSumut...
             </p>
           )}
         </div>
       </section>
 
-      <section className="shrink-0 border-t border-slate-200 bg-white px-3 py-3 sm:px-6">
+      <section className="shrink-0 border-t border-emerald-100 bg-white px-3 py-4 sm:px-6">
         <div className="mx-auto max-w-4xl">
           {messages.length === 1 && (
-            <div className="mb-2 flex gap-2 overflow-x-auto pb-1" aria-label="Contoh pertanyaan">
+            <div className="mb-3 flex gap-2 overflow-x-auto pb-1" aria-label="Contoh pertanyaan">
               {EXAMPLE_QUESTIONS.map((example) => (
                 <button
                   key={example}
                   type="button"
                   onClick={() => setQuestion(example)}
-                  className="min-h-10 shrink-0 rounded-full border border-blue-200 bg-blue-50 px-3 text-xs font-medium text-blue-900 hover:bg-blue-100"
+                  className="min-h-10 shrink-0 rounded-full border border-emerald-100 bg-emerald-50 px-4 text-xs font-semibold text-emerald-950 transition hover:bg-lime-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
                 >
                   {example.length > 58 ? `${example.slice(0, 55)}...` : example}
                 </button>
@@ -455,7 +517,7 @@ export default function AssistantPage() {
             </div>
           )}
           {requestError && (
-            <p className="mb-2 text-sm text-red-700" role="alert">
+            <p className="mb-3 text-sm text-red-700" role="alert">
               {requestError}
             </p>
           )}
@@ -463,23 +525,25 @@ export default function AssistantPage() {
             <label htmlFor="assistant-question" className="sr-only">
               Pertanyaan untuk Asisten SiagaSumut
             </label>
-            <textarea
-              id="assistant-question"
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              maxLength={1000}
-              rows={2}
-              placeholder="Tulis pertanyaan atau lanjutkan percakapan..."
-              className="min-h-12 min-w-0 flex-1 resize-y rounded-lg border border-slate-300 p-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
-            />
-            <button
-              type="submit"
-              disabled={busy || !question.trim()}
-              className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-blue-700 px-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Kirim</span>
-            </button>
+            <div className="flex min-w-0 flex-1 items-end gap-2 rounded-full border border-emerald-100 bg-emerald-50 p-1.5 pl-4 shadow-sm transition focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-lime-200">
+              <textarea
+                id="assistant-question"
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                maxLength={1000}
+                rows={2}
+                placeholder="Tulis pertanyaan atau lanjutkan percakapan..."
+                className="min-h-11 min-w-0 flex-1 resize-y rounded-2xl border-0 bg-transparent px-1 py-2 text-sm text-emerald-950 placeholder:text-slate-600 focus:outline-none focus:ring-0"
+              />
+              <button
+                type="submit"
+                disabled={busy || !question.trim()}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-lime-300 px-4 text-sm font-bold text-emerald-950 transition hover:bg-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span>Kirim</span>
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </form>
         </div>
       </section>

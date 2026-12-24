@@ -1,7 +1,7 @@
 # Persiapan Uji LLM Provider Nyata Paket 7
 
-**Tanggal pemeriksaan:** 20 Desember 2026
-**Status:** adapter, validator, cache, rate limit, fallback, dan tes mock tersedia; provider nyata belum diuji.
+**Tanggal pemeriksaan:** 24 Desember 2026
+**Status:** adapter, validator, cache, rate limit, fallback, dan tes mock tersedia; provider nyata belum diuji karena API key Groq/Gemini tidak tersedia di environment.
 
 ## Pilihan provider
 
@@ -49,6 +49,18 @@ Flag ini tidak boleh digabungkan dengan `--publish`. Pipeline harus mencatat:
 - durasi refresh;
 - contoh output lulus dan ditolak.
 
+### Hasil yang benar-benar dijalankan pada 24 Desember 2026
+
+Perintah terbatas dijalankan tanpa key/provider dan tanpa `--publish`. Hasil ringkas:
+
+```text
+published=false, regions=33, weatherRecords=99, riskRecords=198
+forecastDates=2026-12-24..2026-12-26
+provider=none, calls=0, templateOnly=198, status=complete
+```
+
+Ini membuktikan alur refresh terbatas tanpa publish, bukan panggilan LLM live. Tes mock backend membuktikan validator menerima/menolak keluaran, template dipakai saat provider offline, timeout, HTTP 429, atau isi tidak valid, serta pembatasan maksimal tiga panggilan. Panel menunjukkan sumber `LLM Groq tervalidasi`, `LLM Gemini tervalidasi`, atau `template` sesuai `explanationSource`.
+
 ## Kriteria penerimaan manusia
 
 - bahasa Indonesia mudah dipahami;
@@ -64,4 +76,10 @@ LLM hanya memparafrase fakta terstruktur; tidak menghitung skor, level, hujan, a
 
 ## Keputusan saat ini
 
-Uji provider nyata ditunda sampai API key disediakan secara aman. Tidak ada key yang dibaca atau dicatat. Tanpa provider aktif, pipeline tetap memakai template dan statusnya tidak boleh disebut live.
+Uji provider nyata ditunda sampai API key disediakan secara aman. Tidak ada key yang dibaca atau dicatat. Untuk membuka blokir:
+
+1. Isi `LLM_PROVIDER=groq` dan `GROQ_API_KEY` di `backend/.env` (atau pilih Gemini dengan `LLM_PROVIDER=gemini` dan `GEMINI_API_KEY`); jangan kirim key melalui chat atau commit.
+2. Dari PowerShell, jalankan `Set-Location backend` lalu `.\.venv\Scripts\python.exe -m pipeline.run_forecasts --llm-max-explanations 3`.
+3. Periksa JSON ringkasan serta penjelasan lolos validator; baru kemudian putuskan apakah akan menjalankan refresh penuh dengan `--publish`.
+
+Tanpa provider aktif, pipeline tetap memakai template dan statusnya tidak boleh disebut live.

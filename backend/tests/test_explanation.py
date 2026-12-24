@@ -91,6 +91,10 @@ class ExplanationTests(unittest.TestCase):
             "Faktor utama adalah hujan hari target 54.2 mm. Ini bukan peringatan resmi.",
             "Kota Medan berstatus Sedang dengan indeks 54.2/100 pada 2026-12-20 untuk banjir. "
             "Faktor utama adalah hujan hari target 54.2 mm. Ini bukan peringatan resmi.",
+            "Kota Medan berstatus Tinggi dengan indeks 54.2/100 pada 2026-12-21 untuk banjir. "
+            "Faktor utama adalah hujan hari target 54.2 mm. Ini bukan peringatan resmi.",
+            "Kota Medan berstatus Tinggi dengan indeks 54.2/100 pada 2026-12-20 untuk tanah longsor. "
+            "Faktor utama adalah hujan hari target 54.2 mm. Ini bukan peringatan resmi.",
             "Kota Medan berstatus Tinggi dengan indeks 54.2/100 pada 2026-12-20 untuk banjir. "
             "Curah hujan akan mencapai 200 mm. Ini bukan peringatan resmi.",
             "Kota Medan berstatus Tinggi dengan indeks 54.2/100 pada 2026-12-20 untuk banjir. "
@@ -118,6 +122,24 @@ class ExplanationTests(unittest.TestCase):
         self.assertIn("estimasi formula", explanation)
         self.assertEqual(generator.stats()["calls"], 1)
         self.assertEqual(generator.stats()["fallbacks"], 1)
+
+    def test_timeout_and_http_429_use_template_fallback(self):
+        failures = (
+            httpx.TimeoutException("provider timeout"),
+            httpx.HTTPStatusError(
+                "provider rate limit",
+                request=httpx.Request("POST", "https://provider.example"),
+                response=httpx.Response(429),
+            ),
+        )
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__):
+                generator = self.generator("groq")
+                with patch("app.explanation._groq_request", side_effect=failure):
+                    explanation, source = generator.generate(make_facts())
+                self.assertEqual(source, "template")
+                self.assertIn("bukan probabilitas terkalibrasi", explanation)
+                self.assertEqual(generator.stats()["fallbacks"], 1)
 
     def test_invalid_provider_output_is_counted_as_validator_rejection(self):
         generator = self.generator("groq")

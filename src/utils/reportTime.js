@@ -1,3 +1,6 @@
+const REPORT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+
 export function formatReportTime(value, now = Date.now()) {
   const createdAt = new Date(value)
   if (Number.isNaN(createdAt.getTime())) return 'Waktu tidak diketahui'
@@ -21,4 +24,15 @@ export function formatReportTime(value, now = Date.now()) {
     timeZone: 'Asia/Jakarta',
   }).format(createdAt)
   return `${dateAndTime} WIB`
+}
+
+export function formatReportRetention(value, now = Date.now()) {
+  const createdAt = new Date(value).getTime()
+  if (Number.isNaN(createdAt)) return null
+
+  const remainingMs = createdAt + REPORT_RETENTION_MS - now
+  if (remainingMs < 0) return null
+  if (remainingMs === 0) return 'Segera berakhir'
+  if (remainingMs < DAY_MS) return 'Sisa kurang dari 1 hari'
+  return `Sisa ${Math.floor(remainingMs / DAY_MS)} hari`
 }

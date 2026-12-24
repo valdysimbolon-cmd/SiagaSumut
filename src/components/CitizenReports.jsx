@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapContainer, Marker, TileLayer, GeoJSON, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
-import { AlertTriangle, LoaderCircle, LocateFixed, Send, X } from 'lucide-react'
+import {
+  AlertCircle,
+  AlertTriangle,
+  Clock3,
+  Image as ImageIcon,
+  LoaderCircle,
+  LocateFixed,
+  MapPin,
+  Mountain,
+  Send,
+  Waves,
+  X,
+} from 'lucide-react'
 import { REGIONS, REGIONS_BY_CODE } from '../data/regions'
 import { createCitizenReport, getCitizenReports } from '../services/reportsApi'
 import useSumutBoundaries from '../hooks/useSumutBoundaries'
@@ -14,9 +26,11 @@ import {
   getReportLocationError,
   getReportVillages,
 } from '../utils/reportLocation'
-import { formatReportTime } from '../utils/reportTime'
+import { formatReportRetention, formatReportTime } from '../utils/reportTime'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+const inputClassName = 'mt-1 min-h-12 w-full rounded-xl border border-emerald-100 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-lime-200'
+const selectClassName = `${inputClassName} pr-10`
 const reportPinIcon = L.divIcon({
   className: 'report-location-pin',
   html: '<span style="display:block;width:22px;height:22px;border:3px solid white;border-radius:50%;background:#c2410c;box-shadow:0 1px 5px #0f172a"></span>',
@@ -408,7 +422,7 @@ export default function CitizenReports({
     <section className="space-y-4" aria-labelledby="citizen-reports-list-heading">
       {formOpen && (
         <div
-          className="fixed inset-0 z-[2000] overflow-y-auto bg-slate-950/60 p-0 sm:p-6"
+          className="fixed inset-0 z-[2000] overflow-hidden bg-emerald-950/65 p-0 backdrop-blur-sm sm:overflow-y-auto sm:p-6"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !submitting) onClose()
           }}
@@ -417,12 +431,13 @@ export default function CitizenReports({
             role="dialog"
             aria-modal="true"
             aria-labelledby="citizen-report-heading"
-            className="mx-auto min-h-dvh max-w-2xl space-y-3 bg-white p-4 shadow-xl sm:min-h-0 sm:rounded-2xl sm:p-6"
+            className="mx-auto min-h-dvh max-w-3xl space-y-4 overflow-y-auto border border-emerald-100 bg-white p-5 shadow-2xl sm:my-6 sm:max-h-[calc(100dvh-3rem)] sm:min-h-0 sm:rounded-3xl sm:p-7"
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="sticky top-0 z-10 -mx-5 -mt-5 flex items-start justify-between gap-4 border-b border-emerald-100 bg-white/95 px-5 py-4 backdrop-blur sm:-mx-7 sm:-mt-7 sm:px-7">
               <div>
-                <h3 id="citizen-report-heading" className="text-lg font-bold text-slate-900">Laporkan kejadian</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                <span className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Pantauan komunitas</span>
+                <h3 id="citizen-report-heading" className="mt-1 text-xl font-bold text-emerald-950">Laporkan kejadian</h3>
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600">
                   Laporan berasal dari warga dan belum terverifikasi resmi. Jangan sertakan data pribadi.
                   Pin publik dibulatkan dua angka desimal agar lokasinya tetap perkiraan.
                 </p>
@@ -432,19 +447,19 @@ export default function CitizenReports({
                 onClick={onClose}
                 disabled={submitting}
                 aria-label="Tutup formulir laporan"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-60"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-emerald-100 text-emerald-900 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-60"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-          <form className="space-y-3" noValidate onSubmit={submitReport}>
-        <label className="block text-xs font-semibold text-slate-700">
+          <form className="space-y-5" noValidate onSubmit={submitReport}>
+        <label className="block text-sm font-semibold text-emerald-950">
           Jenis kejadian
           <select
             value={hazardType}
             onChange={(event) => setHazardType(event.target.value)}
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+            className={selectClassName}
           >
             <option value="flood">Banjir</option>
             <option value="landslide">Longsor</option>
@@ -452,14 +467,14 @@ export default function CitizenReports({
         </label>
 
         <div>
-          <p className="text-xs font-semibold text-slate-700">Lokasi kejadian</p>
+          <p className="text-sm font-semibold text-emerald-950">Lokasi kejadian</p>
           <div className="mt-1 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={useDeviceLocation}
               disabled={locating}
               aria-pressed={locationMode === 'device'}
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold disabled:opacity-60 ${locationMode === 'device' ? 'border-orange-600 bg-orange-50 text-orange-900' : 'border-slate-300 text-slate-800'}`}
+              className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-60 ${locationMode === 'device' ? 'border-emerald-900 bg-emerald-950 text-white' : 'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50'}`}
             >
               {locating ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
               Gunakan lokasi saya
@@ -471,7 +486,7 @@ export default function CitizenReports({
                 setLocationMessage('')
               }}
               aria-pressed={locationMode === 'manual'}
-              className={`min-h-11 rounded-lg border px-3 text-sm font-semibold ${locationMode === 'manual' ? 'border-orange-600 bg-orange-50 text-orange-900' : 'border-slate-300 text-slate-800'}`}
+              className={`min-h-12 rounded-xl border px-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${locationMode === 'manual' ? 'border-emerald-900 bg-emerald-950 text-white' : 'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50'}`}
             >
               Pilih sendiri
             </button>
@@ -487,7 +502,7 @@ export default function CitizenReports({
                 <select
                   value={selectedRegionCode}
                   onChange={(event) => changeRegion(event.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                  className={selectClassName}
                   required
                 >
                   <option value="" disabled>Pilih kabupaten/kota</option>
@@ -504,7 +519,7 @@ export default function CitizenReports({
                       value={selectedDistrictCode}
                       onChange={(event) => changeDistrict(event.target.value)}
                       disabled={detailsLoading || districtOptions.length === 0}
-                      className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-100"
+                      className={`${selectClassName} disabled:bg-slate-100`}
                     >
                       <option value="">Pilih kecamatan (opsional)</option>
                       {districtOptions.map((district) => (
@@ -519,7 +534,7 @@ export default function CitizenReports({
                         value={selectedVillageCode}
                         onChange={(event) => changeVillage(event.target.value)}
                         disabled={detailsLoading || villageOptions.length === 0}
-                        className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-100"
+                        className={`${selectClassName} disabled:bg-slate-100`}
                       >
                         <option value="">Pilih desa/kelurahan (opsional)</option>
                         {villageOptions.map((village) => (
@@ -551,7 +566,7 @@ export default function CitizenReports({
             <MapContainer
               center={mapCenter}
               zoom={7}
-              className="z-0 h-52 w-full overflow-hidden rounded-lg border border-slate-300"
+              className="z-0 h-56 w-full overflow-hidden rounded-2xl border border-emerald-100"
               zoomControl
               scrollWheelZoom={false}
               attributionControl
@@ -583,7 +598,7 @@ export default function CitizenReports({
                 setPin(null)
                 setLocationMessage('Pin dihapus. Isi alamat/patokan untuk memakai titik perkiraan wilayah.')
               }}
-              className="mt-1 min-h-11 text-xs font-semibold text-blue-800 underline"
+              className="mt-1 min-h-11 text-xs font-semibold text-emerald-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               Hapus pin, gunakan alamat/patokan saja
             </button>
@@ -591,7 +606,7 @@ export default function CitizenReports({
           {locationMessage && <p className="mt-1 text-xs text-amber-800" role="status">{locationMessage}</p>}
         </div>
 
-        <label className="block text-xs font-semibold text-slate-700">
+        <label className="block text-sm font-semibold text-emerald-950">
           Alamat atau patokan tambahan (opsional)
           <input
             type="text"
@@ -599,25 +614,25 @@ export default function CitizenReports({
             onChange={(event) => setLocality(event.target.value)}
             maxLength={200}
             placeholder="Contoh: dekat Pasar Stabat, Desa ..."
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+            className={inputClassName}
           />
           <span className="mt-1 block font-normal text-slate-500">
             Titik wilayah dipakai sebagai perkiraan bila Anda tidak memilih pin atau lokasi perangkat.
           </span>
         </label>
 
-        <label className="block text-xs font-semibold text-slate-700">
+        <label className="block text-sm font-semibold text-emerald-950">
           Waktu kejadian
           <input
             type="datetime-local"
             value={occurredAt}
             onChange={(event) => setOccurredAt(event.target.value)}
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+            className={inputClassName}
             required
           />
         </label>
 
-        <label className="block text-xs font-semibold text-slate-700">
+        <label className="block text-sm font-semibold text-emerald-950">
           Keterangan
           <textarea
             value={description}
@@ -625,19 +640,19 @@ export default function CitizenReports({
             minLength={10}
             maxLength={760}
             rows={3}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-emerald-100 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-lime-200"
             required
           />
         </label>
 
-        <label className="block text-xs font-semibold text-slate-700">
+        <label className="block text-sm font-semibold text-emerald-950">
           Foto bukti JPEG/PNG, maksimal 5 MiB (opsional)
           <input
             ref={photoInputRef}
             type="file"
             accept="image/jpeg,image/png"
             onChange={(event) => setPhoto(event.target.files?.[0] || null)}
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 min-h-12 w-full rounded-xl border border-emerald-100 bg-white px-3 py-2 text-sm text-slate-800 outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-950 focus:border-emerald-700 focus:ring-2 focus:ring-lime-200"
           />
           <span className="mt-1 block font-normal text-slate-500">
             Foto dibersihkan dari metadata EXIF/lokasi lalu disimpan privat; tautan foto hanya berlaku 60 detik.
@@ -647,7 +662,7 @@ export default function CitizenReports({
         <button
           type="submit"
           disabled={submitting || boundariesLoading || Boolean(boundariesError)}
-          className="min-h-11 w-full rounded-lg bg-slate-900 px-3 text-sm font-bold text-white disabled:opacity-60"
+          className="min-h-12 w-full rounded-full bg-emerald-950 px-4 text-sm font-bold text-lime-300 transition hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className="inline-flex items-center justify-center gap-2">
             {submitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -671,45 +686,94 @@ export default function CitizenReports({
       )}
       {listError && <p className="text-xs text-amber-800" role="alert">{listError}</p>}
 
-      <div className="space-y-2" aria-labelledby="citizen-reports-list-heading">
-        <h4 id="citizen-reports-list-heading" className="text-sm font-bold text-slate-800">
-          Laporan warga terbaru
-        </h4>
+      <div className="space-y-6" aria-labelledby="citizen-reports-list-heading">
+        <div className="flex flex-col gap-3 rounded-3xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm text-emerald-950 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="flex items-center gap-3 leading-relaxed">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-emerald-900">
+              <Clock3 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span>Laporan warga tetap tampil selama <strong>7 hari</strong> sejak waktu kejadian dilaporkan.</span>
+          </p>
+          {reportsLoaded && !listError && (
+            <span className="shrink-0 text-xs font-semibold text-slate-600">
+              Menampilkan {publicReports.length} laporan aktif
+            </span>
+          )}
+        </div>
+
+        <h2 id="citizen-reports-list-heading" className="sr-only">Laporan warga terbaru</h2>
         {(showAllReports || selectedRegionCode) && !reportsLoaded && (
           <p className="text-xs text-slate-600">Memuat laporan...</p>
         )}
         {reportsLoaded && !listError && publicReports.length === 0 && (
-          <p className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
+          <p className="rounded-3xl border border-dashed border-emerald-200 bg-emerald-50/50 p-8 text-center text-sm text-slate-600">
             Belum ada laporan warga dalam tujuh hari terakhir. Tekan “Kirim laporan” untuk menyampaikan kejadian.
           </p>
         )}
-        {publicReports.map((report) => (
-            <article key={report.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-              <p className="text-xs font-bold text-slate-800">
-                {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
-              </p>
-              {(report.districtName || report.villageName) && (
-                <p className="mt-1 text-xs text-slate-700">
-                  {[report.districtName, report.villageName].filter(Boolean).join(' · ')}
-                </p>
-              )}
-              {report.locationPrecision === 'approximate' && (
-                <p className="mt-1 text-[11px] font-semibold text-amber-800">Lokasi perkiraan wilayah</p>
-              )}
-              <time className="mt-1 block text-[11px] text-slate-500" dateTime={report.createdAt}>
-                Dilaporkan {formatReportTime(report.createdAt)}
-              </time>
-              <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">{report.description}</p>
-              {report.photoUrl && (
-                <img
-                  src={report.photoUrl}
-                  alt="Foto pada laporan warga; isi laporan belum terverifikasi resmi"
-                  className="mt-2 max-h-48 w-full rounded-lg object-contain"
-                  referrerPolicy="no-referrer"
-                />
-              )}
-            </article>
-        ))}
+        {publicReports.length > 0 && (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {publicReports.map((report) => {
+              const remainingTime = formatReportRetention(report.createdAt)
+              const locationParts = [
+                report.villageName,
+                report.districtName,
+                report.regionName || report.regionCode,
+              ].filter(Boolean)
+              const isFlood = report.hazardType === 'flood'
+
+              return (
+                <article key={report.id} className="flex min-w-0 flex-col rounded-3xl border border-emerald-100 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(6,63,48,0.5)]">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex min-h-7 items-center gap-2 rounded-full bg-emerald-950 px-3 text-xs font-semibold text-white">
+                      {isFlood
+                        ? <Waves className="h-3.5 w-3.5 text-lime-300" aria-hidden="true" />
+                        : <Mountain className="h-3.5 w-3.5 text-lime-300" aria-hidden="true" />}
+                      {isFlood ? 'Banjir' : 'Longsor'}
+                    </span>
+                    <time className="shrink-0 text-xs font-semibold text-slate-600" dateTime={report.createdAt}>
+                      {formatReportTime(report.createdAt)}
+                    </time>
+                  </div>
+
+                  {report.photoUrl ? (
+                    <img
+                      src={report.photoUrl}
+                      alt="Foto pada laporan warga; isi laporan belum terverifikasi resmi"
+                      className="mt-4 aspect-[16/9] w-full rounded-2xl object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="mt-4 flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-emerald-50 text-emerald-900">
+                      <ImageIcon className="h-7 w-7" aria-hidden="true" />
+                      <span className="text-xs font-medium">Tidak ada foto pada laporan ini</span>
+                    </div>
+                  )}
+
+                  <p className="mt-4 flex items-start gap-2 text-sm font-semibold leading-relaxed text-emerald-950">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{locationParts.join(' · ') || 'Lokasi tidak tersedia'}</span>
+                  </p>
+                  {report.locationPrecision === 'approximate' && (
+                    <p className="mt-2 text-xs font-medium text-amber-800">Lokasi perkiraan wilayah</p>
+                  )}
+                  <p className="mt-3 flex-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
+                    {report.description}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-100 pt-3">
+                    <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800">
+                      <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      Belum terverifikasi resmi
+                    </span>
+                    {remainingTime && (
+                      <span className="text-xs text-slate-600">{remainingTime}</span>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
       </div>
     </section>
   )

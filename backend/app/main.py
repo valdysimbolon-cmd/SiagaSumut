@@ -54,6 +54,7 @@ from app.reports import (
     report_rate_limiter,
     report_created_at,
     report_is_public,
+    validate_report_areas,
     validate_report_location,
 )
 
@@ -570,6 +571,9 @@ def _normalize_citizen_report(row: dict[str, Any]) -> dict[str, Any]:
         "id": row["id"],
         "region_code": row["region_code"],
         "region_name": region_name,
+        "district_name": row.get("district_name"),
+        "village_name": row.get("village_name"),
+        "location_precision": row.get("location_precision", "approximate"),
         "hazard_type": row["hazard_type"],
         "occurred_at": row["occurred_at"],
         "description": row["description"],
@@ -588,6 +592,14 @@ async def create_citizen_report(
     description: str = Form(..., min_length=10, max_length=1000),
     latitude: float = Form(..., ge=-90, le=90),
     longitude: float = Form(..., ge=-180, le=180),
+    district_code: str | None = Form(default=None, alias="districtCode", max_length=16),
+    district_name: str | None = Form(default=None, alias="districtName", max_length=120),
+    village_code: str | None = Form(default=None, alias="villageCode", max_length=20),
+    village_name: str | None = Form(default=None, alias="villageName", max_length=120),
+    location_precision: Literal["exact", "approximate"] = Form(
+        default="approximate",
+        alias="locationPrecision",
+    ),
     photo: UploadFile | None = File(default=None),
 ):
     region = await repository.get_region(region_code)
@@ -595,12 +607,29 @@ async def create_citizen_report(
         raise HTTPException(status_code=404, detail="Wilayah laporan tidak ditemukan.")
     try:
         validate_report_location(region_code, latitude, longitude)
+        (
+            district_code,
+            district_name,
+            village_code,
+            village_name,
+        ) = validate_report_areas(
+            region_code,
+            district_code,
+            district_name,
+            village_code,
+            village_name,
+        )
     except ReportError as error:
         raise HTTPException(status_code=error.status_code, detail=str(error)) from error
     if not request.client:
         raise HTTPException(status_code=400, detail="Alamat klien tidak tersedia.")
     payload = {
         "region_code": region_code,
+        "district_code": district_code,
+        "district_name": district_name,
+        "village_code": village_code,
+        "village_name": village_name,
+        "location_precision": location_precision,
         "hazard_type": hazard_type,
         "occurred_at": occurred_at,
         "description": description,

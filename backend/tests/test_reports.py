@@ -20,6 +20,7 @@ from app.reports import (
     report_created_at,
     report_is_public,
     sanitize_report_image,
+    validate_report_areas,
     validate_report_location,
 )
 from httpx import ASGITransport, AsyncClient
@@ -87,6 +88,27 @@ class ReportStoreTests(unittest.TestCase):
         with self.assertRaises(ReportError) as wrong_region:
             validate_report_location("1275", 3.763311, 98.177587)
         self.assertIn("Kab. Langkat", str(wrong_region.exception))
+
+    def test_report_area_names_are_checked_against_official_detail_boundaries(self):
+        self.assertEqual(
+            validate_report_areas(
+                "1213",
+                "12.05.01",
+                "Bahorok",
+                "12.05.01.1001",
+                "Pekan Bahorok",
+            ),
+            ("12.05.01", "Bahorok", "12.05.01.1001", "Pekan Bahorok"),
+        )
+        with self.assertRaises(ReportError) as wrong_village:
+            validate_report_areas(
+                "1213",
+                "12.05.01",
+                "Bahorok",
+                "12.05.02.1001",
+                "Village from another district",
+            )
+        self.assertEqual(wrong_village.exception.status_code, 422)
 
     def test_storage_delete_accepts_successful_non_object_response(self):
         response = unittest.mock.Mock()
@@ -224,6 +246,31 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         with Image.open(io.BytesIO(self.store.photos[report["id"]])) as stored_photo:
             self.assertEqual(stored_photo.getexif(), {})
 
+    async def test_selected_area_details_are_saved_and_returned_in_public_list(self):
+        data = self.form_data("Banjir dilaporkan dekat Desa Pekan Bahorok.")
+        data.update({
+            "regionCode": "1213",
+            "latitude": "3.763311",
+            "longitude": "98.177587",
+            "districtCode": "12.05.01",
+            "districtName": "Bahorok",
+            "villageCode": "12.05.01.1001",
+            "villageName": "Pekan Bahorok",
+            "locationPrecision": "approximate",
+        })
+        response = await self.client.post("/reports", data=data)
+        self.assertEqual(response.status_code, 201, response.text)
+        report = response.json()
+        self.assertEqual(report["districtName"], "Bahorok")
+        self.assertEqual(report["villageName"], "Pekan Bahorok")
+        self.assertEqual(report["locationPrecision"], "approximate")
+        self.assertNotIn("latitude", report)
+        self.assertNotIn("longitude", report)
+
+        public_response = await self.client.get("/reports")
+        self.assertEqual(public_response.status_code, 200, public_response.text)
+        self.assertEqual(public_response.json()[0]["villageName"], "Pekan Bahorok")
+
     async def test_no_admin_report_or_refresh_endpoints_remain(self):
         report_id = str(uuid4())
         self.assertEqual((await self.client.get("/admin/reports")).status_code, 404)
@@ -342,6 +389,11 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
             row = {
                 "id": report_id,
                 "region_code": payload["region_code"],
+                "district_code": payload.get("district_code"),
+                "district_name": payload.get("district_name"),
+                "village_code": payload.get("village_code"),
+                "village_name": payload.get("village_name"),
+                "location_precision": payload.get("location_precision", "approximate"),
                 "regions": {"name": "Kota Medan"},
                 "hazard_type": payload["hazard_type"],
                 "occurred_at": payload["occurred_at"].isoformat(),

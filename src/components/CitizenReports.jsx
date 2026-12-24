@@ -9,7 +9,11 @@ import {
   findDetailedAreaAtCoordinates,
   findRegionAtCoordinates,
 } from '../utils/regionLocation'
-import { getReportLocationError } from '../utils/reportLocation'
+import {
+  getReportDistricts,
+  getReportLocationError,
+  getReportVillages,
+} from '../utils/reportLocation'
 import { formatReportTime } from '../utils/reportTime'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
@@ -65,6 +69,13 @@ export default function CitizenReports({
     ? defaultLongitude
     : initialRegion?.longitude ?? 99.5451
   const [selectedRegionCode, setSelectedRegionCode] = useState(regionCode || '')
+  const [detailFeatures, setDetailFeatures] = useState([])
+  const [loadedRegionCode, setLoadedRegionCode] = useState('')
+  const [detailsError, setDetailsError] = useState('')
+  const [selectedDistrictCode, setSelectedDistrictCode] = useState('')
+  const [selectedDistrictName, setSelectedDistrictName] = useState('')
+  const [selectedVillageCode, setSelectedVillageCode] = useState('')
+  const [selectedVillageName, setSelectedVillageName] = useState('')
   const [mapCenter, setMapCenter] = useState([initialLatitude, initialLongitude])
   const [pin, setPin] = useState(null)
   const [locationMode, setLocationMode] = useState('manual')
@@ -85,6 +96,12 @@ export default function CitizenReports({
   const { data: boundaryData, loading: boundariesLoading, error: boundariesError } = useSumutBoundaries()
   const features = boundaryData?.features || []
   const selectedRegion = REGIONS_BY_CODE.get(selectedRegionCode)
+  const detailsLoading = Boolean(
+    selectedRegionCode && loadedRegionCode !== selectedRegionCode && !detailsError,
+  )
+  const currentDetailFeatures = loadedRegionCode === selectedRegionCode ? detailFeatures : []
+  const districtOptions = getReportDistricts(currentDetailFeatures)
+  const villageOptions = getReportVillages(currentDetailFeatures, selectedDistrictCode)
   const pinFeature = pin ? findRegionAtCoordinates(features, pin.latitude, pin.longitude) : null
 
   useEffect(() => {
@@ -123,10 +140,42 @@ export default function CitizenReports({
     }
   }, [selectedRegionCode, showAllReports])
 
+  useEffect(() => {
+    if (!selectedRegionCode) return undefined
+
+    const controller = new AbortController()
+    fetch(`/data/sumut-big/${selectedRegionCode}.geojson`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return response.json()
+      })
+      .then((data) => {
+        if (!Array.isArray(data?.features)) throw new Error('Data batas wilayah tidak valid')
+        if (!controller.signal.aborted) {
+          setDetailFeatures(data.features)
+          setLoadedRegionCode(selectedRegionCode)
+        }
+      })
+      .catch((loadError) => {
+        if (loadError.name !== 'AbortError' && !controller.signal.aborted) {
+          setDetailFeatures([])
+          setLoadedRegionCode(selectedRegionCode)
+          setDetailsError('Data kecamatan/desa belum tersedia untuk wilayah ini. Laporan tetap dapat dikirim dengan kabupaten/kota saja.')
+        }
+      })
+    return () => {
+      controller.abort()
+    }
+  }, [selectedRegionCode])
+
   function choosePin(latitude, longitude) {
     setPin({ latitude, longitude })
     setError('')
     setLocationMessage('')
+    setSelectedDistrictCode('')
+    setSelectedDistrictName('')
+    setSelectedVillageCode('')
+    setSelectedVillageName('')
     const feature = findRegionAtCoordinates(features, latitude, longitude)
     if (feature?.properties?.CC_2) {
       setSelectedRegionCode(feature.properties.CC_2)
@@ -138,10 +187,29 @@ export default function CitizenReports({
 
   function changeRegion(nextRegionCode) {
     setSelectedRegionCode(nextRegionCode)
+    setDetailsError('')
+    setSelectedDistrictCode('')
+    setSelectedDistrictName('')
+    setSelectedVillageCode('')
+    setSelectedVillageName('')
     setPin(null)
     setLocationMessage('Pilih titik di peta, atau isi alamat/patokan untuk memakai titik perkiraan wilayah.')
     const nextRegion = REGIONS_BY_CODE.get(nextRegionCode)
     if (nextRegion) setMapCenter([nextRegion.latitude, nextRegion.longitude])
+  }
+
+  function changeDistrict(nextDistrictCode) {
+    const district = districtOptions.find((item) => item.code === nextDistrictCode)
+    setSelectedDistrictCode(nextDistrictCode)
+    setSelectedDistrictName(district?.name || '')
+    setSelectedVillageCode('')
+    setSelectedVillageName('')
+  }
+
+  function changeVillage(nextVillageCode) {
+    const village = villageOptions.find((item) => item.code === nextVillageCode)
+    setSelectedVillageCode(nextVillageCode)
+    setSelectedVillageName(village?.name || '')
   }
 
   function useDeviceLocation() {
@@ -168,6 +236,11 @@ export default function CitizenReports({
         const nextRegionCode = regionFeature.properties.CC_2
         setPin({ latitude, longitude })
         setSelectedRegionCode(nextRegionCode)
+        setDetailsError('')
+        setSelectedDistrictCode('')
+        setSelectedDistrictName('')
+        setSelectedVillageCode('')
+        setSelectedVillageName('')
         setMapCenter([latitude, longitude])
         try {
           const response = await fetch(`/data/sumut-big/${nextRegionCode}.geojson`)
@@ -185,12 +258,22 @@ export default function CitizenReports({
           const village = area?.properties?.level === 'desa'
             ? area.properties.NAME_4 || ''
             : ''
-          setLocationMessage([
-            REGIONS_BY_CODE.get(nextRegionCode)?.name,
-            district,
-            village,
-          ].filter(Boolean).join(' · ') || `Koordinat ${latitude.toFixed(5)}, ${longitude.toFixed(5)} berhasil didapat; nama wilayah detail belum tersedia.`)
+          setSelectedDistrictCode(area?.properties?.PUM_KEC_CODE || '')
+          setSelectedDistrictName(district)
+          setSelectedVillageCode(area?.properties?.PUM_DESA_CODE || '')
+          setSelectedVillageName(village)
+          setLocationMessage(area
+            ? [
+              REGIONS_BY_CODE.get(nextRegionCode)?.name,
+              district,
+              village,
+            ].filter(Boolean).join(' · ')
+            : `${REGIONS_BY_CODE.get(nextRegionCode)?.name}; kecamatan/desa belum cocok, perkiraan koordinat ${latitude.toFixed(5)}, ${longitude.toFixed(5)}.`)
         } catch {
+          setSelectedDistrictCode('')
+          setSelectedDistrictName('')
+          setSelectedVillageCode('')
+          setSelectedVillageName('')
           setLocationMessage(
             `Koordinat ${latitude.toFixed(5)}, ${longitude.toFixed(5)} didapat di ${REGIONS_BY_CODE.get(nextRegionCode)?.name}; pencocokan kecamatan/desa belum tersedia. Anda dapat lanjut atau memilih sendiri.`,
           )
@@ -231,10 +314,6 @@ export default function CitizenReports({
       setError('Keterangan kejadian wajib diisi, minimal 10 karakter.')
       return
     }
-    if (!pin && !locality.trim()) {
-      setError('Pilih pin lokasi di peta atau isi kecamatan/desa maupun alamat/patokan.')
-      return
-    }
     if (photo && photo.size > MAX_PHOTO_BYTES) {
       setError('Ukuran foto maksimal 5 MiB.')
       return
@@ -259,10 +338,9 @@ export default function CitizenReports({
       return
     }
 
-    const addressLine = locality.trim()
-      ? `Lokasi/patokan: ${locality.trim()}`
-      : 'Lokasi/patokan: Pin dipilih di peta.'
-    const fullDescription = `${addressLine}\nKeterangan: ${description.trim()}`
+    const fullDescription = locality.trim()
+      ? `Lokasi/patokan: ${locality.trim()}\nKeterangan: ${description.trim()}`
+      : description.trim()
     if (fullDescription.length > 1000) {
       setError('Gabungan alamat/patokan dan keterangan maksimal 1000 karakter.')
       return
@@ -277,6 +355,15 @@ export default function CitizenReports({
       report.set('description', fullDescription)
       report.set('latitude', String(coordinates.latitude))
       report.set('longitude', String(coordinates.longitude))
+      report.set('locationPrecision', pin ? 'exact' : 'approximate')
+      if (selectedDistrictCode) {
+        report.set('districtCode', selectedDistrictCode)
+        report.set('districtName', selectedDistrictName)
+      }
+      if (selectedVillageCode) {
+        report.set('villageCode', selectedVillageCode)
+        report.set('villageName', selectedVillageName)
+      }
       if (photo) report.set('photo', photo)
       const createdReport = await createCitizenReport(report)
       const visibleCreatedReport = {
@@ -363,21 +450,6 @@ export default function CitizenReports({
           </select>
         </label>
 
-        <label className="block text-xs font-semibold text-slate-700">
-          Kabupaten/kota
-          <select
-            value={selectedRegionCode}
-            onChange={(event) => changeRegion(event.target.value)}
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
-            required
-          >
-            <option value="" disabled>Pilih kabupaten/kota</option>
-            {REGIONS.map((region) => (
-              <option key={region.code} value={region.code}>{region.name}</option>
-            ))}
-          </select>
-        </label>
-
         <div>
           <p className="text-xs font-semibold text-slate-700">Lokasi kejadian</p>
           <div className="mt-1 grid grid-cols-2 gap-2">
@@ -406,6 +478,73 @@ export default function CitizenReports({
           <p className="my-2 text-[11px] text-slate-600">
             Izin lokasi hanya diminta setelah opsi ini dipilih. Bila gagal, gunakan Pilih sendiri.
           </p>
+
+          {locationMode === 'manual' ? (
+            <div className="space-y-3">
+              <label className="block text-xs font-semibold text-slate-700">
+                Kabupaten/kota
+                <select
+                  value={selectedRegionCode}
+                  onChange={(event) => changeRegion(event.target.value)}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                  required
+                >
+                  <option value="" disabled>Pilih kabupaten/kota</option>
+                  {REGIONS.map((region) => (
+                    <option key={region.code} value={region.code}>{region.name}</option>
+                  ))}
+                </select>
+              </label>
+              {selectedRegionCode && (
+                <>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Kecamatan
+                    <select
+                      value={selectedDistrictCode}
+                      onChange={(event) => changeDistrict(event.target.value)}
+                      disabled={detailsLoading || districtOptions.length === 0}
+                      className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-100"
+                    >
+                      <option value="">Pilih kecamatan (opsional)</option>
+                      {districtOptions.map((district) => (
+                        <option key={district.code} value={district.code}>{district.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {selectedDistrictCode && (
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Desa/kelurahan
+                      <select
+                        value={selectedVillageCode}
+                        onChange={(event) => changeVillage(event.target.value)}
+                        disabled={detailsLoading || villageOptions.length === 0}
+                        className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-100"
+                      >
+                        <option value="">Pilih desa/kelurahan (opsional)</option>
+                        {villageOptions.map((village) => (
+                          <option key={village.code} value={village.code}>{village.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </>
+              )}
+              {detailsLoading && <p className="text-xs text-slate-600">Memuat kecamatan dan desa/kelurahan...</p>}
+              {detailsError && <p className="text-xs text-amber-800" role="status">{detailsError}</p>}
+              {!detailsLoading && selectedDistrictCode && villageOptions.length === 0 && !detailsError && (
+                <p className="text-xs text-amber-800" role="status">
+                  Data desa/kelurahan untuk kecamatan ini belum tersedia. Laporan tetap dapat dikirim dengan kabupaten/kota dan kecamatan.
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700" role="status">
+              {selectedRegion?.name || 'Menunggu lokasi perangkat'}
+              {selectedDistrictName && ` · ${selectedDistrictName}`}
+              {selectedVillageName && ` · ${selectedVillageName}`}
+              {pin && ` · ${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}`}
+            </p>
+          )}
 
           {boundaryData && (
             <MapContainer
@@ -452,7 +591,7 @@ export default function CitizenReports({
         </div>
 
         <label className="block text-xs font-semibold text-slate-700">
-          Kecamatan/desa atau alamat/patokan
+          Alamat atau patokan tambahan (opsional)
           <input
             type="text"
             value={locality}
@@ -462,7 +601,7 @@ export default function CitizenReports({
             className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
           />
           <span className="mt-1 block font-normal text-slate-500">
-            Wajib bila tidak memilih pin; tanpa pin, titik koordinat wilayah hanya perkiraan.
+            Titik wilayah dipakai sebagai perkiraan bila Anda tidak memilih pin atau lokasi perangkat.
           </span>
         </label>
 
@@ -539,13 +678,23 @@ export default function CitizenReports({
           <p className="text-xs text-slate-600">Memuat laporan...</p>
         )}
         {reportsLoaded && !listError && publicReports.length === 0 && (
-          <p className="text-xs text-slate-600">Belum ada laporan yang tampil.</p>
+          <p className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
+            Belum ada laporan warga dalam tujuh hari terakhir. Tekan “Kirim laporan” untuk menyampaikan kejadian.
+          </p>
         )}
         {publicReports.map((report) => (
             <article key={report.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
               <p className="text-xs font-bold text-slate-800">
                 {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
               </p>
+              {(report.districtName || report.villageName) && (
+                <p className="mt-1 text-xs text-slate-700">
+                  {[report.districtName, report.villageName].filter(Boolean).join(' · ')}
+                </p>
+              )}
+              {report.locationPrecision === 'approximate' && (
+                <p className="mt-1 text-[11px] font-semibold text-amber-800">Lokasi perkiraan wilayah</p>
+              )}
               <time className="mt-1 block text-[11px] text-slate-500" dateTime={report.createdAt}>
                 Dilaporkan {formatReportTime(report.createdAt)}
               </time>

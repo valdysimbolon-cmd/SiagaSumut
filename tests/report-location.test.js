@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { getReportLocationError } from '../src/utils/reportLocation.js'
+import {
+  getReportDistricts,
+  getReportLocationError,
+  getReportVillages,
+} from '../src/utils/reportLocation.js'
 import {
   findDetailedAreaAtCoordinates,
   findRegionAtCoordinates,
@@ -9,6 +13,9 @@ import {
 
 const boundaryData = JSON.parse(
   await readFile(new URL('../public/data/sumut-kabkota.geojson', import.meta.url), 'utf8'),
+)
+const langkatDetailData = JSON.parse(
+  await readFile(new URL('../public/data/sumut-big/1213.geojson', import.meta.url), 'utf8'),
 )
 
 test('Langkat pin is matched to its region and can be approved', () => {
@@ -63,4 +70,19 @@ test('device coordinates resolve the most detailed available administrative boun
     'Kecamatan Contoh',
   )
   assert.equal(findDetailedAreaAtCoordinates(features, Number.NaN, 98.5), null)
+})
+
+test('manual location options are filtered from the selected district in repo boundary data', () => {
+  const districts = getReportDistricts(langkatDetailData.features)
+  const bahorok = districts.find((district) => district.name === 'Bahorok')
+  const villages = getReportVillages(langkatDetailData.features, bahorok.code)
+
+  assert.equal(districts.length, 23)
+  assert.ok(villages.length > 0)
+  assert.ok(villages.every((village) =>
+    langkatDetailData.features.some((feature) =>
+      feature.properties.level === 'desa'
+      && feature.properties.PUM_DESA_CODE === village.code
+      && feature.properties.PUM_KEC_CODE === bahorok.code)))
+  assert.deepEqual(getReportVillages(langkatDetailData.features, 'unknown'), [])
 })

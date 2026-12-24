@@ -21,6 +21,9 @@ logger = logging.getLogger(__name__)
 REPORT_BOUNDARIES_PATH = (
     Path(__file__).resolve().parents[2] / "public" / "data" / "sumut-kabkota.geojson"
 )
+REPORT_AREA_BOUNDARIES_DIRECTORY = (
+    Path(__file__).resolve().parents[2] / "public" / "data" / "sumut-big"
+)
 REPORT_PHOTO_BUCKET = "citizen-report-photos"
 MAX_REPORT_PHOTO_BYTES = 5 * 1024 * 1024
 MAX_REPORT_PHOTO_PIXELS = 20_000_000
@@ -57,6 +60,76 @@ def report_created_at(row: dict[str, Any]) -> datetime:
 def report_is_public(row: dict[str, Any], now: datetime | None = None) -> bool:
     current_time = now or datetime.now(timezone.utc)
     return report_created_at(row) >= current_time - REPORT_PUBLIC_RETENTION
+
+
+@lru_cache(maxsize=4)
+def _report_area_index(region_code: str) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+    if not re.fullmatch(r"\d{4}", region_code):
+        raise ReportError("Kode kabupaten/kota tidak valid.", status_code=422)
+    path = REPORT_AREA_BOUNDARIES_DIRECTORY / f"{region_code}.geojson"
+    try:
+        collection = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        logger.exception("Could not read detailed report boundaries for %s", region_code)
+        raise ReportError(
+            "Data wilayah kecamatan/desa tidak tersedia untuk validasi.",
+            status_code=503,
+        ) from error
+    if (
+        not isinstance(collection, dict)
+        or collection.get("type") != "FeatureCollection"
+        or not isinstance(collection.get("features"), list)
+    ):
+        raise ReportError("Data wilayah kecamatan/desa tidak valid.", status_code=503)
+
+    districts: dict[str, str] = {}
+    villages: dict[str, tuple[str, str]] = {}
+    for feature in collection["features"]:
+        properties = feature.get("properties") if isinstance(feature, dict) else None
+        if not isinstance(properties, dict):
+            raise ReportError("Data wilayah kecamatan/desa tidak valid.", status_code=503)
+        if properties.get("level") == "kecamatan":
+            code, name = properties.get("PUM_KEC_CODE"), properties.get("NAME_3")
+            if isinstance(code, str) and isinstance(name, str):
+                districts[code] = name
+        elif properties.get("level") == "desa":
+            code = properties.get("PUM_DESA_CODE")
+            district_code = properties.get("PUM_KEC_CODE")
+            name = properties.get("NAME_4")
+            if all(isinstance(value, str) and value for value in (code, district_code, name)):
+                villages[code] = (district_code, name)
+    return districts, villages
+
+
+def validate_report_areas(
+    region_code: str,
+    district_code: str | None,
+    district_name: str | None,
+    village_code: str | None,
+    village_name: str | None,
+) -> tuple[str | None, str | None, str | None, str | None]:
+    if bool(district_code) != bool(district_name):
+        raise ReportError("Pilih kecamatan dari daftar wilayah yang tersedia.", status_code=422)
+    if bool(village_code) != bool(village_name):
+        raise ReportError("Pilih desa/kelurahan dari daftar wilayah yang tersedia.", status_code=422)
+    if village_code and not district_code:
+        raise ReportError("Desa/kelurahan harus berada dalam kecamatan yang dipilih.", status_code=422)
+    if not district_code:
+        return None, None, None, None
+
+    districts, villages = _report_area_index(region_code)
+    expected_district = districts.get(district_code)
+    if expected_district is None or expected_district != district_name:
+        raise ReportError("Kecamatan tidak sesuai dengan kabupaten/kota yang dipilih.", status_code=422)
+    if not village_code:
+        return district_code, expected_district, None, None
+
+    expected_village = villages.get(village_code)
+    if expected_village is None or expected_village[0] != district_code:
+        raise ReportError("Desa/kelurahan tidak sesuai dengan kecamatan yang dipilih.", status_code=422)
+    if expected_village[1] != village_name:
+        raise ReportError("Nama desa/kelurahan tidak sesuai dengan data wilayah.", status_code=422)
+    return district_code, expected_district, village_code, expected_village[1]
 
 
 @lru_cache(maxsize=1)
@@ -351,6 +424,8 @@ class ReportStore:
         location = f"{payload['latitude']:.3f},{payload['longitude']:.3f}"
         fingerprint = "|".join((
             payload["region_code"],
+            payload.get("district_code") or "",
+            payload.get("village_code") or "",
             payload["hazard_type"],
             occurred_at.isoformat(),
             location,
@@ -368,6 +443,11 @@ class ReportStore:
         record = {
             "id": report_id,
             "region_code": payload["region_code"],
+            "district_code": payload.get("district_code"),
+            "district_name": payload.get("district_name"),
+            "village_code": payload.get("village_code"),
+            "village_name": payload.get("village_name"),
+            "location_precision": payload.get("location_precision", "approximate"),
             "hazard_type": payload["hazard_type"],
             "occurred_at": payload["occurred_at"].isoformat(),
             "description": payload["description"].strip(),

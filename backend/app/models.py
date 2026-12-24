@@ -212,6 +212,9 @@ class CitizenReportResponse(ApiModel):
     id: str
     region_code: str
     region_name: str | None = None
+    district_name: str | None = None
+    village_name: str | None = None
+    location_precision: Literal["exact", "approximate"] = "approximate"
     hazard_type: Literal["flood", "landslide"]
     occurred_at: datetime
     description: str

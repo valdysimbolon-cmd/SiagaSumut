@@ -10,7 +10,7 @@ from uuid import UUID
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
@@ -29,7 +29,6 @@ from app.models import (
     AssistantChatRequest,
     AssistantChatResponse,
     AssistantChatRegion,
-    CitizenReportModeration,
     CitizenReportResponse,
     ModelMetadataResponse,
     NotificationSubscriptionCreate,
@@ -150,7 +149,7 @@ app.add_middleware(
     allow_origins=list(settings.cors_origins),
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "X-Admin-Token"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -574,23 +573,10 @@ def _normalize_citizen_report(row: dict[str, Any]) -> dict[str, Any]:
         "hazard_type": row["hazard_type"],
         "occurred_at": row["occurred_at"],
         "description": row["description"],
-        "latitude": row["latitude"],
-        "longitude": row["longitude"],
         "photo_url": None,
         "photo_available": bool(row.get("photo_path")),
-        "status": row["status"],
-        "moderation_reason": row.get("moderation_reason"),
-        "moderated_at": row.get("moderated_at"),
         "created_at": row["created_at"],
     }
-
-
-def _require_report_admin(x_admin_token: str | None) -> None:
-    expected = settings.admin_refresh_token
-    if not expected:
-        raise HTTPException(status_code=503, detail="ADMIN_REFRESH_TOKEN belum dikonfigurasi.")
-    if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
-        raise HTTPException(status_code=403, detail="Token admin tidak valid.")
 
 
 @app.post("/reports", response_model=CitizenReportResponse, status_code=201)
@@ -658,7 +644,7 @@ async def create_citizen_report(
 
 
 @app.get("/reports", response_model=list[CitizenReportResponse])
-async def list_verified_citizen_reports():
+async def list_public_citizen_reports():
     try:
         rows = await report_store.list_public_reports()
     except ReportError as error:
@@ -687,59 +673,6 @@ async def get_public_report_photo(report_id: UUID):
     except ReportError as error:
         raise HTTPException(status_code=error.status_code, detail=str(error)) from error
     return {"photoUrl": signed_url, "expiresIn": 60}
-
-
-@app.get("/admin/reports", response_model=list[CitizenReportResponse])
-async def list_admin_citizen_reports(x_admin_token: str | None = Header(default=None, alias="X-Admin-Token")):
-    _require_report_admin(x_admin_token)
-    try:
-        rows = await report_store.list_pending_reports()
-    except ReportError as error:
-        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
-    return [_normalize_citizen_report(row) for row in rows]
-
-
-@app.patch("/admin/reports/{report_id}", response_model=CitizenReportResponse)
-async def moderate_citizen_report(
-    report_id: str,
-    payload: CitizenReportModeration,
-    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
-):
-    _require_report_admin(x_admin_token)
-    try:
-        row = await report_store.moderate_report(report_id, payload.status, payload.reason)
-    except ReportError as error:
-        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
-    return _normalize_citizen_report(row)
-
-
-@app.get("/admin/reports/{report_id}/photo")
-async def get_admin_report_photo(
-    report_id: UUID,
-    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
-):
-    _require_report_admin(x_admin_token)
-    try:
-        row = await report_store.get_report(str(report_id))
-        if row is None or not row.get("photo_path"):
-            raise ReportError("Foto laporan tidak ditemukan.", status_code=404)
-        signed_url = await report_store.signed_photo_url(row["photo_path"], expires_in=300)
-    except ReportError as error:
-        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
-    return {"photoUrl": signed_url, "expiresIn": 300}
-
-
-@app.delete("/admin/reports/{report_id}", status_code=204)
-async def delete_admin_citizen_report(
-    report_id: UUID,
-    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
-):
-    _require_report_admin(x_admin_token)
-    try:
-        await report_store.delete_report(str(report_id))
-    except ReportError as error:
-        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
-    return Response(status_code=204)
 
 
 def _subscription_public_fields(row: dict[str, Any]) -> dict[str, Any]:
@@ -1047,16 +980,3 @@ async def whatsapp_webhook(
     except NotificationError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
     return {"ok": True, "handled": handled}
-
-
-@app.post("/admin/refresh")
-async def refresh_data(x_admin_token: str | None = Header(default=None, alias="X-Admin-Token")):
-    expected = settings.admin_refresh_token
-    if expected is None:
-        raise HTTPException(status_code=503, detail="ADMIN_REFRESH_TOKEN belum dikonfigurasi.")
-    if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
-        raise HTTPException(status_code=403, detail="Token admin tidak valid.")
-    raise HTTPException(
-        status_code=501,
-        detail="Pipeline refresh belum diimplementasikan; endpoint ini belum mengubah data.",
-    )

@@ -1,6 +1,6 @@
 const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000'
 
-async function request(path, { method = 'GET', body, token, fetchImpl = globalThis.fetch } = {}) {
+async function request(path, { method = 'GET', body, fetchImpl = globalThis.fetch } = {}) {
   const apiBaseUrl = import.meta.env?.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   let response
@@ -10,7 +10,6 @@ async function request(path, { method = 'GET', body, token, fetchImpl = globalTh
       headers: {
         Accept: 'application/json',
         ...(body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { 'X-Admin-Token': token } : {}),
       },
       ...(body ? { body: isFormData ? body : JSON.stringify(body) } : {}),
     })
@@ -39,29 +38,4 @@ export function createCitizenReport(payload, fetchImpl) {
 
 export function getCitizenReports(fetchImpl) {
   return request('/reports', { fetchImpl })
-}
-
-export function getAdminCitizenReports(token, fetchImpl) {
-  return request('/admin/reports', { token, fetchImpl })
-}
-
-export function getAdminReportPhoto(id, token, fetchImpl) {
-  return request(`/admin/reports/${encodeURIComponent(id)}/photo`, { token, fetchImpl })
-}
-
-export function moderateCitizenReport(id, token, payload, fetchImpl) {
-  return request(`/admin/reports/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    token,
-    body: payload,
-    fetchImpl,
-  })
-}
-
-export function deleteCitizenReport(id, token, fetchImpl) {
-  return request(`/admin/reports/${encodeURIComponent(id)}`, {
-    method: 'DELETE',
-    token,
-    fetchImpl,
-  })
 }

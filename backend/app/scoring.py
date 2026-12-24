@@ -128,7 +128,6 @@ def build_forecasts(
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
     if explanation_generator is None:

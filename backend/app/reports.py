@@ -376,8 +376,6 @@ class ReportStore:
             "photo_path": photo_path,
             "dedupe_key": self._dedupe_key(payload),
             "status": "pending",
-            "moderation_reason": None,
-            "moderated_at": None,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         rows = await self.request(
@@ -422,69 +420,3 @@ class ReportStore:
             ],
         )
         return rows[0] if rows else None
-
-    async def list_pending_reports(self) -> list[dict[str, Any]]:
-        return await self.request(
-            "GET",
-            "citizen_reports",
-            params=[
-                ("select", "*,regions(name)"),
-                ("status", "in.(pending,needs_revision)"),
-                ("order", "created_at.asc"),
-                ("limit", "500"),
-            ],
-        )
-
-    async def moderate_report(
-        self,
-        report_id: str,
-        status: str,
-        reason: str,
-    ) -> dict[str, Any]:
-        if status == "approved":
-            report = await self.get_report(report_id)
-            if report is None:
-                raise ReportError("Laporan tidak ditemukan.", status_code=404)
-            try:
-                latitude = float(report["latitude"])
-                longitude = float(report["longitude"])
-            except (KeyError, TypeError, ValueError) as error:
-                raise ReportError(
-                    "Koordinat laporan tidak tersedia atau tidak valid.",
-                    status_code=422,
-                ) from error
-            validate_report_location(
-                report["region_code"],
-                latitude,
-                longitude,
-            )
-        rows = await self.request(
-            "PATCH",
-            "citizen_reports",
-            params=[("id", f"eq.{report_id}")],
-            payload={
-                "status": status,
-                "moderation_reason": reason.strip(),
-                "moderated_at": datetime.now(timezone.utc).isoformat(),
-            },
-            prefer="return=representation",
-        )
-        if not rows:
-            raise ReportError("Laporan tidak ditemukan.")
-        return rows[0]
-
-    async def delete_report(self, report_id: str) -> dict[str, Any]:
-        row = await self.get_report(report_id)
-        if row is None:
-            raise ReportError("Laporan tidak ditemukan.", status_code=404)
-        if row.get("photo_path"):
-            await self.delete_photo(row["photo_path"])
-        deleted = await self.request(
-            "DELETE",
-            "citizen_reports",
-            params=[("id", f"eq.{report_id}")],
-            prefer="return=representation",
-        )
-        if not deleted:
-            raise ReportError("Laporan berubah sebelum berhasil dihapus.", status_code=409)
-        return deleted[0]

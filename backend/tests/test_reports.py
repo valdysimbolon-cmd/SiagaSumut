@@ -31,7 +31,6 @@ class ReportStoreTests(unittest.TestCase):
             supabase_url="https://example.supabase.co",
             supabase_anon_key="anon-key",
             supabase_service_role_key="sb_secret_test",
-            admin_refresh_token="admin-token",
             cors_origins=("http://localhost:5173",),
         )
         self.store = ReportStore(self.settings)
@@ -79,46 +78,6 @@ class ReportStoreTests(unittest.TestCase):
         self.assertEqual(report_created_at(exact_cutoff), now - timedelta(days=7))
         self.assertTrue(report_is_public(exact_cutoff, now))
         self.assertFalse(report_is_public(one_microsecond_older, now))
-
-    def test_moderation_updates_status_and_reason(self):
-        self.store.get_report = AsyncMock(return_value={
-            "id": "report-id",
-            "region_code": "1275",
-            "latitude": 3.5952,
-            "longitude": 98.6722,
-        })
-        self.store.request = AsyncMock(return_value=[{
-            "id": "report-id",
-            "status": "approved",
-            "moderation_reason": "Lokasi dan foto telah diverifikasi.",
-        }])
-        row = asyncio.run(
-            self.store.moderate_report(
-                "report-id",
-                "approved",
-                "Lokasi dan foto telah diverifikasi.",
-            )
-        )
-        self.assertEqual(row["status"], "approved")
-
-    def test_approval_rejects_pin_in_a_different_region(self):
-        self.store.get_report = AsyncMock(return_value={
-            "id": "report-id",
-            "region_code": "1275",
-            "latitude": 3.763311,
-            "longitude": 98.177587,
-        })
-        self.store.request = AsyncMock()
-        with self.assertRaises(ReportError) as invalid_location:
-            asyncio.run(
-                self.store.moderate_report(
-                    "report-id",
-                    "approved",
-                    "Tinjau lokasi laporan.",
-                )
-            )
-        self.assertIn("Kab. Langkat", str(invalid_location.exception))
-        self.store.request.assert_not_awaited()
 
     def test_report_location_must_be_inside_the_selected_sumut_region(self):
         validate_report_location("1213", 3.763311, 98.177587)
@@ -198,7 +157,6 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token="test-admin-token",
             cors_origins=("http://localhost:5173",),
         )
         self.settings_patcher = patch("app.main.settings", self.settings)
@@ -245,11 +203,13 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
             files=files,
         )
 
-    async def test_report_without_token_is_visible_immediately_and_removable(self):
+    async def test_report_without_token_is_visible_immediately_with_public_photo(self):
         response = await self.submit("Air menutup jalan dekat pasar.", "2026-12-20T05:30:00Z")
         self.assertEqual(response.status_code, 201, response.text)
         report = response.json()
-        self.assertEqual(report["status"], "pending")
+        self.assertNotIn("status", report)
+        self.assertNotIn("latitude", report)
+        self.assertNotIn("longitude", report)
         self.assertTrue(report["photoAvailable"])
         self.assertIsNone(report["photoUrl"])
         report_id = report["id"]
@@ -261,54 +221,16 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         public_photo = await self.client.get(f"/reports/{report_id}/photo")
         self.assertEqual(public_photo.status_code, 200)
         self.assertTrue(public_photo.json()["photoUrl"].startswith("https://storage.example/"))
-        unauthorized = await self.client.get("/admin/reports")
-        self.assertEqual(unauthorized.status_code, 403)
-
-        admin_headers = {"X-Admin-Token": "test-admin-token"}
-        admin_photo = await self.client.get(
-            f"/admin/reports/{report_id}/photo",
-            headers=admin_headers,
-        )
-        self.assertEqual(admin_photo.status_code, 200, admin_photo.text)
-        self.assertTrue(admin_photo.json()["photoUrl"].startswith("https://storage.example/"))
-        self.assertEqual(admin_photo.json()["expiresIn"], 300)
-        approved = await self.client.patch(
-            f"/admin/reports/{report_id}",
-            headers=admin_headers,
-            json={"status": "approved", "reason": "Lokasi dan foto telah diperiksa."},
-        )
-        self.assertEqual(approved.status_code, 200, approved.text)
-        public_after = await self.client.get("/reports")
-        self.assertEqual([item["id"] for item in public_after.json()], [report_id])
-        self.assertTrue(public_after.json()[0]["photoUrl"].startswith("https://storage.example/"))
-        signed = await self.client.get(f"/reports/{report_id}/photo")
-        self.assertEqual(signed.status_code, 200)
-        self.assertTrue(signed.json()["photoUrl"].startswith("https://storage.example/"))
-        self.assertEqual(signed.json()["expiresIn"], 60)
         with Image.open(io.BytesIO(self.store.photos[report["id"]])) as stored_photo:
             self.assertEqual(stored_photo.getexif(), {})
 
-        deleted = await self.client.delete(
-            f"/admin/reports/{report_id}",
-            headers=admin_headers,
-        )
-        self.assertEqual(deleted.status_code, 204)
-        self.assertEqual((await self.client.get("/reports")).json(), [])
-        self.assertNotIn(report_id, self.store.photos)
-        self.assertNotIn(report_id, self.store.reports)
-
-    async def test_report_remains_public_even_if_legacy_moderation_changes_its_status(self):
-        response = await self.submit("Genangan terjadi di ruas utama.", "2026-12-20T06:30:00Z")
-        report_id = response.json()["id"]
-        headers = {"X-Admin-Token": "test-admin-token"}
-        rejected = await self.client.patch(
-            f"/admin/reports/{report_id}",
-            headers=headers,
-            json={"status": "rejected", "reason": "Bukti tidak sesuai lokasi."},
-        )
-        self.assertEqual(rejected.status_code, 200)
-        self.assertEqual([item["id"] for item in (await self.client.get("/reports")).json()], [report_id])
-        self.assertEqual((await self.client.get(f"/reports/{report_id}/photo")).status_code, 200)
+    async def test_no_admin_report_or_refresh_endpoints_remain(self):
+        report_id = str(uuid4())
+        self.assertEqual((await self.client.get("/admin/reports")).status_code, 404)
+        self.assertEqual((await self.client.patch(f"/admin/reports/{report_id}")).status_code, 404)
+        self.assertEqual((await self.client.get(f"/admin/reports/{report_id}/photo")).status_code, 404)
+        self.assertEqual((await self.client.delete(f"/admin/reports/{report_id}")).status_code, 404)
+        self.assertEqual((await self.client.post("/admin/refresh")).status_code, 404)
 
     async def test_public_list_includes_recent_records_and_excludes_older_records(self):
         now = datetime.now(timezone.utc)
@@ -340,7 +262,7 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual([report["id"] for report in response.json()], [exact_id])
 
-    async def test_invalid_large_duplicate_spam_and_admin_permissions(self):
+    async def test_invalid_large_duplicate_and_spam_limits(self):
         invalid = await self.client.post(
             "/reports",
             data=self.form_data("Banjir sedang terjadi di jalan."),
@@ -369,21 +291,6 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(first.status_code, 201, first.text)
         self.assertEqual(duplicate.status_code, 409)
         self.assertEqual(len(self.store.photos), 1)
-
-        headers = {"X-Admin-Token": "wrong-token"}
-        report_id = first.json()["id"]
-        self.assertEqual((await self.client.get("/admin/reports", headers=headers)).status_code, 403)
-        self.assertEqual((
-            await self.client.patch(
-                f"/admin/reports/{report_id}",
-                headers=headers,
-                json={"status": "approved", "reason": "Tidak sah"},
-            )
-        ).status_code, 403)
-        self.assertEqual((await self.client.delete(f"/admin/reports/{report_id}", headers=headers)).status_code, 403)
-        self.assertEqual((
-            await self.client.get(f"/admin/reports/{report_id}/photo", headers=headers)
-        ).status_code, 403)
 
         report_rate_limiter._submissions.clear()
         for index in range(REPORT_SUBMISSION_LIMIT):
@@ -443,8 +350,6 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
                 "photo_path": photo_path,
                 "dedupe_key": dedupe_key,
                 "status": "pending",
-                "moderation_reason": None,
-                "moderated_at": None,
                 "created_at": datetime.now(timezone.utc).isoformat(),
             }
             self.reports[report_id] = row
@@ -457,37 +362,15 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
                 reverse=True,
             )
 
-        async def list_pending_reports(self):
-            return [
-                row for row in self.reports.values()
-                if row["status"] in {"pending", "needs_revision"}
-            ]
-
         async def get_report(self, report_id):
             return self.reports.get(report_id)
 
         async def signed_photo_url(self, photo_path, expires_in=60):
             return f"https://storage.example/{photo_path}?ttl={expires_in}"
 
-        async def moderate_report(self, report_id, status, reason):
-            row = self.reports.get(report_id)
-            if not row:
-                raise ReportError("Laporan tidak ditemukan.", status_code=404)
-            row["status"] = status
-            row["moderation_reason"] = reason
-            row["moderated_at"] = datetime.now(timezone.utc).isoformat()
-            return row
-
         async def delete_photo(self, photo_path):
             report_id = photo_path.split("/", 1)[0]
             self.photos.pop(report_id, None)
-
-        async def delete_report(self, report_id):
-            row = self.reports.pop(report_id, None)
-            if not row:
-                raise ReportError("Laporan tidak ditemukan.", status_code=404)
-            await self.delete_photo(row["photo_path"])
-            return row
 
 
 if __name__ == "__main__":

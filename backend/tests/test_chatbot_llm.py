@@ -20,7 +20,6 @@ def settings(*, groq_api_key=None):
         supabase_url=None,
         supabase_anon_key=None,
         supabase_service_role_key=None,
-        admin_refresh_token=None,
         cors_origins=(),
         llm_provider="gemini",
         llm_api_key="gemini-secret-test",

@@ -215,16 +215,6 @@ class CitizenReportResponse(ApiModel):
     hazard_type: Literal["flood", "landslide"]
     occurred_at: datetime
     description: str
-    latitude: float
-    longitude: float
     photo_url: str | None = None
     photo_available: bool = False
-    status: Literal["pending", "approved", "rejected", "needs_revision"]
-    moderation_reason: str | None = None
-    moderated_at: datetime | None = None
     created_at: datetime
-
-
-class CitizenReportModeration(ApiModel):
-    status: Literal["approved", "rejected", "needs_revision"]
-    reason: str = Field(min_length=3, max_length=500)

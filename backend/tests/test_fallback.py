@@ -41,7 +41,6 @@ class FallbackRepositoryTests(unittest.IsolatedAsyncioTestCase):
             supabase_url="https://example.supabase.co",
             supabase_anon_key="publishable-test-key",
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
         self.repository = Repository(self.settings)

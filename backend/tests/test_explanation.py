@@ -33,7 +33,6 @@ def make_settings(provider="none", key=None, min_interval=0.0, model="test-model
         supabase_url=None,
         supabase_anon_key=None,
         supabase_service_role_key=None,
-        admin_refresh_token=None,
         cors_origins=("http://localhost:5173",),
         llm_provider=provider,
         llm_api_key=key,

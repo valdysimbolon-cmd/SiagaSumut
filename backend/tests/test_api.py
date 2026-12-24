@@ -29,7 +29,6 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                     supabase_url=None,
                     supabase_anon_key=None,
                     supabase_service_role_key=None,
-                    admin_refresh_token=None,
                     cors_origins=("http://localhost:5173",),
                 )
             ),
@@ -41,7 +40,6 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 supabase_url=None,
                 supabase_anon_key=None,
                 supabase_service_role_key=None,
-                admin_refresh_token=None,
                 cors_origins=("http://localhost:5173",),
             ),
         )
@@ -165,7 +163,6 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             notifications_enabled=True,
         )
@@ -208,7 +205,6 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             telegram_bot_token="bot-token",
             telegram_bot_username="siagasumut_bot",
@@ -286,7 +282,6 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             whatsapp_verify_token="verify-token",
         )
@@ -321,7 +316,6 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             telegram_webhook_secret="webhook-secret",
             notifications_enabled=True,
@@ -361,7 +355,6 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             whatsapp_app_secret=app_secret,
             whatsapp_phone_number_id="123456",
@@ -416,7 +409,6 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             telegram_webhook_secret="webhook-secret",
         )

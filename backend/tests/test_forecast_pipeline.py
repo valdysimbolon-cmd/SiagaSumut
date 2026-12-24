@@ -14,7 +14,6 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
             supabase_url="https://example.supabase.co",
             supabase_anon_key="public-key",
             supabase_service_role_key="secret-key",
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
         events = []
@@ -49,7 +48,6 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
         regions = [{"code": f"12{index:02d}"} for index in range(33)]
@@ -95,7 +93,6 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
             supabase_url="https://example.supabase.co",
             supabase_anon_key="public-key",
             supabase_service_role_key="secret-key",
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             telegram_bot_token="bot-token",
             telegram_bot_username="siagasumut_bot",

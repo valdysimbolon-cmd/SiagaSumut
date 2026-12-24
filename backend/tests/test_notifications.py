@@ -132,7 +132,6 @@ class ProviderRequestTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             whatsapp_access_token="private-token",
             whatsapp_phone_number_id="123456",
@@ -160,7 +159,6 @@ class ProviderRequestTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
             telegram_bot_token="bot-token",
             telegram_bot_username="siagasumut_bot",
@@ -206,7 +204,6 @@ class NotificationStoreTests(unittest.IsolatedAsyncioTestCase):
             supabase_url="https://example.supabase.co",
             supabase_anon_key="public-key",
             supabase_service_role_key="sb_secret_private",
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
         with patch.object(notifications.httpx, "AsyncClient", FakeClient):
@@ -248,7 +245,6 @@ class NotificationStoreTests(unittest.IsolatedAsyncioTestCase):
             supabase_url="https://example.supabase.co",
             supabase_anon_key="public-key",
             supabase_service_role_key="secret-key",
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
         with patch.object(notifications.httpx, "AsyncClient", FakeClient):
@@ -337,7 +333,6 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
         sender = AsyncMock()
@@ -371,7 +366,6 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
         previous = [{
@@ -412,7 +406,6 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
             supabase_url=None,
             supabase_anon_key=None,
             supabase_service_role_key=None,
-            admin_refresh_token=None,
             cors_origins=("http://localhost:5173",),
         )
         previous = [{

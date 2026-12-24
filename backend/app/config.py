@@ -13,7 +13,6 @@ class Settings:
     supabase_url: str | None
     supabase_anon_key: str | None
     supabase_service_role_key: str | None
-    admin_refresh_token: str | None
     cors_origins: tuple[str, ...]
     llm_provider: str = "none"
     llm_api_key: str | None = field(default=None, repr=False)
@@ -134,7 +133,6 @@ class Settings:
             supabase_url=url or None,
             supabase_anon_key=key or None,
             supabase_service_role_key=service_role_key or None,
-            admin_refresh_token=os.getenv("ADMIN_REFRESH_TOKEN", "").strip() or None,
             cors_origins=origins,
             llm_provider=llm_provider,
             llm_api_key=llm_api_key,

@@ -44,11 +44,13 @@ Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, 
 
 ## Laporan Warga
 
-Buka halaman `/laporan` untuk mengirim dan membaca laporan warga. Form bisa dipakai tanpa login atau token; laporan langsung muncul di daftar bersama laporan lain. Laporan berasal dari warga, belum terverifikasi resmi, dan bukan peringatan BMKG/BNPB/BPBD.
+Halaman `/laporan` langsung menampilkan daftar laporan terbaru; formulir hanya dibuka setelah tombol **Kirim laporan** ditekan. Form tampil sebagai modal di desktop dan lembar penuh yang dapat digulir di HP, bisa ditutup tanpa menghapus daftar, dan setelah berhasil mengirim laporan baru langsung muncul di urutan teratas. Tidak ada login, token, admin, atau persetujuan untuk membaca dan mengirim laporan. Laporan berasal dari warga, belum terverifikasi resmi, dan bukan peringatan BMKG/BNPB/BPBD.
+
+Form memiliki dua opsi lokasi: **Gunakan lokasi saya** (izin perangkat baru diminta setelah dipilih; koordinat dicocokkan ke wilayah yang tersedia) dan **Pilih sendiri** (kabupaten/kota, kecamatan, lalu desa/kelurahan yang saling menyaring). Data pilihan memakai batas wilayah lokal untuk 33 kabupaten/kota, 455 kecamatan, dan 6.108 desa/kelurahan. Jika data desa tidak tersedia untuk kecamatan tertentu, laporan tetap dapat dikirim dengan kabupaten/kota dan kecamatan. Alamat atau patokan tambahan bersifat opsional. Koordinat yang tersedia tetap disimpan; titik dari pilihan wilayah diberi label perkiraan, sedangkan pin/lokasi perangkat memiliki koordinat titik.
 
 Daftar publik/API hanya memuat laporan yang dibuat dalam 7 hari terakhir. Batasnya inklusif: laporan tepat berumur 7 hari masih tampil; laporan yang lebih tua tetap tersimpan di database tetapi tidak dikembalikan `GET /reports`. Daftar diurutkan dari waktu pembuatan terbaru. Foto JPEG/PNG maksimal 5 MiB dibersihkan dari metadata dan ditampilkan melalui tautan sementara privat. Batas kirim adalah lima laporan per alamat IP per jam per proses backend.
 
-Untuk Supabase, terapkan migration laporan secara berurutan: `20261222000000_add_citizen_reports.sql`, lalu `20261223000000_disable_direct_public_report_access.sql`. Migration kedua mencabut akses baca langsung `anon`/`authenticated`; endpoint FastAPI tetap menyajikan laporan yang sudah dibatasi tujuh hari. Migration ini sudah ada di repo, tetapi belum diterapkan ke proyek Supabase live dari workspace ini.
+Untuk Supabase, terapkan migration laporan secara berurutan: `20261222000000_add_citizen_reports.sql`, `20261223000000_disable_direct_public_report_access.sql`, lalu `20261224000000_add_citizen_report_area_details.sql`. Migration akses mencabut baca langsung `anon`/`authenticated`; migration terakhir menambah nama/kode kecamatan/desa dan penanda akurasi lokasi. Endpoint FastAPI tetap menyajikan daftar publik yang dibatasi tujuh hari. Ketiga migration tersedia di repo; penerapan ke proyek Supabase live belum diverifikasi dari workspace ini.
 
 ## Deploy ke Vercel
 

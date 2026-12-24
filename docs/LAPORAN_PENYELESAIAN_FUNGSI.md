@@ -103,3 +103,9 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 - Alur peta, pencarian, detail wilayah dan Top 5, halaman panduan/metode/asisten, serta panel/form laporan dan notifikasi telah diperiksa pada validasi browser lokal sebelumnya. Tidak ada laporan atau langganan sungguhan yang dikirim. Alur admin/moderasi laporan yang lama telah dipensiunkan; halaman laporan saat ini tidak memerlukan admin dan menampilkan laporan sebagai belum terverifikasi resmi.
 - Audit file tracked menemukan tidak ada file `.env` atau private key yang masuk repo; pola assignment key hanya cocok dengan placeholder `...` pada README backend. `git check-ignore backend/.env` memastikan file lokal tetap diabaikan. Kedua file instruksi pengguna tetap untracked dan dikecualikan.
 - Push final Tugas 10 dilakukan setelah tes di atas lulus; deployment publik dan semua langkah yang secara eksplisit menunggu akses manusia tetap belum dapat diklaim.
+
+## Revisi Halaman Laporan Warga — 24 Desember 2026
+
+`/laporan` sekarang berawal dari daftar laporan, dengan form yang dibuka lewat tombol **Kirim laporan** dalam modal/lembar penuh. Form menyediakan lokasi perangkat secara opt-in dan pilihan manual bertingkat kabupaten/kota, kecamatan, serta desa/kelurahan dari batas wilayah repo. Detail pilihan tersimpan dan tampil pada daftar; titik dari pilihan wilayah ditandai perkiraan. Pelaporan tetap terbuka tanpa login/admin, langsung tampil, dan API publik membatasi laporan pada tujuh hari. Foto opsional tetap dibersihkan dari EXIF/lokasi.
+
+Tahap 1–4 dipush berurutan: `36837dd`, `008c97c`, `28a949e`, `402f6e1`. Migration detail lokasi `20261224000000_add_citizen_report_area_details.sql` perlu diterapkan setelah dua migration laporan sebelumnya dan sebelum backend hasil revisi digunakan pada Supabase. Penerapan database live belum diverifikasi dari workspace ini.

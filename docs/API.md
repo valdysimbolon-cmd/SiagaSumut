@@ -116,9 +116,11 @@ Backtest skor formula dan ML khusus November 2026 belum dapat dihitung karena ar
 
 ### Laporan warga publik
 
-Tidak ada akun, token, login, atau persetujuan moderator. `POST /reports` menerima multipart/form-data berisi `regionCode`, `hazardType`, `occurredAt`, `description` 10–1000 karakter, koordinat hasil pilihan pin/lokasi/perkiraan wilayah, dan foto opsional JPEG/PNG maksimal 5 MiB. Form tidak meminta lintang/bujur untuk diketik. Server memvalidasi koordinat terhadap batas Sumatera Utara dan wilayah pilihan. Foto divalidasi sampai signature dan 20 megapiksel, lalu di-decode/encode ulang agar EXIF/GPS hilang; nama file asli tidak disimpan. Duplikat ditolak dan batas lima kiriman per alamat IP per jam per proses mengurangi spam.
+Halaman `/laporan` memulai dari daftar publik dan tombol **Kirim laporan**; form baru tampil dalam modal setelah tombol dipilih. Form dapat ditutup, tidak meminta login/token, dan tidak meminta izin lokasi secara otomatis. Pilihan **Gunakan lokasi saya** meminta izin hanya setelah ditekan; hasilnya dicocokkan ke kabupaten/kota, kecamatan, dan desa/kelurahan dari data batas repo bila tersedia. Jika detail tidak dapat dicocokkan, UI menyebut koordinat dan wilayah perkiraan. Pilihan **Pilih sendiri** menyediakan pilihan bertingkat kabupaten/kota → kecamatan → desa/kelurahan. Desa/kelurahan opsional bila datanya belum tersedia; mengganti tingkat atas mengosongkan pilihan di bawahnya. Alamat/patokan tambahan juga opsional.
 
-Laporan yang berhasil disimpan langsung masuk daftar publik. `GET /reports` memfilter `created_at >= waktu UTC sekarang - 7 hari`, mengurutkan dari yang terbaru dan mengambil seluruh halaman hasil. Tepat pada batas tujuh hari masih tampil; yang lebih tua tidak dikembalikan, tetapi barisnya tidak dihapus dari database. Respons publik menampilkan ID, wilayah, jenis kejadian, waktu kejadian, keterangan, status ketersediaan foto, tautan foto sementara, dan waktu pembuatan; status internal, koordinat presisi, serta object path tidak dibuka.
+`POST /reports` menerima multipart/form-data berisi `regionCode`, `hazardType`, `occurredAt`, `description` 10–1000 karakter, koordinat hasil pin/lokasi/perkiraan wilayah, dan foto opsional JPEG/PNG maksimal 5 MiB. Detail lokasi opsional: `districtCode`, `districtName`, `villageCode`, `villageName`, serta `locationPrecision` (`exact` atau `approximate`). Server memvalidasi koordinat terhadap batas Sumatera Utara dan kabupaten/kota pilihan; kode dan nama kecamatan/desa yang dikirim harus cocok dengan data batas repo serta hubungan induknya. Foto divalidasi sampai signature dan 20 megapiksel, lalu di-decode/encode ulang agar EXIF/GPS hilang; nama file asli tidak disimpan. Duplikat ditolak dan batas lima kiriman per alamat IP per jam per proses mengurangi spam.
+
+Laporan yang berhasil disimpan langsung masuk daftar publik. `GET /reports` memfilter `created_at >= waktu UTC sekarang - 7 hari`, mengurutkan dari yang terbaru dan mengambil seluruh halaman hasil. Tepat pada batas tujuh hari masih tampil; yang lebih tua tidak dikembalikan, tetapi barisnya tidak dihapus dari database. Respons publik menampilkan ID, wilayah, `districtName`/`villageName` bila tersedia, `locationPrecision`, jenis kejadian, waktu kejadian, keterangan, status ketersediaan foto, tautan foto sementara, dan waktu pembuatan; status internal, koordinat presisi, serta object path tidak dibuka.
 
 Foto disimpan di bucket Supabase Storage privat `citizen-report-photos`. Daftar laporan memberikan `photoUrl` signed URL 60 detik, dan `GET /reports/{id}/photo` hanya memberikan URL baru jika laporan masih dalam tujuh hari. Laporan/foto yang lebih tua dari batas waktu menghasilkan 404. Laporan berlabel berasal dari warga, belum terverifikasi resmi, dan bukan peringatan BMKG/BNPB/BPBD.
 
@@ -127,9 +129,10 @@ Migration laporan dijalankan berurutan melalui Supabase SQL Editor:
 ```text
 backend/supabase/migrations/20261222000000_add_citizen_reports.sql
 backend/supabase/migrations/20261223000000_disable_direct_public_report_access.sql
+backend/supabase/migrations/20261224000000_add_citizen_report_area_details.sql
 ```
 
-Pertahankan semua baris laporan lama. Migration kedua mencabut SELECT langsung tabel laporan untuk `anon`/`authenticated`; hanya FastAPI dengan kredensial service role yang membaca data dan membatasi respons publik. Pastikan bucket foto tetap privat dan tidak ada kebijakan `storage.objects` yang memberi akses baca langsung ke `anon`/`authenticated`.
+Pertahankan semua baris laporan lama. Migration kedua mencabut SELECT langsung tabel laporan untuk `anon`/`authenticated`; migration ketiga menambahkan kolom detail wilayah dan akurasi tanpa menghapus laporan lama. Hanya FastAPI dengan kredensial service role yang membaca data dan membatasi respons publik. Pastikan bucket foto tetap privat dan tidak ada kebijakan `storage.objects` yang memberi akses baca langsung ke `anon`/`authenticated`.
 
 ```sql
 -- Tabel ada dan RLS aktif
@@ -168,7 +171,7 @@ where schemaname = 'storage' and tablename = 'objects'
 order by policyname;
 ```
 
-Tes lokal backend dan frontend memverifikasi kirim tanpa token, daftar langsung, foto publik lewat signed URL, batas tujuh hari, batas IP, validasi foto, serta endpoint admin yang telah dihapus. Migration kedua sudah dikomit, tetapi belum diterapkan atau diverifikasi live pada proyek Supabase dari workspace ini. Sebelum deploy backend, jalankan kedua migration dan pastikan `anon`/`authenticated` tidak dapat membaca tabel/bucket secara langsung, `service_role` dapat menulis, RLS aktif, serta rate limiting proxy/WAF sesuai topologi multi-worker. Rate limiter aplikasi saat ini per proses.
+Tes lokal backend dan frontend memverifikasi kirim tanpa token, daftar langsung, pilihan dan penyimpanan detail lokasi, batas tujuh hari, batas IP, validasi foto, serta tidak adanya endpoint moderasi. Ketiga migration sudah ada di repo, tetapi belum diterapkan atau diverifikasi live pada proyek Supabase dari workspace ini. Sebelum deploy backend, jalankan ketiga migration dan pastikan `anon`/`authenticated` tidak dapat membaca tabel/bucket secara langsung, `service_role` dapat menulis, RLS aktif, serta rate limiting proxy/WAF sesuai topologi multi-worker. Rate limiter aplikasi saat ini per proses.
 
 ### Notifikasi Telegram dan WhatsApp
 

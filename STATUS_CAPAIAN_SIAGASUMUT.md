@@ -18,13 +18,15 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 - **Tugas 8 — status dan teks:** definisi Live, Fallback, Parsial, Simulasi, Error, Cache lokal/Offline, dan Memuat diselaraskan di README, halaman Metode, dan dokumentasi API. Pemeriksaan source dan dokumentasi tidak menemukan karakter encoding rusak; smoke browser menampilkan `Live · formula-v1 · Open-Meteo`.
 - **Tugas 9 — deploy:** konfigurasi Vite/Vercel dan instruksi manual sudah disiapkan; production build menolak API URL localhost/non-HTTPS. Production preview lokal memberi HTTP 200 pada `/`, `/panduan`, `/metode`, dan `/asisten`. Belum ada akses akun/proyek Vercel atau origin API publik, sehingga deployment dan rewrite publik belum dapat diverifikasi. Tidak ada deploy yang dilakukan.
 
-## Laporan Warga — implementasi terkini
+## Laporan Warga — revisi 24 Desember 2026
 
-- Halaman `/laporan` menyediakan form universal dan daftar publik langsung tanpa login, token, atau moderasi. Setiap laporan berlabel belum terverifikasi resmi dan bukan peringatan BMKG/BNPB/BPBD.
-- `GET /reports` mengembalikan laporan berdasarkan `created_at` dalam tujuh hari terakhir, terbaru dahulu, termasuk laporan tepat di batas tujuh hari; laporan lebih tua tetap tersimpan tetapi tidak tampil lewat API/UI. Foto publik memakai signed URL privat 60 detik dan hanya tersedia selama masa tampil.
-- Pengaman yang diuji: validasi lokasi dan field, foto JPEG/PNG sampai 5 MiB, penghapusan metadata gambar, batas lima kiriman/IP/jam, serta teks laporan yang dirender aman.
-- **Tahap 7 — verifikasi akhir:** suite frontend `npm test` lulus 60/60; suite backend Python 3.14 lulus 150/150; `npm run lint` dan `npm run build` lulus. Uji browser lokal `/laporan` memastikan form dan daftar langsung terbuka, laporan uji langsung terlihat setelah dikirim, lalu data dihapus dari store in-memory dan halaman dimuat ulang hingga daftar kosong. Uji tidak menulis ke Supabase.
-- Commit implementasi per tahap telah dipush ke `main`; migration `20261223000000_disable_direct_public_report_access.sql` menutup akses tabel langsung `anon`/`authenticated`, tetapi belum diterapkan ke proyek Supabase live dari workspace ini. Terapkan migration laporan sesuai urutan di [README.md](README.md) sebelum deploy backend.
+- `/laporan` sekarang menampilkan daftar laporan sebagai halaman utama. Tombol **Kirim laporan** membuka form modal di desktop/lembar penuh di HP; form tersembunyi sebelum tombol dipilih, dapat ditutup, dan setelah sukses laporan baru langsung muncul di urutan teratas.
+- Form publik tanpa login, token, admin, atau persetujuan menyediakan **Gunakan lokasi saya** (izin hanya setelah dipilih) dan **Pilih sendiri** bertingkat. Batas wilayah lokal mencakup 33 kabupaten/kota, 455 kecamatan, serta 6.108 desa/kelurahan. Kegagalan pencocokan/izin ditangani dengan pesan dan pilihan manual.
+- Kode/nama kecamatan/desa dan penanda lokasi tepat/perkiraan tersimpan dan tampil pada daftar. Perkiraan wilayah diberi label; koordinat tidak dibuka di respons publik. Keterangan belum terverifikasi resmi/bukan peringatan BMKG/BNPB/BPBD tetap tampil. Foto tetap dibersihkan dari EXIF/lokasi dan teks dirender sebagai teks aman.
+- `GET /reports` tetap mengembalikan hanya laporan tujuh hari terakhir, inklusif di batas, terbaru dahulu. Batas lima kiriman/IP/jam tetap berlaku.
+- **Bukti verifikasi:** `npm test` 62/62; backend `unittest discover` 152/152; `npm run lint` dan `npm run build` lulus. Uji browser lokal membuktikan daftar tanpa form, buka/tutup modal, izin lokasi tidak diminta sebelum dipilih dan penolakan memberi jalan ke pilihan manual, pencocokan perangkat, filter/reset kabupaten→kecamatan→desa, serta kirim uji dengan lokasi detail yang tampil paling atas. API browser dimock untuk UI; backend E2E memakai store in-memory, tanpa menulis laporan ke Supabase.
+- **Commit implementasi Tahap 1–4:** `36837dd`, `008c97c`, `28a949e`, `402f6e1` (semuanya dipush ke `main`). Dokumentasi diselaraskan pada Tahap 5.
+- **Belum diverifikasi live:** migration laporan `20261222000000`, `20261223000000`, dan `20261224000000` belum diterapkan ke Supabase dari workspace ini. Terapkan berurutan sebelum memakai backend terbaru pada database tersebut; detail ada di [README.md](README.md) dan [docs/API.md](docs/API.md).
 
 ## Paket Kerja 3 - Selesai
 

@@ -855,17 +855,15 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 
 ### 7.6 Laporan Warga tanpa admin
 
-- [x] Menu `/laporan` membuka halaman dengan penjelasan, form, dan daftar semua laporan publik tanpa login/token.
-- [x] Form memakai kabupaten/kota, lokasi pin/perangkat/alamat perkiraan, jenis kejadian, waktu, keterangan, dan foto JPEG/PNG opsional.
-- [x] Laporan yang berhasil dikirim langsung tampil; semua laporan warga belum terverifikasi resmi dan bukan peringatan BMKG/BNPB/BPBD.
-- [x] `GET /reports` mengurutkan berdasarkan waktu pembuatan terbaru dan hanya mengembalikan laporan berumur maksimal tujuh hari. Tepat tujuh hari masih tampil; laporan lebih tua tetap disimpan tetapi tidak tampil di API/UI.
-- [x] Foto disimpan di bucket privat dan bisa dibuka lewat signed URL selama masa tampil; foto lebih lama ditolak.
-- [x] Server memvalidasi geometri Sumatera Utara, field wajib, isi dan ukuran foto sampai 5 MiB/20 MP, membersihkan metadata, mencegah duplikat, serta membatasi lima kiriman/IP/jam per proses.
-- [x] Isi laporan dirender sebagai teks biasa, bukan HTML.
-- [x] Endpoint moderasi/penghapusan dan token admin dihapus. Migration `20261223000000_disable_direct_public_report_access.sql` mencabut SELECT langsung untuk `anon`/`authenticated` tanpa menghapus laporan lama.
-- [x] Tes backend lokal mencakup kirim tanpa token, daftar langsung, batas tujuh hari, batas IP, foto, endpoint admin yang dihapus, serta input HTML; tes frontend mencakup form publik dan error yang mudah dipahami.
+- [x] Halaman `/laporan` menampilkan daftar terbaru sebagai konten utama dan tombol **Kirim laporan**. Form tidak tampil sebelum tombol dipilih; sesudah itu terbuka sebagai modal desktop/lembar penuh HP dan bisa ditutup tanpa menghilangkan daftar.
+- [x] Form tanpa login/token berisi jenis kejadian, waktu, keterangan, foto opsional, patokan alamat opsional, dan dua opsi lokasi: **Gunakan lokasi saya** (izin opt-in) atau **Pilih sendiri** bertingkat kabupaten/kota → kecamatan → desa/kelurahan.
+- [x] Data detail memakai batas repo untuk 33 kabupaten/kota, 455 kecamatan, dan 6.108 desa/kelurahan. Mengubah kabupaten/kota atau kecamatan mengosongkan pilihan turunannya; bila data desa tidak tersedia, laporan tetap bisa dikirim pada tingkat yang tersedia.
+- [x] Nama/kode kecamatan dan desa/kelurahan serta penanda titik pasti/perkiraan disimpan dan tampil pada daftar. Laporan sukses langsung muncul paling atas.
+- [x] Semua laporan diberi penjelasan belum terverifikasi resmi dan bukan peringatan BMKG/BNPB/BPBD. Tidak ada admin atau antrean persetujuan; `GET /reports` hanya mengembalikan laporan tujuh hari terakhir (inklusif di batas), terbaru dahulu.
+- [x] Foto tetap privat, dibatasi JPEG/PNG 5 MiB/20 MP, dibersihkan dari metadata, dan diakses lewat signed URL 60 detik. Teks laporan dirender sebagai teks, bukan HTML; batas lima kiriman/IP/jam tetap aktif.
+- [x] Tes backend membuktikan kirim publik, detail lokasi tersimpan/terkirim, data tujuh hari, foto, dan pengaman. Tes frontend dan browser membuktikan daftar→modal→tutup/kirim, izin lokasi hanya setelah dipilih beserta jalur penolakan, penyaringan/reset wilayah, dan laporan terpilih tampil di daftar.
 
-**Status:** kode dan tes lokal telah dipush ke `main`. Migration akses database belum diterapkan atau diverifikasi live dari workspace ini; jalankan migration laporan sesuai urutan pada README sebelum deploy backend. Rate limiter bersifat per proses, jadi multi-worker memerlukan lapisan WAF/proxy yang sesuai.
+**Status:** Tahap 1–4 telah diuji dan dipush bertahap ke `main`. Tahap 5 memperbarui dokumentasi. Sebelum deploy backend, jalankan tiga migration laporan dari README, termasuk `20261224000000_add_citizen_report_area_details.sql`; penerapan live Supabase belum diverifikasi dari workspace ini. Rate limiter bersifat per proses, jadi multi-worker memerlukan lapisan WAF/proxy yang sesuai.
 
 ### 7.7 Tinggi muka air sungai dan sensor IoT
 
@@ -1213,7 +1211,7 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 - [ ] Wilayah Saya, favorit, bagikan risiko, checklist, dan offline berfungsi.
 - [ ] Riwayat DIBI dan kondisi langsung/radar berfungsi; status kamera dinyatakan apa adanya.
 - [ ] Notifikasi Telegram dan WhatsApp berfungsi melalui kanal resmi.
-- [ ] Semua laporan warga langsung tampil, berlabel belum terverifikasi resmi, dan otomatis tidak tampil setelah tujuh hari.
+- [x] Semua laporan warga yang terkirim langsung tampil, berlabel belum terverifikasi resmi, dan otomatis tidak tampil dari API publik setelah tujuh hari.
 - [ ] Tinggi muka air/IoT dan titik evakuasi hanya berasal dari sumber terverifikasi.
 - [ ] Panduan mitigasi lengkap.
 - [ ] Halaman metode jujur dan lengkap.

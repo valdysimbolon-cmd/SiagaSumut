@@ -21,9 +21,10 @@ Dokumentasi interaktif tersedia di `http://127.0.0.1:8000/docs`. Kontrak, filter
 
 1. Buat proyek Supabase dan jalankan `supabase/migrations/20261219000000_create_siagasumut_schema.sql` melalui SQL Editor.
 2. Dari folder `backend`, jalankan `python pipeline/generate_supabase_seed.py`. Skrip menghasilkan `supabase/seed.sql` dari profil 33 wilayah terproses; periksa lalu jalankan berkas itu melalui SQL Editor.
-3. Isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` pada `backend/.env`. Keduanya wajib diisi bersama. API hanya memakai anon key untuk baca publik; jangan masukkan service-role key ke frontend atau repository.
+3. Isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` pada `backend/.env`. Keduanya wajib diisi bersama untuk pembacaan data umum. Endpoint laporan warga juga memerlukan `SUPABASE_SERVICE_ROLE_KEY` di backend; jangan masukkan service-role key ke frontend atau repository.
 4. Atur `CORS_ORIGINS` ke origin frontend yang tepat, pisahkan beberapa origin dengan koma. Wildcard `*` ditolak.
 5. Paket Kerja 3 menggunakan migration tambahan `supabase/migrations/20261220000000_add_weather_source_to_risk_forecasts.sql`; migration ini sudah diterapkan pada proyek Supabase aktif.
+6. Untuk laporan warga, terapkan migration `20261222000000_add_citizen_reports.sql`, `20261223000000_disable_direct_public_report_access.sql`, lalu `20261224000000_add_citizen_report_area_details.sql` secara berurutan. Migration terakhir menambahkan kolom kecamatan/desa dan penanda akurasi lokasi; semua harus tersedia sebelum backend revisi menerima laporan detail.
 
 Kredensial tetap lokal di `backend/.env` dan diabaikan Git. Migration serta seed telah diterapkan pada proyek Supabase; API remote diverifikasi mengembalikan tepat 33 wilayah. `/health` mengembalikan 503 jika koneksi gagal atau jumlah wilayah bukan 33.
 

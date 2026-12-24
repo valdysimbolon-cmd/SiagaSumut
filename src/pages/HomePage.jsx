@@ -1496,7 +1496,6 @@ export default function HomePage() {
         hazardType={hazardType}
         trendData={riskTrend}
         isFavorite={Boolean(selectedRiskData && favoriteState.codes.includes(selectedRiskData.code))}
-        favoriteRegions={favoriteRegions}
         onToggleFavorite={() => {
           if (selectedRiskData) toggleFavorite(selectedRiskData.code)
         }}

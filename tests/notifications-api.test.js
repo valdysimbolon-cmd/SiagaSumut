@@ -1,72 +1,68 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  createNotificationSubscription,
-  deleteNotificationSubscription,
-  getNotificationSubscription,
+  deletePushSubscription,
+  getVapidPublicKey,
+  savePushSubscription,
 } from '../src/services/notificationsApi.js'
 
-test('notification setup sends selected settings and explicit consent', async () => {
+test('push API exposes only the public VAPID key', async () => {
+  let requestUrl
+  const result = await getVapidPublicKey(async (url) => {
+    requestUrl = String(url)
+    return { ok: true, status: 200, json: async () => ({ publicKey: 'public-key' }) }
+  })
+  assert.equal(requestUrl, 'http://127.0.0.1:8000/notifications/vapid-public-key')
+  assert.deepEqual(result, { publicKey: 'public-key' })
+})
+
+test('push subscription posts selected regions without exposing endpoint in the URL', async () => {
   let request
-  const response = {
-    ok: true,
-    status: 201,
-    json: async () => ({ subscription: { id: 'sub-1' }, activationUrl: 'https://t.me/example' }),
-  }
-  const result = await createNotificationSubscription({
-    regionCode: '1275',
-    hazardType: 'flood',
-    threshold: 'Tinggi',
-    channel: 'telegram',
-    consent: true,
-  }, async (url, options) => {
+  const result = await savePushSubscription({
+    endpoint: 'https://push.example/secret-endpoint',
+    keys: { p256dh: 'public-material', auth: 'auth-material' },
+  }, ['1275', '1206'], async (url, options) => {
     request = { url: String(url), options }
-    return response
+    return { ok: true, status: 200, json: async () => ({ regionCodes: ['1275', '1206'] }) }
   })
 
-  assert.equal(request.url, 'http://127.0.0.1:8000/notifications/subscriptions')
+  assert.equal(request.url, 'http://127.0.0.1:8000/notifications/push-subscriptions')
   assert.equal(request.options.method, 'POST')
   assert.deepEqual(JSON.parse(request.options.body), {
-    regionCode: '1275',
-    hazardType: 'flood',
-    threshold: 'Tinggi',
-    channel: 'telegram',
-    consent: true,
+    subscription: {
+      endpoint: 'https://push.example/secret-endpoint',
+      keys: { p256dh: 'public-material', auth: 'auth-material' },
+    },
+    regionCodes: ['1275', '1206'],
   })
-  assert.equal(result.subscription.id, 'sub-1')
+  assert.deepEqual(result.regionCodes, ['1275', '1206'])
+  assert.equal(request.url.includes('secret-endpoint'), false)
 })
 
-test('subscription status and removal use the private management token', async () => {
-  const requests = []
-  const fetchImpl = async (url, options) => {
-    requests.push({ url: String(url), options })
-    return {
-      ok: true,
-      status: options.method === 'DELETE' ? 204 : 200,
-      json: async () => ({ status: 'active' }),
-    }
-  }
+test('push subscription removal sends the endpoint to the backend', async () => {
+  let request
+  await deletePushSubscription({ endpoint: 'https://push.example/secret-endpoint' }, async (url, options) => {
+    request = { url: String(url), options }
+    return { ok: true, status: 204, json: async () => null }
+  })
 
-  await getNotificationSubscription('sub/1', 'private-token', fetchImpl)
-  await deleteNotificationSubscription('sub/1', 'private-token', fetchImpl)
-
-  assert.match(requests[0].url, /sub%2F1$/)
-  assert.equal(requests[0].options.headers.Authorization, 'Bearer private-token')
-  assert.equal(requests[1].options.method, 'DELETE')
-  assert.equal(requests[1].options.headers.Authorization, 'Bearer private-token')
+  assert.equal(request.options.method, 'DELETE')
+  assert.deepEqual(JSON.parse(request.options.body), {
+    subscription: { endpoint: 'https://push.example/secret-endpoint' },
+  })
 })
 
-test('notification API surfaces provider and server errors', async () => {
+test('push API surfaces server and connection errors', async () => {
   await assert.rejects(
-    createNotificationSubscription({}, async () => ({
+    getVapidPublicKey(async () => ({
       ok: false,
       status: 503,
-      json: async () => ({ detail: 'Kanal resmi belum dikonfigurasi.' }),
+      json: async () => ({ detail: 'Notifikasi browser belum dikonfigurasi.' }),
     })),
-    /Kanal resmi belum dikonfigurasi/,
+    /Notifikasi browser belum dikonfigurasi/,
   )
   await assert.rejects(
-    createNotificationSubscription({}, async () => {
+    getVapidPublicKey(async () => {
       throw new TypeError('Failed to fetch')
     }),
     /backend/,

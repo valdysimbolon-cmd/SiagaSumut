@@ -1,6 +1,6 @@
 const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000'
 
-async function request(path, { method = 'GET', token, body, fetchImpl = globalThis.fetch } = {}) {
+async function request(path, { method = 'GET', body, fetchImpl = globalThis.fetch } = {}) {
   const apiBaseUrl = import.meta.env?.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
   let response
   try {
@@ -9,7 +9,6 @@ async function request(path, { method = 'GET', token, body, fetchImpl = globalTh
       headers: {
         Accept: 'application/json',
         ...(body ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     })
@@ -36,34 +35,22 @@ async function request(path, { method = 'GET', token, body, fetchImpl = globalTh
   return response.json()
 }
 
-export function createNotificationSubscription(payload, fetchImpl) {
-  return request('/notifications/subscriptions', {
+export function getVapidPublicKey(fetchImpl) {
+  return request('/notifications/vapid-public-key', { fetchImpl })
+}
+
+export function savePushSubscription(subscription, regionCodes, fetchImpl) {
+  return request('/notifications/push-subscriptions', {
     method: 'POST',
-    body: payload,
+    body: { subscription, regionCodes },
     fetchImpl,
   })
 }
 
-export function getNotificationSubscription(id, token, fetchImpl) {
-  return request(`/notifications/subscriptions/${encodeURIComponent(id)}`, {
-    token,
-    fetchImpl,
-  })
-}
-
-export function updateNotificationSubscription(id, token, payload, fetchImpl) {
-  return request(`/notifications/subscriptions/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    token,
-    body: payload,
-    fetchImpl,
-  })
-}
-
-export function deleteNotificationSubscription(id, token, fetchImpl) {
-  return request(`/notifications/subscriptions/${encodeURIComponent(id)}`, {
+export function deletePushSubscription(subscription, fetchImpl) {
+  return request('/notifications/push-subscriptions', {
     method: 'DELETE',
-    token,
+    body: { subscription },
     fetchImpl,
   })
 }

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
 import RegionHistory from './RegionHistory'
 import RegionUserTools from './RegionUserTools'
-import NotificationSettings from './NotificationSettings'
+import PushNotificationSettings from './PushNotificationSettings'
 import { buildRiskShare } from '../utils/riskSharing'
 import CitizenReports from './CitizenReports'
 import OfficialDataStatus from './OfficialDataStatus'
@@ -37,7 +37,6 @@ export default function RegionDetailPanel({
   hazardType,
   trendData = [],
   isFavorite = false,
-  favoriteRegions = [],
   onToggleFavorite = () => {},
   isUsingCachedData = false,
   cacheSavedAtLabel,
@@ -385,13 +384,10 @@ export default function RegionDetailPanel({
           isSimulation={isSimulation}
         />
 
-        <NotificationSettings
+        <PushNotificationSettings
           key={`notifications-${regionCode}`}
           regionCode={regionCode}
           regionName={regionData.name}
-          hazardType={resolvedHazard}
-          isFavorite={isFavorite}
-          favoriteRegions={favoriteRegions}
         />
 
         <CitizenReports

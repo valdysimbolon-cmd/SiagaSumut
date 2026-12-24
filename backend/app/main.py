@@ -13,7 +13,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
 from app.config import Settings
+from app.chatbot import (
+    ASSISTANT_REFERENCES,
+    MAX_ASSISTANT_QUESTION_LENGTH,
+    assistant_rate_limiter,
+)
 from app.models import (
+    AssistantChatRequest,
+    AssistantChatResponse,
+    AssistantChatRegion,
     CitizenReportModeration,
     CitizenReportResponse,
     ModelMetadataResponse,
@@ -230,6 +238,85 @@ async def list_annual_ml_comparison(
     return repository.list_annual_ml_comparison(
         region_code=region_code,
         hazard_type=hazard,
+    )
+
+
+def _assistant_chat_response(
+    answer: str,
+    status: str,
+    *,
+    region: dict[str, Any] | None = None,
+    hazards: list[str] | None = None,
+) -> AssistantChatResponse:
+    return AssistantChatResponse(
+        answer=answer,
+        status=status,
+        region=(
+            AssistantChatRegion(
+                code=region["code"],
+                name=region["name"],
+            )
+            if region
+            else None
+        ),
+        hazards=hazards or [],
+        answer_source="template",
+        references=ASSISTANT_REFERENCES,
+    )
+
+
+@app.post("/assistant/chat", response_model=AssistantChatResponse)
+async def chat_with_assistant(
+    payload: AssistantChatRequest,
+    request: Request,
+):
+    question = payload.question.strip()
+    if not question:
+        return _assistant_chat_response(
+            "Tuliskan pertanyaan tentang risiko atau panduan banjir dan longsor.",
+            "clarification",
+        )
+    if len(question) > MAX_ASSISTANT_QUESTION_LENGTH:
+        return _assistant_chat_response(
+            f"Pertanyaan terlalu panjang. Ringkas menjadi maksimal {MAX_ASSISTANT_QUESTION_LENGTH} karakter, lalu coba lagi.",
+            "too_long",
+        )
+
+    client_host = request.client.host if request.client else "unknown"
+    retry_after = await assistant_rate_limiter.check(client_host)
+    if retry_after is not None:
+        response = _assistant_chat_response(
+            "Batas pertanyaan sementara tercapai. Tunggu sebentar, lalu kirim pertanyaan kembali.",
+            "rate_limited",
+        )
+        return JSONResponse(
+            status_code=429,
+            content=response.model_dump(mode="json", by_alias=True),
+            headers={"Retry-After": str(max(1, int(retry_after + 0.999)))},
+        )
+
+    region = None
+    if payload.selected_region_code:
+        try:
+            region = await repository.get_region(payload.selected_region_code)
+        except DataSourceUnavailable:
+            return _assistant_chat_response(
+                "Data wilayah SiagaSumut sedang tidak dapat diakses. Coba lagi nanti atau periksa sumber resmi BPBD/BMKG.",
+                "unavailable",
+                hazards=[payload.selected_hazard] if payload.selected_hazard else [],
+            )
+        if region is None:
+            return _assistant_chat_response(
+                "Wilayah pilihan tidak ditemukan. Pilih kabupaten/kota yang tersedia atau sebutkan nama wilayah pada pertanyaan.",
+                "clarification",
+                hazards=[payload.selected_hazard] if payload.selected_hazard else [],
+            )
+
+    return _assistant_chat_response(
+        "Pertanyaan diterima. Saya belum menyimpulkan kondisi wilayah dari teks saja; jawaban berbasis prakiraan akan ditampilkan setelah pencocokan wilayah dan data SiagaSumut.",
+        "clarification",
+        region=region,
+        hazards=[payload.selected_hazard] if payload.selected_hazard else [],
     )
 
 

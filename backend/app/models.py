@@ -77,6 +77,57 @@ class RiskForecastResponse(ApiModel):
     generated_at: datetime
 
 
+class AssistantChatTurn(ApiModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class AssistantChatRequest(ApiModel):
+    question: str
+    history: list[AssistantChatTurn] = Field(default_factory=list)
+    selected_region_code: str | None = Field(default=None, pattern=r"^\d{4}$")
+    selected_hazard: Literal["flood", "landslide"] | None = None
+
+
+class AssistantChatRegion(ApiModel):
+    code: str
+    name: str
+    matched_place: str | None = None
+    place_level: Literal["kabupaten_kota", "kecamatan", "desa"] | None = None
+    parent_code: str | None = None
+    parent_name: str | None = None
+
+
+class AssistantChatReference(ApiModel):
+    label: str
+    href: str
+
+
+class AssistantChartPoint(ApiModel):
+    date: date
+    score: float | None = None
+    rainfall_mm: float | None = None
+
+
+class AssistantChartSeries(ApiModel):
+    label: str
+    unit: str
+    data_status: Literal["live", "fallback", "partial", "simulation", "error"]
+    points: list[AssistantChartPoint]
+
+
+class AssistantChatResponse(ApiModel):
+    answer: str
+    status: Literal["answered", "clarification", "too_long", "rate_limited", "unavailable"]
+    region: AssistantChatRegion | None = None
+    hazards: list[Literal["flood", "landslide"]] = Field(default_factory=list)
+    data_status: Literal["live", "fallback", "partial", "simulation", "error"] | None = None
+    generated_at: datetime | None = None
+    answer_source: Literal["gemini", "groq", "template"]
+    references: list[AssistantChatReference] = Field(default_factory=list)
+    chart_data: list[AssistantChartSeries] = Field(default_factory=list)
+
+
 class ModelMetadataItem(ApiModel):
     model_version: str
     model_name: str

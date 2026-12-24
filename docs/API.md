@@ -4,7 +4,7 @@ Backend FastAPI menyediakan kontrak data wilayah dan risiko untuk frontend. Skor
 
 ## Menjalankan
 
-Ikuti [backend/README.md](../backend/README.md). Alamat lokal default `http://127.0.0.1:8000`; OpenAPI UI tersedia di `/docs`. Frontend dapat diarahkan dengan `VITE_API_BASE_URL` pada `.env` root, misalnya `http://127.0.0.1:8000`.
+Ikuti [backend/README.md](../backend/README.md). Alamat lokal default `http://127.0.0.1:8000`; OpenAPI UI tersedia di `/docs`. Frontend memakai `VITE_API_BASE_URL` dari `.env` root (contoh lokal ada di [.env.example](../.env.example)); pada Vercel Production nilainya harus origin HTTPS backend publik, bukan localhost.
 
 ## Endpoint
 

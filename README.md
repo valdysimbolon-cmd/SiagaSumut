@@ -42,6 +42,30 @@ Copy-Item .env.example .env
 
 Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, setup Supabase, konfigurasi, dan kontrak endpoint, lihat [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).
 
+## Deploy ke Vercel
+
+**Status: menunggu akses akun dan origin API publik.** Di workspace ini tidak tersedia Vercel CLI, token/project link, atau URL publik untuk backend FastAPI. Vercel hanya meng-host frontend; jangan arahkan `VITE_API_BASE_URL` ke Supabase atau `localhost`. Build produksi Vercel akan gagal jika variabel API kosong, bukan HTTPS, atau mengarah ke localhost.
+
+Persiapan Vercel:
+
+- Repository GitHub: `valdysimbolon-cmd/SiagaSumut`, production branch: `main`.
+- Root directory: `.`; framework: Vite; install command: `npm ci`; build command: `npm run build`; output directory: `dist`.
+- [vercel.json](vercel.json) mengarahkan semua path aplikasi ke SPA entry point agar rute React dapat dimuat ulang.
+- Production preview lokal mengembalikan HTTP 200 untuk `/`, `/panduan`, `/metode`, dan `/asisten`. Rewrite Vercel yang berjalan di deployment publik belum dapat diuji tanpa akses proyek.
+- Tambahkan `VITE_API_BASE_URL` pada Vercel Project Settings → Environment Variables untuk Production (dan Preview jika preview deployments dipakai). Nilainya harus origin HTTPS backend FastAPI yang sudah publik, misalnya `https://api.<domain-tim>` tanpa path.
+
+Backend harus lebih dahulu tersedia di host publik dan lulus `GET /health` serta `GET /risks?date=YYYY-MM-DD`. Konfigurasikan `CORS_ORIGINS` pada backend hanya dengan origin Vercel/custom domain yang digunakan, tanpa wildcard. Simpan `SUPABASE_SERVICE_ROLE_KEY` dan token server lain hanya pada backend; jangan masukkan secret ke `VITE_*` atau Vercel frontend.
+
+Langkah manual setelah pemilik akun memberikan akses:
+
+1. Deploy backend FastAPI ke host publik yang disetujui tim; set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `CORS_ORIGINS` di lingkungan server. Pertahankan `NOTIFICATIONS_ENABLED=false` sampai integrasi dan kredensial kanal benar-benar diuji.
+2. Di Vercel Dashboard pilih **Add New → Project**, import `valdysimbolon-cmd/SiagaSumut`, pilih branch `main`, dan pastikan pengaturan build/output di atas.
+3. Isi `VITE_API_BASE_URL` dengan origin HTTPS backend, lalu deploy Production dari `main`.
+4. Buka URL Vercel, periksa `/`, `/panduan`, `/metode`, dan `/asisten` langsung serta setelah refresh. Pastikan `/health` backend sehat, status data di peta sesuai respons API, pencarian/detail berfungsi, dan browser console tidak memiliki error yang menghalangi.
+5. Catat URL Vercel publik yang lolos pemeriksaan di bagian ini dan di [STATUS_CAPAIAN_SIAGASUMUT.md](STATUS_CAPAIAN_SIAGASUMUT.md).
+
+Belum ada URL live yang dapat dicatat atau diuji dari luar; langkah deploy publik menunggu akses akun Vercel serta URL backend produksi.
+
 ## Notifikasi
 
 Telegram adalah kanal notifikasi yang direncanakan. Pengiriman live belum aktif atau terverifikasi; memerlukan migration Supabase, token bot, webhook HTTPS, dan uji penerimaan. WhatsApp Business belum terverifikasi dan tidak ditawarkan sebagai kanal notifikasi di antarmuka. Detail dan langkah aktivasi aman tercatat di [docs/PAKET_7_NOTIFIKASI_LIVE.md](docs/PAKET_7_NOTIFIKASI_LIVE.md).

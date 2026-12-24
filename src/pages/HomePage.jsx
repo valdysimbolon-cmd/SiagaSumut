@@ -1059,7 +1059,7 @@ export default function HomePage() {
         </div>
 
         {/* Menu Alat Peta */}
-        <details className="pointer-events-auto relative w-full sm:w-auto">
+        <details className={`pointer-events-auto relative w-full sm:w-auto ${selectedRiskData ? 'hidden sm:block' : ''}`}>
           <summary className="list-none cursor-pointer select-none inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-white/95 backdrop-blur border border-slate-200 shadow-md text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500">
             <MapPin className="w-4 h-4" />
             Alat Peta

@@ -6,7 +6,6 @@ import { getRiskMeta } from '../utils/riskHelpers'
 import RegionHistory from './RegionHistory'
 import RegionUserTools from './RegionUserTools'
 import NotificationSettings from './NotificationSettings'
-import { PUBLIC_CAMERA_REGISTRY } from '../data/publicCameraRegistry'
 import { buildRiskShare } from '../utils/riskSharing'
 import CitizenReports from './CitizenReports'
 import OfficialDataStatus from './OfficialDataStatus'
@@ -113,14 +112,6 @@ export default function RegionDetailPanel({
     : hazardType
 
   const regionCode = regionData.code || regionData.regionCode
-
-  const hasVerifiedCamera = PUBLIC_CAMERA_REGISTRY.cameras.some(
-    (camera) => camera.regionCode === regionCode,
-  )
-
-  const officialCameraPortal = PUBLIC_CAMERA_REGISTRY.portals.find(
-    (portal) => portal.regionCode === regionCode,
-  )
 
   const riskShare = buildRiskShare({
     origin: window.location.origin,
@@ -426,7 +417,7 @@ export default function RegionDetailPanel({
             >
               <span id="live-conditions-title" className="flex items-center gap-2">
                 <Radio className="h-4 w-4 text-blue-700" />
-                Lihat Kondisi Langsung
+                Radar cuaca BMKG (tautan resmi)
               </span>
               <span aria-hidden="true">{showLiveFallback ? '−' : '+'}</span>
             </button>
@@ -436,44 +427,14 @@ export default function RegionDetailPanel({
               hidden={!showLiveFallback}
               className="mt-2 space-y-2 text-xs text-slate-700"
             >
-              {hasVerifiedCamera
-                ? <p>Kamera publik tersedia di registri terkurasi.</p>
-                : officialCameraPortal
-                  ? (
-                    <>
-                      <p>
-                        Portal CCTV publik Kota Medan dipublikasikan Pemko Medan. SiagaSumut belum dapat
-                        memverifikasi kamera individual, koordinat, status feed, atau izin penanamannya.
-                      </p>
-                      <p>Sumber/atribusi: {officialCameraPortal.attribution}</p>
-                      <a
-                        href={officialCameraPortal.officialUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex min-h-11 items-center font-semibold text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
-                      >
-                        Buka portal CCTV Kota Medan · sumber resmi
-                      </a>
-                      <p>Status portal: {officialCameraPortal.status}</p>
-                      <p>Verifikasi sumber: {officialCameraPortal.lastVerifiedAt}</p>
-                    </>
-                  )
-                  : <p>Kamera publik belum tersedia atau belum terverifikasi untuk wilayah ini.</p>}
-
-              {!hasVerifiedCamera && (
-                <p>
-                  Tidak ada feed kamera individual yang dapat ditampilkan; jarak, status, dan waktu pembaruan
-                  kamera tidak tersedia.
-                </p>
-              )}
-
               <p>
-                Kamera lalu lintas, bila tersedia, hanya menunjukkan titik kamera dan tidak membuktikan
-                kondisi seluruh wilayah, sungai, atau lereng.
+                Ini tautan ke peta radar cuaca resmi BMKG untuk Indonesia, bukan feed yang disematkan
+                SiagaSumut. Pilih/periksa cakupan Sumatera Utara dan waktu pembaruan langsung di situs BMKG;
+                aplikasi tidak mengklaim validasi radar per kabupaten/kota.
               </p>
-
               <p>
-                Status sumber: tautan radar resmi tersedia; periksa waktu pembaruan terbaru langsung di situs BMKG.
+                Tidak ada kamera publik individual yang terverifikasi untuk ditampilkan. Jika peta BMKG
+                tidak termuat, gunakan tautan sumber resmi di bawah atau coba kembali dari situs BMKG.
               </p>
 
               <a
@@ -482,7 +443,7 @@ export default function RegionDetailPanel({
                 rel="noreferrer"
                 className="inline-flex min-h-11 items-center font-semibold text-blue-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
               >
-                Buka radar BMKG · atribusi BMKG wajib
+                Buka Peta Radar Cuaca BMKG (sumber resmi)
               </a>
             </div>
           </section>

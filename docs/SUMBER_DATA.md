@@ -17,13 +17,11 @@
 
 Skor formula telah tersedia melalui pipeline dan API, tetapi belum menjadi probabilitas terkalibrasi atau peringatan resmi. Data historis belum memadai untuk validasi risiko harian; karena itu eksperimen ML tahunan di bawah tidak menggantikan skor formula.
 
-## Kamera publik dan radar cuaca
+## Radar cuaca BMKG; kamera tidak terverifikasi
 
-- **Portal CCTV Kota Medan:** [MedanHub CCTV](https://medanhub.medan.go.id/cctv) adalah halaman HTTPS milik Pemko Medan yang memperkenalkan jaringan kamera CCTV terintegrasi kota. Host ITS Kota Medan `atcsdishub.medan.go.id` menyebut akses publik/live streaming pada halaman HTTP; HTTPS untuk host ATCS gagal diverifikasi pada pemeriksaan 20 Desember 2026, jadi aplikasi hanya menautkan halaman HTTPS MedanHub dan tidak menanamkan stream.
-- **Kepemilikan ITS:** [berita resmi Pemko Medan](https://portal.medan.go.id/berita/hadirnya-cc-room-its-wujudkan-medan-sebagai-smart-city__read4068.html) menyatakan CC Room ITS dimiliki Dinas Perhubungan Kota Medan. Berita itu menjelaskan kegunaan kamera lalu lintas dan pemantauan, tetapi bukan direktori kamera publik.
-- **Batas data kamera:** halaman publik yang terverifikasi tidak menyediakan daftar individual yang dapat diperiksa dengan koordinat, kode wilayah, status online, waktu pembaruan, dan ketentuan embed. Endpoint streaming langsung hanya menampilkan status “Memuat daftar kamera...” pada pemeriksaan; tidak dicoba untuk diakali atau diambil melalui jalur lain. Karena itu registri kamera per titik SiagaSumut tetap kosong; MedanHub ditampilkan sebagai tautan portal, bukan kamera terdekat. Jarak, status feed, waktu pembaruan, dan playback tidak diklaim.
-- **Cakupan:** tautan portal Medan bukan bukti kamera tersedia untuk 33 kabupaten/kota. Kamera lalu lintas hanya menunjukkan bidang pandang titik kamera, bukan kondisi semua wilayah, sungai, atau lereng.
-- **Radar BMKG:** [Radar Cuaca BMKG](https://www.bmkg.go.id/cuaca/radar) adalah peta radar resmi BMKG yang menjelaskan atribusi wajib; aplikasi hanya menautkan halaman sumber dan tidak meng-crop atau menyematkan gambarnya.
+- **Radar BMKG:** [Radar Cuaca BMKG](https://www.bmkg.go.id/cuaca/radar) memuat judul “Radar Cuaca” dan menjelaskan peta interaktif untuk sebaran hujan di Indonesia. Saat diperiksa 24 Desember 2026, halaman menampilkan waktu produk 13.40 WIB, 24 Desember 2026, serta kategori hujan; BMKG mewajibkan atribusi dan melarang gambar dipotong tanpa logo/sumber.
+- **Batas verifikasi:** aplikasi tidak menyematkan peta atau mengambil tile radar. Halaman sumber mencakup Indonesia, tetapi SiagaSumut tidak memvalidasi pixel/produk radar khusus Sumatera Utara atau status per kabupaten/kota. Pengguna diminta memilih/memeriksa cakupan Sumut dan waktu data langsung di BMKG. Bila sumber gagal dibuka, UI menampilkan arahan dan tautan resmi; tidak ada tampilan radar kosong yang menyiratkan feed aktif.
+- **Kamera:** tidak ada kamera individual yang memenuhi verifikasi lokasi, kode wilayah, status online, waktu pembaruan, dan izin embed. MedanHub dan kamera lalu lintas tidak ditampilkan dalam fitur kondisi; tidak ada janji CCTV/kamera live. Referensi audit terdahulu: [MedanHub CCTV](https://medanhub.medan.go.id/cctv) dan [berita resmi Pemko Medan](https://portal.medan.go.id/berita/hadirnya-cc-room-its-wujudkan-medan-sebagai-smart-city__read4068.html); portal bukan direktori feed kamera terverifikasi.
 
 ## Profil wilayah
 

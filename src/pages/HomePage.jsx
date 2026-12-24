@@ -586,7 +586,7 @@ export default function HomePage() {
         selectRegion(feature.properties?.CC_2 || null)
 
         setLocationMessage(
-          `Wilayah ditemukan: ${formatGeoName(feature.properties)}. Akurasi sekitar Â±${Math.round(accuracy)} meter.`
+          `Wilayah ditemukan: ${formatGeoName(feature.properties)}. Akurasi sekitar ±${Math.round(accuracy)} meter.`
         )
       },
       (error) => {
@@ -682,10 +682,10 @@ export default function HomePage() {
       const riskText = document.createElement('div')
       riskText.textContent = forecast
         ? `Estimasi lokal: ${hazardType === 'flood'
-          ? `${forecast.floodScore}/100 Â· ${forecast.floodLevel}`
+          ? `${forecast.floodScore}/100 · ${forecast.floodLevel}`
           : hazardType === 'landslide'
-            ? `${forecast.landslideScore}/100 Â· ${forecast.landslideLevel}`
-            : `${Math.max(forecast.floodScore, forecast.landslideScore)}/100 Â· snapshot`}`
+            ? `${forecast.landslideScore}/100 · ${forecast.landslideLevel}`
+            : `${Math.max(forecast.floodScore, forecast.landslideScore)}/100 · snapshot`}`
         : 'Skor risiko lokal belum tersedia.'
       tooltip.append(title, codeText, riskText)
       layer.bindTooltip(tooltip, { sticky: true })
@@ -793,15 +793,15 @@ export default function HomePage() {
     isUsingCachedData ? null : riskApiError,
   )
     let dataModeLabel = isUsingCachedData
-    ? 'Data terakhir tersimpan di perangkat Â· bukan data live'
+    ? 'Data terakhir tersimpan di perangkat · bukan data live'
     : {
-        loading: 'Memuat data prakiraanâ€¦',
-        live: 'Live Â· formula-v1 Â· Open-Meteo',
-        fallback: 'Fallback tersimpan Â· periksa waktu pembaruan',
-        partial: 'Data parsial Â· wilayah tanpa pasangan lengkap memakai simulasi',
-        empty: 'Simulasi Â· API belum menyediakan prakiraan untuk tanggal ini',
-        error: 'Error API Â· peta menampilkan simulasi lokal',
-        simulation: 'Simulasi Â· angka bukan prakiraan aktual',
+        loading: 'Memuat data prakiraan…',
+        live: 'Live · formula-v1 · Open-Meteo',
+        fallback: 'Fallback tersimpan · periksa waktu pembaruan',
+        partial: 'Data parsial · pasangan wilayah/bahaya yang tidak lengkap memakai simulasi',
+        empty: 'Simulasi · API belum menyediakan prakiraan untuk tanggal ini',
+        error: 'Error API · peta memakai simulasi lokal',
+        simulation: 'Simulasi · angka bukan prakiraan aktual',
       }[forecastState]
 
   const latestGeneratedAt = selectedDateRisks
@@ -837,7 +837,7 @@ export default function HomePage() {
   const updatedAtLabel = formatGeneratedAt(latestGeneratedAt)
 
   const selectedStatusLabel = isUsingCachedData
-    ? (isBrowserOnline ? 'Cache lokal Â· data lama' : 'Offline Â· cache lokal')
+    ? (isBrowserOnline ? 'Cache lokal · data lama' : 'Offline · cache lokal')
     : isStaleLiveData
       ? 'Data Lama'
       : forecastState === 'live'
@@ -845,11 +845,11 @@ export default function HomePage() {
         : forecastState === 'fallback'
           ? 'Fallback'
           : forecastState === 'error'
-            ? 'Error Â· simulasi'
+            ? 'Error · simulasi'
             : forecastState === 'loading'
               ? 'Memuat'
               : forecastState === 'partial'
-                ? 'Parsial Â· simulasi'
+                ? 'Parsial · simulasi'
                 : 'Simulasi'
 
   const cacheSavedAtLabel = formatGeneratedAt(riskCacheSavedAt)
@@ -877,7 +877,7 @@ export default function HomePage() {
           role="status"
           aria-live="polite"
         >
-          Memuat batas wilayahâ€¦
+          Memuat batas wilayah…
         </div>
       )}
 

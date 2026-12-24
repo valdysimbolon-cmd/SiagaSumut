@@ -60,6 +60,19 @@ VITE_ENABLE_LIVE_CONDITIONS=false
 
 Filter tanggal dan/atau jenis bahaya (`flood`, `landslide`). Jika hasil Supabase kosong atau remote gagal, API memakai cache pipeline terbaru bila tersedia dan menandainya `dataStatus: "fallback"`. Tanpa cache, kegagalan remote menghasilkan 503. Dalam mode lokal tanpa cache tersedia satu fixture Kota Medan untuk menguji kontrak; nilainya berstatus `"simulation"` dan tidak digunakan sebagai hasil risiko.
 
+### Makna status data di antarmuka
+
+Untuk tanggal terpilih, frontend mengharapkan satu record banjir dan satu record longsor pada masing-masing 33 wilayah (66 pasangan wilayah/bahaya):
+
+- **Live:** semua pasangan tersedia dan setiap record berstatus `live`. Jika timestamp `generatedAt` tidak tersedia, berada di masa depan, atau lebih dari 12 jam, antarmuka menampilkan **Data Lama**, bukan badge Live.
+- **Fallback:** pasangan lengkap dan setidaknya satu record berstatus `fallback`; API sedang menyajikan cache pipeline, bukan seluruhnya data live terbaru.
+- **Parsial:** pasangan tidak lengkap/duplikat atau status record tidak lengkap. Nilai yang hilang di peta diganti simulasi lokal dan ditandai.
+- **Simulasi:** tidak ada record API untuk tanggal itu, atau semua record berstatus `simulation`; nilainya bukan prakiraan aktual.
+- **Error:** API gagal tanpa snapshot browser yang valid; peta menampilkan simulasi lokal dan pesan galat. Jika snapshot browser tersedia, label menjadi **Cache lokal** atau **Offline · cache lokal** dan waktunya ditampilkan terpisah dari waktu sumber.
+- **Memuat:** permintaan API masih berlangsung tanpa snapshot browser yang dapat ditampilkan.
+
+Status `live` hanya menjelaskan sumber dan kelengkapan data; status ini bukan kepastian kejadian maupun peringatan resmi. Cache browser tidak dianggap data live.
+
 Contoh objek:
 
 ```json

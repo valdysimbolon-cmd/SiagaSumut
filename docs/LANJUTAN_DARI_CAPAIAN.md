@@ -7,6 +7,8 @@
 > **Keputusan cakupan 20 Desember 2026:** tidak ada lagi kategori “setelah lomba” dan tidak ada target MVP. SiagaSumut dikembangkan sebagai produk penuh melalui Paket Kerja 7, lalu difinalisasi dan dikumpulkan melalui Paket Kerja 8.
 > **Status 20 Desember 2026:** Paket Kerja 0–6 selesai secara lokal. Awal Paket Kerja 7 selesai dalam commit lokal `434e76c`: riwayat DIBI per wilayah berfungsi, sedangkan Lihat Kondisi Langsung baru menyediakan fallback radar resmi BMKG karena kamera publik Sumatera Utara belum terverifikasi. Belum ada push atau deploy.
 >
+> **Catatan status:** baris-baris di atas adalah snapshot historis per 20 Desember, sebelum pekerjaan Tugas 1–7 berikutnya. Status operasional sesudahnya dicatat di [STATUS_CAPAIAN_SIAGASUMUT.md](../STATUS_CAPAIAN_SIAGASUMUT.md); definisi Live/Fallback/Parsial/Simulasi/Error ada di [README.md](../README.md) dan [docs/API.md](API.md).
+>
 > Dokumen pendamping:
 > - `Konsep_SiagaSumut.txt` — target produk.
 > - `STATUS_CAPAIAN_SIAGASUMUT.md` — bukti capaian dan gap per 19 Desember 2026.

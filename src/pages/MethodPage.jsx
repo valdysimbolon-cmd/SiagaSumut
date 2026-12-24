@@ -104,6 +104,30 @@ export default function MethodPage() {
           </ol>
         </section>
 
+        <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <h3 className="font-bold text-slate-900">Arti status data peta</h3>
+          <p className="mt-1 text-sm leading-relaxed text-slate-600">
+            Status dihitung untuk tanggal yang dipilih. Skor tetap indeks indikatif, bukan probabilitas
+            atau peringatan resmi.
+          </p>
+          <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            {[
+              ['Live', 'Semua 33 wilayah memiliki record banjir dan longsor berstatus live. Timestamp yang hilang, di masa depan, atau lebih dari 12 jam membuat label berubah menjadi Data Lama.'],
+              ['Fallback', 'Pasangan data lengkap, tetapi setidaknya satu record memakai cache pipeline/API, bukan hasil live terbaru.'],
+              ['Parsial', 'Pasangan wilayah/bahaya tidak lengkap atau status record tidak lengkap; nilai yang tidak tersedia memakai simulasi lokal.'],
+              ['Simulasi', 'API tidak memiliki record untuk tanggal tersebut, atau hanya record simulasi yang tersedia. Nilai ini bukan prakiraan aktual.'],
+              ['Error', 'Permintaan API gagal tanpa cache browser yang dapat digunakan; peta menampilkan simulasi lokal dan menyediakan coba lagi.'],
+              ['Cache lokal/Offline', 'API tidak dipakai dan snapshot browser terakhir ditampilkan sebagai data lama; waktu sumber dan waktu penyimpanan dibedakan.'],
+              ['Memuat', 'Permintaan API masih berlangsung dan belum ada cache browser yang dapat ditampilkan.'],
+            ].map(([label, detail]) => (
+              <div key={label} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <dt className="font-semibold text-slate-900">{label}</dt>
+                <dd className="mt-1 text-xs leading-relaxed text-slate-700">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         {/* Komponen skor dan penjelasan */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">

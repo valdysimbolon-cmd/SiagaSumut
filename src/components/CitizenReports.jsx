@@ -44,7 +44,12 @@ function MapPicker({ center, onPick, pin }) {
   ) : null
 }
 
-export default function CitizenReports({ regionCode, defaultLatitude, defaultLongitude }) {
+export default function CitizenReports({
+  regionCode,
+  defaultLatitude,
+  defaultLongitude,
+  showAllReports = false,
+}) {
   const initialRegion = REGIONS_BY_CODE.get(regionCode)
   const initialLatitude = Number.isFinite(defaultLatitude)
     ? defaultLatitude
@@ -52,7 +57,7 @@ export default function CitizenReports({ regionCode, defaultLatitude, defaultLon
   const initialLongitude = Number.isFinite(defaultLongitude)
     ? defaultLongitude
     : initialRegion?.longitude ?? 99.5451
-  const [selectedRegionCode, setSelectedRegionCode] = useState(regionCode)
+  const [selectedRegionCode, setSelectedRegionCode] = useState(regionCode || '')
   const [mapCenter, setMapCenter] = useState([initialLatitude, initialLongitude])
   const [pin, setPin] = useState(null)
   const [hazardType, setHazardType] = useState('flood')
@@ -66,6 +71,7 @@ export default function CitizenReports({ regionCode, defaultLatitude, defaultLon
   const [locating, setLocating] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [verifiedReports, setVerifiedReports] = useState([])
+  const [reportsLoaded, setReportsLoaded] = useState(false)
   const [listError, setListError] = useState('')
   const photoInputRef = useRef(null)
   const { data: boundaryData, loading: boundariesLoading, error: boundariesError } = useSumutBoundaries()
@@ -75,22 +81,27 @@ export default function CitizenReports({ regionCode, defaultLatitude, defaultLon
 
   useEffect(() => {
     let cancelled = false
-    if (!selectedRegionCode) return undefined
+    if (!showAllReports && !selectedRegionCode) return undefined
 
     getVerifiedCitizenReports()
       .then((rows) => {
         if (!cancelled) {
-          setVerifiedReports(rows.filter((row) => row.regionCode === selectedRegionCode))
+          setVerifiedReports(showAllReports
+            ? rows
+            : rows.filter((row) => row.regionCode === selectedRegionCode))
           setListError('')
         }
       })
       .catch(() => {
-        if (!cancelled) setListError('Laporan terverifikasi tidak dapat dimuat saat ini.')
+        if (!cancelled) setListError('Daftar laporan tidak dapat dimuat saat ini.')
+      })
+      .finally(() => {
+        if (!cancelled) setReportsLoaded(true)
       })
     return () => {
       cancelled = true
     }
-  }, [selectedRegionCode])
+  }, [selectedRegionCode, showAllReports])
 
   function choosePin(latitude, longitude) {
     setPin({ latitude, longitude })
@@ -202,9 +213,7 @@ export default function CitizenReports({ regionCode, defaultLatitude, defaultLon
       report.set('longitude', String(coordinates.longitude))
       if (photo) report.set('photo', photo)
       await createCitizenReport(report)
-      setStatus(pin
-        ? 'Laporan dikirim dan menunggu persetujuan moderator.'
-        : 'Laporan dikirim dengan titik perkiraan wilayah; laporan menunggu persetujuan moderator.')
+      setStatus('Laporan berhasil dikirim.')
       setDescription('')
       setLocality('')
       setPhoto(null)
@@ -391,29 +400,35 @@ export default function CitizenReports({ regionCode, defaultLatitude, defaultLon
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
         </p>
       )}
-      {listError && <p className="text-xs text-amber-800" role="status">{listError}</p>}
+      {listError && <p className="text-xs text-amber-800" role="alert">{listError}</p>}
 
-      {verifiedReports.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="text-xs font-bold text-slate-800">Laporan terverifikasi</h4>
-          {verifiedReports.map((report) => (
+      <div className="space-y-2" aria-labelledby="citizen-reports-list-heading">
+        <h4 id="citizen-reports-list-heading" className="text-sm font-bold text-slate-800">
+          Laporan warga terbaru
+        </h4>
+        {(showAllReports || selectedRegionCode) && !reportsLoaded && (
+          <p className="text-xs text-slate-600">Memuat laporan...</p>
+        )}
+        {reportsLoaded && !listError && verifiedReports.length === 0 && (
+          <p className="text-xs text-slate-600">Belum ada laporan yang tampil.</p>
+        )}
+        {verifiedReports.map((report) => (
             <article key={report.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
               <p className="text-xs font-bold text-slate-800">
-                {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · laporan warga terverifikasi
+                {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
               </p>
               <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">{report.description}</p>
               {report.photoUrl && (
                 <img
                   src={report.photoUrl}
-                  alt="Foto laporan warga yang telah diverifikasi"
+                  alt="Foto pada laporan warga; isi laporan belum terverifikasi resmi"
                   className="mt-2 max-h-48 w-full rounded-lg object-contain"
                   referrerPolicy="no-referrer"
                 />
               )}
             </article>
-          ))}
-        </div>
-      )}
+        ))}
+      </div>
     </section>
   )
 }

@@ -16,7 +16,7 @@ import HomePage from './pages/HomePage'
 const MitigationPage = lazy(() => import('./pages/MitigationPage'))
 const MethodPage = lazy(() => import('./pages/MethodPage'))
 const AssistantPage = lazy(() => import('./pages/AssistantPage'))
-const AdminReportsPage = lazy(() => import('./pages/AdminReportsPage'))
+const ReportsPage = lazy(() => import('./pages/ReportsPage'))
 
 const navigation = [
   {
@@ -42,7 +42,7 @@ const navigation = [
   },
   {
     label: 'Laporan Warga',
-    path: '/admin/laporan',
+    path: '/laporan',
     icon: ClipboardList,
   },
 ]
@@ -222,10 +222,10 @@ function App() {
               />
 
               <Route
-                path="/admin/laporan"
+                path="/laporan"
                 element={
                   <Suspense fallback={<PageLoading />}>
-                    <AdminReportsPage />
+                    <ReportsPage />
                   </Suspense>
                 }
               />

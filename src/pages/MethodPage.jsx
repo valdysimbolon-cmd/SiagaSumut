@@ -2,6 +2,8 @@ import { useState, useMemo, useEffect } from 'react'
 import { Cpu, Database, Sliders, Info, Sparkles, CircleCheck, CircleDashed } from 'lucide-react'
 import { getRiskMeta } from '../utils/riskHelpers'
 
+const panelClassName = 'rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6'
+
 export default function MethodPage() {
   // State untuk Simulator Skenario (What-If Simulator)
   const [simType, setSimType] = useState('flood') // 'flood' | 'landslide'
@@ -72,20 +74,26 @@ export default function MethodPage() {
   }, [simType, simRain, simRain3d, simRain7d, simTerrain, simHistoryScore])
 
   return (
-    <div className="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-5xl mx-auto space-y-6 pb-10">
+    <div className="flex-1 overflow-y-auto bg-white px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1240px] space-y-6 pb-10">
         {/* Judul */}
-        <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-          <h2 className="text-2xl font-bold text-slate-900">Metode &amp; Transparansi Skor</h2>
-          <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+        <section className="rounded-[2rem] border border-emerald-100 bg-emerald-50 p-5 sm:p-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-3 py-1 text-xs font-semibold text-emerald-950">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-800" />
+            Transparansi Metode
+          </span>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-emerald-950 sm:text-4xl">
+            Metode &amp; Transparansi Skor
+          </h1>
+          <p className="mt-2 max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
             Peta menggunakan skor formula jika prakiraan dari backend tersedia; bila tidak, peta tetap
             menampilkan simulasi secara eksplisit. Skor formula adalah indeks indikatif, bukan probabilitas
             terkalibrasi atau peringatan resmi.
           </p>
-        </div>
+        </section>
 
-        <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-          <h3 className="font-bold text-slate-900">Alur data dan penjelasan</h3>
+        <section className={panelClassName}>
+          <h2 className="font-bold text-emerald-950">Alur data dan penjelasan</h2>
           <ol className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
             {[
               ['Sumber', 'Open-Meteo, profil 33 wilayah, DEM, dan agregat DIBI'],
@@ -93,19 +101,19 @@ export default function MethodPage() {
               ['Penyimpanan/API', 'Cache forecast dan Supabase; API menyajikan record terbaru'],
               ['Tampilan', 'Peta dan panel; penjelasan LLM tervalidasi atau template'],
             ].map(([title, detail], index) => (
-              <li key={title} className="relative rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-blue-800">
+              <li key={title} className="relative rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-emerald-800">
                   Langkah {index + 1}
                 </span>
-                <h4 className="mt-1 font-semibold text-slate-900">{title}</h4>
+                <h3 className="mt-1 font-semibold text-emerald-950">{title}</h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-700">{detail}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-          <h3 className="font-bold text-slate-900">Arti status data peta</h3>
+        <section className={panelClassName}>
+          <h2 className="font-bold text-emerald-950">Arti status data peta</h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-600">
             Status dihitung untuk tanggal yang dipilih. Skor tetap indeks indikatif, bukan probabilitas
             atau peringatan resmi.
@@ -120,8 +128,8 @@ export default function MethodPage() {
               ['Cache lokal/Offline', 'API tidak dipakai dan snapshot browser terakhir ditampilkan sebagai data lama; waktu sumber dan waktu penyimpanan dibedakan.'],
               ['Memuat', 'Permintaan API masih berlangsung dan belum ada cache browser yang dapat ditampilkan.'],
             ].map(([label, detail]) => (
-              <div key={label} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <dt className="font-semibold text-slate-900">{label}</dt>
+              <div key={label} className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+                <dt className="font-semibold text-emerald-950">{label}</dt>
                 <dd className="mt-1 text-xs leading-relaxed text-slate-700">{detail}</dd>
               </div>
             ))}
@@ -130,12 +138,12 @@ export default function MethodPage() {
 
         {/* Komponen skor dan penjelasan */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div className={panelClassName}>
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="p-2 rounded-lg bg-blue-100 text-blue-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
                 <Cpu className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-slate-900">Lapisan 1: Machine Learning</h3>
+              <h2 className="font-bold text-emerald-950">Lapisan 1: Machine Learning</h2>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
               <strong>Eksperimen tersedia, bukan skor risiko harian.</strong> Model tahunan mempelajari
@@ -148,12 +156,12 @@ export default function MethodPage() {
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div className={panelClassName}>
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="p-2 rounded-lg bg-orange-100 text-orange-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
                 <Sparkles className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-slate-900">Lapisan 2: Penjelasan Otomatis (LLM)</h3>
+              <h2 className="font-bold text-emerald-950">Lapisan 2: Penjelasan Otomatis (LLM)</h2>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
               <strong>Template aktif; provider LLM opsional pada pipeline refresh.</strong> Request
@@ -165,9 +173,9 @@ export default function MethodPage() {
           </div>
         </div>
 
-        <section id="daily-ml" className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <section id="daily-ml" className={`${panelClassName} space-y-4`}>
           <div>
-            <h3 className="font-bold text-slate-900">Evaluasi eksperimen ML harian</h3>
+            <h2 className="font-bold text-emerald-950">Evaluasi eksperimen ML harian</h2>
             <p className="mt-1 text-sm text-slate-600">
               Target adalah catatan DIBI per wilayah-hari. Cuaca ERA5 dan riwayat yang dipakai sebagai
               fitur hanya berasal dari hari sebelum target; pemisahan waktu dan kalibrasi juga dilakukan
@@ -192,9 +200,9 @@ export default function MethodPage() {
               })),
             ]
             return (
-              <div key={hazard} className="rounded-xl border border-slate-200 p-4 space-y-3">
+              <div key={hazard} className="rounded-2xl border border-emerald-100 p-4 space-y-3">
                 <div>
-                  <h4 className="font-semibold text-slate-900">{label}</h4>
+                  <h3 className="font-semibold text-emerald-950">{label}</h3>
                   <p className="text-xs text-slate-600">
                     {dailyMlReport.datasetQuality[hazard].rows} baris wilayah-hari;
                     {' '}{dailyMlReport.datasetQuality[hazard].positiveReportedEventDays} hari positif
@@ -235,7 +243,7 @@ export default function MethodPage() {
                   <summary className="cursor-pointer font-medium">Confusion matrix dan kalibrasi</summary>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {comparisonRows.map(({ name, metrics, calibration }) => (
-                      <div key={name} className="rounded-lg bg-slate-50 p-3">
+                      <div key={name} className="rounded-xl bg-emerald-50 p-3">
                         <p className="font-semibold text-slate-800">{name}</p>
                         <p>
                           TN {metrics.confusionMatrix.trueNegative} · FP {metrics.confusionMatrix.falsePositive}
@@ -269,9 +277,9 @@ export default function MethodPage() {
           )}
         </section>
 
-        <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <section className={`${panelClassName} space-y-4`}>
           <div>
-            <h3 className="font-bold text-slate-900">Evaluasi eksperimen ML tahunan</h3>
+            <h2 className="font-bold text-emerald-950">Evaluasi eksperimen ML tahunan</h2>
             <p className="text-sm text-slate-600 mt-1">
               Eksperimen memakai pemisahan waktu: latih 2015–2022, uji 2023–2025. Label adalah
               keberadaan catatan DIBI, bukan bukti bahwa wilayah tanpa catatan bebas bencana.
@@ -293,9 +301,9 @@ export default function MethodPage() {
               })),
             ]
             return (
-              <div key={hazard} className="rounded-xl border border-slate-200 p-4 space-y-3">
+              <div key={hazard} className="rounded-2xl border border-emerald-100 p-4 space-y-3">
                 <div>
-                  <h4 className="font-semibold text-slate-900">Klasifikasi catatan {label}</h4>
+                  <h3 className="font-semibold text-emerald-950">Klasifikasi catatan {label}</h3>
                   <p className="text-xs text-slate-500">
                     Dataset {mlReport.datasetQuality[hazard].rows} baris;{' '}
                     {mlReport.datasetQuality[hazard].rowsWithReportedEvents} positif sepanjang periode.
@@ -338,7 +346,7 @@ export default function MethodPage() {
                   <summary className="cursor-pointer font-medium">Lihat confusion matrix</summary>
                   <div className="mt-2 grid gap-2 sm:grid-cols-3">
                     {rows.map(({ name, metrics }) => (
-                      <div key={name} className="rounded-lg bg-slate-50 p-2">
+                      <div key={name} className="rounded-xl bg-emerald-50 p-3">
                         <p className="font-semibold text-slate-800">{name}</p>
                         <p>TN {metrics.confusionMatrix.trueNegative} · FP {metrics.confusionMatrix.falsePositive}</p>
                         <p>FN {metrics.confusionMatrix.falseNegative} · TP {metrics.confusionMatrix.truePositive}</p>
@@ -372,26 +380,26 @@ export default function MethodPage() {
         </section>
 
         {/* SIMULATOR SKENARIO (WHAT-IF) */}
-        <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <section className={`${panelClassName} space-y-5`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-slate-900 text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
                 <Sliders className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-900">Simulator Uji Skenario Risiko</h3>
+                <h2 className="font-bold text-emerald-950">Simulator Uji Skenario Risiko</h2>
                 <p className="text-xs text-slate-500">
                   Geser parameter di bawah untuk menguji bagaimana perubahan cuaca memengaruhi skor risiko.
                 </p>
               </div>
             </div>
 
-            <div className="inline-flex bg-slate-100 p-1 rounded-xl self-start">
+            <div className="inline-flex rounded-full border border-emerald-100 bg-emerald-50 p-1 self-start">
               <button
                 onClick={() => setSimType('flood')}
                 aria-pressed={simType === 'flood'}
-                className={`px-3 min-h-11 rounded-lg text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
-                  simType === 'flood' ? 'bg-slate-900 text-white' : 'text-slate-600'
+                className={`px-3 min-h-11 rounded-lg text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                  simType === 'flood' ? 'bg-emerald-950 text-lime-300' : 'text-emerald-900'
                 }`}
               >
                 Simulasi Banjir
@@ -399,8 +407,8 @@ export default function MethodPage() {
               <button
                 onClick={() => setSimType('landslide')}
                 aria-pressed={simType === 'landslide'}
-                className={`px-3 min-h-11 rounded-lg text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
-                  simType === 'landslide' ? 'bg-slate-900 text-white' : 'text-slate-600'
+                className={`px-3 min-h-11 rounded-lg text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                  simType === 'landslide' ? 'bg-emerald-950 text-lime-300' : 'text-emerald-900'
                 }`}
               >
                 Simulasi Longsor
@@ -414,7 +422,7 @@ export default function MethodPage() {
               <div>
                 <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
                   <span>Curah Hujan Skenario</span>
-                  <span className="font-bold text-blue-600">{simRain} mm/hari</span>
+                  <span className="font-bold text-emerald-800">{simRain} mm/hari</span>
                 </div>
                 <input
                   type="range"
@@ -423,7 +431,7 @@ export default function MethodPage() {
                   value={simRain}
                   aria-label="Curah hujan harian simulasi"
                   onChange={(e) => setSimRain(Number(e.target.value))}
-                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-emerald-900 cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-slate-400">
                   <span>0 mm (Cerah)</span>
@@ -439,7 +447,7 @@ export default function MethodPage() {
                       ? 'Kerentanan Dataran Rendah / Dekat Sungai (contoh)'
                       : 'Kemiringan Lereng / Tebing (contoh)'}
                   </span>
-                  <span className="font-bold text-orange-600">{simTerrain}%</span>
+                  <span className="font-bold text-emerald-800">{simTerrain}%</span>
                 </div>
                 <input
                   type="range"
@@ -448,14 +456,14 @@ export default function MethodPage() {
                   value={simTerrain}
                   aria-label="Indeks kerentanan simulasi"
                   onChange={(e) => setSimTerrain(Number(e.target.value))}
-                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-emerald-900 cursor-pointer"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
                   <span>Indeks Riwayat DIBI (simulasi)</span>
-                  <span className="font-bold text-purple-600">{simHistoryScore}/100</span>
+                  <span className="font-bold text-emerald-800">{simHistoryScore}/100</span>
                 </div>
                 <input
                   type="range"
@@ -464,14 +472,14 @@ export default function MethodPage() {
                   value={simHistoryScore}
                   aria-label="Indeks riwayat DIBI simulasi"
                   onChange={(e) => setSimHistoryScore(Number(e.target.value))}
-                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-emerald-900 cursor-pointer"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
                   <span>Akumulasi hujan 3 hari</span>
-                  <span className="font-bold text-blue-600">{simRain3d} mm</span>
+                  <span className="font-bold text-emerald-800">{simRain3d} mm</span>
                 </div>
                 <input
                   type="range"
@@ -480,14 +488,14 @@ export default function MethodPage() {
                   value={simRain3d}
                   aria-label="Akumulasi hujan tiga hari simulasi"
                   onChange={(e) => setSimRain3d(Number(e.target.value))}
-                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-emerald-900 cursor-pointer"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-sm font-medium text-slate-700 mb-1">
                   <span>Akumulasi hujan 7 hari</span>
-                  <span className="font-bold text-blue-600">{simRain7d} mm</span>
+                  <span className="font-bold text-emerald-800">{simRain7d} mm</span>
                 </div>
                 <input
                   type="range"
@@ -496,13 +504,13 @@ export default function MethodPage() {
                   value={simRain7d}
                   aria-label="Akumulasi hujan tujuh hari simulasi"
                   onChange={(e) => setSimRain7d(Number(e.target.value))}
-                  className="w-full min-h-11 accent-slate-900 cursor-pointer"
+                  className="w-full min-h-11 accent-emerald-900 cursor-pointer"
                 />
               </div>
             </div>
 
             {/* Output Simulator */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Hasil Estimasi Simulasi
@@ -511,7 +519,7 @@ export default function MethodPage() {
                   {simResult.meta.level} ({simResult.score}/100)
                 </span>
               </div>
-              <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div className="w-full h-3 overflow-hidden rounded-full bg-emerald-100">
                 <div
                   className="h-full transition-all duration-200 rounded-full"
                   style={{
@@ -526,16 +534,16 @@ export default function MethodPage() {
               </p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div id="formula-v1" className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-3">
-          <h3 className="font-bold text-slate-900">Rumus indeks risiko formula v1</h3>
+        <section id="formula-v1" className={`${panelClassName} space-y-3`}>
+          <h2 className="font-bold text-emerald-950">Rumus indeks risiko formula v1</h2>
           <p className="text-sm text-slate-600">
             Hujan dinormalisasi dengan ambang 100 mm (harian), 180 mm (3 hari), dan 300 mm (7 hari),
             dibatasi pada 0–100. Riwayat DIBI memakai indeks logaritmik relatif terhadap jumlah tertinggi
             antardaerah untuk bahaya yang sama: 100 × ln(1 + jumlah wilayah) / ln(1 + maksimum).
           </p>
-          <pre className="overflow-x-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+          <pre className="overflow-x-auto rounded-xl bg-emerald-50 p-4 text-xs text-slate-700">
 {`Banjir   = 0.40 Hujan1h + 0.25 Hujan3h + 0.10 Hujan7h + 0.15 DEM + 0.10 DIBI
 Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
           </pre>
@@ -543,11 +551,11 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
             DIBI tanpa catatan bukan bukti bahwa kejadian tidak pernah terjadi. Indeks DEM-only dan riwayat
             belum dikalibrasi menjadi probabilitas; nilai ini tidak menggantikan peringatan BMKG/BPBD.
           </p>
-        </div>
+        </section>
 
-        <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <section className={`${panelClassName} space-y-4`}>
           <div>
-            <h3 className="font-bold text-slate-900">Status implementasi metode</h3>
+            <h2 className="font-bold text-emerald-950">Status implementasi metode</h2>
             <p className="text-sm text-slate-600 mt-1">
               Bagian yang belum aktif ditampilkan sebagai rencana agar tidak tertukar dengan hasil sistem.
             </p>
@@ -563,10 +571,10 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div className="flex items-start gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
               <CircleDashed className="w-5 h-5 text-slate-500 shrink-0" />
               <div>
-                <p className="text-sm font-bold text-slate-900">ML harian belum aktif; LLM di pipeline</p>
+                <p className="text-sm font-bold text-emerald-950">ML harian belum aktif; LLM di pipeline</p>
                 <p className="text-sm text-slate-600 mt-1">
                   Eksperimen ML hanya mengklasifikasikan catatan tahunan DIBI; belum ada inference
                   risiko harian. LLM opsional hanya berjalan saat pipeline refresh, bukan saat halaman dibuka.
@@ -574,14 +582,16 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Sumber Data & Keterbatasan (Disclaimer) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div className={panelClassName}>
             <div className="flex items-center gap-2 mb-3">
-              <Database className="w-5 h-5 text-slate-700" />
-              <h3 className="font-bold text-slate-900">Sumber Data Terbuka</h3>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+                <Database className="w-5 h-5" />
+              </span>
+              <h2 className="font-bold text-emerald-950">Sumber Data Terbuka</h2>
             </div>
             <ul className="text-sm text-slate-600 space-y-1.5 list-disc list-inside">
               <li>
@@ -631,10 +641,12 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
             </ul>
           </div>
 
-          <div className="bg-amber-50 rounded-2xl p-5 border border-amber-200">
+          <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
             <div className="flex items-center gap-2 mb-3">
-              <Info className="w-5 h-5 text-amber-700" />
-              <h3 className="font-bold text-amber-950">Keterbatasan &amp; Disclaimer</h3>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800">
+                <Info className="w-5 h-5" />
+              </span>
+              <h2 className="font-bold text-amber-950">Keterbatasan &amp; Disclaimer</h2>
             </div>
             <p className="text-sm text-amber-900/90 leading-relaxed">
               Estimasi saat ini disajikan pada tingkat <strong>Kabupaten/Kota (33 wilayah)</strong> sehingga
@@ -647,7 +659,7 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
                 href="https://www.bmkg.go.id/"
                 target="_blank"
                 rel="noreferrer"
-                className="min-h-11 flex items-center text-blue-900 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                className="min-h-11 flex items-center text-emerald-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
               >
                 Buka BMKG
               </a>
@@ -655,7 +667,7 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
                 href="https://bpbd.sumutprov.go.id/"
                 target="_blank"
                 rel="noreferrer"
-                className="min-h-11 flex items-center text-blue-900 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                className="min-h-11 flex items-center text-emerald-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
               >
                 Buka BPBD Sumut
               </a>

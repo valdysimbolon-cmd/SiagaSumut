@@ -20,9 +20,14 @@ const reportsApi = await readFile(
 
 test('reports navigation opens a universal public page without admin login', () => {
   assert.match(app, /label: 'Laporan Warga',\s+path: '\/laporan'/)
-  assert.match(reportsPage, /<CitizenReports showAllReports formOpen=\{formOpen\} \/>/)
+  assert.match(reportsPage, /const \[formOpen, setFormOpen\] = useState\(false\)/)
+  assert.match(reportsPage, /<CitizenReports[\s\S]*formOpen=\{formOpen\}/)
+  assert.match(reportsPage, /setSuccessMessage\('Laporan berhasil dikirim dan langsung tampil di daftar\.'\)/)
   assert.match(reportsPage, /Kirim laporan/)
-  assert.match(reportsPage, /useState\(false\)/)
+  assert.match(citizenReports, /formOpen && \(/)
+  assert.match(citizenReports, /role="dialog"[\s\S]*aria-modal="true"/)
+  assert.match(citizenReports, /aria-label="Tutup formulir laporan"/)
+  assert.match(citizenReports, /onSubmitted\(\)/)
   assert.doesNotMatch(reportsPage, /admin|moderator/i)
   assert.doesNotMatch(citizenReports, /admin|moderator/i)
   assert.doesNotMatch(reportsApi, /admin|moderator|X-Admin-Token/i)

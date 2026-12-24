@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapContainer, Marker, TileLayer, GeoJSON, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
-import { AlertTriangle, CheckCircle2, LoaderCircle, LocateFixed, Send } from 'lucide-react'
+import { AlertTriangle, LoaderCircle, LocateFixed, Send, X } from 'lucide-react'
 import { REGIONS, REGIONS_BY_CODE } from '../data/regions'
 import { createCitizenReport, getCitizenReports } from '../services/reportsApi'
 import useSumutBoundaries from '../hooks/useSumutBoundaries'
@@ -51,6 +51,8 @@ export default function CitizenReports({
   defaultLongitude,
   showAllReports = false,
   formOpen = false,
+  onClose = () => {},
+  onSubmitted = () => {},
 }) {
   const initialRegion = REGIONS_BY_CODE.get(regionCode)
   const initialLatitude = Number.isFinite(defaultLatitude)
@@ -67,7 +69,6 @@ export default function CitizenReports({
   const [locality, setLocality] = useState('')
   const [description, setDescription] = useState('')
   const [photo, setPhoto] = useState(null)
-  const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [locationMessage, setLocationMessage] = useState('')
   const [locating, setLocating] = useState(false)
@@ -81,6 +82,15 @@ export default function CitizenReports({
   const features = boundaryData?.features || []
   const selectedRegion = REGIONS_BY_CODE.get(selectedRegionCode)
   const pinFeature = pin ? findRegionAtCoordinates(features, pin.latitude, pin.longitude) : null
+
+  useEffect(() => {
+    if (!formOpen) return undefined
+    function closeOnEscape(event) {
+      if (event.key === 'Escape' && !submitting) onClose()
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [formOpen, onClose, submitting])
 
   useEffect(() => {
     let cancelled = false
@@ -161,7 +171,6 @@ export default function CitizenReports({
   async function submitReport(event) {
     event.preventDefault()
     setError('')
-    setStatus('')
 
     if (boundariesLoading || boundariesError || !boundaryData) {
       setError(boundariesError || 'Batas wilayah masih dimuat; coba kirim lagi sebentar.')
@@ -236,12 +245,12 @@ export default function CitizenReports({
         ...current.filter((item) => item.id !== visibleCreatedReport.id),
       ])
       setReportsLoaded(true)
-      setStatus('Laporan berhasil dikirim dan langsung tampil di daftar.')
       setDescription('')
       setLocality('')
       setPhoto(null)
       if (photoInputRef.current) photoInputRef.current.value = ''
       setListError('')
+      onSubmitted()
       const requestId = ++reportListRequestId.current
       getCitizenReports()
         .then((rows) => {
@@ -268,13 +277,35 @@ export default function CitizenReports({
   return (
     <section className="space-y-4" aria-labelledby="citizen-reports-list-heading">
       {formOpen && (
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-          <div>
-            <h3 id="citizen-report-heading" className="text-sm font-bold text-slate-900">Laporkan kejadian</h3>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-              Laporan berasal dari warga dan belum terverifikasi resmi. Jangan sertakan data pribadi.
-            </p>
-          </div>
+        <div
+          className="fixed inset-0 z-[2000] overflow-y-auto bg-slate-950/60 p-0 sm:p-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !submitting) onClose()
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="citizen-report-heading"
+            className="mx-auto min-h-dvh max-w-2xl space-y-3 bg-white p-4 shadow-xl sm:min-h-0 sm:rounded-2xl sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 id="citizen-report-heading" className="text-lg font-bold text-slate-900">Laporkan kejadian</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Laporan berasal dari warga dan belum terverifikasi resmi. Jangan sertakan data pribadi.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={submitting}
+                aria-label="Tutup formulir laporan"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-60"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
           <form className="space-y-3" noValidate onSubmit={submitReport}>
         <label className="block text-xs font-semibold text-slate-700">
@@ -433,16 +464,12 @@ export default function CitizenReports({
         )}
           </form>
 
-          {status && (
-            <p className="flex items-start gap-2 text-xs text-emerald-800" role="status">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {status}
-            </p>
-          )}
           {error && (
             <p className="flex items-start gap-2 text-xs text-red-700" role="alert">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
             </p>
           )}
+          </div>
         </div>
       )}
       {listError && <p className="text-xs text-amber-800" role="alert">{listError}</p>}

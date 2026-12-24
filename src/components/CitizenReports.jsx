@@ -409,7 +409,7 @@ export default function CitizenReports({
             className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
           <span className="mt-1 block font-normal text-slate-500">
-            Foto dibersihkan dari metadata EXIF/lokasi lalu disimpan privat sampai laporan disetujui.
+            Foto dibersihkan dari metadata EXIF/lokasi lalu disimpan privat; tautan foto hanya berlaku 60 detik.
           </span>
         </label>
 

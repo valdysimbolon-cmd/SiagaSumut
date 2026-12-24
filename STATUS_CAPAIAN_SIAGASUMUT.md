@@ -23,6 +23,7 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 - Halaman `/laporan` menyediakan form universal dan daftar publik langsung tanpa login, token, atau moderasi. Setiap laporan berlabel belum terverifikasi resmi dan bukan peringatan BMKG/BNPB/BPBD.
 - `GET /reports` mengembalikan laporan berdasarkan `created_at` dalam tujuh hari terakhir, terbaru dahulu, termasuk laporan tepat di batas tujuh hari; laporan lebih tua tetap tersimpan tetapi tidak tampil lewat API/UI. Foto publik memakai signed URL privat 60 detik dan hanya tersedia selama masa tampil.
 - Pengaman yang diuji: validasi lokasi dan field, foto JPEG/PNG sampai 5 MiB, penghapusan metadata gambar, batas lima kiriman/IP/jam, serta teks laporan yang dirender aman.
+- **Tahap 7 — verifikasi akhir:** suite frontend `npm test` lulus 60/60; suite backend Python 3.14 lulus 150/150; `npm run lint` dan `npm run build` lulus. Uji browser lokal `/laporan` memastikan form dan daftar langsung terbuka, laporan uji langsung terlihat setelah dikirim, lalu data dihapus dari store in-memory dan halaman dimuat ulang hingga daftar kosong. Uji tidak menulis ke Supabase.
 - Commit implementasi per tahap telah dipush ke `main`; migration `20261223000000_disable_direct_public_report_access.sql` menutup akses tabel langsung `anon`/`authenticated`, tetapi belum diterapkan ke proyek Supabase live dari workspace ini. Terapkan migration laporan sesuai urutan di [README.md](README.md) sebelum deploy backend.
 
 ## Paket Kerja 3 - Selesai

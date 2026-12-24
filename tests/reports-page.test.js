@@ -20,7 +20,9 @@ const reportsApi = await readFile(
 
 test('reports navigation opens a universal public page without admin login', () => {
   assert.match(app, /label: 'Laporan Warga',\s+path: '\/laporan'/)
-  assert.match(reportsPage, /<CitizenReports showAllReports \/>/)
+  assert.match(reportsPage, /<CitizenReports showAllReports formOpen=\{formOpen\} \/>/)
+  assert.match(reportsPage, /Kirim laporan/)
+  assert.match(reportsPage, /useState\(false\)/)
   assert.doesNotMatch(reportsPage, /admin|moderator/i)
   assert.doesNotMatch(citizenReports, /admin|moderator/i)
   assert.doesNotMatch(reportsApi, /admin|moderator|X-Admin-Token/i)

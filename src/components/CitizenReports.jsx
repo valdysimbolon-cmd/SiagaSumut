@@ -50,6 +50,7 @@ export default function CitizenReports({
   defaultLatitude,
   defaultLongitude,
   showAllReports = false,
+  formOpen = false,
 }) {
   const initialRegion = REGIONS_BY_CODE.get(regionCode)
   const initialLatitude = Number.isFinite(defaultLatitude)
@@ -265,15 +266,17 @@ export default function CitizenReports({
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-slate-200 p-3" aria-labelledby="citizen-report-heading">
-      <div>
-        <h3 id="citizen-report-heading" className="text-sm font-bold text-slate-900">Laporkan kejadian</h3>
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-          Laporan berasal dari warga dan belum terverifikasi resmi. Jangan sertakan data pribadi.
-        </p>
-      </div>
+    <section className="space-y-4" aria-labelledby="citizen-reports-list-heading">
+      {formOpen && (
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <div>
+            <h3 id="citizen-report-heading" className="text-sm font-bold text-slate-900">Laporkan kejadian</h3>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+              Laporan berasal dari warga dan belum terverifikasi resmi. Jangan sertakan data pribadi.
+            </p>
+          </div>
 
-      <form className="space-y-3" noValidate onSubmit={submitReport}>
+          <form className="space-y-3" noValidate onSubmit={submitReport}>
         <label className="block text-xs font-semibold text-slate-700">
           Jenis kejadian
           <select
@@ -428,17 +431,19 @@ export default function CitizenReports({
             Laporan tidak dapat dikirim sebelum peta batas dimuat agar lokasi tervalidasi.
           </p>
         )}
-      </form>
+          </form>
 
-      {status && (
-        <p className="flex items-start gap-2 text-xs text-emerald-800" role="status">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {status}
-        </p>
-      )}
-      {error && (
-        <p className="flex items-start gap-2 text-xs text-red-700" role="alert">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
-        </p>
+          {status && (
+            <p className="flex items-start gap-2 text-xs text-emerald-800" role="status">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {status}
+            </p>
+          )}
+          {error && (
+            <p className="flex items-start gap-2 text-xs text-red-700" role="alert">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
+            </p>
+          )}
+        </div>
       )}
       {listError && <p className="text-xs text-amber-800" role="alert">{listError}</p>}
 

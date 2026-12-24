@@ -44,11 +44,21 @@
 
 | Portal/sumber | Pemilik | URL dan metadata yang terlihat | Keputusan |
 |---|---|---|---|
-| MedanHub CCTV | Pemko Medan; CC Room/ITS dikelola Dinas Perhubungan Kota Medan | [Portal CCTV](https://medanhub.medan.go.id/cctv) adalah HTTPS resmi dan menyebut pemantauan lalu lintas/fasilitas publik secara real-time. [Berita resmi Pemko](https://portal.medan.go.id/berita/hadirnya-cc-room-its-wujudkan-medan-sebagai-smart-city__read4068.html) menyebut 352 kamera pada 2023 (172 PTZ, 180 kamera tetap); angka itu inventaris saat berita diterbitkan, bukan status live. | Portal ditautkan saja. Halaman yang dapat diverifikasi tidak memberikan direktori titik kamera dengan koordinat, ID stabil, status online, waktu pembaruan, format feed, maupun izin embed. |
+| MedanHub CCTV | Pemko Medan; CC Room/ITS dikelola Dinas Perhubungan Kota Medan | [Portal CCTV](https://medanhub.medan.go.id/cctv) adalah HTTPS resmi. Pemeriksaan 24 Desember 2026 pada kandidat Jembatan Suprapto menemukan halaman berlabel Live/Online dan koordinat, tetapi player kosong pada 0:00 serta request stream `net::ERR_ABORTED`. Kandidat Sungai Deli Suprapto dan Sungai Babura Kapt. Maulana Lubis hanya menampilkan portal umum tanpa metadata kamera individual atau player. | Panel Kota Medan menautkan portal resmi saja. Tidak ada kandidat yang memenuhi syarat untuk titik peta; registry tetap kosong, tanpa embed dan tanpa klaim stream live. |
 | Halaman ATCS Dishub Medan | Dinas Perhubungan Kota Medan | `https://atcsdishub.medan.go.id/`; akses HTTPS/stream tidak dapat diverifikasi pada pemeriksaan terdokumentasi sebelumnya. | Tidak mengambil endpoint stream dengan cara alternatif dan tidak menanamkan stream yang tidak dapat diverifikasi secara aman. |
 | Radar BMKG (bukan CCTV) | BMKG | [Radar Cuaca BMKG](https://www.bmkg.go.id/cuaca/radar) adalah peta radar resmi; atribusi BMKG wajib. | Tetap menjadi tautan sumber, bukan feed kamera atau bukti kondisi tiap titik. |
 
-Tidak ada kamera individual yang memenuhi metadata minimum untuk registri (lokasi, pemilik, status dan waktu pembaruan, serta izin penggunaan). Kamera lalu lintas juga tidak mewakili kondisi sungai atau lereng.
+Tidak ada kamera individual yang memenuhi metadata minimum untuk registri (lokasi, pemilik, status hidup yang dapat diuji, atribusi, dan tanggal verifikasi); kandidat MedanHub yang gagal tidak dimasukkan.
+
+| Wilayah target | Kode aplikasi | Titik terverifikasi | Sumber dan tanggal pemeriksaan |
+|---|---:|---:|---|
+| Kota Medan | `1275` | 0 | MedanHub; tiga kandidat diperiksa 24 Desember 2026, player/metadata individual tidak lolos verifikasi. |
+| Kota Pematangsiantar | `1273` | 0 | Belum ada feed kamera individual yang dapat diverifikasi; registri diperiksa 24 Desember 2026. |
+| Kabupaten Asahan | `1208` | 0 | Belum ada feed kamera individual yang dapat diverifikasi; registri diperiksa 24 Desember 2026. |
+| Kabupaten Karo | `1211` | 0 | Belum ada feed kamera individual yang dapat diverifikasi; registri diperiksa 24 Desember 2026. |
+| Kabupaten Langkat | `1213` | 0 | Belum ada feed kamera individual yang dapat diverifikasi; registri diperiksa 24 Desember 2026. |
+
+Jumlah pada tabel adalah kamera individual yang memenuhi syarat, bukan jumlah inventaris kamera milik pemerintah daerah. Kamera lalu lintas juga tidak mewakili kondisi seluruh sungai atau lereng.
 
 ## 3. Tinggi muka air sungai dan sensor IoT
 

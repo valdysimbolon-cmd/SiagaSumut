@@ -17,11 +17,12 @@
 
 Skor formula telah tersedia melalui pipeline dan API, tetapi belum menjadi probabilitas terkalibrasi atau peringatan resmi. Data historis belum memadai untuk validasi risiko harian; karena itu eksperimen ML tahunan di bawah tidak menggantikan skor formula.
 
-## Radar cuaca BMKG; kamera tidak terverifikasi
+## Radar cuaca BMKG; kamera individual belum tersedia
 
 - **Radar BMKG:** [Radar Cuaca BMKG](https://www.bmkg.go.id/cuaca/radar) memuat judul “Radar Cuaca” dan menjelaskan peta interaktif untuk sebaran hujan di Indonesia. Saat diperiksa 24 Desember 2026, halaman menampilkan waktu produk 13.40 WIB, 24 Desember 2026, serta kategori hujan; BMKG mewajibkan atribusi dan melarang gambar dipotong tanpa logo/sumber.
 - **Batas verifikasi:** aplikasi tidak menyematkan peta atau mengambil tile radar. Halaman sumber mencakup Indonesia, tetapi SiagaSumut tidak memvalidasi pixel/produk radar khusus Sumatera Utara atau status per kabupaten/kota. Pengguna diminta memilih/memeriksa cakupan Sumut dan waktu data langsung di BMKG. Bila sumber gagal dibuka, UI menampilkan arahan dan tautan resmi; tidak ada tampilan radar kosong yang menyiratkan feed aktif.
-- **Kamera:** tidak ada kamera individual yang memenuhi verifikasi lokasi, kode wilayah, status online, waktu pembaruan, dan izin embed. MedanHub dan kamera lalu lintas tidak ditampilkan dalam fitur kondisi; tidak ada janji CCTV/kamera live. Referensi audit terdahulu: [MedanHub CCTV](https://medanhub.medan.go.id/cctv) dan [berita resmi Pemko Medan](https://portal.medan.go.id/berita/hadirnya-cc-room-its-wujudkan-medan-sebagai-smart-city__read4068.html); portal bukan direktori feed kamera terverifikasi.
+- **Kamera:** registri peta tidak memuat kamera individual terverifikasi. Pemeriksaan 24 Desember 2026 pada halaman Jembatan Suprapto [MedanHub CCTV](https://medanhub.medan.go.id/cctv/jembatan-suprapto-1271183185) menemukan label Live/Online, tetapi player kosong pada 0:00 dan permintaan stream gagal dengan `net::ERR_ABORTED`; titik dikeluarkan. Dua kandidat MedanHub lainnya hanya menampilkan portal umum tanpa metadata kamera individual. Portal resmi [MedanHub](https://medanhub.medan.go.id/cctv) tetap ditautkan dari panel Kota Medan sebagai portal, bukan sebagai bukti feed aktif. Tidak ada titik kamera terverifikasi di Medan, Pematangsiantar, Asahan, Karo, atau Langkat saat audit ini; wilayah lain juga tidak diberi kamera rekaan.
+- **Laporan warga di peta:** pin dibentuk dari respons publik tujuh hari terakhir; koordinat dibulatkan dua desimal untuk privasi dan merupakan perkiraan lokasi sekitar 1 km. Laporan tetap tanpa admin dan berlabel belum terverifikasi resmi.
 
 ## Profil wilayah
 

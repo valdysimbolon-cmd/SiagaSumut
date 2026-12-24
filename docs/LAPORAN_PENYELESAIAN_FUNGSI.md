@@ -111,3 +111,11 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 `/laporan` sekarang berawal dari daftar laporan, dengan form yang dibuka lewat tombol **Kirim laporan** dalam modal/lembar penuh. Form menyediakan lokasi perangkat secara opt-in dan pilihan manual bertingkat kabupaten/kota, kecamatan, serta desa/kelurahan dari batas wilayah repo. Detail pilihan tersimpan dan tampil pada daftar; titik dari pilihan wilayah ditandai perkiraan. Pelaporan tetap terbuka tanpa login/admin, langsung tampil, dan API publik membatasi laporan pada tujuh hari. Foto opsional tetap dibersihkan dari EXIF/lokasi.
 
 Tahap 1–4 dipush berurutan: `36837dd`, `008c97c`, `28a949e`, `402f6e1`. Migration detail lokasi `20261224000000_add_citizen_report_area_details.sql` perlu diterapkan setelah dua migration laporan sebelumnya dan sebelum backend hasil revisi digunakan pada Supabase. Penerapan database live belum diverifikasi dari workspace ini.
+
+## Filter peta: laporan warga dan kamera publik — 24 Desember 2026
+
+Peta menyediakan filter terpisah **Indeks Bahaya**, **Laporan Warga**, dan **Kamera**. Laporan yang berhasil terkirim langsung menjadi pin publik selama tujuh hari; koordinat publik dibulatkan dua desimal (perkiraan sekitar 1 km), popup tetap menyebut laporan belum terverifikasi resmi, dan skor risiko tidak berubah. Tidak ada admin atau antrean persetujuan.
+
+Registri kamera individual tetap kosong. Pada 24 Desember 2026, halaman kandidat Jembatan Suprapto di MedanHub menunjukkan Live/Online, tetapi player kosong pada 0:00 dan request stream gagal (`net::ERR_ABORTED`); dua kandidat MedanHub lain tidak menampilkan metadata individual. Panel Medan hanya menautkan portal resmi, sedangkan panel wilayah tanpa kamera menyebutkan ketersediaannya secara jujur. Jumlah titik terverifikasi: Medan 0, Pematangsiantar 0, Asahan 0, Karo 0, dan Langkat 0.
+
+Pemeriksaan browser lokal pada viewport desktop dan lebar CSS 390 px membuktikan ketiga saklar dapat aktif bersamaan, posisi tile/zoom tidak berubah saat lapisan laporan dimatikan dan diaktifkan kembali, pin laporan uji dapat diketuk, dan panel wilayah tetap berfungsi. Pin menggunakan data lokal uji yang tidak dikirim ke backend. Tidak ada titik kamera untuk diuji klik; Tahap 4–5 belum dapat dinyatakan tuntas sampai ada feed kamera individual yang terverifikasi.

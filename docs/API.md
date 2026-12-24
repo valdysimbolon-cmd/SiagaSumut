@@ -54,7 +54,7 @@ VITE_ENABLE_DIBI_HISTORY=false
 VITE_ENABLE_LIVE_CONDITIONS=false
 ```
 
-`Lihat Kondisi Langsung` menautkan radar resmi BMKG sebagai fallback. Portal CCTV HTTPS Pemko Medan terverifikasi di [MedanHub](https://medanhub.medan.go.id/cctv), tetapi daftar kamera per titik, koordinat, status feed, waktu pembaruan, dan izin embed tidak dapat diverifikasi. Panel hanya menautkan portal untuk Kota Medan; registri kamera individual tetap kosong dan tidak ada stream yang disematkan atau diputar.
+`Lihat Kondisi Langsung` menautkan radar resmi BMKG sebagai fallback. Filter peta **Kamera** hanya menampilkan kamera individual yang lolos verifikasi koordinat, wilayah, sumber HTTPS, atribusi, status hidup, dan tanggal verifikasi. Registri saat ini kosong: calon Jembatan Suprapto di portal [MedanHub](https://medanhub.medan.go.id/cctv) menyebut Live/Online, tetapi player tetap 0:00 dan permintaan stream gagal (`net::ERR_ABORTED`) saat diperiksa 24 Desember 2026. Panel Kota Medan hanya menautkan portal resmi; tidak ada stream yang disematkan atau titik kamera yang diklaim aktif. Wilayah tanpa kamera menyebutkan bahwa kamera individual belum tersedia.
 
 ### `GET /risks?date=YYYY-MM-DD&hazard=flood`
 
@@ -121,6 +121,8 @@ Halaman `/laporan` memulai dari daftar publik dan tombol **Kirim laporan**; form
 `POST /reports` menerima multipart/form-data berisi `regionCode`, `hazardType`, `occurredAt`, `description` 10–1000 karakter, koordinat hasil pin/lokasi/perkiraan wilayah, dan foto opsional JPEG/PNG maksimal 5 MiB. Detail lokasi opsional: `districtCode`, `districtName`, `villageCode`, `villageName`, serta `locationPrecision` (`exact` atau `approximate`). Server memvalidasi koordinat terhadap batas Sumatera Utara dan kabupaten/kota pilihan; kode dan nama kecamatan/desa yang dikirim harus cocok dengan data batas repo serta hubungan induknya. Foto divalidasi sampai signature dan 20 megapiksel, lalu di-decode/encode ulang agar EXIF/GPS hilang; nama file asli tidak disimpan. Duplikat ditolak dan batas lima kiriman per alamat IP per jam per proses mengurangi spam.
 
 Laporan yang berhasil disimpan langsung masuk daftar publik. `GET /reports` memfilter `created_at >= waktu UTC sekarang - 7 hari`, mengurutkan dari yang terbaru dan mengambil seluruh halaman hasil. Tepat pada batas tujuh hari masih tampil; yang lebih tua tidak dikembalikan, tetapi barisnya tidak dihapus dari database. Respons publik menampilkan ID, wilayah, `districtName`/`villageName` bila tersedia, `locationPrecision`, jenis kejadian, waktu kejadian, keterangan, status ketersediaan foto, tautan foto sementara, dan waktu pembuatan; status internal, koordinat presisi, serta object path tidak dibuka.
+
+Di peta, laporan baru juga langsung ditambahkan sebagai pin tanpa menunggu admin. Respons publik hanya menyertakan koordinat yang dibulatkan dua angka desimal (perkiraan sekitar 1 km), bukan koordinat presisi; pin dan popup menyatakan bahwa laporan belum terverifikasi resmi. Laporan warga tidak mengubah skor indeks bahaya.
 
 Foto disimpan di bucket Supabase Storage privat `citizen-report-photos`. Daftar laporan memberikan `photoUrl` signed URL 60 detik, dan `GET /reports/{id}/photo` hanya memberikan URL baru jika laporan masih dalam tujuh hari. Laporan/foto yang lebih tua dari batas waktu menghasilkan 404. Laporan berlabel berasal dari warga, belum terverifikasi resmi, dan bukan peringatan BMKG/BNPB/BPBD.
 

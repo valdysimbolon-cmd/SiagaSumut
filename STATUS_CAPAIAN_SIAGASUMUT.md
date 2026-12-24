@@ -38,6 +38,24 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 - **Commit implementasi Tahap 1–4:** `36837dd`, `008c97c`, `28a949e`, `402f6e1` (semuanya dipush ke `main`). Dokumentasi diselaraskan pada Tahap 5.
 - **Belum diverifikasi live:** migration laporan `20261222000000`, `20261223000000`, dan `20261224000000` belum diterapkan ke Supabase dari workspace ini. Terapkan berurutan sebelum memakai backend terbaru pada database tersebut; detail ada di [README.md](README.md) dan [docs/API.md](docs/API.md).
 
+## Filter peta — status implementasi 24 Desember 2026
+
+- Tahap 1: filter **Indeks Bahaya**, **Laporan Warga**, dan **Kamera** dapat dinyalakan sendiri-sendiri atau bersamaan; legenda mengikuti lapisan yang aktif.
+- Tahap 2: laporan baru langsung tampil sebagai pin; respons publik membulatkan koordinat dua desimal, dan laporan yang lebih tua dari tujuh hari tidak ditampilkan/dikembalikan API. Tes backend dan frontend untuk laporan telah lulus pada pengerjaan sebelumnya.
+- Tahap 3: tidak ada kamera individual yang lolos verifikasi. Kandidat Jembatan Suprapto MedanHub berlabel Live/Online, tetapi player kosong pada 0:00 dan request stream gagal (`net::ERR_ABORTED`); kandidat Sungai Deli Suprapto dan Sungai Babura Kapt. Maulana Lubis tidak menyajikan metadata individual/player. Semua dikeluarkan dari registri.
+- Tahap 4–5: lapisan kamera, popup sumber, hitung/daftar per wilayah, tautan portal resmi, dan fokus ke titik diintegrasikan; dengan registri kosong, marker kamera dan interaksi klik feed belum dapat diuji. Uji browser lokal membuktikan semua saklar menyala, pin laporan mock dapat diketuk, zoom tile tidak berubah saat laporan dimatikan/diaktifkan lagi, panel wilayah tetap berfungsi, dan filter mobile CSS 390 px tidak overflow. Karena tidak ada kamera terverifikasi, Tahap 4–5 terhalang untuk bukti titik kamera nyata.
+- Tahap 6: README, dokumentasi API, audit sumber, sumber data, dan laporan status diselaraskan dengan keadaan ini. Tidak ada kamera yang dijanjikan untuk seluruh 33 wilayah.
+
+| Wilayah target | Kode | Titik kamera terverifikasi | Sumber/status verifikasi |
+|---|---:|---:|---|
+| Kota Medan | `1275` | 0 | MedanHub; tiga kandidat diperiksa 24 Desember 2026, tidak lolos bukti feed/metadata individual. |
+| Kota Pematangsiantar | `1273` | 0 | Belum ada sumber/feed individual yang lolos; status registri diperiksa 24 Desember 2026. |
+| Kabupaten Asahan | `1208` | 0 | Belum ada sumber/feed individual yang lolos; status registri diperiksa 24 Desember 2026. |
+| Kabupaten Karo | `1211` | 0 | Belum ada sumber/feed individual yang lolos; status registri diperiksa 24 Desember 2026. |
+| Kabupaten Langkat | `1213` | 0 | Belum ada sumber/feed individual yang lolos; status registri diperiksa 24 Desember 2026. |
+
+**Bukti tambahan peta:** `node --test tests/public-camera-registry.test.js` lulus 4/4, `npm run lint` dan `npm run build` lulus. Pemeriksaan browser desktop/mobile CSS 390 px mengaktifkan ketiga saklar bersamaan; pin lokal tanpa backend dapat dibuka dan menampilkan status belum terverifikasi. Tidak ada kamera untuk diuji klik. Harap kirim screenshot peta lokal dengan ketiga filter menyala bila tata letak pada perangkat Anda berbeda; untuk membuka blokir Tahap 4–5, sediakan kandidat feed individual resmi yang dapat diputar beserta metadata dan koordinatnya.
+
 ## Paket Kerja 3 - Selesai
 
 Tanggal verifikasi: 20 Desember 2026

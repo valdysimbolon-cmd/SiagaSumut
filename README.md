@@ -42,9 +42,15 @@ Copy-Item .env.example .env
 
 Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, setup Supabase, konfigurasi, dan kontrak endpoint, lihat [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).
 
+## Lapisan peta
+
+Peta menyediakan filter **Indeks Bahaya**, **Laporan Warga**, dan **Kamera** yang dapat dinyalakan sendiri-sendiri maupun bersamaan. Indeks bahaya tetap merupakan indeks kewaspadaan, bukan probabilitas atau peringatan resmi. Laporan baru langsung muncul sebagai pin selama termasuk dalam jendela publik 7 hari; koordinat pin publik dibulatkan dua desimal (perkiraan sekitar 1 km), diberi label belum terverifikasi resmi, dan tidak mengubah skor risiko.
+
+Registri kamera individual saat ini kosong karena belum ada feed yang berhasil diverifikasi hidup beserta koordinat, sumber, dan tanggal verifikasi. Karena itu filter Kamera tidak menampilkan titik kamera. Panel Kota Medan menyediakan tautan ke portal resmi MedanHub, tetapi calon stream Jembatan Suprapto gagal diputar saat diuji pada 24 Desember 2026; tautan portal bukan bukti kamera individual aktif. Wilayah tanpa kamera menampilkan keterangan belum tersedia. Lihat [audit sumber](docs/PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md) dan [registri kamera](src/data/publicCameraRegistry.js) sebelum menambahkan titik.
+
 ## Laporan Warga
 
-Halaman `/laporan` langsung menampilkan daftar laporan terbaru; formulir hanya dibuka setelah tombol **Kirim laporan** ditekan. Form tampil sebagai modal di desktop dan lembar penuh yang dapat digulir di HP, bisa ditutup tanpa menghapus daftar, dan setelah berhasil mengirim laporan baru langsung muncul di urutan teratas. Tidak ada login, token, admin, atau persetujuan untuk membaca dan mengirim laporan. Laporan berasal dari warga, belum terverifikasi resmi, dan bukan peringatan BMKG/BNPB/BPBD.
+Halaman `/laporan` langsung menampilkan daftar laporan terbaru; formulir hanya dibuka setelah tombol **Kirim laporan** ditekan. Form tampil sebagai modal di desktop dan lembar penuh yang dapat digulir di HP, bisa ditutup tanpa menghapus daftar, dan setelah berhasil mengirim laporan baru langsung muncul di urutan teratas serta sebagai pin pada lapisan Laporan Warga. Tidak ada login, token, admin, atau persetujuan untuk membaca dan mengirim laporan. Laporan berasal dari warga, belum terverifikasi resmi, dan bukan peringatan BMKG/BNPB/BPBD.
 
 Form memiliki dua opsi lokasi: **Gunakan lokasi saya** (izin perangkat baru diminta setelah dipilih; koordinat dicocokkan ke wilayah yang tersedia) dan **Pilih sendiri** (kabupaten/kota, kecamatan, lalu desa/kelurahan yang saling menyaring). Data pilihan memakai batas wilayah lokal untuk 33 kabupaten/kota, 455 kecamatan, dan 6.108 desa/kelurahan. Jika data desa tidak tersedia untuk kecamatan tertentu, laporan tetap dapat dikirim dengan kabupaten/kota dan kecamatan. Alamat atau patokan tambahan bersifat opsional. Koordinat yang tersedia tetap disimpan; titik dari pilihan wilayah diberi label perkiraan, sedangkan pin/lokasi perangkat memiliki koordinat titik.
 

@@ -18,6 +18,13 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 - **Tugas 8 — status dan teks:** definisi Live, Fallback, Parsial, Simulasi, Error, Cache lokal/Offline, dan Memuat diselaraskan di README, halaman Metode, dan dokumentasi API. Pemeriksaan source dan dokumentasi tidak menemukan karakter encoding rusak; smoke browser menampilkan `Live · formula-v1 · Open-Meteo`.
 - **Tugas 9 — deploy:** konfigurasi Vite/Vercel dan instruksi manual sudah disiapkan; production build menolak API URL localhost/non-HTTPS. Production preview lokal memberi HTTP 200 pada `/`, `/panduan`, `/metode`, dan `/asisten`. Belum ada akses akun/proyek Vercel atau origin API publik, sehingga deployment dan rewrite publik belum dapat diverifikasi. Tidak ada deploy yang dilakukan.
 
+## Laporan Warga — implementasi terkini
+
+- Halaman `/laporan` menyediakan form universal dan daftar publik langsung tanpa login, token, atau moderasi. Setiap laporan berlabel belum terverifikasi resmi dan bukan peringatan BMKG/BNPB/BPBD.
+- `GET /reports` mengembalikan laporan berdasarkan `created_at` dalam tujuh hari terakhir, terbaru dahulu, termasuk laporan tepat di batas tujuh hari; laporan lebih tua tetap tersimpan tetapi tidak tampil lewat API/UI. Foto publik memakai signed URL privat 60 detik dan hanya tersedia selama masa tampil.
+- Pengaman yang diuji: validasi lokasi dan field, foto JPEG/PNG sampai 5 MiB, penghapusan metadata gambar, batas lima kiriman/IP/jam, serta teks laporan yang dirender aman.
+- Commit implementasi per tahap telah dipush ke `main`; migration `20261223000000_disable_direct_public_report_access.sql` menutup akses tabel langsung `anon`/`authenticated`, tetapi belum diterapkan ke proyek Supabase live dari workspace ini. Terapkan migration laporan sesuai urutan di [README.md](README.md) sebelum deploy backend.
+
 ## Paket Kerja 3 - Selesai
 
 Tanggal verifikasi: 20 Desember 2026

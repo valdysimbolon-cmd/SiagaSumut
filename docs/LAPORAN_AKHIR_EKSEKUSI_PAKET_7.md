@@ -36,7 +36,7 @@ Tidak ada push atau deploy.
 | 7.3 Kamera/radar | Radar BMKG ditautkan. Portal MedanHub ditautkan; kamera individual, koordinat, status, waktu pembaruan, dan izin embed belum terverifikasi. |
 | 7.4 Notifikasi | Backend/UI/mock selesai. Supabase live mengembalikan tabel notifikasi sebagai `NULL`; migration belum dijalankan. Telegram live menunggu bot/token/webhook, WhatsApp menunggu akun/provider/template. |
 | 7.5 Batas dan skor lokal | Selesai untuk batas/skor snapshot lokal. 455 kecamatan dan 6.108 desa/kelurahan memakai BIG, DEM GLO-30, titik representatif, dan Open-Meteo. DIBI tidak dipetakan ke tingkat lokal. |
-| 7.6 Laporan warga/moderasi | Selesai lokal/live pada project terkonfigurasi; uji live dan pembersihan fixture terdokumentasi. |
+| 7.6 Laporan warga | Alur lama yang dimoderasi telah dipensiunkan. Halaman saat ini tanpa admin, langsung menampilkan laporan tujuh hari sebagai belum terverifikasi resmi; migration database baru menunggu penerapan live. |
 | 7.7 Sensor sungai/IoT | Registri/import/validasi/UI siap, tetapi feed resmi/stasiun/ambang/format belum tersedia. |
 | 7.8 Titik evakuasi | Registri/import/validasi/UI siap, tetapi data resmi terverifikasi belum tersedia. |
 | 7.9 ML harian | Eksperimen non-operasional selesai; formula-v1 tetap skor live. |
@@ -102,7 +102,7 @@ Tidak ada push atau deploy.
 3. **LLM:** API key Groq/Gemini belum tersedia. Keputusan: template tetap aktif dan uji tiga panggilan menunggu key aman.
 4. **Sensor:** portal resmi yang diperiksa belum menyediakan feed/stasiun/ambang/satuan/format yang dapat diaudit. Keputusan: registri kosong.
 5. **Evakuasi:** registri resmi dengan koordinat/status/tanggal verifikasi belum tersedia. Keputusan: tidak menampilkan lokasi tebakan.
-6. **Classifier foto:** dataset yang diperiksa belum memenuhi lisensi/modality/kelas target. Keputusan: moderator tetap manusia.
+6. **Classifier foto:** dataset yang diperiksa belum memenuhi lisensi/modality/kelas target. Keputusan: tidak ada classifier dan tidak ada alur moderasi laporan.
 
 ## Risiko demo dan tanya jawab
 
@@ -121,7 +121,7 @@ Tidak ada push atau deploy.
 - Bekukan fitur.
 - Uji LLM nyata secara terbatas bila key tersedia, lalu refresh penuh bila aman.
 - Deploy frontend/backend hanya setelah Reski memerintahkan.
-- Uji live demo, API gagal, backend tidur, refresh rute, notifikasi, moderasi, dan fallback.
+- Uji live demo, API gagal, backend tidur, refresh rute, notifikasi, laporan warga publik, dan fallback.
 - Finalisasi proposal, README, video, dan naskah presentasi.
 
 ### 28 Desember

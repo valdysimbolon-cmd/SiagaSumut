@@ -79,7 +79,7 @@ Tidak ada kamera individual yang memenuhi metadata minimum untuk registri (lokas
 | [Sen1Floods11 — repositori Cloud to Street](https://github.com/cloudtostreet/Sen1Floods11) | Repositori yang diperiksa tidak menyediakan lisensi dataset terpisah atau file lisensi yang menyatakan hak atas citra/label. | Citra satelit Sentinel-1/2; label QC `-1` no-data, `0` bukan air, `1` air; 11 peristiwa banjir. | Label piksel air, bukan kelas foto banjir/longsor/bukan-kejadian; format GeoTIFF satelit, bukan foto warga. Tidak digunakan. |
 | [Landslide4Sense-2022 — IARAI](https://github.com/iarai/Landslide4Sense-2022) | Repositori kode menampilkan MIT, tetapi file data diunduh terpisah; lisensi dataset/citra tidak ditetapkan dengan jelas pada dokumentasi yang diperiksa. Lisensi repo kode tidak diasumsikan berlaku untuk data. | 3.799 train, 245 validasi, 800 test patch; 14 band Sentinel-2/ALOS; 2 kelas mask piksel: non-landslide dan landslide. | Hanya longsor satelit; bukan banjir, foto warga, atau kelas gabungan tiga arah. Tidak digunakan tanpa lisensi data yang jelas. |
 
-**Keputusan:** belum ada kandidat yang sekaligus memiliki lisensi data terverifikasi, modality foto yang sesuai, dan label target `banjir / longsor / bukan kejadian`. Moderasi laporan tetap dilakukan manusia; foto warga tidak dikirim ke provider pihak ketiga dan tidak ada confidence otomatis.
+**Keputusan:** belum ada kandidat yang sekaligus memiliki lisensi data terverifikasi, modality foto yang sesuai, dan label target `banjir / longsor / bukan kejadian`. Tidak ada classifier ataupun alur moderasi; laporan warga langsung tampil sebagai belum terverifikasi resmi. Foto warga tidak dikirim ke provider pihak ketiga dan tidak ada confidence otomatis.
 
 ## 6. Notifikasi Telegram/WhatsApp
 

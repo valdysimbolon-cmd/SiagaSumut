@@ -114,26 +114,22 @@ Menyajikan pembanding tahunan 2026 untuk 33 wilayah dan dua bahaya; tanpa filter
 
 Backtest skor formula dan ML khusus November 2026 belum dapat dihitung karena arsip input formula harian serta label DIBI periode tersebut tidak tersedia dalam sumber yang disimpan.
 
-### Laporan warga dan moderasi
+### Laporan warga publik
 
-`POST /reports` menerima multipart/form-data: kode kabupaten/kota BPS, jenis kejadian, waktu, keterangan 10–1000 karakter, koordinat yang dihasilkan aplikasi, dan foto opsional JPEG/PNG maksimal 5 MiB. Form warga tidak meminta koordinat untuk diketik: koordinat berasal dari pin peta/lokasi perangkat atau, jika warga hanya mengisi alamat/patokan, titik representatif wilayah dipakai sebagai perkiraan. Alamat/patokan disimpan bersama keterangan dalam kolom `description`. Server memvalidasi bahwa koordinat berada di Sumatera Utara dan di dalam wilayah yang dipilih; pin di luar provinsi atau di kabupaten/kota lain menghasilkan 422. Persetujuan admin memeriksa ulang koordinat agar laporan lama yang tidak sesuai tidak dapat disetujui. Server memvalidasi isi foto dan batas 20 megapiksel, lalu membaca ulang/menyimpan gambar agar EXIF, GPS, dan metadata container tidak ikut. Nama file asli tidak disimpan. Laporan baru selalu berstatus `pending`; kunci unik mencegah duplikat wilayah/bahaya/jam/lokasi/deskripsi dan batas lokal menahan lima pengiriman per IP per jam. Region tidak dikenal menghasilkan 404; validasi isi file menghasilkan 422/415 dan file terlalu besar 413.
+Tidak ada akun, token, login, atau persetujuan moderator. `POST /reports` menerima multipart/form-data berisi `regionCode`, `hazardType`, `occurredAt`, `description` 10–1000 karakter, koordinat hasil pilihan pin/lokasi/perkiraan wilayah, dan foto opsional JPEG/PNG maksimal 5 MiB. Form tidak meminta lintang/bujur untuk diketik. Server memvalidasi koordinat terhadap batas Sumatera Utara dan wilayah pilihan. Foto divalidasi sampai signature dan 20 megapiksel, lalu di-decode/encode ulang agar EXIF/GPS hilang; nama file asli tidak disimpan. Duplikat ditolak dan batas lima kiriman per alamat IP per jam per proses mengurangi spam.
 
-Foto ditempatkan di bucket Supabase Storage `citizen-report-photos` yang `public=false`. Browser tidak mengunggah langsung dan kredensial service role hanya digunakan backend. Respons publik tidak mengungkap object path. Foto hanya disajikan setelah status report `approved`, melalui `photoUrl` signed URL 60 detik dari `GET /reports/{id}/photo` (`expiresIn: 60`); file pending/rejected memberikan 404. URL yang sudah ditandatangani tetap dapat dipakai sampai masa 60 detiknya habis. Panel wilayah hanya menampilkan laporan terverifikasi.
+Laporan yang berhasil disimpan langsung masuk daftar publik. `GET /reports` memfilter `created_at >= waktu UTC sekarang - 7 hari`, mengurutkan dari yang terbaru dan mengambil seluruh halaman hasil. Tepat pada batas tujuh hari masih tampil; yang lebih tua tidak dikembalikan, tetapi barisnya tidak dihapus dari database. Respons publik menampilkan ID, wilayah, jenis kejadian, waktu kejadian, keterangan, status ketersediaan foto, tautan foto sementara, dan waktu pembuatan; status internal, koordinat presisi, serta object path tidak dibuka.
 
-Panel admin tersedia lokal di `/admin/laporan`. Token `ADMIN_REFRESH_TOKEN` dimasukkan administrator secara manual, dikirim melalui `X-Admin-Token`, dan hanya disimpan pada state halaman selama sesi itu.
+Foto disimpan di bucket Supabase Storage privat `citizen-report-photos`. Daftar laporan memberikan `photoUrl` signed URL 60 detik, dan `GET /reports/{id}/photo` hanya memberikan URL baru jika laporan masih dalam tujuh hari. Laporan/foto yang lebih tua dari batas waktu menghasilkan 404. Laporan berlabel berasal dari warga, belum terverifikasi resmi, dan bukan peringatan BMKG/BNPB/BPBD.
 
-- `GET /admin/reports` memuat laporan `pending` dan `needs_revision`.
-- `PATCH /admin/reports/{id}` menerima `status` (`approved`, `rejected`, atau `needs_revision`) dan alasan moderasi.
-- `GET /admin/reports/{id}/photo` menghasilkan `photoUrl` signed URL 5 menit (`expiresIn: 300`) hanya setelah token admin valid.
-- `DELETE /admin/reports/{id}` menghapus report beserta objek fotonya.
-
-Migration yang perlu dijalankan melalui Supabase SQL Editor:
+Migration laporan dijalankan berurutan melalui Supabase SQL Editor:
 
 ```text
 backend/supabase/migrations/20261222000000_add_citizen_reports.sql
+backend/supabase/migrations/20261223000000_disable_direct_public_report_access.sql
 ```
 
-Salin seluruh isi file tersebut ke SQL Editor pada proyek yang benar, jalankan, lalu verifikasi dengan query berikut. Kebijakan `storage.objects` lain milik project bisa saja ada; pastikan tidak ada kebijakan yang memberi `anon`/`authenticated` akses ke bucket `citizen-report-photos`.
+Pertahankan semua baris laporan lama. Migration kedua mencabut SELECT langsung tabel laporan untuk `anon`/`authenticated`; hanya FastAPI dengan kredensial service role yang membaca data dan membatasi respons publik. Pastikan bucket foto tetap privat dan tidak ada kebijakan `storage.objects` yang memberi akses baca langsung ke `anon`/`authenticated`.
 
 ```sql
 -- Tabel ada dan RLS aktif
@@ -143,7 +139,7 @@ from pg_class c
 join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and c.relname = 'citizen_reports';
 
--- Kebijakan tabel laporan: pembacaan publik harus membatasi status approved
+-- Tidak boleh ada policy baca langsung publik pada tabel laporan
 select schemaname, tablename, policyname, roles, cmd, qual, with_check
 from pg_policies
 where schemaname = 'public' and tablename = 'citizen_reports'
@@ -172,7 +168,7 @@ where schemaname = 'storage' and tablename = 'objects'
 order by policyname;
 ```
 
-Verifikasi SQL Editor pada project Supabase terkonfigurasi (20 Desember 2026) lulus: RLS `citizen_reports` aktif; satu-satunya policy SELECT publik membatasi `status = 'approved'`; privilege SELECT untuk `anon`/`authenticated` dan privilege tulis `service_role` aktif; bucket memiliki `public = false`, batas `5242880`, dan MIME JPEG/PNG; RLS `storage.objects` aktif dan tidak ada policy pada tabel tersebut. Uji live dengan fixture JPEG/PNG memverifikasi pending/approved/rejected, file privat, moderasi, validasi file, duplikat, rate limit, dan penghapusan. Uji live terbaru mengirim dua laporan berpin di Langkat: pending/rejected tidak terlihat melalui anon, approved terlihat setelah moderasi, lalu kedua fixture dihapus dan ketiadaan row dikonfirmasi. Backend memerlukan `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` sebelum penyimpanan aktif. Rate limiter aplikasi bersifat per proses dan dibutuhkan rate limit reverse proxy/WAF untuk beberapa instance serta konfigurasi proxy tepercaya. Metadata moderasi menyimpan status, alasan, dan timestamp.
+Tes lokal backend dan frontend memverifikasi kirim tanpa token, daftar langsung, foto publik lewat signed URL, batas tujuh hari, batas IP, validasi foto, serta endpoint admin yang telah dihapus. Migration kedua sudah dikomit, tetapi belum diterapkan atau diverifikasi live pada proyek Supabase dari workspace ini. Sebelum deploy backend, jalankan kedua migration dan pastikan `anon`/`authenticated` tidak dapat membaca tabel/bucket secara langsung, `service_role` dapat menulis, RLS aktif, serta rate limiting proxy/WAF sesuai topologi multi-worker. Rate limiter aplikasi saat ini per proses.
 
 ### Notifikasi Telegram dan WhatsApp
 
@@ -185,10 +181,6 @@ Pipeline `python -m pipeline.run_forecasts --publish` membandingkan level baru d
 Konfigurasi Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`. Konfigurasi WhatsApp Business: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_PHONE`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANGUAGE`, dan `WHATSAPP_API_VERSION`. Template WhatsApp yang telah disetujui provider harus memiliki sembilan parameter body teks dengan urutan: wilayah, bahaya, skor, level, tanggal, alasan, tindakan, waktu pembaruan, URL. `NOTIFICATION_APP_URL` menentukan tautan yang disertakan; wajib HTTPS selain localhost. Terapkan `backend/supabase/migrations/20261221000000_add_notification_subscriptions.sql` sebelum mengaktifkan layanan.
 
 Jika fitur dimatikan, kredensial resmi atau migration belum tersedia, endpoint pendaftaran memberi 503 dan pipeline tidak mengirim notifikasi. Kredensial Telegram/WhatsApp belum dikonfigurasi di environment lokal saat integrasi ini dibuat; uji live provider dan webhook produksi masih tertunda. Pengujian lokal memakai provider mock.
-
-### `POST /admin/refresh`
-
-Endpoint disiapkan dengan header `X-Admin-Token`. Token yang hilang menghasilkan 503 dan token salah 403. Walaupun token valid, endpoint merespons 501 secara eksplisit karena pipeline refresh belum dikerjakan; endpoint ini belum mengubah data.
 
 ## Supabase, keamanan, dan batasan
 

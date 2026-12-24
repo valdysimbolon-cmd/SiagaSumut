@@ -42,6 +42,14 @@ Copy-Item .env.example .env
 
 Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, setup Supabase, konfigurasi, dan kontrak endpoint, lihat [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).
 
+## Laporan Warga
+
+Buka halaman `/laporan` untuk mengirim dan membaca laporan warga. Form bisa dipakai tanpa login atau token; laporan langsung muncul di daftar bersama laporan lain. Laporan berasal dari warga, belum terverifikasi resmi, dan bukan peringatan BMKG/BNPB/BPBD.
+
+Daftar publik/API hanya memuat laporan yang dibuat dalam 7 hari terakhir. Batasnya inklusif: laporan tepat berumur 7 hari masih tampil; laporan yang lebih tua tetap tersimpan di database tetapi tidak dikembalikan `GET /reports`. Daftar diurutkan dari waktu pembuatan terbaru. Foto JPEG/PNG maksimal 5 MiB dibersihkan dari metadata dan ditampilkan melalui tautan sementara privat. Batas kirim adalah lima laporan per alamat IP per jam per proses backend.
+
+Untuk Supabase, terapkan migration laporan secara berurutan: `20261222000000_add_citizen_reports.sql`, lalu `20261223000000_disable_direct_public_report_access.sql`. Migration kedua mencabut akses baca langsung `anon`/`authenticated`; endpoint FastAPI tetap menyajikan laporan yang sudah dibatasi tujuh hari. Migration ini sudah ada di repo, tetapi belum diterapkan ke proyek Supabase live dari workspace ini.
+
 ## Deploy ke Vercel
 
 **Status: menunggu akses akun dan origin API publik.** Di workspace ini tidak tersedia Vercel CLI, token/project link, atau URL publik untuk backend FastAPI. Vercel hanya meng-host frontend; jangan arahkan `VITE_API_BASE_URL` ke Supabase atau `localhost`. Build produksi Vercel akan gagal jika variabel API kosong, bukan HTTPS, atau mengarah ke localhost.

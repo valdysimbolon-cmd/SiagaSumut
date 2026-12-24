@@ -288,6 +288,6 @@ Audit sumber menunjukkan:
 - Buat commit lokal terpisah untuk setiap poin yang menghasilkan perubahan.
 - Jangan mengarang kamera, sensor, titik evakuasi, label ML, lisensi, persetujuan WhatsApp, atau status live.
 - Jangan menaruh API key, token, secret, kata sandi, atau isi `.env` di chat, Git, frontend, dan dokumentasi.
-- Setiap fitur diuji di HP dan desktop serta tidak boleh merusak peta, skor, panel detail, panduan, metode, laporan warga, dan panel admin.
+- Setiap fitur diuji di HP dan desktop serta tidak boleh merusak peta, skor, panel detail, panduan, metode, halaman laporan warga, dan notifikasi.
 - Laporkan file berubah, perilaku baru, sumber data, tes, hasil tes, commit, dan hambatan yang belum terpenuhi.
 - Jangan masuk Paket Kerja 8, jangan push, dan jangan deploy selama eksekusi ini.

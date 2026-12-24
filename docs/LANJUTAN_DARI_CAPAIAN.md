@@ -74,11 +74,11 @@
 8. Riwayat kejadian DIBI per wilayah.
 9. Lihat Kondisi Langsung melalui kamera publik terverifikasi dan radar resmi BMKG.
 10. Notifikasi Telegram dan WhatsApp saat risiko wilayah favorit naik.
-11. Laporan warga dengan lokasi, jenis kejadian, keterangan, foto, dan moderasi admin.
+11. Laporan warga universal: kirim tanpa login dan baca laporan yang langsung tampil selama tujuh hari.
 12. Tinggi muka air sungai dan integrasi sensor IoT.
 13. Titik evakuasi resmi terverifikasi BPBD/instansi berwenang.
 14. Chatbot asisten kebencanaan berbasis panduan, metode, dan data risiko terkini.
-15. Klasifikasi foto untuk membantu moderator.
+15. Eksplorasi klasifikasi foto; belum tersedia dan tidak menentukan publikasi laporan.
 
 ### Dua lapisan AI utama
 
@@ -106,7 +106,7 @@ Titik evakuasi BPBD ──┘        ├─ ambil dan validasi data
                                ├─ hitung skor rumus berbobot
                                ├─ inference/evaluasi model ML
                                ├─ buat penjelasan template/LLM
-                               ├─ moderasi laporan warga
+                               ├─ sajikan laporan warga publik (7 hari)
                                └─ simpan hasil dan metadata
                                           │
                                           v
@@ -120,7 +120,7 @@ Titik evakuasi BPBD ──┘        ├─ ambil dan validasi data
                                           │
               ┌───────────────────────────┼───────────────────────────┐
               v                           v                           v
-        Live demo publik        Telegram + WhatsApp          Panel admin
+        Live demo publik        Telegram + WhatsApp          Laporan warga
 ```
 
 ### Keputusan implementasi
@@ -431,7 +431,8 @@ GET  /regions/{code}
 GET  /risks?date=YYYY-MM-DD&hazard=flood
 GET  /risks/{code}?days=3
 GET  /models/metadata
-POST /admin/refresh        (terlindungi, untuk pipeline)
+POST /reports              (kirim laporan warga tanpa login)
+GET  /reports              (laporan tujuh hari terakhir)
 ```
 
 Respons risiko minimal:
@@ -852,30 +853,19 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 
 **Status:** skor lokal Paket 7.5 telah diimplementasikan untuk 455 kecamatan dan 6.108 desa/kelurahan. Data DEM GLO-30 diaggregasi per poligon; titik cuaca Open-Meteo memakai titik representatif yang berada di dalam geometri. Formula lokal eksplisit tidak memakai DIBI karena pemetaan kejadian ke desa tidak didukung. Data adalah snapshot 20–22 Desember 2026, bukan live atau peringatan resmi. Peta lokal hanya dimuat per kabupaten/kota. Rujuk [`docs/PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md`](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md) dan [`docs/SUMBER_DATA.md`](SUMBER_DATA.md).
 
-### 7.6 Laporan warga dengan moderasi
+### 7.6 Laporan Warga tanpa admin
 
-- [x] Form laporan berisi wilayah, lokasi, jenis kejadian, waktu, keterangan, dan unggah foto JPEG/PNG opsional (maksimum 5 MiB; 20 MP).
-- [x] Form warga tidak meminta lintang/bujur manual; lokasi perangkat hanya diminta setelah tombol ditekan, dan pin dapat dipilih/digeser pada peta.
-- [x] Wilayah otomatis mengikuti pin dan tetap bisa dipilih; pin divalidasi terhadap batas Sumatera Utara serta kabupaten/kota pilihan. Izin lokasi ditolak tetap dapat menggunakan peta atau alamat/patokan; tanpa pin alamat disimpan dengan koordinat representatif yang jelas diberi label perkiraan.
-- [x] Status awal `menunggu verifikasi`; laporan belum tampil publik sebelum disetujui admin.
-- [x] Panel admin visual `/admin/laporan` memakai token `X-Admin-Token` dan mendukung melihat foto privat, menyetujui, menolak, meminta perbaikan, mencatat alasan, dan menghapus laporan/foto.
-- [x] Persetujuan memeriksa ulang pin; pin tidak valid menonaktifkan tombol dengan alasan di dekatnya, sedangkan laporan Langkat valid dapat disetujui. Foto yang gagal dimuat tidak lagi menonaktifkan persetujuan tanpa penjelasan.
-- [x] Uji browser desktop dan viewport HP 390 px: pilih pin, izin lokasi disetujui/ditolak, fallback alamat, tidak ada input koordinat manual, dan layout peta tidak meluber horizontal.
-- [x] Server memeriksa format MIME dan signature gambar, menolak file rusak/animasi/terlalu besar, menghapus metadata melalui decode-reencode, serta tidak menyimpan nama file asli.
-- [x] Foto masuk bucket Storage privat; signed URL hanya dibuat untuk laporan approved (publik, 60 detik) atau untuk admin (300 detik).
-- [x] Cegah duplikasi berdasarkan wilayah, bahaya, jam kejadian, koordinat pembulatan, dan deskripsi ternormalisasi; batasi lima kiriman/IP/jam per proses.
-- [x] Skema publik hanya membaca laporan `approved`; UI menampilkan sumber “laporan warga terverifikasi”.
-- [x] Tes API end-to-end dengan fake store mencakup kirim foto, tidak tampil publik saat pending/ditolak, tampil setelah disetujui, akses tanpa token/token salah, foto invalid/terlalu besar, EXIF/GPS, duplikat, spam, dan penghapusan.
-- [x] Tes frontend memastikan permintaan unggah memakai multipart/form-data dan tidak menimpa boundary `Content-Type`.
-- [x] Migration diterapkan dan diverifikasi di Supabase SQL Editor: RLS aktif, SELECT publik hanya `approved`, hak tulis service role, bucket privat 5 MiB JPEG/PNG, RLS storage aktif tanpa policy object.
-- [x] Uji live Supabase memakai foto JPEG dan PNG; cek EXIF/GPS hilang, URL object publik ditolak, status publik hanya setelah approve, reject tersembunyi, akses admin, invalid/oversized, duplikat, spam 429, dan delete.
-- [x] Hapus seluruh laporan dan foto fixture uji setelah verifikasi; tidak ada fixture Paket 7.6 yang tertinggal.
-- [x] Uji live Supabase terbaru: dua fixture berpin valid di Kab. Langkat berstatus pending dan tersembunyi untuk anon; satu disetujui lalu terlihat publik, satu ditolak dan tetap tersembunyi; kedua row dihapus dan ketiadaan row dikonfirmasi.
-- [x] Validasi lengkap setelah perubahan: backend 79 tes, frontend 32 tes, lint, dan production build lulus.
+- [x] Menu `/laporan` membuka halaman dengan penjelasan, form, dan daftar semua laporan publik tanpa login/token.
+- [x] Form memakai kabupaten/kota, lokasi pin/perangkat/alamat perkiraan, jenis kejadian, waktu, keterangan, dan foto JPEG/PNG opsional.
+- [x] Laporan yang berhasil dikirim langsung tampil; semua laporan warga belum terverifikasi resmi dan bukan peringatan BMKG/BNPB/BPBD.
+- [x] `GET /reports` mengurutkan berdasarkan waktu pembuatan terbaru dan hanya mengembalikan laporan berumur maksimal tujuh hari. Tepat tujuh hari masih tampil; laporan lebih tua tetap disimpan tetapi tidak tampil di API/UI.
+- [x] Foto disimpan di bucket privat dan bisa dibuka lewat signed URL selama masa tampil; foto lebih lama ditolak.
+- [x] Server memvalidasi geometri Sumatera Utara, field wajib, isi dan ukuran foto sampai 5 MiB/20 MP, membersihkan metadata, mencegah duplikat, serta membatasi lima kiriman/IP/jam per proses.
+- [x] Isi laporan dirender sebagai teks biasa, bukan HTML.
+- [x] Endpoint moderasi/penghapusan dan token admin dihapus. Migration `20261223000000_disable_direct_public_report_access.sql` mencabut SELECT langsung untuk `anon`/`authenticated` tanpa menghapus laporan lama.
+- [x] Tes backend lokal mencakup kirim tanpa token, daftar langsung, batas tujuh hari, batas IP, foto, endpoint admin yang dihapus, serta input HTML; tes frontend mencakup form publik dan error yang mudah dipahami.
 
-**Status:** implementasi dan uji live pada project Supabase terkonfigurasi selesai. Validasi geometri mencegah pin di luar Sumut/salah kabupaten saat pengiriman dan persetujuan. UI diuji pada desktop dan viewport HP; pengujian HP berupa emulasi browser, bukan perangkat fisik. Fixture live sudah dibersihkan. Rate limit aplikasi tetap in-memory/per-process; gunakan lapisan WAF/proxy untuk multi-worker.
-
-**Rekonsiliasi tes:** catatan penutupan 7.6 mencatat 32 tes frontend saat itu. Commit `ddb8633` menambahkan enam tes asisten, bukan menghapus tes; `npm test` kini menjalankan suite penuh. Angka 24 yang dilaporkan sebelumnya berasal dari subset skrip tes, bukan seluruh suite. Satu tes validasi data BIG ditambahkan dalam audit ini; bukti dan angka hasil terkini ada di [`docs/PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md`](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md).
+**Status:** kode dan tes lokal telah dipush ke `main`. Migration akses database belum diterapkan atau diverifikasi live dari workspace ini; jalankan migration laporan sesuai urutan pada README sebelum deploy backend. Rate limiter bersifat per proses, jadi multi-worker memerlukan lapisan WAF/proxy yang sesuai.
 
 ### 7.7 Tinggi muka air sungai dan sensor IoT
 
@@ -910,16 +900,16 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 
 **Hasil uji aktual:** 131.769 baris per bahaya. Banjir: 709 hari positif keseluruhan; 402 positif dari 47.850 baris uji. Longsor: 113 hari positif keseluruhan; 46 positif uji. Di threshold 0,5, Logistic Regression dan Random Forest sama-sama menghasilkan 0 true positive untuk kedua bahaya. PR-AUC Logistic/Random Forest: banjir 0,0273/0,0219; longsor 0,0023/0,0021. Formula-v1 trailing (threshold 26/100) punya recall 0,3955 banjir dan 0,4130 longsor, namun precision hanya 0,0231 dan 0,0035. Lihat confusion matrix dan Brier aktual di [laporan evaluasi](../public/data/ml-daily-reported-events-evaluation.json).
 
-### 7.10 Chatbot mitigasi dan klasifikasi foto moderator
+### 7.10 Chatbot mitigasi dan eksplorasi klasifikasi foto
 
 - [x] Asisten deterministik `/asisten` menjawab dari bagian panduan, halaman metode, serta record risiko API yang diminta saat pertanyaan; tiap jawaban menyertakan tautan sumber.
 - [x] Pertanyaan di luar cakupan/evakuasi diarahkan ke BPBD/BMKG; keadaan darurat disarankan menghubungi petugas, dan 112 hanya disebut bila layanan tersedia di wilayah.
 - [x] Tidak memakai LLM/provider, tidak menghitung skor, menolak simulasi sebagai kondisi aktual, dan memberi fallback transparan saat API gagal atau hanya tersedia cache.
-- [ ] Klasifikasi foto membantu moderator menandai dugaan banjir/longsor/bukan kejadian beserta tingkat keyakinan.
-- [x] Keputusan publikasi tetap pada admin; asisten menyatakan belum ada klasifikasi foto otomatis dan tidak menyatakan laporan valid.
+- [ ] Klasifikasi foto banjir/longsor/bukan-kejadian belum tersedia dan tidak digunakan untuk menilai atau menyaring laporan warga.
+- [x] Asisten menyatakan belum ada klasifikasi foto otomatis dan tidak mengklaim laporan warga telah diverifikasi.
 - [x] Tes helper mencakup panduan per bahaya/fase, darurat, data risiko fallback/simulasi, API gagal, registry evakuasi yang belum tersedia, dan klasifikasi foto yang belum tersedia.
 
-**Status: chatbot selesai secara deterministik; klasifikasi foto belum tersedia.** Tidak ada dataset foto berlabel dan model yang tervalidasi untuk banjir/longsor/bukan kejadian. Jangan mengunggah foto laporan ke provider pihak ketiga atau menampilkan tebakan confidence sebagai hasil moderasi; perlukan dataset berizin, evaluasi moderator, dan persetujuan privasi terlebih dahulu.
+**Status: chatbot selesai secara deterministik; klasifikasi foto belum tersedia.** Tidak ada dataset foto berlabel dan model yang tervalidasi untuk banjir/longsor/bukan kejadian. Foto laporan tidak dikirim ke provider pihak ketiga dan tidak ada penilaian otomatis; laporan warga tetap ditampilkan sebagai belum terverifikasi resmi.
 
 ### Ketergantungan eksternal yang harus dipenuhi tim
 
@@ -928,9 +918,9 @@ Commit lokal `434e76c — feat: add Paket Kerja 7 DIBI history and conditions` s
 - Kamera publik dengan pemilik, akses, lokasi, dan ketentuan yang terverifikasi.
 - Data titik evakuasi resmi BPBD/instansi dan tanggal verifikasinya.
 - Data tinggi muka air resmi atau perangkat sensor IoT yang benar-benar terpasang dan mengirim data.
-- Akun admin/moderator dan penyimpanan foto yang aman.
+- Penerapan migration akses laporan publik sebelum backend laporan di-deploy.
 - Provider LLM final dan API key untuk uji nyata.
-- Data foto berlabel dengan hak penggunaan dan persetujuan privasi untuk classifier moderator.
+- Data foto berlabel dengan hak penggunaan dan persetujuan privasi untuk penelitian classifier.
 - Validasi kejadian/ketiadaan harian di luar record DIBI; pasangan cuaca ERA5 historis sudah disiapkan untuk eksperimen, tetapi tidak mengatasi label negatif yang lemah.
 
 ### Aturan penyelesaian Paket 7
@@ -954,7 +944,7 @@ Paket ini adalah paket terakhir setelah pengembangan penuh Paket Kerja 7.
 - [ ] Uji provider LLM nyata dengan batas panggilan kecil sebelum refresh penuh.
 - [ ] Deploy frontend dan backend pada tahap terakhir.
 - [ ] Uji live demo dari HP, laptop, dan mode incognito.
-- [ ] Uji refresh rute, API gagal, backend tidur, data kosong, offline, notifikasi, moderasi, dan fallback.
+- [ ] Uji refresh rute, API gagal, backend tidur, data kosong, offline, notifikasi, laporan publik, dan fallback.
 - [ ] Selesaikan README final.
 - [ ] Selesaikan proposal PDF enam bagian.
 - [ ] Rekam video demo cadangan dari versi final.
@@ -1000,12 +990,12 @@ Paket Kerja 0–6 dan awal Paket Kerja 7 sudah selesai secara lokal pada 20 Dese
 
 **Checkpoint:** notifikasi naik level teruji dan peta dapat diperdalam ke kecamatan/desa dengan data berlisensi.
 
-### 22 Desember — Laporan warga dan moderasi
+### 22 Desember — Laporan warga publik
 
-- Paket 7.6 form laporan, unggah foto aman, panel admin, dan moderasi.
+- Paket 7.6 form universal, daftar laporan publik tujuh hari, dan unggah foto aman tanpa login.
 - Uji keamanan, spam, duplikasi, dan privasi pelapor.
 
-**Checkpoint:** laporan hanya tampil publik setelah disetujui admin.
+**Checkpoint:** laporan langsung tampil sebagai laporan warga yang belum terverifikasi resmi.
 
 ### 23 Desember — Sungai, IoT, dan titik evakuasi
 
@@ -1024,7 +1014,7 @@ Paket Kerja 0–6 dan awal Paket Kerja 7 sudah selesai secara lokal pada 20 Dese
 
 ### 25 Desember — Chatbot, klasifikasi foto, dan integrasi penuh
 
-- Paket 7.10 chatbot mitigasi dan klasifikasi foto moderator.
+- Paket 7.10 chatbot mitigasi dan evaluasi kebutuhan klasifikasi foto.
 - Integrasikan seluruh subpaket Paket 7 ke peta, panel detail, panduan, dan metode.
 - Uji HP/desktop, error state, offline, dan aksesibilitas.
 
@@ -1044,7 +1034,7 @@ Paket Kerja 0–6 dan awal Paket Kerja 7 sudah selesai secara lokal pada 20 Dese
 - Bekukan fitur.
 - Uji provider LLM nyata secara terbatas, lalu refresh penuh bila aman.
 - Deploy frontend dan backend hanya setelah Reski memerintahkan.
-- Uji live demo, API gagal, backend tidur, refresh rute, notifikasi, moderasi, dan fallback dari perangkat/jaringan berbeda.
+- Uji live demo, API gagal, backend tidur, refresh rute, notifikasi, laporan publik, dan fallback dari perangkat/jaringan berbeda.
 - Finalisasi proposal, README, video, dan presentasi.
 
 **Checkpoint:** live demo stabil dan siap direkam.
@@ -1082,7 +1072,7 @@ Paket Kerja 0–6 dan awal Paket Kerja 7 sudah selesai secara lokal pada 20 Dese
 
 - Paket Kerja 1, 2, 3, 7.4, 7.6, dan 7.7.
 - Open-Meteo, BNPB/DIBI, Copernicus DEM GLO-30, batas kecamatan/desa, kamera, tinggi muka air/IoT, dan titik evakuasi.
-- Supabase, FastAPI, moderasi, fallback, deploy backend.
+- Supabase, FastAPI, API laporan publik, fallback, deploy backend.
 
 ### Orang 3 — Model risiko, AI, proposal, README
 
@@ -1185,7 +1175,7 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 3. Perdalam wilayah ke kecamatan/desa dan pilih satu lokasi.
 4. Jelaskan skor, hujan, faktor pendorong, riwayat DIBI, kondisi langsung, sungai/IoT, dan saran tindakan.
 5. Ganti Hari Ini/Besok/Lusa dan Banjir/Longsor; tunjukkan checklist kesiapsiagaan dan bagikan risiko.
-6. Tunjukkan notifikasi Telegram/WhatsApp, laporan warga terverifikasi, titik evakuasi, dan chatbot.
+6. Tunjukkan notifikasi Telegram/WhatsApp, daftar laporan warga (belum terverifikasi resmi), titik evakuasi, dan chatbot.
 7. Buka halaman Metode: data, rumus, ML harian, metrik, feature importance, LLM, validator, dan fallback.
 8. Tunjukkan simulator skenario dan panduan mitigasi.
 9. Jelaskan keterbatasan sumber eksternal dan rencana perluasan cakupan terverifikasi.
@@ -1204,7 +1194,7 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 - Apa yang terjadi jika API atau backend gagal?
 - Bagaimana skor kabupaten/kota diperdalam ke kecamatan/desa dan apa tingkat kepercayaan datanya?
 - Bagaimana notifikasi Telegram/WhatsApp mencegah spam dan memperoleh persetujuan pengguna?
-- Bagaimana laporan warga dimoderasi dan privasi pelapor dilindungi?
+- Bagaimana laporan warga ditampilkan tanpa menganggap isinya terverifikasi, dan bagaimana data pribadi pelapor dilindungi?
 - Dari mana data kamera, tinggi muka air/IoT, dan titik evakuasi berasal?
 - Bagaimana lisensi data dan peta dipenuhi?
 - Apa keterbatasan terbesar sistem?
@@ -1223,13 +1213,13 @@ Semua nilai di atas adalah secret server dan tidak boleh masuk Git.
 - [ ] Wilayah Saya, favorit, bagikan risiko, checklist, dan offline berfungsi.
 - [ ] Riwayat DIBI dan kondisi langsung/radar berfungsi; status kamera dinyatakan apa adanya.
 - [ ] Notifikasi Telegram dan WhatsApp berfungsi melalui kanal resmi.
-- [ ] Laporan warga hanya tampil setelah moderasi.
+- [ ] Semua laporan warga langsung tampil, berlabel belum terverifikasi resmi, dan otomatis tidak tampil setelah tujuh hari.
 - [ ] Tinggi muka air/IoT dan titik evakuasi hanya berasal dari sumber terverifikasi.
 - [ ] Panduan mitigasi lengkap.
 - [ ] Halaman metode jujur dan lengkap.
 - [ ] ML harian dan metrik asli tersedia; status penggunaannya sesuai evaluasi.
 - [ ] LLM teruji dengan provider nyata dan memiliki fallback template.
-- [ ] Chatbot dan klasifikasi foto moderator berfungsi dengan batas yang jelas.
+- [ ] Chatbot dan batas klasifikasi foto yang belum tersedia dijelaskan dengan jujur.
 - [ ] Tidak ada mock/placeholder yang diklaim sebagai hasil akhir.
 
 ### Teknis
@@ -1277,7 +1267,7 @@ Aturan:
 4. LLM hanya memparafrase fakta terstruktur, wajib divalidasi, dan memiliki fallback template.
 5. Jangan commit secret, token, API key, atau .env.
 6. Jangan mengarang kamera, data BPBD, titik evakuasi, pembacaan sensor, batas wilayah, label ML, atau persetujuan WhatsApp.
-7. WhatsApp harus memakai Business Platform/provider resmi; laporan warga harus dimoderasi sebelum tampil publik.
+7. WhatsApp harus memakai Business Platform/provider resmi; laporan warga tampil langsung tanpa moderasi dan selalu dinyatakan belum terverifikasi resmi.
 8. Setiap perubahan harus diuji di HP dan desktop serta dijelaskan cara verifikasinya.
 9. Dokumentasikan sumber data, lisensi, metrik, status integrasi, dan keterbatasan.
 10. Jaga peta, skor, panel detail, panduan, dan metode tetap stabil.

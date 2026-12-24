@@ -22,7 +22,7 @@ export default function OfficialDataStatus({ regionCode }) {
             <strong>Sensor sungai/IoT:</strong>{' '}
             {status.sensorStatus === 'available'
               ? `${status.sensors.length} sumber terverifikasi tersedia.`
-              : 'belum terhubung. Tidak ada pembacaan contoh yang ditampilkan.'}
+              : 'belum terhubung untuk wilayah ini. Tidak ada pembacaan sensor live atau contoh yang ditampilkan.'}
           </p>
         </div>
         <div className="flex items-start gap-2">
@@ -31,12 +31,13 @@ export default function OfficialDataStatus({ regionCode }) {
             <strong>Titik evakuasi:</strong>{' '}
             {status.evacuationStatus === 'available'
               ? `${status.evacuations.length} titik terverifikasi tersedia.`
-              : 'belum tersedia. Lokasi crowdsourcing atau tebakan tidak diberi label resmi.'}
+              : `belum ada titik terverifikasi untuk kode wilayah ${regionCode}. Jarak/tempat terdekat tidak dapat dihitung.`}
           </p>
         </div>
         <p>
-          Integrasi akan aktif hanya setelah sumber resmi, koordinat, tanggal verifikasi,
-          status, satuan/ambang, lisensi, dan atribusi lolos validasi.
+          Tidak ada feed sensor real-time atau daftar titik evakuasi resmi yang tersedia di aplikasi.
+          Integrasi hanya aktif setelah sumber resmi, koordinat, tanggal verifikasi, status,
+          satuan/ambang, lisensi, dan atribusi lolos validasi.
         </p>
       </div>
     </section>

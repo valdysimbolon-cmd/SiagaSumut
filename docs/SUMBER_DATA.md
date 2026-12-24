@@ -158,9 +158,12 @@ Pipeline backend mengambil prakiraan untuk seluruh 33 koordinat sekali per eksek
 
 ## Sumber tinggi muka air dan titik evakuasi (Paket 7.7–7.8)
 
-- **BPBD Sumatera Utara:** <https://bpbd.sumutprov.go.id/> adalah portal resmi yang dapat diakses dan memuat berita/peringatan, termasuk <https://bpbd.sumutprov.go.id/peringatan-dini-kesiapsiagaan-menghadapi-ancaman-bencana-hidrometeorologis-di-provinsi-sumatera-utara/2026/>. Halaman yang diperiksa tidak menyediakan feed tinggi muka air/stasiun sensor maupun unduhan registri titik evakuasi dengan koordinat, status aktif, tanggal verifikasi, dan kapasitas.
-- **Batas kesimpulan:** pemeriksaan situs yang tersedia bukan bukti bahwa data tersebut tidak dimiliki BPBD/PUPR. Tidak ada API station yang hak pakai, schema, freshness, koordinat, ambang status, dan metode autentikasinya dapat diverifikasi untuk integrasi ini. Tidak ada endpoint perangkat atau broker sensor dari tim. Tidak ada daftar koordinat evakuasi resmi yang diserahkan untuk diverifikasi.
-- **Kebijakan produk:** portal berita tidak diperlakukan sebagai data sensor; lokasi crowdsourcing atau peta komersial tidak diberi label resmi. Fitur 7.7–7.8 tetap menunggu data/dokumen resmi atau telemetri perangkat nyata beserta izin penggunaan.
+- **BPBD Sumatera Utara:** <https://bpbd.sumutprov.go.id/> diperiksa ulang 24 Desember 2026. Portal memuat berita/peringatan, termasuk imbauan potensi hidrometeorologi Desember 2026, tetapi tidak menyediakan feed tinggi muka air/stasiun sensor atau unduhan titik evakuasi dengan koordinat, status aktif, tanggal verifikasi, dan kapasitas.
+- **PDSDA Kementerian PUPR:** <https://pdsda.sda.pu.go.id/> mengembalikan HTTP 403 saat diperiksa; daftar stasiun/data dan metadata tidak dapat diverifikasi.
+- **SIH3 BMKG:** <https://sih3.bmkg.go.id/> mengembalikan HTTP 404 pada alamat yang dicoba; ini tidak membuktikan tidak adanya layanan atau stasiun.
+- **InaRISK BNPB:** <https://inarisk.bnpb.go.id/> memuat aplikasi peta risiko berbasis client-side; tidak ada registri/ekspor shelter dengan metadata verifikasi yang dapat diperiksa dari halaman tersebut.
+- **Batas kesimpulan:** pemeriksaan situs yang tersedia bukan bukti bahwa data tidak dimiliki BPBD/PUPR. Tidak ada API stasiun dengan hak pakai, schema, freshness, koordinat, ambang, dan autentikasi yang dapat diverifikasi. Tidak ada endpoint perangkat/broker sensor atau daftar titik evakuasi yang diserahkan oleh tim.
+- **Kebijakan produk:** UI menyatakan sensor belum terhubung dan titik evakuasi terverifikasi belum tersedia per wilayah; jarak/tempat terdekat tidak dihitung. Portal berita, lokasi crowdsourcing, dan peta komersial tidak diperlakukan sebagai data resmi. Tidak ada klaim sensor live; permintaan resmi tetap draf dan belum dikirim tanpa persetujuan tim.
 
 ## Koordinat: Geocoding API
 

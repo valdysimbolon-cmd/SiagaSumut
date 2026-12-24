@@ -1,6 +1,6 @@
 # Draf Permintaan Data Sensor Sungai dan Titik Evakuasi
 
-**Tanggal:** 20 Desember 2026
+**Tanggal pembaruan:** 24 Desember 2026
 **Status:** draf siap, belum dikirim. Permintaan atas nama tim membutuhkan persetujuan Reski.
 
 ## Tujuan
@@ -62,9 +62,9 @@ Permintaan tidak dikirim sampai Reski menyetujui pihak penerima, isi, dan cara p
 
 ## Status audit sumber
 
-- BPBD Sumut: portal resmi memuat berita/peringatan, tetapi tidak menyediakan registri sensor atau titik evakuasi terverifikasi.
+- BPBD Sumut: portal resmi diperiksa ulang 24 Desember 2026 dan memuat berita/peringatan terbaru, tetapi tidak menyediakan registri sensor atau titik evakuasi dengan metadata minimum yang diminta.
 - BBWS Sumatera II/PDSDA: akses yang diuji ditolak HTTP 403, sehingga nama stasiun, format, dan metadata tidak dapat diverifikasi.
 - SIH3: URL yang dicoba mengembalikan 404; ini bukan bukti bahwa stasiun tidak ada.
-- InaRISK: aplikasi risiko bukan registri titik evakuasi terverifikasi.
+- InaRISK: halaman aplikasi peta risiko bukan registri/ekspor titik evakuasi terverifikasi.
 
-Registri aplikasi tetap kosong. UI menyatakan data belum terhubung dan tidak menampilkan angka contoh.
+Permintaan masih draf dan belum dikirim karena memerlukan persetujuan Reski. Registri aplikasi tetap kosong. UI menyatakan sensor belum terhubung, tidak ada titik evakuasi terverifikasi per wilayah, jarak terdekat tidak dapat dihitung, dan tidak menampilkan angka/lokasi contoh.

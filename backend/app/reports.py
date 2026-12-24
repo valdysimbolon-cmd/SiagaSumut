@@ -188,7 +188,7 @@ class ReportRateLimiter:
             if len(recent) >= REPORT_SUBMISSION_LIMIT:
                 self._submissions[key] = recent
                 raise ReportError(
-                    "Batas laporan tercapai; coba lagi setelah satu jam.",
+                    "Maaf, batas laporan tercapai. Silakan coba lagi setelah satu jam.",
                     status_code=429,
                 )
             recent.append(now)

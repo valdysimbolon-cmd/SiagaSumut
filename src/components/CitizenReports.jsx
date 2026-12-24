@@ -170,6 +170,14 @@ export default function CitizenReports({
       setError('Pilih kabupaten/kota laporan terlebih dahulu.')
       return
     }
+    if (!occurredAt || Number.isNaN(new Date(occurredAt).getTime())) {
+      setError('Pilih tanggal dan waktu kejadian.')
+      return
+    }
+    if (description.trim().length < 10) {
+      setError('Keterangan kejadian wajib diisi, minimal 10 karakter.')
+      return
+    }
     if (!pin && !locality.trim()) {
       setError('Pilih pin lokasi di peta atau isi kecamatan/desa maupun alamat/patokan.')
       return
@@ -265,7 +273,7 @@ export default function CitizenReports({
         </p>
       </div>
 
-      <form className="space-y-3" onSubmit={submitReport}>
+      <form className="space-y-3" noValidate onSubmit={submitReport}>
         <label className="block text-xs font-semibold text-slate-700">
           Jenis kejadian
           <select
@@ -286,6 +294,7 @@ export default function CitizenReports({
             className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
             required
           >
+            <option value="" disabled>Pilih kabupaten/kota</option>
             {REGIONS.map((region) => (
               <option key={region.code} value={region.code}>{region.name}</option>
             ))}

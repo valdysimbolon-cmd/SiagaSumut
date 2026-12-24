@@ -308,6 +308,7 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
             data=self.form_data("Spam laporan keenam.", "2026-12-20T13:30:00Z"),
         )
         self.assertEqual(limited.status_code, 429)
+        self.assertIn("coba lagi setelah satu jam", limited.json()["detail"].lower())
 
     async def test_report_rejects_pin_outside_sumut_or_selected_region(self):
         outside = self.form_data("Air menggenangi jalan utama.")

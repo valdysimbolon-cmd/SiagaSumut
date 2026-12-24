@@ -20,12 +20,20 @@ async function request(path, { method = 'GET', body, fetchImpl = globalThis.fetc
     throw error
   }
   if (!response.ok) {
-    let detail = `SiagaSumut API returned HTTP ${response.status}.`
+    let detail = 'Laporan belum dapat dikirim. Periksa isian dan coba lagi.'
     try {
       const payload = await response.json()
-      if (typeof payload.detail === 'string') detail = payload.detail
+      if (typeof payload.detail === 'string') {
+        detail = response.status >= 500
+          ? 'Layanan laporan sedang tidak tersedia. Coba lagi nanti.'
+          : payload.detail
+      } else if (Array.isArray(payload.detail) && response.status === 422) {
+        detail = 'Periksa kembali wilayah, lokasi, jenis kejadian, waktu, dan keterangan laporan.'
+      }
     } catch {
-      // Keep the HTTP status when the response has no JSON detail.
+      if (response.status === 413) detail = 'Ukuran foto maksimal 5 MiB.'
+      if (response.status === 415) detail = 'Foto harus berformat JPEG atau PNG.'
+      if (response.status === 429) detail = 'Maaf, batas laporan tercapai. Silakan coba lagi setelah satu jam.'
     }
     throw new Error(detail)
   }

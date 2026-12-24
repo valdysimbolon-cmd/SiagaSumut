@@ -39,3 +39,15 @@ test('citizen report API reads public reports', async () => {
   const rows = await getCitizenReports(fetchImpl)
   assert.equal(rows[0].status, 'approved')
 })
+
+test('validation errors from the API use a clear Indonesian message', async () => {
+  const fetchImpl = async () => ({
+    ok: false,
+    status: 422,
+    json: async () => ({ detail: [{ loc: ['body', 'description'], msg: 'Field required' }] }),
+  })
+  await assert.rejects(
+    createCitizenReport(new FormData(), fetchImpl),
+    /Periksa kembali wilayah, lokasi, jenis kejadian, waktu, dan keterangan laporan/,
+  )
+})

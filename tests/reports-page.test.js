@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 
 const reportsPage = await readFile(
   new URL('../src/pages/ReportsPage.jsx', import.meta.url),
@@ -26,4 +28,18 @@ test('reports navigation opens a universal public page without admin login', () 
   assert.match(reportsPage, /bukan peringatan BMKG/)
   assert.match(reportsPage, /selama tujuh hari/)
   assert.doesNotMatch(citizenReports, /menunggu persetujuan moderator|verifikasi admin/)
+  assert.match(citizenReports, /noValidate/)
+  assert.match(citizenReports, /Keterangan kejadian wajib diisi/)
+  assert.match(citizenReports, /Pilih tanggal dan waktu kejadian/)
+})
+
+test('report descriptions use escaped text content rather than raw HTML', () => {
+  const userText = '<script>alert(1)</script><img src=x onerror=alert(1)>'
+  const markup = renderToStaticMarkup(createElement('p', null, userText))
+  assert.equal(
+    markup,
+    '<p>&lt;script&gt;alert(1)&lt;/script&gt;&lt;img src=x onerror=alert(1)&gt;</p>',
+  )
+  assert.match(citizenReports, /<p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">\{report\.description\}<\/p>/)
+  assert.doesNotMatch(citizenReports, /dangerouslySetInnerHTML/)
 })

@@ -54,7 +54,7 @@ VITE_ENABLE_DIBI_HISTORY=false
 VITE_ENABLE_LIVE_CONDITIONS=false
 ```
 
-`Lihat Kondisi Langsung` menautkan radar resmi BMKG sebagai fallback. Filter peta **Kamera** hanya menampilkan kamera individual yang lolos verifikasi koordinat, wilayah, sumber HTTPS, atribusi, status hidup, dan tanggal verifikasi. Registri saat ini kosong: calon Jembatan Suprapto di portal [MedanHub](https://medanhub.medan.go.id/cctv) menyebut Live/Online, tetapi player tetap 0:00 dan permintaan stream gagal (`net::ERR_ABORTED`) saat diperiksa 24 Desember 2026. Panel Kota Medan hanya menautkan portal resmi; tidak ada stream yang disematkan atau titik kamera yang diklaim aktif. Wilayah tanpa kamera menyebutkan bahwa kamera individual belum tersedia.
+`Lihat Kondisi Langsung` menautkan radar resmi BMKG sebagai fallback. Filter peta **Kamera** hanya menampilkan kamera individual yang lolos verifikasi koordinat, wilayah, sumber HTTPS, atribusi, status hidup, dan tanggal verifikasi. Registri tetap kosong setelah pemeriksaan browser pada 24 Desember 2026 pukul 22:51–22:57 WIB: feed Video.js kandidat ATCS tidak memiliki source yang kompatibel, iframe CCTV MedanHub gagal dimuat, halaman web Pantaoo tidak menyediakan pemutar, dan kandidat Jembatan Wampu di Langkat hanya menampilkan gambar kosong tanpa gerak yang dapat dibuktikan. Panel Kota Medan hanya menautkan portal resmi; tidak ada stream yang disematkan atau titik kamera yang diklaim aktif. Detail setiap kandidat, hasil player, dan waktu pemeriksaan dicatat di [audit sumber](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md) dan [registri kamera](../src/data/publicCameraRegistry.js). Wilayah tanpa kamera menyebutkan bahwa kamera individual belum tersedia.
 
 ### `GET /risks?date=YYYY-MM-DD&hazard=flood`
 

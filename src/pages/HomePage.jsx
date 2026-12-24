@@ -34,6 +34,8 @@ import PublicCameraMapLayer from '../components/PublicCameraMapLayer'
 import RegionDetailPanel from '../components/RegionDetailPanel'
 import AdministrativeDetailPanel from '../components/AdministrativeDetailPanel'
 
+const MOBILE_MAP_OVERLAY_INSET = 460
+
 function getJakartaDate(offset = 0) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Jakarta',
@@ -78,8 +80,13 @@ function MapViewportController({ geoData, targetFeature, targetMaxZoom = 10 }) {
 
     const bounds = L.geoJSON(feature).getBounds()
     if (bounds.isValid()) {
+      const sidePadding = targetFeature ? 50 : 36
+      const topPadding = window.matchMedia('(max-width: 639px)').matches
+        ? MOBILE_MAP_OVERLAY_INSET
+        : sidePadding
       map.fitBounds(bounds, {
-        padding: targetFeature ? [50, 50] : [36, 36],
+        paddingTopLeft: [sidePadding, topPadding],
+        paddingBottomRight: [sidePadding, sidePadding],
         maxZoom: targetFeature ? targetMaxZoom : 9,
         animate: false,
       })
@@ -124,6 +131,7 @@ export default function HomePage() {
   )
   const [mapAdminLevel, setMapAdminLevel] = useState('kabkota')
   const [mapLayers, setMapLayers] = useState(INITIAL_MAP_LAYERS)
+  const [isCameraPopupOpen, setIsCameraPopupOpen] = useState(false)
   const [reportRefreshToken, setReportRefreshToken] = useState(0)
   const [submittedReports, setSubmittedReports] = useState([])
   const [reportLayerError, setReportLayerError] = useState('')
@@ -1151,7 +1159,9 @@ export default function HomePage() {
         )}
       </div>
       {hasMapLegend && <div
-        className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(14rem,calc(100vw-1.5rem))]"
+        className={`absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(14rem,calc(100vw-1.5rem))] ${
+          isCameraPopupOpen ? 'max-sm:hidden' : ''
+        }`}
         aria-label="Legenda lapisan peta"
       >
         {mapLegendVisibility.risk && (
@@ -1253,7 +1263,9 @@ export default function HomePage() {
       {/* Status Data */}
       {mapAdminLevel === 'kabkota' && (
         <div
-          className="absolute bottom-40 right-3 sm:right-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(16rem,calc(100vw-1.5rem))]"
+          className={`absolute bottom-40 right-3 sm:right-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(16rem,calc(100vw-1.5rem))] ${
+            isCameraPopupOpen ? 'max-sm:hidden' : ''
+          }`}
           role="status"
           aria-live="polite"
           aria-label="Status data risiko"
@@ -1319,7 +1331,9 @@ export default function HomePage() {
       )}
       {/* Top 5 Wilayah Berisiko */}
       {!selectedFeature && (
-        <div className="absolute top-[14rem] right-3 left-auto sm:top-[18rem] sm:right-4 sm:left-auto 2xl:top-20 z-[1000] w-[min(19rem,calc(100vw-1.5rem))] max-h-[28vh] 2xl:max-h-[55vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-xl backdrop-blur">
+        <div className={`absolute top-[14rem] right-3 left-auto sm:top-[18rem] sm:right-4 sm:left-auto 2xl:top-20 z-[1000] w-[min(19rem,calc(100vw-1.5rem))] max-h-[28vh] 2xl:max-h-[55vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-xl backdrop-blur ${
+          isCameraPopupOpen ? 'max-sm:hidden' : ''
+        }`}>
           <div className="mb-3 flex items-start justify-between gap-2">
             <div>
               <p className="font-bold text-sm text-slate-900">
@@ -1692,6 +1706,8 @@ export default function HomePage() {
           <PublicCameraMapLayer
             cameras={publicCameras}
             visible={mapLayers.cameras}
+            mobileOverlayInset={MOBILE_MAP_OVERLAY_INSET}
+            onPopupOpenChange={setIsCameraPopupOpen}
           />
         )}
         <MapFocusController target={cameraMapTarget} />

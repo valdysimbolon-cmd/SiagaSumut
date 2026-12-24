@@ -17,13 +17,31 @@ function createCameraIcon(count) {
   })
 }
 
-export default function PublicCameraMapLayer({ cameras, visible }) {
+export default function PublicCameraMapLayer({
+  cameras,
+  visible,
+  mobileOverlayInset,
+  onPopupOpenChange,
+}) {
   const map = useMap()
   const [zoom, setZoom] = useState(map.getZoom())
+  const isMobile = window.matchMedia('(max-width: 639px)').matches
+  const popupTopInset = isMobile ? mobileOverlayInset : 12
+  const popupBottomInset = 12
 
   useMapEvents({
     zoomend() {
       setZoom(map.getZoom())
+    },
+    popupopen(event) {
+      if (event.popup.options.className === 'public-camera-map-popup') {
+        onPopupOpenChange?.(true)
+      }
+    },
+    popupclose(event) {
+      if (event.popup.options.className === 'public-camera-map-popup') {
+        onPopupOpenChange?.(false)
+      }
     },
   })
 
@@ -41,7 +59,11 @@ export default function PublicCameraMapLayer({ cameras, visible }) {
       icon={createCameraIcon(group.points.length)}
       title={`${group.points.length} kamera kondisi jalan dari sumber publik`}
     >
-      <Popup>
+      <Popup
+        className="public-camera-map-popup"
+        autoPanPaddingTopLeft={[12, popupTopInset]}
+        autoPanPaddingBottomRight={[12, popupBottomInset]}
+      >
         <CameraClusterPopup group={group} />
       </Popup>
     </Marker>

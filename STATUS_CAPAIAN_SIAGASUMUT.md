@@ -42,19 +42,20 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 
 - Tahap 1: filter **Indeks Bahaya**, **Laporan Warga**, dan **Kamera** dapat dinyalakan sendiri-sendiri atau bersamaan; legenda mengikuti lapisan yang aktif.
 - Tahap 2: laporan baru langsung tampil sebagai pin; respons publik membulatkan koordinat dua desimal, dan laporan yang lebih tua dari tujuh hari tidak ditampilkan/dikembalikan API. Tes backend dan frontend untuk laporan telah lulus pada pengerjaan sebelumnya.
-- Tahap 3: tidak ada kamera individual yang lolos verifikasi. Kandidat Jembatan Suprapto MedanHub berlabel Live/Online, tetapi player kosong pada 0:00 dan request stream gagal (`net::ERR_ABORTED`); kandidat Sungai Deli Suprapto dan Sungai Babura Kapt. Maulana Lubis tidak menyajikan metadata individual/player. Semua dikeluarkan dari registri.
-- Tahap 4–5: lapisan kamera, popup sumber, hitung/daftar per wilayah, tautan portal resmi, dan fokus ke titik diintegrasikan; dengan registri kosong, marker kamera dan interaksi klik feed belum dapat diuji. Uji browser lokal membuktikan semua saklar menyala, pin laporan mock dapat diketuk, zoom tile tidak berubah saat laporan dimatikan/diaktifkan lagi, panel wilayah tetap berfungsi, dan filter mobile CSS 390 px tidak overflow. Karena tidak ada kamera terverifikasi, Tahap 4–5 terhalang untuk bukti titik kamera nyata.
+- Tahap 3: **belum selesai; tidak ada kamera individual yang lolos**. Browser memeriksa kandidat MedanHub Imam Bonjol-Suprapto (Live/Online, tetapi iframe stream gagal), enam feed ATCS Medan, pilihan Pantaoo untuk Sungai Babura, serta Jembatan Sigagak (Pematangsiantar), Simpang Butong (Asahan), Simpang Enam (Karo), dan Jembatan Wampu (Langkat). Error player, gambar kosong, serta waktu verifikasi per kandidat dicatat di registri dan audit sumber. Tidak ada kamera dimasukkan.
+- Tahap 4: **implementasi lapisan, marker, popup, daftar/hitung cakupan wilayah, tautan portal, dan fokus titik tersedia**. Interaksi marker/popup diuji dengan fixture sintetis sementara, bukan kamera nyata; registri produksi dikembalikan kosong. Pembukaan halaman sumber di tab baru belum dapat diamati di browser otomasi.
+- Tahap 5: browser mengaktifkan ketiga lapisan lalu mengetuk marker fixture pada desktop 1280×900 CSS px dan HP 390×843 CSS px. Nama, wilayah, metadata, catatan koordinat, atribusi, dan tombol **Lihat Tayangan** tampak; atribut `target="_blank"` dan `rel="noopener noreferrer"` diperiksa. Pada HP, panel legenda/status/Top 5 disembunyikan hanya saat popup kamera terbuka dan pulih setelah popup ditutup. Ini membuktikan perilaku UI dengan data sintetis saja, bukan tayangan sumber atau kamera nyata. Pembukaan tab baru tidak berhasil diamati.
 - Tahap 6: README, dokumentasi API, audit sumber, sumber data, dan laporan status diselaraskan dengan keadaan ini. Tidak ada kamera yang dijanjikan untuk seluruh 33 wilayah.
 
 | Wilayah target | Kode | Titik kamera terverifikasi | Sumber/status verifikasi |
 |---|---:|---:|---|
-| Kota Medan | `1275` | 0 | MedanHub; tiga kandidat diperiksa 24 Desember 2026, tidak lolos bukti feed/metadata individual. |
-| Kota Pematangsiantar | `1273` | 0 | Belum ada sumber/feed individual yang lolos; status registri diperiksa 24 Desember 2026. |
-| Kabupaten Asahan | `1208` | 0 | Belum ada sumber/feed individual yang lolos; status registri diperiksa 24 Desember 2026. |
-| Kabupaten Karo | `1211` | 0 | Belum ada sumber/feed individual yang lolos; status registri diperiksa 24 Desember 2026. |
-| Kabupaten Langkat | `1213` | 0 | Belum ada sumber/feed individual yang lolos; status registri diperiksa 24 Desember 2026. |
+| Kota Medan | `1275` | 0 | MedanHub, Pantaoo, dan kandidat ATCS diperiksa 24 Desember 2026 22:51–22:57 WIB; tidak ada stream web yang terbukti bergerak. |
+| Kota Pematangsiantar | `1273` | 0 | Jembatan Sigagak-Medan gagal `No compatible source`; 24 Desember 2026 22:55:10 WIB. |
+| Kabupaten Asahan | `1208` | 0 | Simpang Butong gagal `No compatible source`; 24 Desember 2026 22:55:28 WIB. |
+| Kabupaten Karo | `1211` | 0 | Simpang Enam gagal `No compatible source`; 24 Desember 2026 22:55:40 WIB. |
+| Kabupaten Langkat | `1213` | 0 | Jembatan Wampu hanya menampilkan gambar kosong tanpa gerak teramati; 24 Desember 2026 22:56:05 WIB. |
 
-**Bukti tambahan peta:** `node --test tests/public-camera-registry.test.js` lulus 4/4, `npm run lint` dan `npm run build` lulus. Pemeriksaan browser desktop/mobile CSS 390 px mengaktifkan ketiga saklar bersamaan; pin lokal tanpa backend dapat dibuka dan menampilkan status belum terverifikasi. Tidak ada kamera untuk diuji klik. Harap kirim screenshot peta lokal dengan ketiga filter menyala bila tata letak pada perangkat Anda berbeda; untuk membuka blokir Tahap 4–5, sediakan kandidat feed individual resmi yang dapat diputar beserta metadata dan koordinatnya.
+**Bukti tambahan peta:** setelah pengujian UI, fixture sementara dihapus dan registry diperiksa kembali kosong. `npm test` lulus 79/79, `npm run lint` dan `npm run build` lulus dengan Node `v20.19.6` (di bawah persyaratan `>=22.12.0`). Pembukaan tab baru melalui klik tautan tidak tertangkap oleh browser otomasi; verifikasi atribut target/rel bukan bukti tab berhasil dibuka. Untuk menuntaskan Tahap 3–5 sepenuhnya, perlu sumber feed individual yang dapat diputar di browser, metadata/operator serta koordinat yang dapat diaudit, kemudian mengulang uji dengan kamera nyata dan mengonfirmasi halaman sumber terbuka.
 
 ## Paket Kerja 3 - Selesai
 

@@ -169,8 +169,8 @@ def _formula_scores(rows: list[dict[str, Any]], hazard: str) -> np.ndarray:
             if maximum == 0
             else 100 * np.log1p(row["prior_reported_event_count"]) / np.log1p(maximum)
         )
-        rain_today = min(100.0, row["rain_previous_1d_mm"])
-        rain_3d = min(100.0, row["rain_previous_3d_mm"] / 180 * 100)
+        rain_today = min(100.0, row["rain_previous_1d_mm"] / 150 * 100)
+        rain_3d = min(100.0, row["rain_previous_3d_mm"] / 250 * 100)
         rain_7d = min(100.0, row["rain_previous_7d_mm"] / 300 * 100)
         score = (
             rain_today * weights["rain_today"]

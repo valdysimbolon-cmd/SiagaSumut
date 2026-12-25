@@ -46,8 +46,8 @@ export default function MethodPage() {
   }, [])
 
   const simResult = useMemo(() => {
-    const rainTodayScore = Math.min(100, simRain)
-    const rain3dScore = Math.min(100, (simRain3d / 180) * 100)
+    const rainTodayScore = Math.min(100, (simRain / 150) * 100)
+    const rain3dScore = Math.min(100, (simRain3d / 250) * 100)
     const rain7dScore = Math.min(100, (simRain7d / 300) * 100)
 
     const rawScore =
@@ -539,7 +539,7 @@ export default function MethodPage() {
         <section id="formula-v1" className={`${panelClassName} space-y-3`}>
           <h2 className="font-bold text-emerald-950">Rumus indeks risiko formula v1</h2>
           <p className="text-sm text-slate-600">
-            Hujan dinormalisasi dengan ambang 100 mm (harian), 180 mm (3 hari), dan 300 mm (7 hari),
+            Hujan dinormalisasi dengan ambang 150 mm (harian), 250 mm (3 hari), dan 300 mm (7 hari),
             dibatasi pada 0–100. Riwayat DIBI memakai indeks logaritmik relatif terhadap jumlah tertinggi
             antardaerah untuk bahaya yang sama: 100 × ln(1 + jumlah wilayah) / ln(1 + maksimum).
           </p>

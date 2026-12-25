@@ -509,8 +509,8 @@ Frontend belum mengganti sumber skor peta: Mode Simulasi harus tetap terlihat sa
 ### Normalisasi awal
 
 ```text
-rainTodayScore = min(100, rainToday / 100 * 100)
-rain3dScore    = min(100, rain3d / 180 * 100)
+rainTodayScore = min(100, rainToday / 150 * 100)
+rain3dScore    = min(100, rain3d / 250 * 100)
 rain7dScore    = min(100, rain7d / 300 * 100)
 ```
 

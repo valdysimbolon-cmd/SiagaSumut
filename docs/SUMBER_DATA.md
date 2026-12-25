@@ -262,7 +262,7 @@ Kalibrasi, confusion matrix, feature importance, model version, jumlah positif, 
 ## Skor formula dan cache prakiraan
 
 - `backend/pipeline/run_forecasts.py` mengambil hujan harian dan probabilitas hujan dari Open-Meteo untuk 33 titik. Target mencakup hari ini, besok, dan lusa pada zona waktu `Asia/Jakarta`; akumulasi 3/7 hari menjumlahkan target beserta hari-hari sebelumnya.
-- Hujan dinormalisasi sebagai `min(100, mm/ambang × 100)`, dengan ambang 100 mm/hari, 180 mm/3 hari, dan 300 mm/7 hari.
+- Hujan dinormalisasi sebagai `min(100, mm/ambang × 100)`, dengan ambang 150 mm/hari, 250 mm/3 hari, dan 300 mm/7 hari.
 - Riwayat DIBI dinormalisasi terpisah per bahaya: `100 × ln(1 + jumlah wilayah) / ln(1 + maksimum antardaerah)`, memakai `reportedEventCount` ekspor 2015–2025. Normalisasi log dipilih agar wilayah dengan hitungan terbesar tidak mendominasi secara linear. Nilai nol berarti tidak ada baris pada ekspor, bukan kepastian tidak ada kejadian.
 - Skor banjir: `0.40 Hujan1h + 0.25 Hujan3h + 0.10 Hujan7h + 0.15 DEM + 0.10 DIBI`. Skor longsor: `0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`. Nilai skor disamakan dengan `formulaScore`; `mlScore` tetap null.
 - Skor merupakan indeks relatif/formula, bukan probabilitas terkalibrasi atau peringatan resmi. Indeks DEM-only tidak memakai jaringan sungai, tata guna lahan, drainase, atau faktor paparan sosial.

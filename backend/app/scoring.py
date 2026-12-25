@@ -188,8 +188,8 @@ def build_forecasts(
             })
 
             rain_scores = {
-                "rain_today": min(100.0, rainfall),
-                "rain_3d": min(100.0, rainfall_3d / 180 * 100),
+                "rain_today": min(100.0, rainfall / 150 * 100),
+                "rain_3d": min(100.0, rainfall_3d / 250 * 100),
                 "rain_7d": min(100.0, rainfall_7d / 300 * 100),
             }
             for hazard, weights in WEIGHTS.items():

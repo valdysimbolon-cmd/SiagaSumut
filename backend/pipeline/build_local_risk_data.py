@@ -295,8 +295,8 @@ def build_forecast_scores(region, metrics, location, generated_at):
         rainfall_3d = window_sum(precipitation, target_index, 3)
         rainfall_7d = window_sum(precipitation, target_index, 7)
         rain_scores = {
-            "rain_today": min(100.0, rainfall),
-            "rain_3d": min(100.0, rainfall_3d / 180 * 100),
+            "rain_today": min(100.0, rainfall / 150 * 100),
+            "rain_3d": min(100.0, rainfall_3d / 250 * 100),
             "rain_7d": min(100.0, rainfall_7d / 300 * 100),
         }
         scores = {}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CartesianGrid,
@@ -393,6 +393,36 @@ function ReferenceLinks({ references }) {
   )
 }
 
+function ThinkingIndicator() {
+  const [elapsed, setElapsed] = useState(0)
+  useEffect(() => {
+    const started = Date.now()
+    const timer = setInterval(
+      () => setElapsed(Math.floor((Date.now() - started) / 1000)),
+      1000,
+    )
+    return () => clearInterval(timer)
+  }, [])
+  const label = elapsed < 4
+    ? 'Asisten sedang berpikir…'
+    : elapsed < 12
+      ? 'Asisten sedang mencari data SiagaSumut dan sumber web…'
+      : 'Masih berusaha menjawab — layanan AI mungkin sedang sibuk, asisten mencoba lagi…'
+  return (
+    <p
+      className="ml-10 flex w-fit items-center gap-2 ss-panel-alt border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+      role="status"
+      aria-live="polite"
+    >
+      <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-600 opacity-60" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-800" />
+      </span>
+      {label}
+    </p>
+  )
+}
+
 export default function AssistantPage() {
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([INITIAL_MESSAGE])
@@ -491,11 +521,7 @@ export default function AssistantPage() {
               </article>
             </div>
           ))}
-          {busy && (
-            <p className="ml-10 w-fit ss-panel-alt border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
-              Menyiapkan jawaban dari data SiagaSumut...
-            </p>
-          )}
+          {busy && <ThinkingIndicator />}
         </div>
       </section>
 

@@ -21,6 +21,7 @@ from app.chatbot_data import build_grounded_forecast
 from app.chatbot_safety import _guidance_data
 from app.repository import DataSourceUnavailable
 from app.reports import ReportError, report_is_public
+from app.web_search import search_web as _search_web
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 CAMERA_PATH = ROOT_DIR / "src" / "data" / "publicCameras.json"
@@ -121,6 +122,22 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "description": "Status data prakiraan saat ini dan waktu pembaruan terakhir.",
         "args": {},
     },
+    {
+        "tool": "search_web",
+        "description": (
+            "Cari di web untuk hal di luar data SiagaSumut: penyebab dan "
+            "lama/durasi kejadian historis, berita/kejadian terbaru, konteks "
+            "wilayah (sungai, drainase, tata ruang), penjelasan resmi "
+            "BNPB/BMKG/BPBD/pemerintah. WAJIB dipakai sebelum menyatakan "
+            "sesuatu tidak diketahui. Hasil berisi judul, URL, cuplikan; "
+            "atribusikan klaim web ke sumbernya dan bedakan dari data "
+            "SiagaSumut. Jangan pakai untuk skor/hujan/status SiagaSumut."
+        ),
+        "args": {
+            "query": "kata kunci pencarian bahasa Indonesia, spesifik wilayah+kejadian+tahun bila ada",
+            "limit": "1-8, bawaan 5",
+        },
+    },
 ]
 
 TOOL_NAMES = {item["tool"] for item in TOOL_CATALOG}
@@ -166,15 +183,23 @@ def _cameras() -> tuple[dict[str, Any], ...]:
 class ChatbotTools:
     """Eksekutor alat; mengumpulkan fakta terstruktur untuk tabel/grafik."""
 
-    def __init__(self, repository: Any, report_store: Any):
+    def __init__(
+        self,
+        repository: Any,
+        report_store: Any,
+        *,
+        web_searcher: Any = None,
+    ):
         self.repository = repository
         self.report_store = report_store
+        self._web_searcher = web_searcher or _search_web
         self.risk_facts: list[dict[str, Any]] = []
         self.region_ranking: list[dict[str, Any]] = []
         self.regions_seen: list[dict[str, Any]] = []
         self.hazards_seen: list[str] = []
         self.data_status: str | None = None
         self.generated_at: datetime | None = None
+        self.web_sources: list[dict[str, str]] = []
 
     def _remember_region(self, region: dict[str, Any]) -> None:
         code = region.get("region_code") or region.get("code")
@@ -379,8 +404,11 @@ class ChatbotTools:
             "limitations": history["limitations"],
             "note": (
                 "Setiap baris adalah record ekspor DIBI, bukan kejadian "
-                "terdeduplikasi. Data tidak memuat durasi/lama kejadian; "
-                "ketiadaan record bukan bukti bencana tidak terjadi."
+                "terdeduplikasi. Data tidak memuat penyebab maupun "
+                "durasi/lama kejadian; untuk itu panggil search_web dan "
+                "jelaskan dari sumber web + pengetahuan umum, jangan "
+                "berhenti di keterbatasan DIBI. Ketiadaan record bukan "
+                "bukti bencana tidak terjadi."
             ),
         }
 
@@ -521,3 +549,20 @@ class ChatbotTools:
             "latest_generated_at": max(generated) if generated else None,
             "note": "live = data terbaru, fallback = cache terakhir, simulation/error tidak ditampilkan sebagai kondisi aktual.",
         }
+
+    async def _tool_search_web(self, args: dict[str, Any]) -> dict[str, Any]:
+        query = str(args.get("query", "")).strip()
+        limit = _clean_limit(args.get("limit"), 5, 8)
+        result = await run_in_threadpool(self._web_searcher, query, limit)
+        if not isinstance(result, dict):
+            return {"available": False, "results": [], "error": "Pencarian web gagal."}
+        for item in result.get("results", []):
+            if not isinstance(item, dict):
+                continue
+            url = item.get("url")
+            title = item.get("title")
+            if isinstance(url, str) and isinstance(title, str) and all(
+                source["url"] != url for source in self.web_sources
+            ):
+                self.web_sources.append({"title": title[:120], "url": url})
+        return result

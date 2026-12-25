@@ -147,3 +147,17 @@ test('postAssistantChat rejects HTTP errors, unsafe references, and malformed ch
     /invalid assistant response/,
   )
 })
+
+test('postAssistantChat passes an abort signal with a long retry-aware timeout', async () => {
+  let requestOptions
+  await postAssistantChat(
+    { question: 'Tanya' },
+    {},
+    async (url, options) => {
+      requestOptions = options
+      return { ok: true, json: async () => assistantResponse() }
+    },
+  )
+  assert.ok(requestOptions.signal instanceof AbortSignal)
+  assert.equal(requestOptions.signal.aborted, false)
+})

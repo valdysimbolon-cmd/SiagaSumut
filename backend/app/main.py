@@ -388,6 +388,7 @@ def _assistant_chat_response(
     table_data: list[dict[str, Any]] | None = None,
     region_ranking: list[dict[str, Any]] | None = None,
     chart_data: list[dict[str, Any]] | None = None,
+    references: list[dict[str, str]] | None = None,
 ) -> AssistantChatResponse:
     def public_region(item: dict[str, Any]) -> AssistantChatRegion:
         return AssistantChatRegion(
@@ -413,7 +414,7 @@ def _assistant_chat_response(
         table_data=table_data or [],
         region_ranking=region_ranking or [],
         chart_data=chart_data or [],
-        references=ASSISTANT_REFERENCES,
+        references=references if references is not None else ASSISTANT_REFERENCES,
     )
 
 
@@ -483,6 +484,11 @@ async def chat_with_assistant(
         table_data=tools.risk_facts if presentation["table"] else [],
         region_ranking=tools.region_ranking if presentation["table"] else [],
         chart_data=chart_series(tools.risk_facts) if presentation["chart"] else [],
+        references=[
+            {"label": source["title"], "href": source["url"]}
+            for source in tools.web_sources[:5]
+        ]
+        + ASSISTANT_REFERENCES,
     )
 
 

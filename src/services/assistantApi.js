@@ -118,21 +118,38 @@ function isValidResponse(body) {
   )
 }
 
+// Backend boleh mencoba ulang ke Gemini (retry + model cadangan + pencarian
+// web), jadi batas waktu frontend harus lebih longgar dari total retry itu.
+export const ASSISTANT_TIMEOUT_MS = 150_000
+
 export async function postAssistantChat(
   payload,
-  { signal } = {},
+  { signal, timeoutMs = ASSISTANT_TIMEOUT_MS } = {},
   fetchImpl = globalThis.fetch,
 ) {
   const apiBaseUrl = import.meta.env?.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
-  const response = await fetchImpl(new URL('/assistant/chat', apiBaseUrl), {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-    signal,
-  })
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  const onExternalAbort = () => controller.abort()
+  if (signal) {
+    if (signal.aborted) controller.abort()
+    else signal.addEventListener('abort', onExternalAbort, { once: true })
+  }
+  let response
+  try {
+    response = await fetchImpl(new URL('/assistant/chat', apiBaseUrl), {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+  } finally {
+    clearTimeout(timer)
+    if (signal) signal.removeEventListener('abort', onExternalAbort)
+  }
 
   if (!response.ok && response.status !== 429) {
     throw new Error(`SiagaSumut API returned HTTP ${response.status}.`)

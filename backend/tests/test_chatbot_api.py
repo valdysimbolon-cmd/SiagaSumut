@@ -85,7 +85,7 @@ class AssistantChatApiTests(unittest.IsolatedAsyncioTestCase):
         body = response.json()
         self.assertEqual(body["status"], "unavailable")
         self.assertEqual(body["answerSource"], "unavailable")
-        self.assertIn("tidak tersedia", body["answer"])
+        self.assertIn("sudah mencoba menghubungi layanan AI beberapa kali", body["answer"])
         self.assertEqual(body["riskFacts"], [])
 
 

@@ -32,7 +32,8 @@ class Settings:
     llm_api_key: str | None = field(default=None, repr=False)
     groq_api_key: str | None = field(default=None, repr=False)
     llm_model: str = ""
-    llm_timeout_seconds: float = 12.0
+    llm_fallback_model: str = ""
+    llm_timeout_seconds: float = 25.0
     llm_min_interval_seconds: float = 1.0
     notification_app_url: str = "http://localhost:5173"
     notification_min_interval_seconds: float = 1.0
@@ -89,8 +90,21 @@ class Settings:
             )
         if llm_provider == "gemini" and llm_model == "gemini-2.0-flash":
             llm_model = "gemini-3.8-flash"
+        llm_fallback_model = os.getenv("LLM_FALLBACK_MODEL", "").strip()
+        if llm_provider == "gemini" and llm_fallback_model == "gemini-2.0-flash":
+            llm_fallback_model = ""
+        if llm_provider == "gemini" and not llm_fallback_model:
+            # Pasangan model yang terbukti hidup: lite yang teruji live dan
+            # flash bawaan konfigurasi; yang satu jadi cadangan yang lain.
+            llm_fallback_model = (
+                "gemini-3.8-flash"
+                if llm_model == "gemini-3.5-flash-lite"
+                else "gemini-3.5-flash-lite"
+            )
+        if llm_fallback_model == llm_model:
+            llm_fallback_model = ""
         try:
-            llm_timeout_seconds = float(os.getenv("LLM_TIMEOUT_SECONDS", "12"))
+            llm_timeout_seconds = float(os.getenv("LLM_TIMEOUT_SECONDS", "25"))
         except ValueError as error:
             raise ValueError("LLM_TIMEOUT_SECONDS must be a number.") from error
         if llm_timeout_seconds <= 0 or llm_timeout_seconds > 60:
@@ -209,6 +223,7 @@ class Settings:
             llm_api_key=llm_api_key,
             groq_api_key=os.getenv("GROQ_API_KEY", "").strip() or None,
             llm_model=llm_model,
+            llm_fallback_model=llm_fallback_model,
             llm_timeout_seconds=llm_timeout_seconds,
             llm_min_interval_seconds=llm_min_interval_seconds,
             notification_app_url=notification_app_url,

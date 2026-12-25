@@ -9,11 +9,9 @@ import {
   Database,
   LocateFixed,
   MapPin,
-  Mountain,
   Search,
   ShieldCheck,
   Star,
-  Waves,
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { getRiskMeta } from '../utils/riskHelpers'
@@ -46,6 +44,8 @@ import CitizenReportMapLayer from '../components/CitizenReportMapLayer'
 import PublicCameraMapLayer from '../components/PublicCameraMapLayer'
 import RegionDetailPanel from '../components/RegionDetailPanel'
 import AdministrativeDetailPanel from '../components/AdministrativeDetailPanel'
+import { HeroMapCard, HeroSlideshowBackground } from '../components/HomeHeroVisuals'
+import { HERO_SLIDES, useHeroSlideshow } from '../hooks/heroSlideshow'
 
 const MOBILE_MAP_OVERLAY_INSET = 460
 
@@ -190,6 +190,8 @@ export default function HomePage({ onOpenNotifications }) {
     () => readFavoriteRegions(getBrowserStorage(), REGIONS.map((region) => region.code)),
   )
   const [currentTime, setCurrentTime] = useState(null)
+  const [heroPaused, setHeroPaused] = useState(false)
+  const heroSlideshow = useHeroSlideshow(heroPaused)
   const cameraRegistryState = useMemo(
     () => validatePublicCameraRegistry(PUBLIC_CAMERA_REGISTRY),
     [],
@@ -965,6 +967,13 @@ export default function HomePage({ onOpenNotifications }) {
         ? 'Izin notifikasi diblokir di pengaturan browser.'
         : 'Belum diaktifkan; izin hanya diminta setelah Anda memilih.'
 
+  const heroMapPoints = topRisks.map((item) => ({
+    code: item.code,
+    shortName: item.name.replace(/^(Kab\.|Kota)\s+/, ''),
+    score: hasRealForecastData && item.risk.dataStatus !== 'simulation'
+      ? getScoreByFilter(item.risk)
+      : null,
+  }))
   const cacheSavedAtLabel = formatGeneratedAt(riskCacheSavedAt)
   const mapLegendVisibility = getMapLegendVisibility(mapLayers, mapAdminLevel)
   const hasMapLegend = mapLegendVisibility.risk
@@ -977,15 +986,12 @@ export default function HomePage({ onOpenNotifications }) {
       <section
         aria-labelledby="home-hero-title"
         className="relative isolate overflow-hidden bg-[#063B2A] px-5 py-12 text-white sm:px-8 sm:py-16 lg:py-20"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onFocus={() => setHeroPaused(true)}
+        onBlur={() => setHeroPaused(false)}
       >
-        <div
-          className="pointer-events-none absolute inset-0 opacity-70"
-          aria-hidden="true"
-          style={{
-            backgroundImage:
-              'radial-gradient(ellipse at 78% 42%, rgba(183,243,74,0.13), transparent 36%), radial-gradient(ellipse at 15% 100%, rgba(31,79,61,0.72), transparent 45%)',
-          }}
-        />
+        <HeroSlideshowBackground index={heroSlideshow.index} />
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
           <div className="max-w-3xl">
             <p className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-semibold text-[#E8F8E9]">
@@ -1028,6 +1034,31 @@ export default function HomePage({ onOpenNotifications }) {
               )}
             </div>
 
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <p
+                className="inline-flex min-h-9 items-center rounded-full border border-white/20 bg-black/35 px-4 text-xs font-medium text-[#E8F8E9] backdrop-blur-sm"
+                aria-live="off"
+              >
+                {HERO_SLIDES[heroSlideshow.index].caption}
+              </p>
+              <span className="flex items-center gap-1.5" role="group" aria-label="Pilih gambar latar">
+                {HERO_SLIDES.map((slide, slideIndex) => (
+                  <button
+                    key={slide.src}
+                    type="button"
+                    onClick={() => heroSlideshow.setIndex(slideIndex)}
+                    aria-label={`Gambar ${slideIndex + 1}: ${slide.caption}`}
+                    aria-current={slideIndex === heroSlideshow.index}
+                    className={`h-2.5 rounded-full transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A] ${
+                      slideIndex === heroSlideshow.index
+                        ? 'w-7 bg-[#B7F34A]'
+                        : 'w-2.5 bg-white/40 hover:bg-white/70'
+                    }`}
+                  />
+                ))}
+              </span>
+            </div>
+
             <div
               className="mt-8 flex max-w-xl items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-3.5"
               role="status"
@@ -1047,47 +1078,12 @@ export default function HomePage({ onOpenNotifications }) {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[28rem]" aria-hidden="true">
-            <div className="absolute inset-4 rounded-[2.5rem] border border-white/10" />
-            <div className="absolute inset-10 rounded-[2rem] border border-dashed border-[#B7F34A]/20" />
-            <div className="relative rounded-[2rem] border border-white/15 bg-[#0A4D33]/65 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.22)] backdrop-blur sm:p-7">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#B7F34A]">
-                  SiagaSumut
-                </span>
-                <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#E8F8E9]">
-                  Sumatera Utara
-                </span>
-              </div>
-              <div className="relative my-8 flex aspect-square items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#063B2A]/55">
-                <div className="absolute h-[86%] w-[86%] rounded-full border border-[#B7F34A]/20" />
-                <div className="absolute h-[66%] w-[66%] rounded-full border border-white/10" />
-                <div className="absolute h-[45%] w-[45%] rounded-full border border-[#B7F34A]/15" />
-                <div className="grid grid-cols-2 gap-3">
-                  <span className="flex h-20 w-20 flex-col items-center justify-center gap-2 rounded-3xl border border-white/15 bg-white/5 text-xs font-semibold text-white">
-                    <Waves className="h-6 w-6 text-[#B7F34A]" />
-                    Banjir
-                  </span>
-                  <span className="flex h-20 w-20 flex-col items-center justify-center gap-2 rounded-3xl border border-white/15 bg-white/5 text-xs font-semibold text-white">
-                    <Mountain className="h-6 w-6 text-[#B7F34A]" />
-                    Longsor
-                  </span>
-                </div>
-                <span className="absolute right-[14%] top-[18%] h-3 w-3 rounded-full bg-[#B7F34A] shadow-[0_0_22px_rgba(183,243,74,0.9)]" />
-                <span className="absolute bottom-[17%] left-[19%] h-2 w-2 rounded-full bg-white/70" />
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <ShieldCheck className="h-4 w-4 text-[#B7F34A]" />
-                  Indeks kewaspadaan
-                </span>
-                <span className="text-xs text-[#D4E9DD]">{REGIONS.length} wilayah</span>
-              </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-[#C9FCE3]/80">
-                Elemen visual dekoratif. Informasi wilayah dan peta aktual tersedia di bawah.
-              </p>
-            </div>
-          </div>
+          <HeroMapCard
+            geoData={geoData}
+            points={heroMapPoints}
+            statusLabel={selectedStatusLabel}
+            isLive={forecastState === 'live' && !isStaleLiveData && !isUsingCachedData}
+          />
         </div>
       </section>
 

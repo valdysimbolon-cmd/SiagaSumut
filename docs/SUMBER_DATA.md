@@ -17,6 +17,17 @@
 
 Skor formula telah tersedia melalui pipeline dan API, tetapi belum menjadi probabilitas terkalibrasi atau peringatan resmi. Data historis belum memadai untuk validasi risiko harian; karena itu eksperimen ML tahunan di bawah tidak menggantikan skor formula.
 
+## Foto arsip hero Beranda
+
+Slideshow latar hero memakai empat foto arsip bencana Sumatera Utara dari BNPB yang diterbitkan melalui Wikimedia Commons. Keempatnya dinyatakan **domain publik di Indonesia** pada halaman berkasnya karena diterbitkan/didistribusikan oleh Pemerintah Republik Indonesia menurut Pasal 43 UU 28 Tahun 2014 tentang Hak Cipta. Foto diperkecil dan dikompres untuk web; keterangan di hero selalu diawali "Arsip Sumut" dan tidak mengklaim kondisi langsung. Diakses 25 Desember 2026.
+
+| Berkas aplikasi | Keterangan hero | Sumber |
+|---|---|---|
+| `public/hero/padangsidimpuan.jpg` | Banjir di Padangsidimpuan, 26 November 2025 | BNPB melalui [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Floods_in_Padangsidimpuan_caused_by_Cyclone_Senyar.jpg) |
+| `public/hero/longsor-tapsel.jpg` | Longsor menutup jalan di Tapanuli Selatan, 25 November 2025 | BNPB melalui [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Landslide_in_North_Tapanuli_following_heavy_rainfall.jpg); deskripsi halaman berkas menyebut Tapanuli Selatan walaupun nama berkasnya menyebut Tapanuli Utara |
+| `public/hero/jembatan-taput.jpg` | Jembatan rusak akibat banjir bandang di Tapanuli Utara, 25 November 2025 | BNPB melalui [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bridge_broken_due_to_flash_flooding_in_North_Sumatra.jpg) |
+| `public/hero/rumah-taput.jpg` | Rumah terendam banjir di Tapanuli Utara, 25 November 2025 | BNPB melalui [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:House_flooded_in_North_Tapanuli,_Sumatra_caused_by_Cyclone_Senyar.jpg) |
+
 ## Radar cuaca BMKG dan kamera publik Medan
 
 - **Radar BMKG:** [Radar Cuaca BMKG](https://www.bmkg.go.id/cuaca/radar) memuat judul “Radar Cuaca” dan menjelaskan peta interaktif untuk sebaran hujan di Indonesia. Saat diperiksa 24 Desember 2026, halaman menampilkan waktu produk 13.40 WIB, 24 Desember 2026, serta kategori hujan; BMKG mewajibkan atribusi dan melarang gambar dipotong tanpa logo/sumber.

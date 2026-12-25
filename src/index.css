@@ -307,3 +307,339 @@ textarea {
   outline: 3px solid #063b2a;
   outline-offset: 3px;
 }
+
+/* --- Animasi & hover SiagaSumut ---
+   Isian cair (liquid fill) naik dari bawah dengan tepi melengkung,
+   angkat kartu, reveal saat scroll. Hanya transform/opacity. */
+.ss-liquid {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.35s ease, transform 0.18s ease, box-shadow 0.35s ease,
+    border-color 0.35s ease, background-color 0.35s ease;
+}
+.ss-liquid::before {
+  content: "";
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 100%;
+  height: 220%;
+  z-index: -1;
+  border-radius: 42% 58% 0 0 / 100% 100% 0 0;
+  background: var(--ss-primary-deep);
+  transform: translateY(0) rotate(0deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.ss-liquid:hover::before,
+.ss-liquid:focus-visible::before {
+  transform: translateY(-58%) rotate(-2deg);
+}
+.ss-liquid:active {
+  transform: scale(0.97);
+}
+.ss-liquid-lime::before {
+  background: var(--ss-primary);
+}
+.ss-liquid-lime:hover,
+.ss-liquid-lime:focus-visible {
+  color: #fff;
+}
+.ss-liquid-ghost::before {
+  background: rgb(183 243 74 / 0.9);
+}
+.ss-liquid-ghost:hover,
+.ss-liquid-ghost:focus-visible {
+  color: var(--ss-primary);
+}
+
+/* Navbar: tautan liquid fill + belah ketupat indikator aktif bergerak */
+.ss-nav-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.35s ease, transform 0.18s ease;
+}
+.ss-nav-link::before {
+  content: "";
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 100%;
+  height: 220%;
+  z-index: -1;
+  border-radius: 42% 58% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, var(--ss-primary-soft), var(--ss-primary));
+  transform: translateY(0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.ss-nav-link:hover::before,
+.ss-nav-link:focus-visible::before {
+  transform: translateY(-58%) rotate(-2deg);
+}
+.ss-nav-link:active {
+  transform: scale(0.97);
+}
+.ss-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 3px;
+  border-radius: 2px 8px 2px 8px;
+  background: var(--ss-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.ss-nav-link-active::after {
+  transform: scaleX(1);
+}
+.ss-nav-diamond {
+  transform: rotate(45deg) scale(0.55);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.3s ease;
+}
+.ss-nav-link:hover .ss-nav-diamond,
+.ss-nav-link:focus-visible .ss-nav-diamond {
+  transform: rotate(135deg) scale(0.9);
+  background: var(--ss-accent);
+}
+.ss-nav-diamond-active {
+  transform: rotate(45deg) scale(1);
+  box-shadow: 0 0 0 3px rgb(183 243 74 / 0.35);
+}
+.ss-logo {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+}
+.ss-logo:hover {
+  transform: translateY(-2px) rotate(-0.6deg);
+  box-shadow: 0 10px 24px rgb(6 59 42 / 0.18);
+}
+.ss-logo img {
+  transition: transform 0.35s ease;
+}
+.ss-logo:hover img {
+  transform: scale(1.04);
+}
+.ss-footer-link {
+  position: relative;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+.ss-footer-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  background: var(--ss-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ss-footer-link:hover::after,
+.ss-footer-link:focus-visible::after {
+  transform: scaleX(1);
+}
+.ss-footer-link:hover {
+  transform: translateX(3px);
+}
+
+/* Kartu & baris: angkat + garis aksen menyapu */
+.ss-lift {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s ease, opacity 0.7s ease;
+}
+.ss-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 36px rgb(6 59 42 / 0.16);
+}
+.ss-lift-sm {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+.ss-lift-sm:hover {
+  transform: translateY(-2px) translateX(2px);
+  box-shadow: 0 8px 18px rgb(6 59 42 / 0.12);
+}
+.ss-lift-sm:active {
+  transform: scale(0.98);
+}
+.ss-chip-hover {
+  transition: transform 0.3s ease, background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.ss-chip-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgb(183 243 74 / 0.7);
+}
+
+/* Item menu dropdown peta: geser + aksen kiri menyapu */
+.ss-menu-item {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.3s ease, transform 0.25s ease;
+}
+.ss-menu-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(183 243 74 / 0.45), var(--ss-surface-mint) 65%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.ss-menu-item:hover::before,
+.ss-menu-item:focus-visible::before {
+  transform: scaleX(1);
+}
+.ss-menu-item:hover {
+  transform: translateX(3px);
+  color: var(--ss-primary);
+}
+.ss-menu-pop {
+  animation: ss-menu-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+@keyframes ss-menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Transisi halaman & reveal saat scroll */
+.ss-page-in {
+  animation: ss-page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ss-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ss-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.ss-reveal.ss-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ss-reveal.ss-lift.ss-revealed:hover {
+  transform: translateY(-5px);
+}
+
+/* Penanda peta: membesar halus (elemen dalam, bukan posisi Leaflet) */
+.leaflet-marker-icon > span {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.leaflet-marker-icon:hover > span,
+.leaflet-marker-icon:focus-visible > span {
+  transform: scale(1.16);
+}
+.ss-report-marker {
+  transform-origin: 50% 100%;
+}
+.leaflet-marker-icon:hover > .ss-report-marker,
+.leaflet-marker-icon:focus-visible > .ss-report-marker {
+  transform: scale(1.1);
+}
+.leaflet-popup {
+  animation: ss-popup-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ss-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.leaflet-bar a {
+  transition: background-color 0.25s ease, color 0.25s ease,
+    transform 0.18s ease;
+}
+.leaflet-bar a:hover {
+  background: var(--ss-primary);
+  color: var(--ss-accent);
+}
+.leaflet-bar a:active {
+  transform: scale(0.92);
+}
+
+/* Tombol umum: tekan terasa, tanpa mengganggu kontrol Leaflet */
+button:not(.leaflet-control button) {
+  transition-property: transform, background-color, color, border-color,
+    box-shadow, opacity;
+  transition-duration: 0.25s;
+}
+button:not(.leaflet-control button):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-liquid,
+  .ss-liquid::before,
+  .ss-nav-link,
+  .ss-nav-link::before,
+  .ss-nav-link::after,
+  .ss-nav-diamond,
+  .ss-logo,
+  .ss-logo img,
+  .ss-footer-link,
+  .ss-footer-link::after,
+  .ss-lift,
+  .ss-lift-sm,
+  .ss-chip-hover,
+  .ss-menu-item,
+  .ss-menu-item::before,
+  .leaflet-marker-icon > span,
+  .leaflet-bar a,
+  button:not(.leaflet-control button) {
+    transition: none;
+  }
+  .ss-menu-pop,
+  .ss-page-in,
+  .leaflet-popup {
+    animation: none;
+  }
+  .ss-reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .ss-liquid:active,
+  .ss-nav-link:active,
+  .ss-lift:hover,
+  .ss-lift-sm:hover,
+  .ss-lift-sm:active,
+  .ss-chip-hover:hover,
+  .ss-menu-item:hover,
+  .ss-logo:hover,
+  .leaflet-marker-icon:hover > span,
+  button:not(.leaflet-control button):active:not(:disabled) {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

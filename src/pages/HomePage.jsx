@@ -49,6 +49,7 @@ import AdministrativeDetailPanel from '../components/AdministrativeDetailPanel'
 import { HeroMapCard, HeroSlideshowBackground } from '../components/HomeHeroVisuals'
 import { HERO_SLIDES, useHeroSlideshow } from '../hooks/heroSlideshow'
 import { createRiskAutoRefresh } from '../hooks/riskAutoRefresh'
+import { getInitialMapViewState } from '../utils/mapReset'
 
 const MOBILE_MAP_OVERLAY_INSET = 460
 
@@ -88,11 +89,18 @@ function isValidDateParam(value) {
   return !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === value
 }
 
-function MapViewportController({ geoData, targetFeature, targetMaxZoom = 10 }) {
+function MapViewportController({ geoData, targetFeature, targetMaxZoom = 10, resetToken = 0 }) {
   const map = useMap()
+  const lastResetTokenRef = useRef(resetToken)
   useEffect(() => {
-    const feature = targetFeature || geoData
+    const isReset = resetToken !== lastResetTokenRef.current
+    lastResetTokenRef.current = resetToken
+    // Saat reset, abaikan target lama dan tampilkan seluruh Sumatera Utara
+    // lagi, walaupun tidak ada state lain yang berubah (mis. pengguna
+    // hanya menggeser/memperbesar peta).
+    const feature = isReset ? geoData : (targetFeature || geoData)
     if (!feature) return
+    if (isReset) map.closePopup()
 
     const bounds = L.geoJSON(feature).getBounds()
     if (bounds.isValid()) {
@@ -103,11 +111,11 @@ function MapViewportController({ geoData, targetFeature, targetMaxZoom = 10 }) {
       map.fitBounds(bounds, {
         paddingTopLeft: [sidePadding, topPadding],
         paddingBottomRight: [sidePadding, sidePadding],
-        maxZoom: targetFeature ? targetMaxZoom : 9,
-        animate: false,
+        maxZoom: !isReset && targetFeature ? targetMaxZoom : 9,
+        animate: isReset && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       })
     }
-  }, [geoData, targetFeature, targetMaxZoom, map])
+  }, [geoData, targetFeature, targetMaxZoom, resetToken, map])
   return null
 }
 
@@ -124,6 +132,45 @@ function MapFocusController({ target }) {
   return null
 }
 
+
+function CountUp({ value, decimals = 0 }) {
+  const [shown, setShown] = useState(value)
+  const [previousValue, setPreviousValue] = useState(value)
+  const ref = useRef(null)
+  if (value !== previousValue) {
+    setPreviousValue(value)
+    setShown(value)
+  }
+  useEffect(() => {
+    const node = ref.current
+    if (!node || typeof value !== 'number' || !Number.isFinite(value)) return undefined
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined
+    }
+    let frame = 0
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      observer.disconnect()
+      const started = performance.now()
+      const tick = (now) => {
+        const progress = Math.min((now - started) / 900, 1)
+        setShown(value * (1 - (1 - progress) ** 3))
+        if (progress < 1) frame = requestAnimationFrame(tick)
+      }
+      frame = requestAnimationFrame(tick)
+    }, { threshold: 0.4 })
+    observer.observe(node)
+    return () => { observer.disconnect(); cancelAnimationFrame(frame) }
+  }, [value])
+  return (
+    <span ref={ref}>
+      {Number(shown).toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })}
+    </span>
+  )
+}
 
 export default function HomePage({ onOpenNotifications }) {
   const sumutCenter = [2.1154, 99.5451]
@@ -152,6 +199,8 @@ export default function HomePage({ onOpenNotifications }) {
   const [submittedReports, setSubmittedReports] = useState([])
   const [reportLayerError, setReportLayerError] = useState('')
   const [cameraMapTarget, setCameraMapTarget] = useState(null)
+  const [mapResetToken, setMapResetToken] = useState(0)
+  const mapToolsRef = useRef(null)
   const [selectedKecamatanCode, setSelectedKecamatanCode] = useState(null)
   const [selectedDesaCode, setSelectedDesaCode] = useState(null)
   const [adminGeoData, setAdminGeoData] = useState(null)
@@ -493,6 +542,28 @@ export default function HomePage({ onOpenNotifications }) {
     setLocalRiskData(null)
     setLocalRiskError(null)
     setAdminSearchTerm('')
+  }
+
+  const resetMapView = () => {
+    const initial = getInitialMapViewState(today)
+    setSelectedRegionCode(initial.selectedRegionCode)
+    setMapAdminLevel(initial.mapAdminLevel)
+    setSelectedKecamatanCode(initial.selectedKecamatanCode)
+    setSelectedDesaCode(initial.selectedDesaCode)
+    setHazardType(initial.hazardType)
+    setSelectedForecastDate(initial.selectedForecastDate)
+    setMapLayers(initial.mapLayers)
+    setCameraMapTarget(initial.cameraMapTarget)
+    setAdminSearchTerm(initial.adminSearchTerm)
+    setLocationMessage(initial.locationMessage)
+    setLocationError(initial.locationError)
+    setLocalRiskData(null)
+    setLocalRiskError(null)
+    setIsCameraPopupOpen(false)
+    // Token naik memaksa MapViewportController mengembalikan pusat/zoom
+    // ke seluruh Sumatera Utara, termasuk bila pilihan sudah kosong.
+    setMapResetToken((current) => current + 1)
+    if (mapToolsRef.current) mapToolsRef.current.open = false
   }
 
   const returnToParentMap = () => {
@@ -1056,7 +1127,7 @@ export default function HomePage({ onOpenNotifications }) {
               <button
                 type="button"
                 onClick={() => document.getElementById('peta-kewaspadaan')?.scrollIntoView({ behavior: 'smooth' })}
-                className="inline-flex min-h-12 items-center gap-3 ss-btn bg-[#B7F34A] py-1.5 pl-5 pr-1.5 font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="inline-flex min-h-12 items-center gap-3 ss-btn ss-liquid ss-liquid-lime bg-[#B7F34A] py-1.5 pl-5 pr-1.5 font-bold text-[#063B2A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 Lihat Peta Kewaspadaan
                 <span className="flex h-9 w-9 items-center justify-center ss-icon bg-[#063B2A] text-white">
@@ -1067,7 +1138,7 @@ export default function HomePage({ onOpenNotifications }) {
                 <button
                   type="button"
                   onClick={onOpenNotifications}
-                  className="inline-flex min-h-12 items-center gap-2 ss-btn border border-white/30 px-5 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
+                  className="inline-flex min-h-12 items-center gap-2 ss-btn ss-liquid ss-liquid-ghost border border-white/30 px-5 font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
                 >
                   <BellRing className="h-4 w-4 text-[#B7F34A]" aria-hidden="true" />
                   Atur peringatan
@@ -1077,7 +1148,7 @@ export default function HomePage({ onOpenNotifications }) {
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <p
-                className="inline-flex min-h-9 items-center ss-tag border border-white/20 bg-black/35 px-4 text-xs font-medium text-[#E8F8E9] backdrop-blur-sm"
+                className="inline-flex min-h-9 items-center ss-tag ss-chip-hover border border-white/20 bg-black/35 px-4 text-xs font-medium text-[#E8F8E9] backdrop-blur-sm"
                 aria-live="off"
               >
                 {HERO_SLIDES[heroSlideshow.index].caption}
@@ -1248,7 +1319,7 @@ export default function HomePage({ onOpenNotifications }) {
               onClick={() => setSelectedForecastDate(tab.date)}
               aria-pressed={selectedDay === tab.id}
               aria-label={`Tampilkan ${tab.label}, ${tab.date}`}
-              className={`min-h-11 flex-1 ss-btn px-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:flex-none sm:text-sm ${
+              className={`min-h-11 flex-1 ss-btn ss-liquid px-3 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:flex-none sm:text-sm ${
                 selectedDay === tab.id
                   ? 'bg-[#063B2A] text-white'
                   : 'text-[#4A5D54] hover:bg-[#EFFAF2]'
@@ -1276,7 +1347,7 @@ export default function HomePage({ onOpenNotifications }) {
               type="button"
               onClick={() => setHazardType(item.id)}
               aria-pressed={hazardType === item.id}
-              className={`min-h-11 flex-1 ss-btn px-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:flex-none sm:text-sm ${
+              className={`min-h-11 flex-1 ss-btn ss-liquid px-3 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:flex-none sm:text-sm ${
                 hazardType === item.id
                   ? 'bg-[#0A4D33] text-white'
                   : 'text-[#4A5D54] hover:bg-[#EFFAF2]'
@@ -1300,7 +1371,7 @@ export default function HomePage({ onOpenNotifications }) {
               onClick={() => setMapLayers((current) => (
                 toggleMapLayerVisibility(current, layer.id)
               ))}
-              className={`min-h-11 min-w-0 ss-btn px-1.5 text-[10px] font-semibold leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:px-3 sm:text-xs ${
+              className={`min-h-11 min-w-0 ss-btn ss-liquid px-1.5 text-[10px] font-semibold leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:px-3 sm:text-xs ${
                 mapLayers[layer.id]
                   ? 'bg-[#063B2A] text-white'
                   : 'text-[#4A5D54] hover:bg-[#EFFAF2]'
@@ -1312,8 +1383,8 @@ export default function HomePage({ onOpenNotifications }) {
         </div>
 
         {/* Menu Alat Peta */}
-        <details className={`pointer-events-auto relative w-full sm:w-auto ${selectedRiskData ? 'hidden sm:block' : ''}`}>
-          <summary className="inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 ss-btn border border-[#DCE5DE] bg-white/95 px-4 text-sm font-semibold text-[#1F4F3D] shadow-md backdrop-blur hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]">
+        <details ref={mapToolsRef} className={`pointer-events-auto relative w-full sm:w-auto ${selectedRiskData ? 'hidden sm:block' : ''}`}>
+          <summary className="inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 ss-btn border border-[#DCE5DE] bg-white/95 px-4 text-sm font-semibold text-[#1F4F3D] shadow-md backdrop-blur ss-liquid hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]">
             <MapPin className="w-4 h-4" />
             Alat Peta
             <span className="text-xs text-slate-400">⌄</span>
@@ -1326,7 +1397,7 @@ export default function HomePage({ onOpenNotifications }) {
               type="button"
               onClick={locateCurrentRegion}
               disabled={isLocating}
-              className="w-full min-h-11 flex items-center gap-3 rounded-lg px-3 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+              className="ss-menu-item w-full min-h-11 flex items-center gap-3 rounded-lg px-3 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
             >
               <MapPin className="w-4 h-4 shrink-0" />
               {isLocating ? 'Mencari lokasi...' : 'Gunakan lokasi saya'}
@@ -1334,7 +1405,7 @@ export default function HomePage({ onOpenNotifications }) {
 
             {/* Wilayah Favorit */}
             <details className="relative">
-              <summary className="list-none cursor-pointer min-h-11 flex items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]">
+              <summary className="ss-menu-item list-none cursor-pointer min-h-11 flex items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]">
                 <Star className="w-4 h-4 shrink-0" />
                 Wilayah Saya ({favoriteRegions.length})
                 <span className="ml-auto text-xs text-slate-400">⌄</span>
@@ -1377,8 +1448,8 @@ export default function HomePage({ onOpenNotifications }) {
             <div className="border-t border-slate-100 pt-1">
               <button
                 type="button"
-                onClick={() => selectRegion(null)}
-                className="w-full min-h-11 flex items-center gap-3 rounded-lg px-3 text-sm text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+                onClick={resetMapView}
+                className="ss-menu-item w-full min-h-11 flex items-center gap-3 rounded-lg px-3 text-sm text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
               >
                 <LocateFixed className="w-4 h-4 shrink-0" />
                 Reset tampilan peta
@@ -1655,7 +1726,7 @@ export default function HomePage({ onOpenNotifications }) {
                       type="button"
                       onClick={() => selectRegion(item.code)}
                       aria-label={`${item.name}, ${riskMeta.level}, skor ${score} dari 100`}
-                      className="group flex min-h-14 w-full items-center gap-3 ss-panel-alt border border-[#DCE5DE] bg-white px-2.5 py-2 text-left transition hover:border-[#1F4F3D] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+                      className="group ss-lift-sm flex min-h-14 w-full items-center gap-3 ss-panel-alt border border-[#DCE5DE] bg-white px-2.5 py-2 text-left hover:border-[#1F4F3D] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
                     >
                       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${rankColor}`}>
                         {index + 1}
@@ -1985,6 +2056,7 @@ export default function HomePage({ onOpenNotifications }) {
         <MapViewportController
           geoData={displayedGeoData}
           targetFeature={mapTargetFeature}
+          resetToken={mapResetToken}
           targetMaxZoom={mapAdminLevel === 'desa' ? 12 : 11}
         />
       </MapContainer>
@@ -1995,14 +2067,14 @@ export default function HomePage({ onOpenNotifications }) {
             className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
             aria-label="Ringkasan data kewaspadaan"
           >
-            <article className="ss-card relative overflow-hidden bg-[#063B2A] p-5 text-white">
+            <article className="ss-card ss-lift ss-reveal relative overflow-hidden bg-[#063B2A] p-5 text-white">
               <span aria-hidden="true" className="ss-stat-index absolute right-4 top-3 text-xs font-bold text-[#B7F34A]/70">01</span>
               <h3 className="ss-eyebrow flex items-center gap-2 text-[11px] font-bold text-[#B7F34A]">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 Kewaspadaan tertinggi
               </h3>
               <p className="mt-5 text-4xl font-extrabold tracking-tight">
-                {highestRiskRegion ? `${highestRiskScore}` : '—'}
+                {highestRiskRegion ? <CountUp value={highestRiskScore} /> : '—'}
                 {highestRiskRegion && <span className="text-lg font-bold text-[#B7F34A]">/100</span>}
               </p>
               <p className="mt-2 border-t border-white/15 pt-2.5 text-xs leading-relaxed text-[#C9FCE3]">
@@ -2012,7 +2084,7 @@ export default function HomePage({ onOpenNotifications }) {
               </p>
             </article>
 
-            <article className="ss-card-alt border border-[#DCE5DE] border-t-4 border-t-[#B7F34A] bg-white p-5">
+            <article className="ss-card-alt ss-lift ss-reveal border border-[#DCE5DE] border-t-4 border-t-[#B7F34A] bg-white p-5" style={{ transitionDelay: '60ms' }}>
               <span aria-hidden="true" className="ss-stat-index float-right text-xs font-bold text-[#0A4D33]/50">02</span>
               <h3 className="ss-eyebrow flex items-center gap-2 text-[11px] font-bold text-[#0A4D33]">
                 <CloudRain className="h-4 w-4" aria-hidden="true" />
@@ -2020,7 +2092,7 @@ export default function HomePage({ onOpenNotifications }) {
               </h3>
               <p className="mt-5 text-4xl font-extrabold tracking-tight text-[#063B2A]">
                 {highestRainfallRecord
-                  ? Number(highestRainfallRecord.rainfall7dMm).toLocaleString('id-ID', { maximumFractionDigits: 1 })
+                  ? <CountUp value={Number(highestRainfallRecord.rainfall7dMm)} decimals={1} />
                   : '—'}
                 {highestRainfallRecord && <span className="text-lg font-bold text-[#0A4D33]"> mm</span>}
               </p>
@@ -2031,7 +2103,7 @@ export default function HomePage({ onOpenNotifications }) {
               </p>
             </article>
 
-            <article className="ss-card border-l-4 border-l-[#063B2A] bg-[#EFFAF2] p-5">
+            <article className="ss-card ss-lift ss-reveal border-l-4 border-l-[#063B2A] bg-[#EFFAF2] p-5" style={{ transitionDelay: '120ms' }}>
               <span aria-hidden="true" className="ss-stat-index float-right text-xs font-bold text-[#0A4D33]/50">03</span>
               <h3 className="ss-eyebrow flex items-center gap-2 text-[11px] font-bold text-[#0A4D33]">
                 <Clock3 className="h-4 w-4" aria-hidden="true" />
@@ -2045,7 +2117,7 @@ export default function HomePage({ onOpenNotifications }) {
               </p>
             </article>
 
-            <article className="ss-card-alt border border-dashed border-[#0A4D33]/40 bg-white p-5">
+            <article className="ss-card-alt ss-lift ss-reveal border border-dashed border-[#0A4D33]/40 bg-white p-5" style={{ transitionDelay: '180ms' }}>
               <span aria-hidden="true" className="ss-stat-index float-right text-xs font-bold text-[#0A4D33]/50">04</span>
               <h3 className="ss-eyebrow flex items-center gap-2 text-[11px] font-bold text-[#0A4D33]">
                 <Database className="h-4 w-4" aria-hidden="true" />

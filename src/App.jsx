@@ -38,17 +38,17 @@ function NavigationItem({ item, onClick }) {
       end={item.end}
       onClick={onClick}
       className={({ isActive }) => (
-        `flex min-h-11 items-center gap-2 ss-btn px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] ${
+        `ss-nav-link flex min-h-11 items-center gap-2 ss-btn px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] ${
           isActive
-            ? 'bg-[#EFFAF2] text-[#063B2A]'
-            : 'text-[#4A5D54] hover:bg-[#F4FFF7] hover:text-[#063B2A]'
+            ? 'ss-nav-link-active bg-[#EFFAF2] text-[#063B2A]'
+            : 'text-[#4A5D54] hover:text-white'
         }`
       )}
     >
       {({ isActive }) => (
         <>
           <span
-            className={`h-2 w-2 shrink-0 rotate-45 ${isActive ? 'bg-[#B7F34A]' : 'bg-transparent'}`}
+            className={`ss-nav-diamond h-2 w-2 shrink-0 ${isActive ? 'ss-nav-diamond-active bg-[#B7F34A]' : 'bg-[#0A4D33]/25'}`}
             aria-hidden="true"
           />
           <Icon className="h-4 w-4 shrink-0 lg:hidden" aria-hidden="true" />
@@ -70,7 +70,7 @@ function MobileNavigationMenu() {
         aria-expanded={mobileMenuOpen}
         aria-controls="mobile-site-navigation"
         onClick={() => setMobileMenuOpen((open) => !open)}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center ss-icon border border-[#DCE5DE] text-[#063B2A] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] lg:hidden"
+        className="ss-liquid inline-flex h-11 w-11 shrink-0 items-center justify-center ss-icon border border-[#DCE5DE] text-[#063B2A] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] lg:hidden"
       >
         {mobileMenuOpen
           ? <X className="h-5 w-5" aria-hidden="true" />
@@ -81,7 +81,7 @@ function MobileNavigationMenu() {
         <nav
           id="mobile-site-navigation"
           aria-label="Navigasi mobile"
-          className="absolute right-0 top-full z-50 mt-3 w-[min(20rem,calc(100vw-1.5rem))] ss-card border border-[#DCE5DE] bg-white p-2 shadow-xl lg:hidden"
+          className="ss-menu-pop absolute right-0 top-full z-50 mt-3 w-[min(20rem,calc(100vw-1.5rem))] ss-card border border-[#DCE5DE] bg-white p-2 shadow-xl lg:hidden"
         >
           {navigation.map((item) => (
             <NavigationItem
@@ -105,7 +105,7 @@ function SiteHeader({ onOpenNotifications }) {
         <NavLink
           to="/"
           aria-label="SiagaSumut, beranda peta kewaspadaan"
-          className="flex min-h-11 shrink-0 items-center ss-input bg-white px-1.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          className="ss-logo flex min-h-11 shrink-0 items-center ss-input bg-white px-1.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           <img
             src="/logo/logo-web.png"
@@ -122,7 +122,7 @@ function SiteHeader({ onOpenNotifications }) {
           <button
             type="button"
             onClick={onOpenNotifications}
-            className="inline-flex min-h-11 items-center gap-2 ss-btn bg-[#B7F34A] py-1 pl-3 pr-1.5 text-xs font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] max-[360px]:gap-1 max-[360px]:px-2 max-[360px]:text-[10px] sm:pl-4 sm:text-sm"
+            className="ss-liquid ss-liquid-lime inline-flex min-h-11 items-center gap-2 ss-btn bg-[#B7F34A] py-1 pl-3 pr-1.5 text-xs font-bold text-[#063B2A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] max-[360px]:gap-1 max-[360px]:px-2 max-[360px]:text-[10px] sm:pl-4 sm:text-sm"
           >
             <BellRing className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="sm:hidden">Peringatan</span>
@@ -147,7 +147,7 @@ function SiteFooter() {
           <NavLink
             to="/"
             aria-label="SiagaSumut, beranda"
-            className="inline-flex min-h-12 items-center ss-panel bg-white px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
+            className="ss-logo inline-flex min-h-12 items-center ss-panel bg-white px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
           >
             <img
               src="/logo/logo-web.png"
@@ -169,7 +169,7 @@ function SiteFooter() {
                 key={item.path}
                 to={item.path}
                 end={item.end}
-                className="min-h-8 rounded underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A]"
+                className="ss-footer-link min-h-8 rounded underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A]"
               >
                 {item.label === 'Peta' ? 'Peta Kewaspadaan' : item.label}
               </NavLink>
@@ -257,11 +257,36 @@ function PageLoading() {
   )
 }
 
-function App() {
+function useRevealOnScroll() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const nodes = document.querySelectorAll('.ss-reveal:not(.ss-revealed)')
+    if (nodes.length === 0) return undefined
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || !('IntersectionObserver' in window)) {
+      nodes.forEach((node) => node.classList.add('ss-revealed'))
+      return undefined
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('ss-revealed')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
+    nodes.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [pathname])
+}
+
+function AppShell() {
   const [notificationDialogOpen, setNotificationDialogOpen] = useState(false)
+  const { pathname } = useLocation()
+  useRevealOnScroll()
 
   return (
-    <BrowserRouter>
+    <>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[3000] focus:ss-btn focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-[#063B2A] focus:shadow-lg"
@@ -275,6 +300,7 @@ function App() {
           id="main-content"
           className="flex min-h-[calc(100dvh-12rem)] min-w-0 flex-1 flex-col"
         >
+          <div key={pathname} className="ss-page-in flex min-w-0 flex-1 flex-col">
           <Routes>
             <Route
               path="/"
@@ -297,6 +323,7 @@ function App() {
               element={<Suspense fallback={<PageLoading />}><ReportsPage /></Suspense>}
             />
           </Routes>
+          </div>
         </main>
         <SiteFooter />
         <NotificationDialog
@@ -304,6 +331,14 @@ function App() {
           onOpenChange={setNotificationDialogOpen}
         />
       </div>
+    </>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
     </BrowserRouter>
   )
 }

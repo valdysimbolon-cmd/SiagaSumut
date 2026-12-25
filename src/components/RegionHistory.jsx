@@ -71,7 +71,7 @@ function RegionHistoryForRegion({ regionCode }) {
   )
 
   return (
-    <section aria-labelledby="dibi-history-title" className="space-y-3 rounded-3xl border border-[#DCE5DE] bg-white p-4">
+    <section aria-labelledby="dibi-history-title" className="space-y-3 ss-card border border-[#DCE5DE] bg-white p-4">
       <div>
         <h3 id="dibi-history-title" className="text-sm font-bold text-[#063B2A]">
           Riwayat DIBI wilayah
@@ -92,7 +92,7 @@ function RegionHistoryForRegion({ regionCode }) {
         <>
           <div className="grid grid-cols-2 gap-2">
             {['flood', 'landslide'].map((hazard) => (
-              <div key={hazard} className="rounded-2xl bg-[#EFFAF2] p-3 text-xs">
+              <div key={hazard} className="ss-panel bg-[#EFFAF2] p-3 text-xs">
                 <p className="font-semibold text-[#1F4F3D]">{hazardLabels[hazard]}</p>
                 <p className="text-[#4A5D54]">
                   {hazardSummary[hazard].recordCount} record ·{' '}
@@ -108,7 +108,7 @@ function RegionHistoryForRegion({ regionCode }) {
               <select
                 value={hazardFilter}
                 onChange={(event) => setHazardFilter(event.target.value)}
-                className="min-h-11 w-full rounded-full border border-[#DCE5DE] bg-white px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+                className="min-h-11 w-full ss-input border border-[#DCE5DE] bg-white px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
               >
                 <option value="all">Semua jenis</option>
                 <option value="flood">Banjir</option>
@@ -120,7 +120,7 @@ function RegionHistoryForRegion({ regionCode }) {
               <select
                 value={yearFilter}
                 onChange={(event) => setYearFilter(event.target.value)}
-                className="min-h-11 w-full rounded-full border border-[#DCE5DE] bg-white px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+                className="min-h-11 w-full ss-input border border-[#DCE5DE] bg-white px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
               >
                 <option value="all">Semua tahun</option>
                 {years.map((year) => <option key={year} value={year}>{year}</option>)}

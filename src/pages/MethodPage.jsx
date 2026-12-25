@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { Cpu, Database, Sliders, Info, Sparkles, CircleCheck, CircleDashed } from 'lucide-react'
 import { getRiskMeta } from '../utils/riskHelpers'
 
-const panelClassName = 'rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6'
+const panelClassName = 'ss-card border border-emerald-100 bg-white p-5 shadow-sm sm:p-6'
 
 export default function MethodPage() {
   // State untuk Simulator Skenario (What-If Simulator)
@@ -77,9 +77,9 @@ export default function MethodPage() {
     <div className="flex-1 overflow-y-auto bg-white px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1240px] space-y-6 pb-10">
         {/* Judul */}
-        <section className="rounded-[2rem] border border-emerald-100 bg-emerald-50 p-5 sm:p-8">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-3 py-1 text-xs font-semibold text-emerald-950">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-800" />
+        <section className="ss-card-alt border border-emerald-100 bg-emerald-50 p-5 sm:p-8">
+          <span className="inline-flex items-center gap-2 ss-tag border border-emerald-100 bg-white px-3 py-1 text-xs font-semibold text-emerald-950">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-emerald-800" />
             Transparansi Metode
           </span>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-emerald-950 sm:text-4xl">
@@ -101,7 +101,7 @@ export default function MethodPage() {
               ['Penyimpanan/API', 'Cache forecast dan Supabase; API menyajikan record terbaru'],
               ['Tampilan', 'Peta dan panel; penjelasan LLM tervalidasi atau template'],
             ].map(([title, detail], index) => (
-              <li key={title} className="relative rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+              <li key={title} className="relative ss-panel border border-emerald-100 bg-emerald-50 p-4">
                 <span className="text-[11px] font-bold uppercase tracking-wide text-emerald-800">
                   Langkah {index + 1}
                 </span>
@@ -128,7 +128,7 @@ export default function MethodPage() {
               ['Cache lokal/Offline', 'API tidak dipakai dan snapshot browser terakhir ditampilkan sebagai data lama; waktu sumber dan waktu penyimpanan dibedakan.'],
               ['Memuat', 'Permintaan API masih berlangsung dan belum ada cache browser yang dapat ditampilkan.'],
             ].map(([label, detail]) => (
-              <div key={label} className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+              <div key={label} className="ss-panel-alt border border-emerald-100 bg-emerald-50 p-4">
                 <dt className="font-semibold text-emerald-950">{label}</dt>
                 <dd className="mt-1 text-xs leading-relaxed text-slate-700">{detail}</dd>
               </div>
@@ -140,7 +140,7 @@ export default function MethodPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className={panelClassName}>
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+              <div className="flex h-10 w-10 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                 <Cpu className="w-5 h-5" />
               </div>
               <h2 className="font-bold text-emerald-950">Lapisan 1: Machine Learning</h2>
@@ -158,7 +158,7 @@ export default function MethodPage() {
 
           <div className={panelClassName}>
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+              <div className="flex h-10 w-10 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                 <Sparkles className="w-5 h-5" />
               </div>
               <h2 className="font-bold text-emerald-950">Lapisan 2: Penjelasan Otomatis (LLM)</h2>
@@ -200,7 +200,7 @@ export default function MethodPage() {
               })),
             ]
             return (
-              <div key={hazard} className="rounded-2xl border border-emerald-100 p-4 space-y-3">
+              <div key={hazard} className="ss-panel border border-emerald-100 p-4 space-y-3">
                 <div>
                   <h3 className="font-semibold text-emerald-950">{label}</h3>
                   <p className="text-xs text-slate-600">
@@ -243,7 +243,7 @@ export default function MethodPage() {
                   <summary className="cursor-pointer font-medium">Confusion matrix dan kalibrasi</summary>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {comparisonRows.map(({ name, metrics, calibration }) => (
-                      <div key={name} className="rounded-xl bg-emerald-50 p-3">
+                      <div key={name} className="ss-input bg-emerald-50 p-3">
                         <p className="font-semibold text-slate-800">{name}</p>
                         <p>
                           TN {metrics.confusionMatrix.trueNegative} · FP {metrics.confusionMatrix.falsePositive}
@@ -301,7 +301,7 @@ export default function MethodPage() {
               })),
             ]
             return (
-              <div key={hazard} className="rounded-2xl border border-emerald-100 p-4 space-y-3">
+              <div key={hazard} className="ss-panel-alt border border-emerald-100 p-4 space-y-3">
                 <div>
                   <h3 className="font-semibold text-emerald-950">Klasifikasi catatan {label}</h3>
                   <p className="text-xs text-slate-500">
@@ -346,7 +346,7 @@ export default function MethodPage() {
                   <summary className="cursor-pointer font-medium">Lihat confusion matrix</summary>
                   <div className="mt-2 grid gap-2 sm:grid-cols-3">
                     {rows.map(({ name, metrics }) => (
-                      <div key={name} className="rounded-xl bg-emerald-50 p-3">
+                      <div key={name} className="ss-input bg-emerald-50 p-3">
                         <p className="font-semibold text-slate-800">{name}</p>
                         <p>TN {metrics.confusionMatrix.trueNegative} · FP {metrics.confusionMatrix.falsePositive}</p>
                         <p>FN {metrics.confusionMatrix.falseNegative} · TP {metrics.confusionMatrix.truePositive}</p>
@@ -383,7 +383,7 @@ export default function MethodPage() {
         <section className={`${panelClassName} space-y-5`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+              <div className="flex h-10 w-10 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                 <Sliders className="w-5 h-5" />
               </div>
               <div>
@@ -394,7 +394,7 @@ export default function MethodPage() {
               </div>
             </div>
 
-            <div className="inline-flex rounded-full border border-emerald-100 bg-emerald-50 p-1 self-start">
+            <div className="inline-flex ss-btn border border-emerald-100 bg-emerald-50 p-1 self-start">
               <button
                 onClick={() => setSimType('flood')}
                 aria-pressed={simType === 'flood'}
@@ -510,18 +510,18 @@ export default function MethodPage() {
             </div>
 
             {/* Output Simulator */}
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 space-y-3">
+            <div className="ss-panel border border-emerald-100 bg-emerald-50 p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Hasil Estimasi Simulasi
                 </span>
-                <span className={`px-3 py-1 rounded-full text-sm font-bold border ${simResult.meta.badgeClass}`}>
+                <span className={`px-3 py-1 ss-btn text-sm font-bold border ${simResult.meta.badgeClass}`}>
                   {simResult.meta.level} ({simResult.score}/100)
                 </span>
               </div>
-              <div className="w-full h-3 overflow-hidden rounded-full bg-emerald-100">
+              <div className="w-full h-3 overflow-hidden ss-input bg-emerald-100">
                 <div
-                  className="h-full transition-all duration-200 rounded-full"
+                  className="h-full transition-all duration-200 ss-btn"
                   style={{
                     width: `${simResult.score}%`,
                     backgroundColor: simResult.meta.color,
@@ -543,7 +543,7 @@ export default function MethodPage() {
             dibatasi pada 0–100. Riwayat DIBI memakai indeks logaritmik relatif terhadap jumlah tertinggi
             antardaerah untuk bahaya yang sama: 100 × ln(1 + jumlah wilayah) / ln(1 + maksimum).
           </p>
-          <pre className="overflow-x-auto rounded-xl bg-emerald-50 p-4 text-xs text-slate-700">
+          <pre className="overflow-x-auto ss-input bg-emerald-50 p-4 text-xs text-slate-700">
 {`Banjir   = 0.40 Hujan1h + 0.25 Hujan3h + 0.10 Hujan7h + 0.15 DEM + 0.10 DIBI
 Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
           </pre>
@@ -561,7 +561,7 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="flex items-start gap-2 rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+            <div className="flex items-start gap-2 ss-input bg-emerald-50 border border-emerald-200 p-4">
               <CircleCheck className="w-5 h-5 text-emerald-700 shrink-0" />
               <div>
                 <p className="text-sm font-bold text-emerald-950">Aktif: rumus formula dan simulasi skenario</p>
@@ -571,7 +571,7 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+            <div className="flex items-start gap-2 ss-panel-alt border border-emerald-100 bg-emerald-50 p-4">
               <CircleDashed className="w-5 h-5 text-slate-500 shrink-0" />
               <div>
                 <p className="text-sm font-bold text-emerald-950">ML harian belum aktif; LLM di pipeline</p>
@@ -588,7 +588,7 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className={panelClassName}>
             <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+              <span className="inline-flex h-10 w-10 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                 <Database className="w-5 h-5" />
               </span>
               <h2 className="font-bold text-emerald-950">Sumber Data Terbuka</h2>
@@ -641,9 +641,9 @@ Longsor  = 0.30 Hujan1h + 0.30 Hujan3h + 0.15 Hujan7h + 0.20 DEM + 0.05 DIBI`}
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
+          <div className="ss-card border border-amber-200 bg-amber-50 p-5 sm:p-6">
             <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800">
+              <span className="inline-flex h-10 w-10 items-center justify-center ss-icon bg-amber-100 text-amber-800">
                 <Info className="w-5 h-5" />
               </span>
               <h2 className="font-bold text-amber-950">Keterbatasan &amp; Disclaimer</h2>

@@ -21,11 +21,11 @@ export default function MitigationPage() {
   return (
     <div className="flex-1 overflow-y-auto bg-white px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1240px] space-y-8 pb-10">
-        <section className="rounded-[2rem] border border-emerald-100 bg-emerald-50 p-5 sm:p-8 lg:p-10">
+        <section className="ss-card border border-emerald-100 bg-emerald-50 p-5 sm:p-8 lg:p-10">
           <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-3 py-1 text-xs font-semibold text-emerald-950">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-800" />
+              <span className="inline-flex items-center gap-2 ss-tag border border-emerald-100 bg-white px-3 py-1 text-xs font-semibold text-emerald-950">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-emerald-800" />
                 Panduan Keselamatan &amp; Kesiapsiagaan
               </span>
               <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-emerald-950 sm:text-4xl">
@@ -37,18 +37,18 @@ export default function MitigationPage() {
               </p>
               <Link
                 to="/"
-                className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-full bg-emerald-950 pl-5 pr-2 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+                className="mt-5 inline-flex min-h-12 items-center gap-3 ss-btn bg-emerald-950 pl-5 pr-2 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
               >
                 Pantau Peta Sekarang
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-lime-300 text-emerald-950">
+                <span className="inline-flex h-8 w-8 items-center justify-center ss-icon bg-lime-300 text-emerald-950">
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </Link>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <article className="flex items-start gap-4 rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm">
-                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+              <article className="flex items-start gap-4 ss-card-alt border border-emerald-100 bg-white p-5 shadow-sm">
+                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -58,8 +58,8 @@ export default function MitigationPage() {
                   </p>
                 </div>
               </article>
-              <article className="flex items-start gap-4 rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm">
-                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+              <article className="flex items-start gap-4 ss-card border border-emerald-100 bg-white p-5 shadow-sm">
+                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                   <Phone className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -83,12 +83,12 @@ export default function MitigationPage() {
               <p className="mt-1 text-sm leading-relaxed text-slate-600">{guide.subtitle}</p>
             </div>
 
-            <div className="inline-flex self-start rounded-full border border-emerald-100 bg-emerald-50 p-1">
+            <div className="inline-flex self-start ss-btn border border-emerald-100 bg-emerald-50 p-1">
               <button
                 type="button"
                 aria-pressed={activeTab === 'flood'}
                 onClick={() => setActiveTab('flood')}
-                className={`flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                className={`flex min-h-11 items-center gap-2 ss-btn px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                   activeTab === 'flood'
                     ? 'bg-emerald-950 text-lime-300 shadow-sm'
                     : 'text-emerald-900 hover:bg-white'
@@ -101,7 +101,7 @@ export default function MitigationPage() {
                 type="button"
                 aria-pressed={activeTab === 'landslide'}
                 onClick={() => setActiveTab('landslide')}
-                className={`flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                className={`flex min-h-11 items-center gap-2 ss-btn px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                   activeTab === 'landslide'
                     ? 'bg-emerald-950 text-lime-300 shadow-sm'
                     : 'text-emerald-900 hover:bg-white'
@@ -114,9 +114,9 @@ export default function MitigationPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <article id={`${activeTab}-before`} className="rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6">
+            <article id={`${activeTab}-before`} className="ss-card-alt border border-emerald-100 bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-4 flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -134,9 +134,9 @@ export default function MitigationPage() {
               </ul>
             </article>
 
-            <article id={`${activeTab}-during`} className="rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6">
+            <article id={`${activeTab}-during`} className="ss-card border border-emerald-100 bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-4 flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                   <AlertTriangle className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -154,9 +154,9 @@ export default function MitigationPage() {
               </ul>
             </article>
 
-            <article id={`${activeTab}-after`} className="rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6">
+            <article id={`${activeTab}-after`} className="ss-card-alt border border-emerald-100 bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-4 flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
                   <HeartHandshake className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -176,9 +176,9 @@ export default function MitigationPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl bg-emerald-950 p-5 text-white shadow-sm sm:p-7">
+        <section className="ss-card bg-emerald-950 p-5 text-white shadow-sm sm:p-7">
           <div className="mb-4 flex items-center gap-3">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-lime-300">
+            <span className="inline-flex h-11 w-11 items-center justify-center ss-icon bg-white/10 text-lime-300">
               <Phone className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="text-lg font-bold text-lime-300">Nomor Panggilan Darurat Penting</h2>
@@ -188,7 +188,7 @@ export default function MitigationPage() {
               <a
                 key={item.number}
                 href={`tel:${item.number}`}
-                className="block rounded-2xl border border-white/15 bg-white/5 p-4 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
+                className="block ss-panel border border-white/15 bg-white/5 p-4 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
               >
                 <p className="text-xs text-emerald-100">{item.name}</p>
                 <p className="my-1 text-2xl font-extrabold text-lime-300">{item.number}</p>

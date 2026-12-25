@@ -7,7 +7,7 @@ export default function OfficialDataStatus({ regionCode }) {
   return (
     <section
       aria-labelledby="official-data-status-title"
-      className="rounded-3xl border border-[#DCE5DE] bg-white p-4"
+      className="ss-card border border-[#DCE5DE] bg-white p-4"
     >
       <h3
         id="official-data-status-title"

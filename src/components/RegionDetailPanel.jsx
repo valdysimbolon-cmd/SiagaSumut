@@ -146,7 +146,7 @@ export default function RegionDetailPanel({
   return (
     <aside
       aria-label={`Rincian risiko ${regionData.name}`}
-      className="fixed inset-x-2 bottom-2 z-[1400] flex w-auto max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-[28px] border border-[#DCE5DE] bg-white shadow-2xl md:absolute md:inset-y-2 md:right-2 md:left-auto md:max-h-none md:w-[min(27rem,42vw)]"
+      className="fixed inset-x-2 bottom-2 z-[1400] flex w-auto max-h-[calc(100dvh-7rem)] flex-col overflow-hidden ss-card border border-[#DCE5DE] bg-white shadow-2xl md:absolute md:inset-y-2 md:right-2 md:left-auto md:max-h-none md:w-[min(27rem,42vw)]"
     >
       {/* Garis pegangan untuk tampilan HP */}
       <div className="mx-auto mt-2.5 h-1.5 w-12 shrink-0 rounded-full bg-[#B7F34A] md:hidden" />
@@ -164,7 +164,7 @@ export default function RegionDetailPanel({
 
         <button
           onClick={onClose}
-          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A]"
+          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center ss-icon text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A]"
           aria-label="Tutup panel"
         >
           <X className="h-5 w-5" aria-hidden="true" />
@@ -177,14 +177,14 @@ export default function RegionDetailPanel({
           <button
             type="button"
             onClick={onViewAdministrativeDetail}
-            className="min-h-11 w-full rounded-full border border-[#DCE5DE] bg-white px-4 text-left text-sm font-semibold text-[#0A4D33] hover:bg-[#F7FFF9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+            className="min-h-11 w-full ss-input border border-[#DCE5DE] bg-white px-4 text-left text-sm font-semibold text-[#0A4D33] hover:bg-[#F7FFF9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
           >
             Telusuri batas kecamatan dan desa/kelurahan
           </button>
         )}
 
         {isUsingCachedData && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2">
+          <div className="flex items-center justify-between gap-3 ss-panel border border-amber-200 bg-amber-50 px-3 py-2">
             <div className="text-xs text-amber-900">
               <p>Data ini tersimpan di perangkat, bukan live.</p>
               <p>{cacheSavedAtLabel ? `Disimpan ${cacheSavedAtLabel} WIB` : 'Waktu penyimpanan tidak tersedia.'}</p>
@@ -193,7 +193,7 @@ export default function RegionDetailPanel({
               type="button"
               onClick={onRetryRisk}
               disabled={isRefreshingRisk}
-              className="min-h-11 shrink-0 rounded-full bg-[#063B2A] px-3 text-[10px] font-semibold text-white disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+              className="min-h-11 shrink-0 ss-btn bg-[#063B2A] px-3 text-[10px] font-semibold text-white disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
             >
               {isRefreshingRisk ? 'Memeriksa…' : 'Coba lagi'}
             </button>
@@ -202,19 +202,19 @@ export default function RegionDetailPanel({
 
         {/* Status Utama */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-3xl border border-[#DCE5DE] bg-white p-4 shadow-sm">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+          <div className="ss-card-alt border border-[#DCE5DE] bg-white p-4 shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center ss-icon bg-[#063B2A] text-[#B7F34A]">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className="mt-3 text-xs font-medium text-[#4A5D54]">Tingkat risiko</p>
-            <span className={`mt-1 inline-block rounded-full border px-3 py-1 text-sm font-bold ${meta.badgeClass}`}>
+            <span className={`mt-1 inline-block ss-btn border px-3 py-1 text-sm font-bold ${meta.badgeClass}`}>
               {meta.level}
             </span>
             <p className="mt-2 text-lg font-bold text-[#063B2A]">{activeScore}/100</p>
           </div>
 
-          <div className="rounded-3xl border border-[#DCE5DE] bg-white p-4 shadow-sm">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+          <div className="ss-card border border-[#DCE5DE] bg-white p-4 shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center ss-icon bg-[#063B2A] text-[#B7F34A]">
               <CloudRain className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className="mt-3 text-xs font-medium text-[#4A5D54]">Hujan pada tanggal dipilih</p>
@@ -224,7 +224,7 @@ export default function RegionDetailPanel({
           </div>
         </div>
 
-        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-relaxed text-amber-900">
+        <p className="ss-panel-alt border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-relaxed text-amber-900">
           {isSimulation
             ? 'Angka ini hanya data contoh untuk demonstrasi, bukan prakiraan cuaca atau peringatan resmi.'
             : 'Ini indeks formula berbasis prakiraan, bukan probabilitas terkalibrasi atau peringatan resmi.'}
@@ -232,11 +232,11 @@ export default function RegionDetailPanel({
 
         {!isSimulation && (
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-3xl border border-[#DCE5DE] bg-[#EFFAF2] p-3">
+            <div className="ss-card-alt border border-[#DCE5DE] bg-[#EFFAF2] p-3">
               <p className="font-medium text-[#4A5D54]">Prakiraan hujan 3 hari</p>
               <p className="mt-1 text-lg font-bold text-[#063B2A]">{regionData.rainfall3dMm ?? '—'} mm</p>
             </div>
-            <div className="rounded-3xl border border-[#DCE5DE] bg-[#EFFAF2] p-3">
+            <div className="ss-card border border-[#DCE5DE] bg-[#EFFAF2] p-3">
               <p className="font-medium text-[#4A5D54]">Hujan 7 hari terakhir</p>
               <p className="mt-1 text-lg font-bold text-[#063B2A]">{regionData.rainfall7dMm ?? '—'} mm</p>
             </div>
@@ -248,7 +248,7 @@ export default function RegionDetailPanel({
           <div>
             <div className="mb-1 flex justify-between text-xs font-medium text-[#1F4F3D]">
               <span className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+                <span className="flex h-8 w-8 items-center justify-center ss-icon bg-[#063B2A] text-[#B7F34A]">
                   <Waves className="h-4 w-4" aria-hidden="true" />
                 </span>
                 Risiko Banjir
@@ -256,9 +256,9 @@ export default function RegionDetailPanel({
               <span className="self-center font-bold text-[#063B2A]">{regionData.floodScore}/100</span>
             </div>
 
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCE5DE]">
+            <div className="h-2 w-full overflow-hidden ss-input bg-[#DCE5DE]">
               <div
-                className="h-full rounded-full transition-all duration-300"
+                className="h-full ss-input transition-all duration-300"
                 style={{
                   width: `${regionData.floodScore}%`,
                   backgroundColor: '#B7F34A',
@@ -268,13 +268,13 @@ export default function RegionDetailPanel({
           </div>
 
           {trendData.length > 0 && (
-            <div className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
+            <div className="ss-card-alt border border-[#DCE5DE] bg-white p-3">
               <h3 className="mb-2 text-xs font-bold text-[#063B2A]">
                 Tren indeks 3 hari
               </h3>
               <div className="space-y-2">
                 {trendData.map(({ id, label, date, risk }) => (
-                  <div key={id} className="grid grid-cols-1 items-center gap-1 rounded-2xl bg-[#EFFAF2] p-2 text-[11px] sm:grid-cols-[100px_1fr_1fr] sm:gap-2">
+                  <div key={id} className="grid grid-cols-1 items-center gap-1 ss-panel bg-[#EFFAF2] p-2 text-[11px] sm:grid-cols-[100px_1fr_1fr] sm:gap-2">
                     <span className="text-[#4A5D54]">{label} {formatForecastDate(date)}</span>
                     <span className="font-medium text-[#1F4F3D]">Banjir {risk.floodScore}/100</span>
                     <span className="font-medium text-[#1F4F3D]">Longsor {risk.landslideScore}/100</span>
@@ -287,7 +287,7 @@ export default function RegionDetailPanel({
           <div>
             <div className="mb-1 flex justify-between text-xs font-medium text-[#1F4F3D]">
               <span className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+                <span className="flex h-8 w-8 items-center justify-center ss-icon bg-[#063B2A] text-[#B7F34A]">
                   <Mountain className="h-4 w-4" aria-hidden="true" />
                 </span>
                 Risiko Longsor
@@ -295,9 +295,9 @@ export default function RegionDetailPanel({
               <span className="self-center font-bold text-[#063B2A]">{regionData.landslideScore}/100</span>
             </div>
 
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCE5DE]">
+            <div className="h-2 w-full overflow-hidden ss-input bg-[#DCE5DE]">
               <div
-                className="h-full rounded-full transition-all duration-300"
+                className="h-full ss-input transition-all duration-300"
                 style={{
                   width: `${regionData.landslideScore}%`,
                   backgroundColor: '#063B2A',
@@ -313,7 +313,7 @@ export default function RegionDetailPanel({
           {regionData.modelVersion && <p>Model skor: {regionData.modelVersion}</p>}
         </div>
 
-        <section aria-labelledby="annual-ml-title" className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
+        <section aria-labelledby="annual-ml-title" className="ss-card border border-[#DCE5DE] bg-white p-3">
           <h3 id="annual-ml-title" className="text-xs font-bold text-[#063B2A]">
             Skor pembanding ML (eksperimen tahunan)
           </h3>
@@ -353,8 +353,8 @@ export default function RegionDetailPanel({
           {regionData.mainFactors?.length ? (
             <ol className="space-y-2 text-sm text-[#1F4F3D]">
               {regionData.mainFactors.slice(0, 3).map((factor) => (
-                <li key={factor} className="flex items-start gap-2 rounded-2xl border border-[#DCE5DE] bg-white p-3">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#B7F34A] text-[#063B2A]">
+                <li key={factor} className="flex items-start gap-2 ss-panel-alt border border-[#DCE5DE] bg-white p-3">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center ss-btn bg-[#B7F34A] text-[#063B2A]">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span>{factor}</span>
@@ -369,7 +369,7 @@ export default function RegionDetailPanel({
         </section>
 
         {/* Penjelasan Risiko */}
-        <div className="rounded-3xl border border-amber-200/80 bg-amber-50/70 p-3.5">
+        <div className="ss-card-alt border border-amber-200/80 bg-amber-50/70 p-3.5">
           <h3 className="text-xs font-bold text-amber-900 uppercase tracking-wide flex items-center gap-1.5 mb-1.5">
             <AlertTriangle className="w-4 h-4 text-amber-600" />
             Kenapa Risikonya Segini?
@@ -426,7 +426,7 @@ export default function RegionDetailPanel({
           regionName={regionData.name}
         />
 
-        <section aria-labelledby="public-cameras-title" className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
+        <section aria-labelledby="public-cameras-title" className="ss-card border border-[#DCE5DE] bg-white p-3">
           <h3 id="public-cameras-title" className="flex items-center gap-2 text-sm font-bold text-[#063B2A]">
             <Radio className="h-4 w-4" aria-hidden="true" />
             Kamera publik{cameras.length > 0 ? ` (${cameras.length} titik)` : ''}
@@ -435,7 +435,7 @@ export default function RegionDetailPanel({
             <>
             <ul className="mt-2 space-y-2">
               {cameras.slice(0, 12).map((camera) => (
-                <li key={camera.id} className="rounded-2xl border border-[#DCE5DE] bg-[#EFFAF2] p-2">
+                <li key={camera.id} className="ss-panel border border-[#DCE5DE] bg-[#EFFAF2] p-2">
                   <button
                     type="button"
                     onClick={() => onFocusCamera(camera)}
@@ -476,7 +476,7 @@ export default function RegionDetailPanel({
         <button
           type="button"
           onClick={() => setReportFormOpen(true)}
-          className="min-h-12 w-full rounded-full bg-[#B7F34A] px-4 text-sm font-bold text-[#063B2A] hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          className="min-h-12 w-full ss-btn bg-[#B7F34A] px-4 text-sm font-bold text-[#063B2A] hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           Laporkan kejadian di wilayah ini
         </button>
@@ -497,7 +497,7 @@ export default function RegionDetailPanel({
         )}
 
         {showLiveConditions && (
-          <section aria-labelledby="live-conditions-title" className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
+          <section aria-labelledby="live-conditions-title" className="ss-card-alt border border-[#DCE5DE] bg-white p-3">
             <button
               type="button"
               onClick={() => setShowLiveFallback((isOpen) => !isOpen)}
@@ -545,7 +545,7 @@ export default function RegionDetailPanel({
         {/* Link ke Panduan */}
         <Link
           to="/panduan"
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#063B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0A4D33] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          className="flex min-h-12 w-full items-center justify-center gap-2 ss-btn bg-[#063B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0A4D33] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           <span>Lihat Panduan Mitigasi Lengkap</span>
           <ArrowRight className="w-4 h-4" />

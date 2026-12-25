@@ -11,8 +11,8 @@ export default function ReportsPage() {
       <div className="mx-auto max-w-[1240px] space-y-8">
         <header className="flex flex-col gap-5 border-b border-emerald-100 pb-7 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-950">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-800" />
+            <span className="inline-flex items-center gap-2 ss-tag border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-950">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-emerald-800" />
               Pantauan lapangan komunitas
             </span>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-emerald-950 sm:text-4xl">
@@ -30,16 +30,16 @@ export default function ReportsPage() {
               setSuccessMessage('')
               setFormOpen(true)
             }}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 self-start rounded-full bg-lime-300 px-6 text-sm font-bold text-emerald-950 transition hover:bg-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:self-center"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 self-start ss-btn bg-lime-300 px-6 text-sm font-bold text-emerald-950 transition hover:bg-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:self-center"
           >
             Kirim Laporan
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-950 text-lime-300">
+            <span className="inline-flex h-8 w-8 items-center justify-center ss-icon bg-emerald-950 text-lime-300">
               <Plus className="h-4 w-4" aria-hidden="true" />
             </span>
           </button>
         </header>
         {successMessage && (
-          <p className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950" role="status">
+          <p className="ss-panel border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950" role="status">
             {successMessage}
           </p>
         )}

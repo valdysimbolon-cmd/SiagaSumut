@@ -50,7 +50,7 @@ export default function RegionUserTools({
   }
 
   return (
-    <section aria-labelledby="region-user-tools-title" className="space-y-3 rounded-3xl border border-[#DCE5DE] bg-white p-4">
+    <section aria-labelledby="region-user-tools-title" className="space-y-3 ss-card border border-[#DCE5DE] bg-white p-4">
       <div>
         <h3 id="region-user-tools-title" className="text-sm font-bold text-[#063B2A]">
           Wilayah Saya
@@ -59,7 +59,7 @@ export default function RegionUserTools({
           type="button"
           onClick={onToggleFavorite}
           aria-pressed={isFavorite}
-          className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-semibold text-[#0A4D33] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+          className="mt-1 inline-flex min-h-11 items-center gap-2 ss-btn text-sm font-semibold text-[#0A4D33] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
         >
           <Star className={`h-4 w-4 ${isFavorite ? 'fill-amber-400 text-amber-700' : ''}`} />
           {isFavorite ? 'Hapus dari wilayah favorit' : 'Simpan sebagai wilayah favorit'}
@@ -70,7 +70,7 @@ export default function RegionUserTools({
         <button
           type="button"
           onClick={copyShareUrl}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#DCE5DE] px-4 text-xs font-semibold text-[#1F4F3D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+          className="inline-flex min-h-11 items-center gap-2 ss-btn border border-[#DCE5DE] px-4 text-xs font-semibold text-[#1F4F3D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
         >
           <Copy className="h-4 w-4" />
           Salin tautan risiko
@@ -79,7 +79,7 @@ export default function RegionUserTools({
           href={whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 items-center rounded-full bg-[#063B2A] px-4 text-xs font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          className="inline-flex min-h-11 items-center ss-btn bg-[#063B2A] px-4 text-xs font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           Bagikan via WhatsApp
         </a>
@@ -95,7 +95,7 @@ export default function RegionUserTools({
               {isSimulation ? ' · skor simulasi' : ''}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-[#EFFAF2] px-2 py-1 text-xs font-semibold text-[#1F4F3D]">
+          <span className="shrink-0 ss-tag bg-[#EFFAF2] px-2 py-1 text-xs font-semibold text-[#1F4F3D]">
             {completedCount} dari {checklistItems.length}
           </span>
         </div>

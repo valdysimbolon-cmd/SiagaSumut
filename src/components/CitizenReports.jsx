@@ -29,7 +29,7 @@ import {
 import { formatReportRetention, formatReportTime } from '../utils/reportTime'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
-const inputClassName = 'mt-1 min-h-12 w-full rounded-xl border border-emerald-100 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-lime-200'
+const inputClassName = 'mt-1 min-h-12 w-full ss-input border border-emerald-100 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-lime-200'
 const selectClassName = `${inputClassName} pr-10`
 const reportPinIcon = L.divIcon({
   className: 'report-location-pin',
@@ -431,7 +431,7 @@ export default function CitizenReports({
             role="dialog"
             aria-modal="true"
             aria-labelledby="citizen-report-heading"
-            className="mx-auto h-dvh max-h-dvh max-w-3xl space-y-4 overflow-y-auto border border-emerald-100 bg-white p-5 shadow-2xl sm:my-6 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:p-7"
+            className="mx-auto h-dvh max-h-dvh max-w-3xl space-y-4 overflow-y-auto border border-emerald-100 bg-white p-5 shadow-2xl sm:my-6 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:ss-card sm:p-7"
           >
             <div className="sticky top-0 z-10 -mx-5 -mt-5 flex items-start justify-between gap-4 border-b border-emerald-100 bg-white/95 px-5 py-4 backdrop-blur sm:-mx-7 sm:-mt-7 sm:px-7">
               <div>
@@ -447,7 +447,7 @@ export default function CitizenReports({
                 onClick={onClose}
                 disabled={submitting}
                 aria-label="Tutup formulir laporan"
-                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-emerald-100 text-emerald-900 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-60"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center ss-icon border border-emerald-100 text-emerald-900 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-60"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -474,7 +474,7 @@ export default function CitizenReports({
               onClick={useDeviceLocation}
               disabled={locating}
               aria-pressed={locationMode === 'device'}
-              className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-60 ${locationMode === 'device' ? 'border-emerald-900 bg-emerald-950 text-white' : 'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50'}`}
+              className={`inline-flex min-h-12 items-center justify-center gap-2 ss-input border px-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-60 ${locationMode === 'device' ? 'border-emerald-900 bg-emerald-950 text-white' : 'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50'}`}
             >
               {locating ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
               Gunakan lokasi saya
@@ -486,7 +486,7 @@ export default function CitizenReports({
                 setLocationMessage('')
               }}
               aria-pressed={locationMode === 'manual'}
-              className={`min-h-12 rounded-xl border px-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${locationMode === 'manual' ? 'border-emerald-900 bg-emerald-950 text-white' : 'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50'}`}
+              className={`min-h-12 ss-input border px-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${locationMode === 'manual' ? 'border-emerald-900 bg-emerald-950 text-white' : 'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50'}`}
             >
               Pilih sendiri
             </button>
@@ -566,7 +566,7 @@ export default function CitizenReports({
             <MapContainer
               center={mapCenter}
               zoom={7}
-              className="z-0 h-56 w-full overflow-hidden rounded-2xl border border-emerald-100"
+              className="z-0 h-56 w-full overflow-hidden ss-panel border border-emerald-100"
               zoomControl
               scrollWheelZoom={false}
               attributionControl
@@ -640,7 +640,7 @@ export default function CitizenReports({
             minLength={10}
             maxLength={760}
             rows={3}
-            className="mt-1 w-full rounded-xl border border-emerald-100 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-lime-200"
+            className="mt-1 w-full ss-input border border-emerald-100 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-lime-200"
             required
           />
         </label>
@@ -652,7 +652,7 @@ export default function CitizenReports({
             type="file"
             accept="image/jpeg,image/png"
             onChange={(event) => setPhoto(event.target.files?.[0] || null)}
-            className="mt-1 min-h-12 w-full rounded-xl border border-emerald-100 bg-white px-3 py-2 text-sm text-slate-800 outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-950 focus:border-emerald-700 focus:ring-2 focus:ring-lime-200"
+            className="mt-1 min-h-12 w-full ss-input border border-emerald-100 bg-white px-3 py-2 text-sm text-slate-800 outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-950 focus:border-emerald-700 focus:ring-2 focus:ring-lime-200"
           />
           <span className="mt-1 block font-normal text-slate-500">
             Foto dibersihkan dari metadata EXIF/lokasi lalu disimpan privat; tautan foto hanya berlaku 60 detik.
@@ -662,7 +662,7 @@ export default function CitizenReports({
         <button
           type="submit"
           disabled={submitting || boundariesLoading || Boolean(boundariesError)}
-          className="min-h-12 w-full rounded-full bg-emerald-950 px-4 text-sm font-bold text-lime-300 transition hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-12 w-full ss-btn bg-emerald-950 px-4 text-sm font-bold text-lime-300 transition hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className="inline-flex items-center justify-center gap-2">
             {submitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -687,9 +687,9 @@ export default function CitizenReports({
       {listError && <p className="text-xs text-amber-800" role="alert">{listError}</p>}
 
       <div className="space-y-6" aria-labelledby="citizen-reports-list-heading">
-        <div className="flex flex-col gap-3 rounded-3xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm text-emerald-950 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex flex-col gap-3 ss-card-alt border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm text-emerald-950 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="flex items-center gap-3 leading-relaxed">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-emerald-900">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center ss-icon bg-white text-emerald-900">
               <Clock3 className="h-5 w-5" aria-hidden="true" />
             </span>
             <span>Laporan warga tetap tampil selama <strong>7 hari</strong> sejak waktu kejadian dilaporkan.</span>
@@ -707,9 +707,9 @@ export default function CitizenReports({
             <p className="sr-only" role="status">Memuat laporan...</p>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
               {[0, 1, 2].map((item) => (
-                <div key={item} className="animate-pulse rounded-3xl border border-emerald-100 bg-white p-5">
-                  <div className="h-7 w-24 rounded-full bg-emerald-100" />
-                  <div className="mt-4 aspect-[16/9] w-full rounded-2xl bg-emerald-50" />
+                <div key={item} className="animate-pulse ss-card border border-emerald-100 bg-white p-5">
+                  <div className="h-7 w-24 ss-btn bg-emerald-100" />
+                  <div className="mt-4 aspect-[16/9] w-full ss-panel-alt bg-emerald-50" />
                   <div className="mt-4 h-4 w-3/4 rounded bg-slate-200" />
                   <div className="mt-2 h-4 w-full rounded bg-slate-100" />
                   <div className="mt-2 h-4 w-2/3 rounded bg-slate-100" />
@@ -719,7 +719,7 @@ export default function CitizenReports({
           </div>
         )}
         {reportsLoaded && !listError && publicReports.length === 0 && (
-          <p className="rounded-3xl border border-dashed border-emerald-200 bg-emerald-50/50 p-8 text-center text-sm text-slate-600">
+          <p className="ss-card-alt border border-dashed border-emerald-200 bg-emerald-50/50 p-8 text-center text-sm text-slate-600">
             Belum ada laporan warga dalam tujuh hari terakhir. Tekan “Kirim laporan” untuk menyampaikan kejadian.
           </p>
         )}
@@ -735,9 +735,9 @@ export default function CitizenReports({
               const isFlood = report.hazardType === 'flood'
 
               return (
-                <article key={report.id} className="flex min-w-0 flex-col rounded-3xl border border-emerald-100 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(6,63,48,0.5)]">
+                <article key={report.id} className="flex min-w-0 flex-col ss-card border border-emerald-100 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(6,63,48,0.5)]">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex min-h-7 items-center gap-2 rounded-full bg-emerald-950 px-3 text-xs font-semibold text-white">
+                    <span className="inline-flex min-h-7 items-center gap-2 ss-tag bg-emerald-950 px-3 text-xs font-semibold text-white">
                       {isFlood
                         ? <Waves className="h-3.5 w-3.5 text-lime-300" aria-hidden="true" />
                         : <Mountain className="h-3.5 w-3.5 text-lime-300" aria-hidden="true" />}
@@ -752,11 +752,11 @@ export default function CitizenReports({
                     <img
                       src={report.photoUrl}
                       alt="Foto pada laporan warga; isi laporan belum terverifikasi resmi"
-                      className="mt-4 aspect-[16/9] w-full rounded-2xl object-cover"
+                      className="mt-4 aspect-[16/9] w-full ss-panel object-cover"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="mt-4 flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-emerald-50 text-emerald-900">
+                    <div className="mt-4 flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 ss-panel-alt bg-emerald-50 text-emerald-900">
                       <ImageIcon className="h-7 w-7" aria-hidden="true" />
                       <span className="text-xs font-medium">Tidak ada foto pada laporan ini</span>
                     </div>
@@ -774,7 +774,7 @@ export default function CitizenReports({
                   </p>
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-100 pt-3">
-                    <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800">
+                    <span className="inline-flex min-h-7 items-center gap-1.5 ss-tag border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800">
                       <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                       Belum terverifikasi resmi
                     </span>

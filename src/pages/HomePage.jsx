@@ -994,8 +994,8 @@ export default function HomePage({ onOpenNotifications }) {
         <HeroSlideshowBackground index={heroSlideshow.index} />
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
           <div className="max-w-3xl">
-            <p className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 text-xs font-semibold text-white backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-[#B7F34A]" aria-hidden="true" />
+            <p className="inline-flex min-h-9 items-center gap-2 ss-tag border border-white/25 bg-black/35 px-4 text-xs font-semibold text-white backdrop-blur-sm">
+              <span className="h-2 w-2 rotate-45 bg-[#B7F34A]" aria-hidden="true" />
               {REGIONS.length} kabupaten/kota · informasi kewaspadaan
             </p>
             <div key={heroSlideshow.index} className="hero-copy">
@@ -1018,10 +1018,10 @@ export default function HomePage({ onOpenNotifications }) {
               <button
                 type="button"
                 onClick={() => document.getElementById('peta-kewaspadaan')?.scrollIntoView({ behavior: 'smooth' })}
-                className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#B7F34A] py-1.5 pl-5 pr-1.5 font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="inline-flex min-h-12 items-center gap-3 ss-btn bg-[#B7F34A] py-1.5 pl-5 pr-1.5 font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 Lihat Peta Kewaspadaan
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#063B2A] text-white">
+                <span className="flex h-9 w-9 items-center justify-center ss-icon bg-[#063B2A] text-white">
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </button>
@@ -1029,7 +1029,7 @@ export default function HomePage({ onOpenNotifications }) {
                 <button
                   type="button"
                   onClick={onOpenNotifications}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/30 px-5 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
+                  className="inline-flex min-h-12 items-center gap-2 ss-btn border border-white/30 px-5 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
                 >
                   <BellRing className="h-4 w-4 text-[#B7F34A]" aria-hidden="true" />
                   Atur peringatan
@@ -1039,7 +1039,7 @@ export default function HomePage({ onOpenNotifications }) {
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <p
-                className="inline-flex min-h-9 items-center rounded-full border border-white/20 bg-black/35 px-4 text-xs font-medium text-[#E8F8E9] backdrop-blur-sm"
+                className="inline-flex min-h-9 items-center ss-tag border border-white/20 bg-black/35 px-4 text-xs font-medium text-[#E8F8E9] backdrop-blur-sm"
                 aria-live="off"
               >
                 {HERO_SLIDES[heroSlideshow.index].caption}
@@ -1052,7 +1052,7 @@ export default function HomePage({ onOpenNotifications }) {
                     onClick={() => heroSlideshow.setIndex(slideIndex)}
                     aria-label={`Gambar ${slideIndex + 1}: ${slide.caption}`}
                     aria-current={slideIndex === heroSlideshow.index}
-                    className={`h-2.5 rounded-full transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A] ${
+                    className={`h-2.5 ss-btn transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7F34A] ${
                       slideIndex === heroSlideshow.index
                         ? 'w-7 bg-[#B7F34A]'
                         : 'w-2.5 bg-white/40 hover:bg-white/70'
@@ -1063,11 +1063,11 @@ export default function HomePage({ onOpenNotifications }) {
             </div>
 
             <div
-              className="mt-8 flex max-w-xl items-center gap-3 rounded-2xl border border-white/20 bg-black/35 p-3.5 backdrop-blur-sm"
+              className="mt-8 flex max-w-xl items-center gap-3 ss-panel border border-white/20 bg-black/35 p-3.5 backdrop-blur-sm"
               role="status"
               aria-live="polite"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#B7F34A] text-[#063B2A]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center ss-icon bg-[#B7F34A] text-[#063B2A]">
                 <BellRing className="h-5 w-5" aria-hidden="true" />
               </span>
               <span>
@@ -1122,8 +1122,8 @@ export default function HomePage({ onOpenNotifications }) {
         <div className="mx-auto max-w-[1240px]">
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="inline-flex min-h-8 items-center gap-2 rounded-full border border-[#DCE5DE] bg-[#EFFAF2] px-3 text-xs font-semibold text-[#1F4F3D]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0A4D33]" aria-hidden="true" />
+              <p className="inline-flex min-h-8 items-center gap-2 ss-tag border border-[#DCE5DE] bg-[#EFFAF2] px-3 text-xs font-semibold text-[#1F4F3D]">
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#0A4D33]" aria-hidden="true" />
                 Peta kewaspadaan kabupaten/kota
               </p>
               <h2
@@ -1137,16 +1137,16 @@ export default function HomePage({ onOpenNotifications }) {
                 yang tersedia di setiap wilayah.
               </p>
             </div>
-            <span className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-[#DCE5DE] bg-[#EFFAF2] px-4 text-sm font-semibold text-[#1F4F3D]">
+            <span className="inline-flex min-h-10 shrink-0 items-center ss-btn border border-[#DCE5DE] bg-[#EFFAF2] px-4 text-sm font-semibold text-[#1F4F3D]">
               {REGIONS.length} kabupaten/kota
             </span>
           </div>
 
-          <div className="rounded-[2rem] border border-[#DCE5DE] bg-[#EFFAF2] p-2 shadow-[0_12px_36px_rgba(6,59,42,0.08)] sm:p-3">
-            <div className="relative isolate h-[min(88dvh,60rem)] min-h-[56rem] overflow-hidden rounded-[1.5rem] border border-[#DCE5DE] bg-[#E6F0E8] sm:h-[min(84dvh,55rem)] sm:min-h-[44rem] lg:h-[min(82dvh,54rem)] lg:min-h-[42rem]">
+          <div className="ss-card border border-[#DCE5DE] bg-[#EFFAF2] p-2 shadow-[0_12px_36px_rgba(6,59,42,0.08)] sm:p-3">
+            <div className="relative isolate h-[min(88dvh,60rem)] min-h-[56rem] overflow-hidden ss-card-alt border border-[#DCE5DE] bg-[#E6F0E8] sm:h-[min(84dvh,55rem)] sm:min-h-[44rem] lg:h-[min(82dvh,54rem)] lg:min-h-[42rem]">
       {geoLoadError && (
         <div
-          className="absolute top-40 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1200] bg-red-50 text-red-900 border border-red-300 p-3 rounded-xl shadow-lg text-xs sm:text-sm"
+          className="absolute top-40 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1200] bg-red-50 text-red-900 border border-red-300 p-3 ss-input shadow-lg text-xs sm:text-sm"
           role="alert"
         >
           <p>{geoLoadError} Data skor tetap bisa dibaca, tetapi peta wilayah belum tersedia.</p>
@@ -1161,7 +1161,7 @@ export default function HomePage({ onOpenNotifications }) {
       )}
       {geoLoading && !geoData && (
         <div
-          className="absolute top-40 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1200] bg-white/95 text-slate-800 border border-slate-200 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm"
+          className="absolute top-40 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1200] bg-white/95 text-slate-800 border border-slate-200 px-4 py-3 ss-input shadow-lg text-xs sm:text-sm"
           role="status"
           aria-live="polite"
         >
@@ -1177,7 +1177,7 @@ export default function HomePage({ onOpenNotifications }) {
       }`}>
 
         {/* Pencarian Wilayah */}
-        <div className="pointer-events-auto relative flex min-h-12 w-full items-center rounded-full border border-[#DCE5DE] bg-[#EFFAF2]/95 px-4 shadow-md backdrop-blur sm:w-72">
+        <div className="pointer-events-auto relative flex min-h-12 w-full items-center ss-btn border border-[#DCE5DE] bg-[#EFFAF2]/95 px-4 shadow-md backdrop-blur sm:w-72">
           <Search className="mr-2 h-4 w-4 shrink-0 text-[#4A5D54]" />
           <select
             className="min-h-12 w-full cursor-pointer bg-transparent text-sm font-medium text-[#1F4F3D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
@@ -1199,7 +1199,7 @@ export default function HomePage({ onOpenNotifications }) {
 
         {/* Tanggal Prakiraan */}
         <div
-          className="pointer-events-auto flex w-full items-center gap-1 rounded-full border border-[#DCE5DE] bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
+          className="pointer-events-auto flex w-full items-center gap-1 ss-btn border border-[#DCE5DE] bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
           role="group"
           aria-label="Pilih tanggal prakiraan"
         >
@@ -1210,7 +1210,7 @@ export default function HomePage({ onOpenNotifications }) {
               onClick={() => setSelectedForecastDate(tab.date)}
               aria-pressed={selectedDay === tab.id}
               aria-label={`Tampilkan ${tab.label}, ${tab.date}`}
-              className={`min-h-11 flex-1 rounded-full px-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:flex-none sm:text-sm ${
+              className={`min-h-11 flex-1 ss-btn px-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:flex-none sm:text-sm ${
                 selectedDay === tab.id
                   ? 'bg-[#063B2A] text-white'
                   : 'text-[#4A5D54] hover:bg-[#EFFAF2]'
@@ -1224,7 +1224,7 @@ export default function HomePage({ onOpenNotifications }) {
 
         {/* Filter Jenis Bencana */}
         <div
-          className="pointer-events-auto flex w-full items-center gap-1 rounded-full border border-[#DCE5DE] bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
+          className="pointer-events-auto flex w-full items-center gap-1 ss-btn border border-[#DCE5DE] bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
           role="group"
           aria-label="Filter jenis risiko"
         >
@@ -1238,7 +1238,7 @@ export default function HomePage({ onOpenNotifications }) {
               type="button"
               onClick={() => setHazardType(item.id)}
               aria-pressed={hazardType === item.id}
-              className={`min-h-11 flex-1 rounded-full px-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:flex-none sm:text-sm ${
+              className={`min-h-11 flex-1 ss-btn px-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:flex-none sm:text-sm ${
                 hazardType === item.id
                   ? 'bg-[#0A4D33] text-white'
                   : 'text-[#4A5D54] hover:bg-[#EFFAF2]'
@@ -1250,7 +1250,7 @@ export default function HomePage({ onOpenNotifications }) {
         </div>
 
         <div
-          className="pointer-events-auto grid w-full grid-cols-3 gap-1 rounded-full border border-[#DCE5DE] bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
+          className="pointer-events-auto grid w-full grid-cols-3 gap-1 ss-btn border border-[#DCE5DE] bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
           role="group"
           aria-label="Filter lapisan peta"
         >
@@ -1262,7 +1262,7 @@ export default function HomePage({ onOpenNotifications }) {
               onClick={() => setMapLayers((current) => (
                 toggleMapLayerVisibility(current, layer.id)
               ))}
-              className={`min-h-11 min-w-0 rounded-full px-1.5 text-[10px] font-semibold leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:px-3 sm:text-xs ${
+              className={`min-h-11 min-w-0 ss-btn px-1.5 text-[10px] font-semibold leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33] sm:px-3 sm:text-xs ${
                 mapLayers[layer.id]
                   ? 'bg-[#063B2A] text-white'
                   : 'text-[#4A5D54] hover:bg-[#EFFAF2]'
@@ -1275,13 +1275,13 @@ export default function HomePage({ onOpenNotifications }) {
 
         {/* Menu Alat Peta */}
         <details className={`pointer-events-auto relative w-full sm:w-auto ${selectedRiskData ? 'hidden sm:block' : ''}`}>
-          <summary className="inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-[#DCE5DE] bg-white/95 px-4 text-sm font-semibold text-[#1F4F3D] shadow-md backdrop-blur hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]">
+          <summary className="inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 ss-btn border border-[#DCE5DE] bg-white/95 px-4 text-sm font-semibold text-[#1F4F3D] shadow-md backdrop-blur hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]">
             <MapPin className="w-4 h-4" />
             Alat Peta
             <span className="text-xs text-slate-400">⌄</span>
           </summary>
 
-          <div className="absolute top-full left-0 mt-2 w-full sm:w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl space-y-1">
+          <div className="absolute top-full left-0 mt-2 w-full sm:w-64 ss-input border border-slate-200 bg-white p-2 shadow-xl space-y-1">
 
             {/* Lokasi Saya */}
             <button
@@ -1352,7 +1352,7 @@ export default function HomePage({ onOpenNotifications }) {
         {/* Pesan Lokasi atau Tautan */}
         {(locationMessage || linkMessage) && (
           <div
-            className={`pointer-events-auto w-full sm:w-auto rounded-xl border px-3 py-2 text-xs shadow-md ${
+            className={`pointer-events-auto w-full sm:w-auto ss-input border px-3 py-2 text-xs shadow-md ${
               locationError
                 ? 'border-amber-300 bg-amber-50 text-amber-900'
                 : 'border-slate-200 bg-white/95 text-slate-700'
@@ -1366,7 +1366,7 @@ export default function HomePage({ onOpenNotifications }) {
         )}
       </div>
       {hasMapLegend && <div
-        className={`absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] rounded-2xl border border-[#DCE5DE] bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(14rem,calc(100vw-1.5rem))] ${
+        className={`absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] ss-panel-alt border border-[#DCE5DE] bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(14rem,calc(100vw-1.5rem))] ${
           isCameraPopupOpen ? 'max-sm:hidden' : ''
         }`}
         aria-label="Legenda lapisan peta"
@@ -1469,7 +1469,7 @@ export default function HomePage({ onOpenNotifications }) {
       {/* Status Data */}
       {mapAdminLevel === 'kabkota' && (
         <div
-          className={`absolute bottom-40 right-3 sm:right-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] rounded-2xl border border-[#DCE5DE] bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(16rem,calc(100vw-1.5rem))] ${
+          className={`absolute bottom-40 right-3 sm:right-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] ss-panel border border-[#DCE5DE] bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(16rem,calc(100vw-1.5rem))] ${
             isCameraPopupOpen ? 'max-sm:hidden' : ''
           }`}
           role="status"
@@ -1478,7 +1478,7 @@ export default function HomePage({ onOpenNotifications }) {
         >
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="font-bold text-sm text-[#063B2A]">Status Data</p>
-            <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${
+            <span className={`ss-tag px-2 py-1 text-[10px] font-bold ${
               forecastState === 'live' && !isStaleLiveData
                 ? 'bg-green-100 text-green-800'
                 : forecastState === 'error'
@@ -1528,7 +1528,7 @@ export default function HomePage({ onOpenNotifications }) {
               type="button"
               onClick={retryRiskRequest}
               disabled={riskApiLoading}
-              className="mt-2 min-h-11 w-full rounded-full bg-[#063B2A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0A4D33] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+              className="mt-2 min-h-11 w-full ss-btn bg-[#063B2A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0A4D33] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
             >
               {riskApiLoading ? 'Memeriksa koneksi...' : 'Coba ambil data terbaru'}
             </button>
@@ -1537,7 +1537,7 @@ export default function HomePage({ onOpenNotifications }) {
       )}
       {/* Top 5 Wilayah Berisiko */}
       {!selectedFeature && (
-        <div className={`absolute right-3 left-auto top-[22rem] z-[1000] max-h-[min(20vh,12rem)] w-[min(19rem,calc(100vw-1.5rem))] overflow-y-auto rounded-3xl border border-[#DCE5DE] bg-white/95 p-3.5 shadow-xl backdrop-blur sm:left-auto sm:right-4 sm:top-[18rem] sm:max-h-[55vh] 2xl:top-20 ${
+        <div className={`absolute right-3 left-auto top-[22rem] z-[1000] max-h-[min(20vh,12rem)] w-[min(19rem,calc(100vw-1.5rem))] overflow-y-auto ss-card border border-[#DCE5DE] bg-white/95 p-3.5 shadow-xl backdrop-blur sm:left-auto sm:right-4 sm:top-[18rem] sm:max-h-[55vh] 2xl:top-20 ${
           isCameraPopupOpen ? 'max-sm:hidden' : ''
         }`}>
           <div className="mb-3 flex items-start justify-between gap-2">
@@ -1591,7 +1591,7 @@ export default function HomePage({ onOpenNotifications }) {
                       type="button"
                       onClick={() => selectRegion(item.code)}
                       aria-label={`${item.name}, ${riskMeta.level}, skor ${score} dari 100`}
-                      className="group flex min-h-14 w-full items-center gap-3 rounded-2xl border border-[#DCE5DE] bg-white px-2.5 py-2 text-left transition hover:border-[#1F4F3D] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+                      className="group flex min-h-14 w-full items-center gap-3 ss-panel-alt border border-[#DCE5DE] bg-white px-2.5 py-2 text-left transition hover:border-[#1F4F3D] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
                     >
                       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${rankColor}`}>
                         {index + 1}
@@ -1659,7 +1659,7 @@ export default function HomePage({ onOpenNotifications }) {
       )}
       {selectedRegionCode && mapAdminLevel !== 'kabkota' && (
         <div
-          className="absolute bottom-24 left-3 right-3 sm:bottom-auto sm:left-auto sm:right-4 sm:top-4 sm:w-[min(23rem,calc(100vw-2rem))] z-[1200] max-h-[min(48vh,32rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-4 text-xs shadow-xl backdrop-blur-md"
+          className="absolute bottom-24 left-3 right-3 sm:bottom-auto sm:left-auto sm:right-4 sm:top-4 sm:w-[min(23rem,calc(100vw-2rem))] z-[1200] max-h-[min(48vh,32rem)] overflow-y-auto ss-panel border border-slate-200 bg-white/95 p-4 text-xs shadow-xl backdrop-blur-md"
           aria-label="Navigasi tingkat wilayah"
         >
           <div className="flex items-start justify-between gap-3">
@@ -1714,7 +1714,7 @@ export default function HomePage({ onOpenNotifications }) {
             <button
               type="button"
               onClick={returnToParentMap}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+              className="flex min-h-11 w-full items-center justify-center gap-2 ss-input bg-slate-900 px-3 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
             >
               <span aria-hidden="true">←</span>
               {mapAdminLevel === 'desa' ? 'Kembali ke kecamatan' : 'Kembali ke kabupaten/kota'}
@@ -1722,13 +1722,13 @@ export default function HomePage({ onOpenNotifications }) {
             <button
               type="button"
               onClick={() => selectRegion(null)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+              className="min-h-11 w-full ss-input border border-slate-200 bg-white px-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
             >
               Lihat seluruh peta Sumatera Utara
             </button>
           </div>
 
-          <div className="mt-3 rounded-xl bg-slate-50 p-3">
+          <div className="mt-3 ss-input bg-slate-50 p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="font-bold text-slate-800">Informasi batas wilayah</p>
               <span className="rounded-md bg-white px-2 py-1 text-[10px] font-semibold text-slate-500">
@@ -1752,7 +1752,7 @@ export default function HomePage({ onOpenNotifications }) {
           </div>
 
           {(adminGeoLoading || localRiskLoading) && (
-            <div className="mt-3 space-y-2 rounded-xl border border-blue-100 bg-blue-50 p-3">
+            <div className="mt-3 space-y-2 ss-input border border-blue-100 bg-blue-50 p-3">
               {adminGeoLoading && mapAdminLevel !== 'kabkota' && (
                 <p className="text-blue-800" role="status">
                   Memuat batas administrasi...
@@ -1767,7 +1767,7 @@ export default function HomePage({ onOpenNotifications }) {
           )}
 
           {adminGeoError && mapAdminLevel !== 'kabkota' && (
-            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-red-800" role="alert">
+            <div className="mt-3 ss-input border border-red-200 bg-red-50 p-3 text-red-800" role="alert">
               <p className="font-semibold">Batas wilayah gagal dimuat</p>
               <p className="mt-1">{adminGeoError}</p>
               <button
@@ -1781,7 +1781,7 @@ export default function HomePage({ onOpenNotifications }) {
           )}
 
           {localRiskError && (
-            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-red-800" role="alert">
+            <div className="mt-3 ss-input border border-red-200 bg-red-50 p-3 text-red-800" role="alert">
               <p className="font-semibold">Skor risiko lokal gagal dimuat</p>
               <p className="mt-1">{localRiskError}</p>
               <button
@@ -1810,10 +1810,10 @@ export default function HomePage({ onOpenNotifications }) {
                 value={adminSearchTerm}
                 onChange={(event) => setAdminSearchTerm(event.target.value)}
                 placeholder="Ketik nama wilayah..."
-                className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+                className="mt-2 min-h-11 w-full ss-input border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
               />
               {adminSearchResults.length > 0 && (
-                <ul className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-slate-200">
+                <ul className="mt-2 max-h-48 overflow-y-auto ss-input border border-slate-200">
                   {adminSearchResults.map((feature) => (
                     <li key={feature.code}>
                       <button
@@ -1930,70 +1930,68 @@ export default function HomePage({ onOpenNotifications }) {
             className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
             aria-label="Ringkasan data kewaspadaan"
           >
-            <article className="rounded-3xl border border-[#DCE5DE] bg-[#EFFAF2] p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-sm font-semibold text-[#4A5D54]">Kewaspadaan tertinggi</h3>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
-                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-4 text-2xl font-bold text-[#063B2A]">
-                {highestRiskRegion ? `${highestRiskScore}/100` : 'Belum tersedia'}
+            <article className="ss-card relative overflow-hidden bg-[#063B2A] p-5 text-white">
+              <span aria-hidden="true" className="ss-stat-index absolute right-4 top-3 text-xs font-bold text-[#B7F34A]/70">01</span>
+              <h3 className="ss-eyebrow flex items-center gap-2 text-[11px] font-bold text-[#B7F34A]">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Kewaspadaan tertinggi
+              </h3>
+              <p className="mt-5 text-4xl font-extrabold tracking-tight">
+                {highestRiskRegion ? `${highestRiskScore}` : '—'}
+                {highestRiskRegion && <span className="text-lg font-bold text-[#B7F34A]">/100</span>}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#4A5D54]">
+              <p className="mt-2 border-t border-white/15 pt-2.5 text-xs leading-relaxed text-[#C9FCE3]">
                 {highestRiskRegion
                   ? `${highestRiskRegion.name} · ${getRiskMeta(highestRiskScore).level}`
-                  : 'Menunggu data prakiraan yang dapat digunakan.'}
+                  : 'Belum tersedia. Menunggu data prakiraan yang dapat digunakan.'}
               </p>
             </article>
 
-            <article className="rounded-3xl border border-[#DCE5DE] bg-[#EFFAF2] p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-sm font-semibold text-[#4A5D54]">Hujan 7 hari tertinggi</h3>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
-                  <CloudRain className="h-5 w-5" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-4 text-2xl font-bold text-[#063B2A]">
+            <article className="ss-card-alt border border-[#DCE5DE] border-t-4 border-t-[#B7F34A] bg-white p-5">
+              <span aria-hidden="true" className="ss-stat-index float-right text-xs font-bold text-[#0A4D33]/50">02</span>
+              <h3 className="ss-eyebrow flex items-center gap-2 text-[11px] font-bold text-[#0A4D33]">
+                <CloudRain className="h-4 w-4" aria-hidden="true" />
+                Hujan 7 hari tertinggi
+              </h3>
+              <p className="mt-5 text-4xl font-extrabold tracking-tight text-[#063B2A]">
                 {highestRainfallRecord
-                  ? `${Number(highestRainfallRecord.rainfall7dMm).toLocaleString('id-ID', { maximumFractionDigits: 1 })} mm`
-                  : 'Belum tersedia'}
+                  ? Number(highestRainfallRecord.rainfall7dMm).toLocaleString('id-ID', { maximumFractionDigits: 1 })
+                  : '—'}
+                {highestRainfallRecord && <span className="text-lg font-bold text-[#0A4D33]"> mm</span>}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#4A5D54]">
+              <p className="mt-2 border-t border-[#DCE5DE] pt-2.5 text-xs leading-relaxed text-[#4A5D54]">
                 {highestRainfallRecord
                   ? `${highestRainfallRecord.regionName || 'Wilayah'} · data prakiraan`
-                  : 'Akumulasi hanya ditampilkan jika data tersedia.'}
+                  : 'Belum tersedia. Akumulasi hanya ditampilkan jika data tersedia.'}
               </p>
             </article>
 
-            <article className="rounded-3xl border border-[#DCE5DE] bg-[#EFFAF2] p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-sm font-semibold text-[#4A5D54]">Pembaruan terakhir</h3>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
-                  <Clock3 className="h-5 w-5" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-4 text-lg font-bold text-[#063B2A]">
+            <article className="ss-card border-l-4 border-l-[#063B2A] bg-[#EFFAF2] p-5">
+              <span aria-hidden="true" className="ss-stat-index float-right text-xs font-bold text-[#0A4D33]/50">03</span>
+              <h3 className="ss-eyebrow flex items-center gap-2 text-[11px] font-bold text-[#0A4D33]">
+                <Clock3 className="h-4 w-4" aria-hidden="true" />
+                Pembaruan terakhir
+              </h3>
+              <p className="mt-5 text-2xl font-extrabold leading-snug tracking-tight text-[#063B2A]">
                 {updatedAtLabel ? `${updatedAtLabel} WIB` : 'Belum tersedia'}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#4A5D54]">
+              <p className="mt-2 border-t border-[#063B2A]/10 pt-2.5 text-xs leading-relaxed text-[#4A5D54]">
                 Waktu dari data prakiraan yang sedang dipilih.
               </p>
             </article>
 
-            <article className="rounded-3xl border border-[#DCE5DE] bg-[#EFFAF2] p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-sm font-semibold text-[#4A5D54]">Status data</h3>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
-                  <Database className="h-5 w-5" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-4 text-lg font-bold text-[#063B2A]">{selectedStatusLabel}</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#4A5D54]">{dataModeLabel}</p>
+            <article className="ss-card-alt border border-dashed border-[#0A4D33]/40 bg-white p-5">
+              <span aria-hidden="true" className="ss-stat-index float-right text-xs font-bold text-[#0A4D33]/50">04</span>
+              <h3 className="ss-eyebrow flex items-center gap-2 text-[11px] font-bold text-[#0A4D33]">
+                <Database className="h-4 w-4" aria-hidden="true" />
+                Status data
+              </h3>
+              <p className="mt-5 text-2xl font-extrabold leading-snug tracking-tight text-[#063B2A]">{selectedStatusLabel}</p>
+              <p className="mt-2 border-t border-[#DCE5DE] pt-2.5 text-xs leading-relaxed text-[#4A5D54]">{dataModeLabel}</p>
             </article>
           </div>
 
-          <p className="mt-5 flex items-start gap-3 rounded-2xl border border-[#DCE5DE] bg-[#EFFAF2] px-4 py-4 text-sm leading-relaxed text-[#1F4F3D]">
+          <p className="mt-5 flex items-start gap-3 ss-panel-alt border border-[#DCE5DE] bg-[#EFFAF2] px-4 py-4 text-sm leading-relaxed text-[#1F4F3D]">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0A4D33]" aria-hidden="true" />
             <span>
               Indeks kewaspadaan dinamis berskala kabupaten/kota, bukan persentase peluang kejadian

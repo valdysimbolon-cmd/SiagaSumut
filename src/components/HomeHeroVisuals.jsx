@@ -70,17 +70,17 @@ export function HeroMapCard({ geoData, points, statusLabel, isLive }) {
 
   return (
     <div className="relative mx-auto w-full max-w-[30rem]">
-      <div className="relative rounded-[2rem] border border-white/15 bg-[#0A4D33]/70 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur sm:p-6">
+      <div className="relative ss-card border border-white/15 bg-[#0A4D33]/70 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#B7F34A]">
             SiagaSumut
           </span>
-          <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#E8F8E9]">
+          <span className="ss-tag border border-white/15 bg-white/5 px-3 py-1.5 text-[10px] font-semibold text-[#E8F8E9]">
             Sumatera Utara
           </span>
         </div>
 
-        <div className="relative mt-4 overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#052e20]">
+        <div className="relative mt-4 overflow-hidden ss-card-alt border border-white/10 bg-[#052e20]">
           <svg
             viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
             className="block aspect-[14/11] w-full"
@@ -132,7 +132,7 @@ export function HeroMapCard({ geoData, points, statusLabel, isLive }) {
                     style={{ backgroundColor: color }}
                   />
                 </span>
-                <span className="whitespace-nowrap rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                <span className="whitespace-nowrap ss-tag bg-black/45 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
                   {point.shortName}
                   {point.score != null && (
                     <span className="text-[#B7F34A]"> · {Math.round(point.score)}</span>
@@ -142,11 +142,11 @@ export function HeroMapCard({ geoData, points, statusLabel, isLive }) {
             )
           })}
 
-          <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-black/40 px-3 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
+          <span className="absolute bottom-3 left-3 ss-tag border border-white/15 bg-black/40 px-3 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
             Pantauan Banjir &amp; Longsor
           </span>
           <span
-            className={`absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+            className={`absolute bottom-3 right-3 ss-tag px-2.5 py-1 text-[10px] font-bold ${
               isLive ? 'bg-[#B7F34A] text-[#063B2A]' : 'bg-black/45 text-white backdrop-blur-sm'
             }`}
           >

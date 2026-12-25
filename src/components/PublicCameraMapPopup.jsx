@@ -66,7 +66,7 @@ export function CameraClusterPopup({ group }) {
             <button
               type="button"
               onClick={() => setSelectedCameraId(camera.id)}
-              className="min-h-11 w-full rounded border border-slate-200 px-2 py-1 text-left font-semibold text-slate-800 hover:bg-slate-50"
+              className="min-h-11 w-full ss-btn border border-slate-200 px-2 py-1 text-left font-semibold text-slate-800 hover:bg-slate-50"
             >
               {camera.name}
               <span className="block font-normal text-slate-600">{camera.status}</span>

@@ -81,7 +81,7 @@ export default function AdministrativeDetailPanel({
         <button
           type="button"
           onClick={onClose}
-          className="min-w-11 min-h-11 shrink-0 flex items-center justify-center rounded-xl text-slate-200 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          className="min-w-11 min-h-11 shrink-0 flex items-center justify-center ss-input text-slate-200 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
           aria-label="Tutup rincian lokal"
         >
           <X className="h-5 w-5" />
@@ -90,7 +90,7 @@ export default function AdministrativeDetailPanel({
 
       {/* Konten Scrollable */}
       <div className="min-h-0 flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-5 text-sm bg-slate-50/70">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="ss-panel border border-slate-200 bg-white p-4 shadow-sm">
           <p className="text-xs text-slate-500">Estimasi risiko lokal</p>
           <p className="text-2xl font-extrabold text-slate-900 tracking-tight">
             {level} · {score}/100
@@ -101,22 +101,22 @@ export default function AdministrativeDetailPanel({
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-xl border border-blue-100 bg-white p-3 shadow-sm">
+          <div className="ss-input border border-blue-100 bg-white p-3 shadow-sm">
             <p className="text-slate-500">Hujan target</p>
             <p className="font-bold text-slate-800">{forecast.rainfallMm} mm</p>
           </div>
 
-          <div className="rounded-xl border border-blue-100 bg-white p-3 shadow-sm">
+          <div className="ss-input border border-blue-100 bg-white p-3 shadow-sm">
             <p className="text-slate-500">Akumulasi 3 hari</p>
             <p className="font-bold text-slate-800">{forecast.rainfall3dMm} mm</p>
           </div>
 
-          <div className="rounded-xl border border-blue-100 bg-white p-3 shadow-sm">
+          <div className="ss-input border border-blue-100 bg-white p-3 shadow-sm">
             <p className="text-slate-500">Akumulasi 7 hari</p>
             <p className="font-bold text-slate-800">{forecast.rainfall7dMm} mm</p>
           </div>
 
-          <div className="rounded-xl border border-blue-100 bg-white p-3 shadow-sm">
+          <div className="ss-input border border-blue-100 bg-white p-3 shadow-sm">
             <p className="text-slate-500">Probabilitas hujan</p>
             <p className="font-bold text-slate-800">
               {forecast.rainProbabilityMax == null ? '—' : `${forecast.rainProbabilityMax}%`}
@@ -139,7 +139,7 @@ export default function AdministrativeDetailPanel({
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 text-xs text-slate-700 shadow-sm">
+        <section className="ss-panel-alt border border-slate-200 bg-white p-4 space-y-2 text-xs text-slate-700 shadow-sm">
           <p className="font-bold text-slate-900">Kualitas dan resolusi data</p>
           <p>Kepercayaan: <strong>{forecast.confidence.level}</strong>. {forecast.confidence.reason}</p>
           <p>Resolusi DEM: raster GLO-30, diproses pada grid 30 m dan diagregasi per poligon.</p>
@@ -151,7 +151,7 @@ export default function AdministrativeDetailPanel({
           <p>Formula: {forecast.formulaVersion}; tidak memakai riwayat DIBI lokal.</p>
         </section>
 
-        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
+        <section className="ss-panel border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
           <p className="font-bold">Batas penggunaan</p>
           <p>
             Ini indeks estimasi risiko, bukan probabilitas terkalibrasi atau peringatan resmi.

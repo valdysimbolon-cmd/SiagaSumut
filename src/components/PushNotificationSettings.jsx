@@ -191,11 +191,11 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
   return (
     <section
       aria-labelledby="push-notification-title"
-      className="space-y-3 rounded-3xl border border-[#DCE5DE] bg-white p-4"
+      className="space-y-3 ss-card border border-[#DCE5DE] bg-white p-4"
     >
       <div>
         <h3 id="push-notification-title" className="flex items-center gap-2 text-sm font-bold text-[#063B2A]">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#063B2A] text-[#B7F34A]">
+          <span className="flex h-9 w-9 items-center justify-center ss-icon bg-[#063B2A] text-[#B7F34A]">
             <Bell aria-hidden="true" className="h-4 w-4" />
           </span>
           Peringatan browser
@@ -207,20 +207,20 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
       </div>
 
       {appleInstallRequired && (
-        <p className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+        <p className="ss-panel border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
           Di iPhone/iPad, tambahkan SiagaSumut ke Layar Utama melalui menu Bagikan. Buka kembali dari ikon
           Layar Utama sebelum mengaktifkan peringatan.
         </p>
       )}
 
       {permission === 'denied' && (
-        <p className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+        <p className="ss-panel-alt border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
           Izin notifikasi saat ini ditolak. Ubah izin situs SiagaSumut dari pengaturan browser.
         </p>
       )}
 
       {subscription && (
-        <p role="status" className="rounded-2xl border border-[#DCE5DE] bg-[#EFFAF2] p-3 text-xs text-[#0A4D33]">
+        <p role="status" className="ss-panel border border-[#DCE5DE] bg-[#EFFAF2] p-3 text-xs text-[#0A4D33]">
           Peringatan aktif untuk {savedNames.join(', ') || regionName}.
         </p>
       )}
@@ -236,10 +236,10 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Contoh: Toba"
-            className="mt-1 min-h-11 w-full rounded-full border border-[#DCE5DE] bg-white px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+            className="mt-1 min-h-11 w-full ss-input border border-[#DCE5DE] bg-white px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
           />
         </label>
-        <div className="max-h-40 overflow-y-auto rounded-2xl border border-[#DCE5DE] bg-[#EFFAF2] p-2">
+        <div className="max-h-40 overflow-y-auto ss-panel-alt border border-[#DCE5DE] bg-[#EFFAF2] p-2">
           {filteredRegions.map((region) => (
             <label key={region.code} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-xs text-[#1F4F3D] hover:bg-white">
               <input
@@ -263,7 +263,7 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
           type="button"
           onClick={activate}
           disabled={busy || (subscription !== null && !selectionChanged)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#B7F34A] px-4 text-xs font-bold text-[#063B2A] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          className="inline-flex min-h-11 items-center gap-2 ss-btn bg-[#B7F34A] px-4 text-xs font-bold text-[#063B2A] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           <Bell aria-hidden="true" className="h-4 w-4" />
           {busy
@@ -277,7 +277,7 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
             type="button"
             onClick={deactivate}
             disabled={busy}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#DCE5DE] bg-white px-4 text-xs font-semibold text-[#1F4F3D] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+            className="inline-flex min-h-11 items-center gap-2 ss-btn border border-[#DCE5DE] bg-white px-4 text-xs font-semibold text-[#1F4F3D] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
           >
             <BellOff aria-hidden="true" className="h-4 w-4" />
             Matikan peringatan

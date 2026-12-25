@@ -42,7 +42,7 @@ export function ReportDetails({ report, onBack }) {
       {!report.photoUrl && report.photoAvailable && (
         <p className="text-slate-600">Foto tersedia; tautan foto sedang dimuat.</p>
       )}
-      <p className="rounded bg-amber-50 p-2 font-semibold text-amber-900">
+      <p className="ss-tag bg-amber-50 p-2 font-semibold text-amber-900">
         Laporan warga, belum terverifikasi resmi.
       </p>
     </div>
@@ -76,7 +76,7 @@ export function ReportClusterPopup({ group }) {
             <button
               type="button"
               onClick={() => setSelectedReportId(report.id)}
-              className="min-h-11 w-full rounded border border-slate-200 px-2 py-1 text-left font-semibold text-slate-800 hover:bg-slate-50"
+              className="min-h-11 w-full ss-btn border border-slate-200 px-2 py-1 text-left font-semibold text-slate-800 hover:bg-slate-50"
             >
               {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
               <span className="block font-normal text-slate-600">

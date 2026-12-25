@@ -146,3 +146,54 @@ textarea {
     line-height: 44px;
   }
 }
+
+/* --- Bahasa bentuk editorial SiagaSumut ---
+   Menggantikan kapsul/kartu membulat seragam: sudut asimetris "daun"
+   (satu sisi tajam, sisi seberang membulat), label tab beraksen kiri,
+   dan ikon squircle. Lingkaran hanya untuk titik status, penanda peta,
+   dan indikator yang memang berfungsi sebagai titik. */
+.ss-tag {
+  border-radius: 2px 12px 12px 2px;
+  box-shadow: inset 3px 0 0 var(--ss-accent);
+}
+.ss-btn {
+  border-radius: 3px 16px 3px 16px;
+}
+.ss-btn-alt {
+  border-radius: 16px 3px 16px 3px;
+}
+.ss-icon {
+  border-radius: 4px 14px 4px 14px;
+}
+.ss-card {
+  border-radius: 6px 28px 6px 28px;
+}
+.ss-card-alt {
+  border-radius: 28px 6px 28px 6px;
+}
+.ss-panel {
+  border-radius: 4px 20px 4px 20px;
+}
+.ss-panel-alt {
+  border-radius: 20px 4px 20px 4px;
+}
+.ss-input {
+  border-radius: 3px 14px 3px 14px;
+}
+.ss-eyebrow {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ss-stat-index {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 4px 20px 4px 20px;
+}
+.leaflet-popup-tip {
+  border-radius: 2px;
+}
+.leaflet-bar a {
+  border-radius: 3px 10px 3px 10px !important;
+}

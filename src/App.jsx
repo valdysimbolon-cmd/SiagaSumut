@@ -38,7 +38,7 @@ function NavigationItem({ item, onClick }) {
       end={item.end}
       onClick={onClick}
       className={({ isActive }) => (
-        `flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] ${
+        `flex min-h-11 items-center gap-2 ss-btn px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] ${
           isActive
             ? 'bg-[#EFFAF2] text-[#063B2A]'
             : 'text-[#4A5D54] hover:bg-[#F4FFF7] hover:text-[#063B2A]'
@@ -48,7 +48,7 @@ function NavigationItem({ item, onClick }) {
       {({ isActive }) => (
         <>
           <span
-            className={`h-2 w-2 shrink-0 rounded-full ${isActive ? 'bg-[#B7F34A]' : 'bg-transparent'}`}
+            className={`h-2 w-2 shrink-0 rotate-45 ${isActive ? 'bg-[#B7F34A]' : 'bg-transparent'}`}
             aria-hidden="true"
           />
           <Icon className="h-4 w-4 shrink-0 lg:hidden" aria-hidden="true" />
@@ -70,7 +70,7 @@ function MobileNavigationMenu() {
         aria-expanded={mobileMenuOpen}
         aria-controls="mobile-site-navigation"
         onClick={() => setMobileMenuOpen((open) => !open)}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#DCE5DE] text-[#063B2A] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] lg:hidden"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center ss-icon border border-[#DCE5DE] text-[#063B2A] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] lg:hidden"
       >
         {mobileMenuOpen
           ? <X className="h-5 w-5" aria-hidden="true" />
@@ -81,7 +81,7 @@ function MobileNavigationMenu() {
         <nav
           id="mobile-site-navigation"
           aria-label="Navigasi mobile"
-          className="absolute right-0 top-full z-50 mt-3 w-[min(20rem,calc(100vw-1.5rem))] rounded-3xl border border-[#DCE5DE] bg-white p-2 shadow-xl lg:hidden"
+          className="absolute right-0 top-full z-50 mt-3 w-[min(20rem,calc(100vw-1.5rem))] ss-card border border-[#DCE5DE] bg-white p-2 shadow-xl lg:hidden"
         >
           {navigation.map((item) => (
             <NavigationItem
@@ -105,7 +105,7 @@ function SiteHeader({ onOpenNotifications }) {
         <NavLink
           to="/"
           aria-label="SiagaSumut, beranda peta kewaspadaan"
-          className="flex min-h-11 shrink-0 items-center rounded-xl bg-white px-1.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          className="flex min-h-11 shrink-0 items-center ss-input bg-white px-1.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           <img
             src="/logo/logo-web.png"
@@ -122,12 +122,12 @@ function SiteHeader({ onOpenNotifications }) {
           <button
             type="button"
             onClick={onOpenNotifications}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#B7F34A] py-1 pl-3 pr-1.5 text-xs font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] max-[360px]:gap-1 max-[360px]:px-2 max-[360px]:text-[10px] sm:pl-4 sm:text-sm"
+            className="inline-flex min-h-11 items-center gap-2 ss-btn bg-[#B7F34A] py-1 pl-3 pr-1.5 text-xs font-bold text-[#063B2A] transition-colors hover:bg-[#a8e83a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33] max-[360px]:gap-1 max-[360px]:px-2 max-[360px]:text-[10px] sm:pl-4 sm:text-sm"
           >
             <BellRing className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="sm:hidden">Peringatan</span>
             <span className="hidden sm:inline">Aktifkan Peringatan</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#063B2A] text-white max-[360px]:hidden">
+            <span className="flex h-8 w-8 items-center justify-center ss-icon bg-[#063B2A] text-white max-[360px]:hidden">
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </button>
@@ -147,7 +147,7 @@ function SiteFooter() {
           <NavLink
             to="/"
             aria-label="SiagaSumut, beranda"
-            className="inline-flex min-h-12 items-center rounded-2xl bg-white px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
+            className="inline-flex min-h-12 items-center ss-panel bg-white px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B7F34A]"
           >
             <img
               src="/logo/logo-web.png"
@@ -211,7 +211,7 @@ function NotificationDialog({ open, onOpenChange }) {
       ref={dialogRef}
       aria-labelledby="notification-dialog-title"
       onClose={() => onOpenChange(false)}
-      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(42rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[28px] border border-[#DCE5DE] bg-white p-0 text-[#063B2A] shadow-2xl backdrop:bg-[#063B2A]/60"
+      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(42rem,calc(100vw-1.5rem))] overflow-y-auto ss-card-alt border border-[#DCE5DE] bg-white p-0 text-[#063B2A] shadow-2xl backdrop:bg-[#063B2A]/60"
     >
       <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#DCE5DE] bg-white/95 px-5 py-4 backdrop-blur sm:px-7">
         <div>
@@ -230,7 +230,7 @@ function NotificationDialog({ open, onOpenChange }) {
           autoFocus
           onClick={() => onOpenChange(false)}
           aria-label="Tutup pengaturan peringatan"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#063B2A] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center ss-icon text-[#063B2A] hover:bg-[#EFFAF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -264,7 +264,7 @@ function App() {
     <BrowserRouter>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[3000] focus:rounded-full focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-[#063B2A] focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[3000] focus:ss-btn focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-[#063B2A] focus:shadow-lg"
       >
         Lewati ke konten utama
       </a>

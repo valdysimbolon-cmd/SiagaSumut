@@ -112,12 +112,26 @@ Laporan ini merangkum perubahan Tugas 1–9 dan pemeriksaan akhir Tugas 10. Stat
 
 Tahap 1–4 dipush berurutan: `36837dd`, `008c97c`, `28a949e`, `402f6e1`. Migration detail lokasi `20261224000000_add_citizen_report_area_details.sql` perlu diterapkan setelah dua migration laporan sebelumnya dan sebelum backend hasil revisi digunakan pada Supabase. Penerapan database live belum diverifikasi dari workspace ini.
 
-## Filter peta: laporan warga dan kamera publik — 24 Desember 2026
+## Filter peta: laporan warga dan kamera publik — diperbarui 25 Desember 2026
 
 Peta menyediakan filter terpisah **Indeks Bahaya**, **Laporan Warga**, dan **Kamera**. Laporan yang berhasil terkirim langsung menjadi pin publik selama tujuh hari; koordinat publik dibulatkan dua desimal (perkiraan sekitar 1 km), popup tetap menyebut laporan belum terverifikasi resmi, dan skor risiko tidak berubah. Tidak ada admin atau antrean persetujuan.
 
-Registri kamera individual tetap kosong setelah verifikasi browser pada 24 Desember 2026 pukul 22:51–22:57 WIB. Kandidat mencakup MedanHub Imam Bonjol-Suprapto; Sungai Deli, Jembatan Suprapto, Sungai Babura, Jembatan Kpt. Maulana Lubis, Genangan Gatot Subroto, dan Guru Patimpus di Medan; Jembatan Sigagak di Pematangsiantar; Simpang Butong di Asahan; Simpang Enam di Karo; Jembatan Wampu di Langkat; serta halaman Pantaoo untuk Sungai Babura. Player ATCS gagal dengan error Video.js “No compatible source was found for this media”, iframe MedanHub gagal (`net::ERR_ABORTED`), Pantaoo web tidak menyediakan player, dan gambar Jembatan Wampu tampak kosong/tidak bergerak. URL, koordinat kandidat yang tampak di sumber, waktu pemeriksaan tiap halaman, dan alasan dikeluarkan tersedia di [audit sumber](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md) dan [catatan registry](../src/data/publicCameraRegistry.js). Jumlah titik lolos: Medan 0, Pematangsiantar 0, Asahan 0, Karo 0, Langkat 0.
+Registry produksi berisi tiga titik kamera Kota Medan:
 
-Status Tahap 3: **belum selesai** karena tidak ada feed yang lolos putar. Status Tahap 4: komponen lapisan, marker, popup, dan tautan sumber telah diuji interaksinya hanya memakai fixture UI sintetis sementara; tidak ada hasil yang membuktikan kamera nyata. Status Tahap 5: browser mengaktifkan ketiga lapisan dan mengetuk marker fixture pada desktop 1280×900 CSS px serta HP 390×843 CSS px. Popup menampilkan nama, wilayah, status, sumber, catatan koordinat, dan tombol **Lihat Tayangan**; atribut `target="_blank"` dan `rel="noopener noreferrer"` diperiksa. Pada HP, panel legenda/status/Top 5 bersembunyi ketika popup dibuka dan pulih sesudah ditutup. Fixture telah dihapus dan registri kembali kosong sebelum tes final. Klik tautan tidak menghasilkan tab baru yang dapat diamati di browser otomasi; pembukaan halaman sumber belum terverifikasi. Pengujian ini bukan bukti pemutaran feed kamera atau interaksi kamera nyata.
+| Kamera | Koordinat | Dasar koordinat dan verifikasi |
+|---|---|---|
+| [Sungai Deli Suprapto](https://atcsindonesia.com/cctv/medan/sungai-deli-suprapto-pdk2v7) | `3.58044, 98.68064` | Perkiraan dari kandidat ATCS terdahulu dan pencocokan nama Sungai Deli/Jalan Suprapto pada peta; bukan posisi presisi perangkat. Pengguna mengonfirmasi tayangan bergerak di Chrome biasa pada malam 24 Desember 2026. |
+| [Jembatan Suprapto](https://atcsindonesia.com/cctv/medan/jembatan-suprapto-1phyb78) | `3.58044, 98.68064` | Perkiraan area Jembatan Suprapto/Sungai Deli, bukan posisi presisi perangkat. Status Live pada halaman sumber tidak diklaim sebagai konfirmasi gerak manual. |
+| [Imam Bonjol - Suprapto / Simpang Air Mancur Imanuel](https://medanhub.medan.go.id/cctv/imam-bonjol-suprapto-12711314) | `3.57787, 98.67712` | Koordinat resmi dari metadata MedanHub. Tayangan belum dikonfirmasi bergerak manual. |
 
-**Pemeriksaan final filter peta:** pada Node `v20.19.6` (di bawah persyaratan paket `>=22.12.0`; Node 22 tidak tersedia), `npm test` lulus **79/79**, `npm run lint` lulus, dan `npm run build` lulus. Pemeriksaan ini dilakukan sesudah fixture dihapus. Hash commit/push dilaporkan dalam ringkasan akhir tugas. Tidak ada deploy yang dilakukan.
+Kegagalan player browser otomasi pada pemeriksaan sebelumnya tidak dipakai untuk menolak bukti Chrome pengguna atau mengosongkan registry. Popup berisi nama, penjelasan lokasi, wilayah, sumber, catatan koordinat/verifikasi, dan tombol **Lihat Siaran Langsung**. Implementasi tautan menetapkan `target="_blank"` dan `rel="noopener noreferrer"`; pembukaan tab baru belum diverifikasi dengan klik browser. Video tetap dibuka di halaman sumber, bukan di-embed.
+
+**Bukti screenshot yang tersedia:**
+
+- [Peta desktop](./evidence/kamera-desktop.png) menampilkan peta Medan, cluster tiga kamera, dan legenda kamera; baris filter terpotong dari tangkapan.
+- [Popup desktop](./evidence/kamera-popup-desktop.png) menampilkan detail Sungai Deli Suprapto dan tautan siaran.
+- Screenshot HP yang dicoba hanya menangkap footer, bukan peta, sehingga tidak dipakai sebagai bukti dan harus diambil ulang pada viewport HP dengan filter Kamera aktif.
+
+**Validasi akhir lokal:** `npm test` lulus 81/81; `npm run lint` lulus; `npm run build` lulus. Node yang tersedia `v20.19.6`, di bawah engine repo `>=22.12.0`, jadi validasi perlu diulang pada Node yang didukung. Tidak ada deploy yang dilakukan.
+
+**Langkah berikutnya:** ambil screenshot peta HP yang valid, verifikasi klik tautan membuka tab baru tanpa menilai keberhasilan pemutaran lewat otomasi, dan ulangi tes/lint/build pada Node `>=22.12.0`. Hash commit dan status push dilaporkan setelah commit/push `main`.

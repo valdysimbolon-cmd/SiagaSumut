@@ -17,10 +17,12 @@ function CameraDetails({ camera, onBack }) {
           </button>
         )}
         <h3 className="text-sm font-bold text-slate-900">{camera.name}</h3>
-        <p>{region?.name || camera.regionCode}</p>
+        <p>Lokasi: {camera.locationDescription}</p>
+        <p>Wilayah: {region?.name || camera.regionCode}</p>
         <p>Status terakhir: {camera.status} · verifikasi {camera.lastVerifiedAt}</p>
-        <p>{camera.owner}</p>
+        <p>Sumber: {camera.owner}</p>
         {camera.coordinateNote && <p>{camera.coordinateNote}</p>}
+        <p>{camera.verificationNote}</p>
         <p className="font-semibold text-amber-800">
           Kamera kondisi jalan dari sumber publik; bukan sensor banjir atau longsor dan bukan milik SiagaSumut.
         </p>
@@ -32,7 +34,7 @@ function CameraDetails({ camera, onBack }) {
         rel="noopener noreferrer"
         className="mt-2 inline-flex min-h-11 shrink-0 items-center border-t border-slate-200 pt-2 font-semibold text-blue-800 underline"
       >
-        Lihat Tayangan
+        Lihat Siaran Langsung
       </a>
     </div>
   )

@@ -42,6 +42,20 @@
 
 ## 2. Kamera publik
 
+### Registry aktif — pembaruan 25 Desember 2026
+
+Registry produksi memuat tiga titik Kota Medan. Pengguna mengonfirmasi tayangan Sungai Deli Suprapto bergerak di Chrome biasa pada malam 24 Desember 2026. Kegagalan player browser otomasi sebelumnya tidak membatalkan konfirmasi manual dan tidak menjadi alasan untuk mengosongkan registry. Video tetap dibuka pada halaman sumber, bukan di-embed.
+
+| Kamera | Wilayah | Koordinat | Dasar pencocokan | Sumber/pengelola |
+|---|---|---|---|---|
+| [Sungai Deli Suprapto](https://atcsindonesia.com/cctv/medan/sungai-deli-suprapto-pdk2v7) | Kota Medan (`1275`) | `3.58044, 98.68064` | Perkiraan dari koordinat kandidat ATCS yang tercatat dan pencocokan nama Sungai Deli/Jalan Suprapto pada peta; bukan posisi presisi kamera. | ATCS Medan / Dinas Perhubungan Kota Medan melalui ATCS Indonesia. |
+| [Jembatan Suprapto](https://atcsindonesia.com/cctv/medan/jembatan-suprapto-1phyb78) | Kota Medan (`1275`) | `3.58044, 98.68064` | Perkiraan area kandidat Suprapto/Sungai Deli yang sama; posisi presisi kamera tidak tersedia dan marker berdekatan dikelompokkan. | ATCS Medan / Dinas Perhubungan Kota Medan melalui ATCS Indonesia. |
+| [Imam Bonjol - Suprapto / Simpang Air Mancur Imanuel](https://medanhub.medan.go.id/cctv/imam-bonjol-suprapto-12711314) | Kota Medan (`1275`) | `3.57787, 98.67712` | Koordinat resmi pada metadata kamera MedanHub. | Pemerintah Kota Medan / MedanHub; ITS dikelola Dinas Perhubungan Kota Medan. |
+
+Status Live/Online sumber untuk dua titik selain Sungai Deli dicatat sebagai metadata sumber, bukan bukti bahwa gerak videonya telah dikonfirmasi manual. Rincian implementasi ada di [registri kamera](../src/data/publicCameraRegistry.js).
+
+Tabel berikut mengarsipkan hasil pemeriksaan awal browser otomasi pada 24 Desember 2026; status "dikeluarkan" di dalamnya menjelaskan keputusan saat pemeriksaan tersebut, bukan isi registry aktif yang diringkas di atas.
+
 | Sumber | Pemilik/operator yang dinyatakan | Pemeriksaan browser | Keputusan |
 |---|---|---|---|
 | [MedanHub CCTV](https://medanhub.medan.go.id/cctv) | Pemko Medan; ITS dikelola Dinas Perhubungan Kota Medan | Kandidat individual [Imam Bonjol - Suprapto](https://medanhub.medan.go.id/cctv/imam-bonjol-suprapto-12711314) menunjukkan Online dan koordinat `3.57787, 98.67712`. Halamannya memakai iframe `https://atcsdishub.medan.go.id/stream/L13IMAMBONJOLSUPRAPTO/`; permintaan gagal `net::ERR_ABORTED`. Endpoint langsung dibuka juga, tetapi hanya menampilkan elemen video kosong (`readyState=0`, ukuran `0×0`). Diperiksa 24 Desember 2026 22:56–22:57 WIB. | Metadata lokasi ada, tetapi tidak ada tayangan yang dapat diputar; dikeluarkan. Portal resmi tetap boleh ditautkan tanpa klaim feed aktif. |
@@ -51,11 +65,11 @@
 | [ATCS Indonesia — Langkat](https://atcsindonesia.com/cctv/langkatkab) | Halaman mengidentifikasi provider “langkatkab cctv”; endpoint berada di `cctv.langkatkab.go.id` | [Jembatan Wampu](https://atcsindonesia.com/cctv/langkatkab/jembatan-wampu-1oa7fpn) (24 Desember 2026 22:56:05 WIB) memuat gambar melalui `https://cctv.langkatkab.go.id/camera/3/stream` berukuran 882×662, bukan elemen video. Gambar yang terlihat polos/kosong dan tidak menunjukkan adegan atau perubahan selama pengamatan 5 detik. | Tidak membuktikan video bergerak; dikeluarkan. |
 | Radar BMKG (bukan CCTV) | BMKG | [Radar Cuaca BMKG](https://www.bmkg.go.id/cuaca/radar) adalah peta radar resmi; atribusi BMKG wajib. | Tetap menjadi tautan sumber, bukan feed kamera atau bukti kondisi tiap titik. |
 
-Tidak ada kandidat yang memenuhi seluruh syarat: halaman individual tanpa login, video yang benar-benar dapat diputar, lokasi/operator yang jelas, koordinat yang dapat dipertanggungjawabkan, dan waktu verifikasi. Hanya kandidat yang lolos semua syarat boleh masuk registri. Waktu verifikasi lengkap, metadata kandidat, dan hasil spesifik tercatat pada [registri kamera](../src/data/publicCameraRegistry.js).
+Pada pemeriksaan browser otomasi awal 24 Desember, player kandidat tertentu tidak memuat video; hasil tersebut kini diperlakukan sebagai keterbatasan otomasi, bukan alasan menghapus titik yang sudah dikonfirmasi pengguna. Kamera yang tercantum tetap memerlukan nama, wilayah, sumber HTTPS, atribusi, tanggal, dan dasar koordinat yang dapat diaudit. Catatan kandidat serta waktu pemeriksaan awal tersimpan di [registri kamera](../src/data/publicCameraRegistry.js).
 
 | Wilayah target | Kode aplikasi | Titik terverifikasi | Pemeriksaan |
 |---|---:|---:|---|
-| Kota Medan | `1275` | 0 | Enam player ATCS gagal; Pantaoo tidak menyediakan pemutar web; MedanHub iframe gagal. 24 Desember 2026 22:51–22:57 WIB. |
+| Kota Medan | `1275` | 3 | Sungai Deli Suprapto, Jembatan Suprapto, dan Imam Bonjol - Suprapto. Sungai Deli dikonfirmasi bergerak pengguna di Chrome biasa pada 24 Desember 2026 malam; dua titik lain memiliki status sumber Live/Online. |
 | Kota Pematangsiantar | `1273` | 0 | Jembatan Sigagak-Medan menampilkan error Video.js. 24 Desember 2026 22:55:10 WIB. |
 | Kabupaten Asahan | `1208` | 0 | Simpang Butong menampilkan error Video.js. 24 Desember 2026 22:55:28 WIB. |
 | Kabupaten Karo | `1211` | 0 | Simpang Enam menampilkan error Video.js. 24 Desember 2026 22:55:40 WIB. |

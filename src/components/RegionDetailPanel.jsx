@@ -516,8 +516,9 @@ export default function RegionDetailPanel({
                 aplikasi tidak mengklaim validasi radar per kabupaten/kota.
               </p>
               <p>
-                Tidak ada kamera publik individual yang terverifikasi untuk ditampilkan. Jika peta BMKG
-                tidak termuat, gunakan tautan sumber resmi di bawah atau coba kembali dari situs BMKG.
+                Kamera publik yang tercantum di peta hanya mewakili titik kameranya, bukan kondisi seluruh
+                wilayah. Jika peta BMKG tidak termuat, gunakan tautan sumber resmi di bawah atau coba kembali
+                dari situs BMKG.
               </p>
 
               <a

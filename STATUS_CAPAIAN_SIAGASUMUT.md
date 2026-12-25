@@ -12,7 +12,7 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 - **Tugas 2 — pembanding ML (`4cf8603`):** 66 skor eksperimen tahunan tersedia, terpisah dari risiko harian `formula-v1`. Backtest November 2026 tidak dapat direkonstruksi tanpa arsip forecast dan label harian terkait.
 - **Tugas 3 — penjelasan LLM (`a1f7dd1`):** template dan fallback teruji; key Gemini ada di environment lokal, tetapi generasi gagal dengan HTTP 404, HTTP 503, atau timeout. Jangan klaim Gemini live sampai pertanyaan uji lolos validator dan mengembalikan `answerSource=gemini`.
 - **Tugas 4 — notifikasi:** spesifikasi Telegram/WhatsApp lama telah diganti dengan Web Push browser; status terbaru dirinci pada bagian berikut.
-- **Tugas 5 — radar/kamera (`91193aa`):** tautan radar BMKG resmi tersedia; kamera individual Sumatera Utara belum terverifikasi.
+- **Tugas 5 — radar/kamera (`91193aa`):** tautan radar BMKG resmi tersedia; tiga kamera individual Kota Medan kini ditampilkan pada peta. Status implementasi terbaru ada di bagian Filter Peta.
 - **Tugas 6 — sensor/evakuasi (`62fefb4`):** tidak ada registri titik sensor atau evakuasi resmi yang dapat diverifikasi; UI tidak mengarang titik maupun jarak.
 - **Tugas 7 — responsivitas (`333c372`):** peta, zoom/pan, pencarian, filter, bottom sheet, panduan, metode, asisten, laporan, dan notifikasi diuji pada ponsel sekitar 360/412 CSS px, tablet, dan desktop. UI chatbot baru juga diuji pada viewport HP 390 px. Tidak ditemukan horizontal overflow; tombol/zoom ponsel memenuhi target sentuh 44 px.
 - **Tugas 8 — status dan teks:** definisi Live, Fallback, Parsial, Simulasi, Error, Cache lokal/Offline, dan Memuat diselaraskan di README, halaman Metode, dan dokumentasi API. Pemeriksaan source dan dokumentasi tidak menemukan karakter encoding rusak; smoke browser menampilkan `Live · formula-v1 · Open-Meteo`.
@@ -38,24 +38,24 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 - **Commit implementasi Tahap 1–4:** `36837dd`, `008c97c`, `28a949e`, `402f6e1` (semuanya dipush ke `main`). Dokumentasi diselaraskan pada Tahap 5.
 - **Belum diverifikasi live:** migration laporan `20261222000000`, `20261223000000`, dan `20261224000000` belum diterapkan ke Supabase dari workspace ini. Terapkan berurutan sebelum memakai backend terbaru pada database tersebut; detail ada di [README.md](README.md) dan [docs/API.md](docs/API.md).
 
-## Filter peta — status implementasi 24 Desember 2026
+## Filter peta — status implementasi 25 Desember 2026
 
 - Tahap 1: filter **Indeks Bahaya**, **Laporan Warga**, dan **Kamera** dapat dinyalakan sendiri-sendiri atau bersamaan; legenda mengikuti lapisan yang aktif.
 - Tahap 2: laporan baru langsung tampil sebagai pin; respons publik membulatkan koordinat dua desimal, dan laporan yang lebih tua dari tujuh hari tidak ditampilkan/dikembalikan API. Tes backend dan frontend untuk laporan telah lulus pada pengerjaan sebelumnya.
-- Tahap 3: **belum selesai; tidak ada kamera individual yang lolos**. Browser memeriksa kandidat MedanHub Imam Bonjol-Suprapto (Live/Online, tetapi iframe stream gagal), enam feed ATCS Medan, pilihan Pantaoo untuk Sungai Babura, serta Jembatan Sigagak (Pematangsiantar), Simpang Butong (Asahan), Simpang Enam (Karo), dan Jembatan Wampu (Langkat). Error player, gambar kosong, serta waktu verifikasi per kandidat dicatat di registri dan audit sumber. Tidak ada kamera dimasukkan.
-- Tahap 4: **implementasi lapisan, marker, popup, daftar/hitung cakupan wilayah, tautan portal, dan fokus titik tersedia**. Interaksi marker/popup diuji dengan fixture sintetis sementara, bukan kamera nyata; registri produksi dikembalikan kosong. Pembukaan halaman sumber di tab baru belum dapat diamati di browser otomasi.
-- Tahap 5: browser mengaktifkan ketiga lapisan lalu mengetuk marker fixture pada desktop 1280×900 CSS px dan HP 390×843 CSS px. Nama, wilayah, metadata, catatan koordinat, atribusi, dan tombol **Lihat Tayangan** tampak; atribut `target="_blank"` dan `rel="noopener noreferrer"` diperiksa. Pada HP, panel legenda/status/Top 5 disembunyikan hanya saat popup kamera terbuka dan pulih setelah popup ditutup. Ini membuktikan perilaku UI dengan data sintetis saja, bukan tayangan sumber atau kamera nyata. Pembukaan tab baru tidak berhasil diamati.
-- Tahap 6: README, dokumentasi API, audit sumber, sumber data, dan laporan status diselaraskan dengan keadaan ini. Tidak ada kamera yang dijanjikan untuk seluruh 33 wilayah.
+- Tahap 3: **selesai untuk tiga titik di Kota Medan**. Sungai Deli Suprapto, Jembatan Suprapto, dan Imam Bonjol - Suprapto / Simpang Air Mancur Imanuel terdaftar. Pengguna mengonfirmasi tayangan Sungai Deli Suprapto bergerak di Chrome biasa pada malam 24 Desember; kegagalan browser otomasi tidak membatalkan bukti tersebut. Tayangan dua kamera lain tidak diklaim telah dikonfirmasi manual.
+- Tahap 4: **selesai**. Marker CCTV ditampilkan pada peta; popup berisi nama, penjelasan lokasi, wilayah, sumber, status/catatan verifikasi, dasar koordinat, dan tombol **Lihat Siaran Langsung** yang menaut ke halaman sumber individual di tab baru (`noopener noreferrer`). Video tidak ditanamkan.
+- Tahap 5: **bukti desktop tersedia; bukti HP belum valid**. Screenshot desktop menampilkan cluster tiga kamera dan legenda, sedangkan screenshot popup menampilkan detail Sungai Deli Suprapto. Percobaan screenshot HP hanya menangkap footer, sehingga tidak dipakai sebagai bukti. Baris filter juga terpotong pada screenshot desktop; perlu pengambilan ulang bukti pada kedua viewport dengan filter Kamera aktif. Implementasi tautan memakai `target="_blank"` dan `rel="noopener noreferrer"`; pembukaan tab belum diverifikasi lewat klik browser.
+- Tahap 6: README, dokumentasi API, audit sumber, sumber data, dan laporan status mencatat tiga titik serta membedakan konfirmasi manual Sungai Deli dari kegagalan player otomasi.
 
-| Wilayah target | Kode | Titik kamera terverifikasi | Sumber/status verifikasi |
+| Wilayah target | Kode | Titik kamera terdaftar | Sumber/status verifikasi |
 |---|---:|---:|---|
-| Kota Medan | `1275` | 0 | MedanHub, Pantaoo, dan kandidat ATCS diperiksa 24 Desember 2026 22:51–22:57 WIB; tidak ada stream web yang terbukti bergerak. |
-| Kota Pematangsiantar | `1273` | 0 | Jembatan Sigagak-Medan gagal `No compatible source`; 24 Desember 2026 22:55:10 WIB. |
-| Kabupaten Asahan | `1208` | 0 | Simpang Butong gagal `No compatible source`; 24 Desember 2026 22:55:28 WIB. |
-| Kabupaten Karo | `1211` | 0 | Simpang Enam gagal `No compatible source`; 24 Desember 2026 22:55:40 WIB. |
-| Kabupaten Langkat | `1213` | 0 | Jembatan Wampu hanya menampilkan gambar kosong tanpa gerak teramati; 24 Desember 2026 22:56:05 WIB. |
+| Kota Medan | `1275` | 3 | Dua koordinat lokasi perkiraan pada area Suprapto/Sungai Deli; satu koordinat resmi MedanHub. Sungai Deli dikonfirmasi bergerak manual. |
+| Kota Pematangsiantar | `1273` | 0 | Kandidat Jembatan Sigagak sebelumnya gagal pada player otomasi; tidak dimasukkan. |
+| Kabupaten Asahan | `1208` | 0 | Kandidat Simpang Butong sebelumnya gagal pada player otomasi; tidak dimasukkan. |
+| Kabupaten Karo | `1211` | 0 | Kandidat Simpang Enam sebelumnya gagal pada player otomasi; tidak dimasukkan. |
+| Kabupaten Langkat | `1213` | 0 | Kandidat Jembatan Wampu sebelumnya tidak menunjukkan gerak; tidak dimasukkan. |
 
-**Bukti tambahan peta:** setelah pengujian UI, fixture sementara dihapus dan registry diperiksa kembali kosong. `npm test` lulus 79/79, `npm run lint` dan `npm run build` lulus dengan Node `v20.19.6` (di bawah persyaratan `>=22.12.0`). Pembukaan tab baru melalui klik tautan tidak tertangkap oleh browser otomasi; verifikasi atribut target/rel bukan bukti tab berhasil dibuka. Untuk menuntaskan Tahap 3–5 sepenuhnya, perlu sumber feed individual yang dapat diputar di browser, metadata/operator serta koordinat yang dapat diaudit, kemudian mengulang uji dengan kamera nyata dan mengonfirmasi halaman sumber terbuka.
+**Validasi kode:** `npm test` lulus 81/81; `npm run lint` dan `npm run build` lulus dengan Node `v20.19.6` (di bawah engine repo `>=22.12.0`). Ulangi validasi dengan Node yang didukung serta ambil screenshot peta HP dan desktop dengan filter Kamera aktif. Tidak ada deploy yang dilakukan. Penambahan titik tidak menyatakan kamera tersedia di seluruh 33 kabupaten/kota.
 
 ## Paket Kerja 3 - Selesai
 

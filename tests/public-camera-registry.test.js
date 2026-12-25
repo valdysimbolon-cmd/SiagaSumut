@@ -20,14 +20,14 @@ test('registered cameras include complete, dated, official source metadata', () 
   }
 })
 
-test('unplayable or non-individual portal candidates are audited but not registered as cameras', () => {
+test('manual Chrome confirmation keeps Sungai Deli and the requested Medan cameras registered', () => {
   assert.deepEqual(
     targetRegionCodes.map((regionCode) => [
       regionCode,
       PUBLIC_CAMERA_REGISTRY.cameras.filter((camera) => camera.regionCode === regionCode).length,
     ]),
     [
-      ['1275', 0],
+      ['1275', 3],
       ['1273', 0],
       ['1208', 0],
       ['1211', 0],
@@ -35,9 +35,22 @@ test('unplayable or non-individual portal candidates are audited but not registe
     ],
   )
 
+  const [sungaiDeli, jembatanSuprapto, imamBonjol] = PUBLIC_CAMERA_REGISTRY.cameras
+  assert.equal(sungaiDeli.id, 'sungai-deli-suprapto')
+  assert.match(sungaiDeli.verificationNote, /Pengguna mengonfirmasi tayangan bergerak di Chrome biasa/)
+  assert.match(sungaiDeli.coordinateNote, /perkiraan/)
+  assert.match(jembatanSuprapto.coordinateNote, /perkiraan/)
+  assert.deepEqual(
+    [sungaiDeli.latitude, sungaiDeli.longitude],
+    [jembatanSuprapto.latitude, jembatanSuprapto.longitude],
+  )
+  assert.deepEqual([imamBonjol.latitude, imamBonjol.longitude], [3.57787, 98.67712])
+  assert.match(imamBonjol.coordinateNote, /resmi/)
+  assert.ok(PUBLIC_CAMERA_REGISTRY.cameras.every((camera) => camera.locationDescription))
+  assert.ok(PUBLIC_CAMERA_REGISTRY.cameras.every((camera) => camera.verificationNote))
+
   const medanPortal = PUBLIC_CAMERA_REGISTRY.portals.find((portal) => portal.name.includes('Medan'))
   assert.equal(medanPortal.regionCode, '1275')
-  assert.match(medanPortal.status, /iframe stream .*net::ERR_ABORTED/)
   assert.equal(PUBLIC_CAMERA_REGISTRY.verificationNotes.length, 12)
   assert.ok(
     PUBLIC_CAMERA_REGISTRY.verificationNotes.every(
@@ -45,19 +58,16 @@ test('unplayable or non-individual portal candidates are audited but not registe
     ),
   )
   assert.ok(PUBLIC_CAMERA_REGISTRY.verificationNotes.every((note) => note.source && note.result))
-  assert.ok(
-    PUBLIC_CAMERA_REGISTRY.verificationNotes.every(
-      (note) => !PUBLIC_CAMERA_REGISTRY.cameras.some((camera) => camera.name === note.candidate),
-    ),
-  )
 })
 
 test('camera validation accepts valid zero coordinates and rejects invalid verification metadata', () => {
   const camera = {
     id: 'test-camera',
     name: 'Kamera uji',
+    locationDescription: 'Simpang uji',
     latitude: 0,
     longitude: 0,
+    coordinateNote: 'Koordinat resmi',
     regionCode: '1275',
     owner: 'Instansi resmi',
     accessType: 'Tautan resmi',
@@ -65,6 +75,7 @@ test('camera validation accepts valid zero coordinates and rejects invalid verif
     status: 'online',
     attribution: 'Instansi resmi',
     lastVerifiedAt: '2026-09-01',
+    verificationNote: 'Status sumber diverifikasi.',
   }
 
   assert.deepEqual(

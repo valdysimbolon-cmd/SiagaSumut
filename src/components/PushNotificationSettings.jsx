@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Bell, BellOff } from 'lucide-react'
 import { REGIONS } from '../data/regions'
 import {
@@ -6,18 +6,26 @@ import {
   getVapidPublicKey,
   savePushSubscription,
 } from '../services/notificationsApi'
-import { decodeVapidPublicKey, normalizeRegionCodes } from '../utils/browserPush'
+import {
+  decodeVapidPublicKey,
+  normalizeRegionCodes,
+  resyncPushSubscription,
+} from '../utils/browserPush'
 
 const REGION_CODES_STORAGE_KEY = 'siagasumut.push.region-codes'
 
-function readSavedRegionCodes(fallbackRegionCode) {
+function readStoredRegionCodes() {
   try {
     const saved = window.localStorage.getItem(REGION_CODES_STORAGE_KEY)
-    const validCodes = normalizeRegionCodes(saved ? JSON.parse(saved) : [])
-    return validCodes.length > 0 ? validCodes : [fallbackRegionCode]
+    return normalizeRegionCodes(saved ? JSON.parse(saved) : [])
   } catch {
-    return [fallbackRegionCode]
+    return []
   }
+}
+
+function readSavedRegionCodes(fallbackRegionCode) {
+  const validCodes = readStoredRegionCodes()
+  return validCodes.length > 0 ? validCodes : [fallbackRegionCode]
 }
 
 function saveRegionCodes(regionCodes) {
@@ -43,6 +51,23 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [appleInstallRequired] = useState(requiresAppleHomeScreenInstall)
+  // 'idle' | 'syncing' | 'synced' | 'failed' | 'missing-regions'
+  // A browser subscription alone does not mean the backend still has it
+  // (in-memory store restarts lose it), so "Peringatan aktif" is only shown
+  // after the subscription has been re-synced to the backend.
+  const [syncState, setSyncState] = useState('idle')
+  const resyncPromiseRef = useRef(null)
+
+  function startResync(existingSubscription, codes) {
+    if (!resyncPromiseRef.current) {
+      resyncPromiseRef.current = resyncPushSubscription({
+        subscription: existingSubscription.toJSON(),
+        regionCodes: codes,
+        save: savePushSubscription,
+      })
+    }
+    return resyncPromiseRef.current
+  }
 
   useEffect(() => {
     let active = true
@@ -50,13 +75,28 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
 
     navigator.serviceWorker.getRegistration('/')
       .then((registration) => registration?.pushManager.getSubscription())
-      .then((existingSubscription) => {
+      .then(async (existingSubscription) => {
         if (!active || !existingSubscription) return
-        const savedCodes = readSavedRegionCodes(regionCode)
+        const storedCodes = readStoredRegionCodes()
         setSubscription(existingSubscription)
-        setRegionCodes(savedCodes)
-        setSavedRegionCodes(savedCodes)
+        setRegionCodes(storedCodes.length > 0 ? storedCodes : [regionCode])
         if (typeof Notification !== 'undefined') setPermission(Notification.permission)
+        if (storedCodes.length === 0) {
+          setSyncState('missing-regions')
+          setError('Langganan peringatan di browser masih ada, tetapi wilayah tersimpannya tidak ditemukan. Pilih wilayah lalu klik Perbarui wilayah.')
+          return
+        }
+        setSyncState('syncing')
+        try {
+          await startResync(existingSubscription, storedCodes)
+          if (!active) return
+          setSavedRegionCodes(storedCodes)
+          setSyncState('synced')
+        } catch {
+          if (!active) return
+          setSyncState('failed')
+          setError('Peringatan di browser masih ada, tetapi belum tersinkron ke server. Periksa koneksi backend, lalu klik Sinkronkan ulang.')
+        }
       })
       .catch(() => {
         if (active) setError('Status peringatan browser belum dapat diperiksa.')
@@ -145,9 +185,36 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
       saveRegionCodes(regionCodes)
       setSubscription(nextSubscription)
       setSavedRegionCodes(regionCodes)
+      setSyncState('synced')
       setMessage(`Peringatan aktif untuk ${selectedNames.join(', ')}.`)
     } catch {
       setError('Peringatan belum berhasil diaktifkan. Periksa koneksi, lalu coba lagi.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function retryResync() {
+    if (!subscription) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    setSyncState('syncing')
+    resyncPromiseRef.current = null
+    try {
+      const result = await startResync(subscription, regionCodes)
+      if (result.status !== 'synced') {
+        setSyncState('missing-regions')
+        setError('Pilih sedikitnya satu kabupaten/kota untuk dipantau.')
+        return
+      }
+      saveRegionCodes(result.regionCodes)
+      setSavedRegionCodes(result.regionCodes)
+      setSyncState('synced')
+      setMessage(`Peringatan aktif untuk ${selectedNames.join(', ')}.`)
+    } catch {
+      setSyncState('failed')
+      setError('Peringatan di browser masih ada, tetapi belum tersinkron ke server. Periksa koneksi backend, lalu klik Sinkronkan ulang.')
     } finally {
       setBusy(false)
     }
@@ -173,6 +240,8 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
       }
       setSubscription(null)
       setSavedRegionCodes([])
+      setSyncState('idle')
+      resyncPromiseRef.current = null
       try {
         await deletePushSubscription(currentSubscription.toJSON())
         window.localStorage.removeItem(REGION_CODES_STORAGE_KEY)
@@ -219,9 +288,21 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
         </p>
       )}
 
-      {subscription && (
+      {subscription && syncState === 'synced' && (
         <p role="status" className="ss-panel border border-[#DCE5DE] bg-[#EFFAF2] p-3 text-xs text-[#0A4D33]">
           Peringatan aktif untuk {savedNames.join(', ') || regionName}.
+        </p>
+      )}
+
+      {subscription && syncState === 'syncing' && (
+        <p role="status" className="ss-panel border border-[#DCE5DE] bg-[#EFFAF2] p-3 text-xs text-[#0A4D33]">
+          Menyinkronkan peringatan ke server…
+        </p>
+      )}
+
+      {subscription && (syncState === 'failed' || syncState === 'missing-regions') && (
+        <p role="status" className="ss-panel-alt border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          Peringatan belum tersinkron ke server, jadi pemberitahuan belum dapat dikirim.
         </p>
       )}
 
@@ -261,16 +342,23 @@ export default function PushNotificationSettings({ regionCode, regionName }) {
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={activate}
-          disabled={busy || (subscription !== null && !selectionChanged)}
+          onClick={subscription && syncState === 'failed' ? retryResync : activate}
+          disabled={busy || syncState === 'syncing'
+            || (subscription !== null && syncState === 'synced' && !selectionChanged)}
           className="inline-flex min-h-11 items-center gap-2 ss-btn bg-[#B7F34A] px-4 text-xs font-bold text-[#063B2A] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
         >
           <Bell aria-hidden="true" className="h-4 w-4" />
           {busy
             ? 'Memproses…'
-            : subscription
-              ? selectionChanged ? 'Perbarui wilayah' : 'Peringatan aktif'
-              : 'Aktifkan peringatan'}
+            : syncState === 'syncing'
+              ? 'Menyinkronkan…'
+              : subscription
+                ? syncState === 'failed'
+                  ? 'Sinkronkan ulang'
+                  : selectionChanged || syncState !== 'synced'
+                    ? 'Perbarui wilayah'
+                    : 'Peringatan aktif'
+                : 'Aktifkan peringatan'}
         </button>
         {subscription && (
           <button

@@ -25,3 +25,17 @@ export function normalizeRegionCodes(codes) {
   if (!Array.isArray(codes)) return []
   return [...new Set(codes.filter((code) => VALID_REGION_CODES.has(code)))]
 }
+
+// Backend subscription storage can be lost (e.g. in-memory store restart)
+// while the browser subscription survives. Re-send the existing subscription
+// and its saved regions to the idempotent save endpoint so the server knows
+// about it again. No permission request is involved. Failures propagate so
+// the UI can report them instead of claiming alerts are active.
+export async function resyncPushSubscription({ subscription, regionCodes, save }) {
+  const codes = normalizeRegionCodes(regionCodes)
+  if (!subscription || codes.length === 0) {
+    return { status: 'skipped', regionCodes: codes }
+  }
+  await save(subscription, codes)
+  return { status: 'synced', regionCodes: codes }
+}

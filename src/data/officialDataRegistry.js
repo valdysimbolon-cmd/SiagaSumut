@@ -1,6 +1,8 @@
+import { EVACUATION_POINTS } from './evacuationPoints.js'
+
 export const OFFICIAL_DATA_REGISTRY = Object.freeze({
   sensors: Object.freeze([]),
-  evacuations: Object.freeze([]),
+  evacuations: EVACUATION_POINTS,
   requiredSensorFields: Object.freeze([
     'id',
     'name',

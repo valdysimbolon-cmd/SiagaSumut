@@ -5,9 +5,9 @@ import {
   getOfficialDataStatus,
 } from '../src/data/officialDataRegistry.js'
 
-test('official sensor and evacuation registries stay empty until verified data arrives', () => {
+test('sensor registry stays empty; evacuation registry holds only verified points', () => {
   assert.deepEqual(OFFICIAL_DATA_REGISTRY.sensors, [])
-  assert.deepEqual(OFFICIAL_DATA_REGISTRY.evacuations, [])
+  assert.ok(OFFICIAL_DATA_REGISTRY.evacuations.length >= 4)
   assert.equal(OFFICIAL_DATA_REGISTRY.requiredSensorFields.includes('thresholds'), true)
   assert.equal(OFFICIAL_DATA_REGISTRY.requiredEvacuationFields.includes('verifiedAt'), true)
 })

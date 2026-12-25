@@ -30,14 +30,28 @@ export default function OfficialDataStatus({ regionCode }) {
           <p>
             <strong>Titik evakuasi:</strong>{' '}
             {status.evacuationStatus === 'available'
-              ? `${status.evacuations.length} titik terverifikasi tersedia.`
-              : `belum ada titik terverifikasi untuk kode wilayah ${regionCode}. Jarak/tempat terdekat tidak dapat dihitung.`}
+              ? `${status.evacuations.length} titik pengungsian tercatat resmi pada bencana Nov–Des 2025:`
+              : 'titik evakuasi resmi belum tersedia untuk wilayah ini. Ikuti arahan BPBD dan perangkat desa setempat; jarak/tempat terdekat tidak dapat dihitung.'}
           </p>
         </div>
+        {status.evacuationStatus === 'available' && (
+          <ul className="space-y-1 pl-6">
+            {status.evacuations.map((point) => (
+              <li key={point.id}>
+                <a className="font-semibold text-[#0A4D33] underline" href={point.sourceUrl} target="_blank" rel="noreferrer">
+                  {point.name}
+                </a>{' '}
+                — {point.address}. Sumber {point.sourceName}, tercatat {point.recordedAt},
+                diverifikasi {point.verifiedAt}. Status kesiapan saat ini tidak diklaim.
+              </li>
+            ))}
+          </ul>
+        )}
         <p>
-          Tidak ada feed sensor real-time atau daftar titik evakuasi resmi yang tersedia di aplikasi.
-          Integrasi hanya aktif setelah sumber resmi, koordinat, tanggal verifikasi, status,
-          satuan/ambang, lisensi, dan atribusi lolos validasi.
+          Belum ada registri resmi terbuka titik evakuasi seluruh Sumatera Utara; yang
+          ditampilkan hanya titik pengungsian yang tercatat pada publikasi resmi pemerintah
+          dengan koordinat fasilitas yang jelas. Wilayah tanpa titik berlabel belum tersedia,
+          bukan diisi tempat umum yang diasumsikan aman.
         </p>
       </div>
     </section>

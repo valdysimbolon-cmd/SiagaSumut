@@ -42,6 +42,8 @@ import {
 import { findRegionAtCoordinates } from '../utils/regionLocation'
 import CitizenReportMapLayer from '../components/CitizenReportMapLayer'
 import PublicCameraMapLayer from '../components/PublicCameraMapLayer'
+import EvacuationMapLayer from '../components/EvacuationMapLayer'
+import { EVACUATION_POINTS } from '../data/evacuationPoints'
 import RegionDetailPanel from '../components/RegionDetailPanel'
 import AdministrativeDetailPanel from '../components/AdministrativeDetailPanel'
 import { HeroMapCard, HeroSlideshowBackground } from '../components/HomeHeroVisuals'
@@ -1014,6 +1016,7 @@ export default function HomePage({ onOpenNotifications }) {
   const hasMapLegend = mapLegendVisibility.risk
     || mapLegendVisibility.reports
     || mapLegendVisibility.cameras
+    || mapLegendVisibility.evacuation
     || mapLegendVisibility.administrative
 
   return (
@@ -1285,7 +1288,7 @@ export default function HomePage({ onOpenNotifications }) {
         </div>
 
         <div
-          className="pointer-events-auto grid w-full grid-cols-3 gap-1 ss-btn border border-[#DCE5DE] bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
+          className="pointer-events-auto grid w-full grid-cols-4 gap-1 ss-btn border border-[#DCE5DE] bg-white/95 p-1 shadow-md backdrop-blur sm:w-auto"
           role="group"
           aria-label="Filter lapisan peta"
         >
@@ -1510,6 +1513,14 @@ export default function HomePage({ onOpenNotifications }) {
               </p>
             )}
           </>
+        )}
+        {mapLegendVisibility.evacuation && (
+          <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#B7F34A] bg-[#063B2A] shadow" style={{ borderRadius: '4px 14px 4px 14px' }}>
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 3 10h2v10h6v-6h2v6h6V10h2L12 3Z" fill="#B7F34A" /></svg>
+            </span>
+            <span>{EVACUATION_POINTS.length} titik pengungsian tercatat resmi pada bencana Nov–Des 2025 di 3 wilayah (Tapanuli Tengah, Langkat, Sibolga). Wilayah lain belum ada data terverifikasi; ikuti arahan BPBD/perangkat desa setempat.</span>
+          </div>
         )}
       </div>}
 
@@ -1969,6 +1980,7 @@ export default function HomePage({ onOpenNotifications }) {
             onPopupOpenChange={setIsCameraPopupOpen}
           />
         )}
+        <EvacuationMapLayer visible={mapLayers.evacuation} />
         <MapFocusController target={cameraMapTarget} />
         <MapViewportController
           geoData={displayedGeoData}

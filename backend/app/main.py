@@ -19,13 +19,10 @@ from app.chatbot import (
     ASSISTANT_REFERENCES,
     MAX_ASSISTANT_QUESTION_LENGTH,
     assistant_rate_limiter,
-    classify_question,
-    personal_context_from_history,
-    resolve_location,
 )
-from app.chatbot_data import build_grounded_forecast
-from app.chatbot_llm import ChatbotAnswerGenerator, compose_generated_answer
-from app.chatbot_safety import build_safety_guidance
+from app.chatbot_agent import UNAVAILABLE_MESSAGE, GeminiChatAgent, GeminiUnavailable
+from app.chatbot_data import chart_series
+from app.chatbot_tools import ChatbotTools
 from app.models import (
     AssistantChatRequest,
     AssistantChatResponse,
@@ -78,7 +75,7 @@ repository = Repository(settings)
 notification_store = NotificationStore(settings)
 push_subscription_store = PushSubscriptionStore(settings)
 report_store = ReportStore(settings)
-chatbot_answer_generator = ChatbotAnswerGenerator(settings)
+chatbot_agent = GeminiChatAgent(settings)
 
 
 class ReportUploadBodyTooLarge(Exception):
@@ -386,7 +383,7 @@ def _assistant_chat_response(
     hazards: list[str] | None = None,
     data_status: str | None = None,
     generated_at: datetime | None = None,
-    answer_source: str = "template",
+    answer_source: str = "unavailable",
     risk_facts: list[dict[str, Any]] | None = None,
     table_data: list[dict[str, Any]] | None = None,
     region_ranking: list[dict[str, Any]] | None = None,
@@ -425,50 +422,31 @@ async def chat_with_assistant(
     payload: AssistantChatRequest,
     request: Request,
 ):
+    """Chat bebas Gemini-first: Gemini menelaah, meminta alat, menjawab."""
     question = payload.question.strip()
     if not question:
         return _assistant_chat_response(
-            "Tuliskan pertanyaan tentang risiko atau panduan banjir dan longsor.",
+            "Tuliskan pertanyaan Anda, lalu saya jawab.",
             "clarification",
+            answer_source="unavailable",
         )
-    history = [
-        {
-            "role": turn.role,
-            "content": turn.content[-1000:],
-        }
-        for turn in payload.history[-8:]
-    ]
-    intent = classify_question(question, history=history)
     if len(question) > MAX_ASSISTANT_QUESTION_LENGTH:
         return _assistant_chat_response(
             f"Pertanyaan terlalu panjang. Ringkas menjadi maksimal {MAX_ASSISTANT_QUESTION_LENGTH} karakter, lalu coba lagi.",
             "too_long",
+            answer_source="unavailable",
         )
-    hazards = intent["hazards"]
-    personal_context = personal_context_from_history(
-        question,
-        history,
-    )
-    if intent["emergency"]:
-        safety_guidance = build_safety_guidance(
-            intent["guidance_hazards"],
-            intent["guide_phases"],
-            personal_context,
-            emergency=True,
-        )
-        return _assistant_chat_response(
-            "Jika Anda sedang dalam bahaya, segera hubungi BPBD/perangkat desa atau layanan darurat setempat. Jangan menunggu jawaban aplikasi. Ikuti arahan petugas.\n\n"
-            + safety_guidance,
-            "answered",
-            hazards=hazards,
-        )
-
+    history = [
+        {"role": turn.role, "content": turn.content[-1000:]}
+        for turn in payload.history[-8:]
+    ]
     client_host = request.client.host if request.client else "unknown"
     retry_after = await assistant_rate_limiter.check(client_host)
     if retry_after is not None:
         response = _assistant_chat_response(
             "Batas pertanyaan sementara tercapai. Tunggu sebentar, lalu kirim pertanyaan kembali.",
             "rate_limited",
+            answer_source="unavailable",
         )
         return JSONResponse(
             status_code=429,
@@ -476,214 +454,35 @@ async def chat_with_assistant(
             headers={"Retry-After": str(max(1, int(retry_after + 0.999)))},
         )
 
+    tools = ChatbotTools(repository, report_store)
     try:
-        location = resolve_location(
-            question,
+        result = await chatbot_agent.answer(
+            question=question,
             history=history,
+            tools=tools,
         )
-    except ValueError:
-        logger.warning("Assistant location directory is unavailable; continuing without resolved location.")
-        location = {
-            "status": "not_found",
-            "location": None,
-            "regions": [],
-            "candidates": [],
-        }
-    region = location["location"] if location["status"] == "found" else None
-    regions = location["regions"] if location["status"] == "found" else []
-    location_candidates = location["candidates"]
-    region_required = bool(
-        intent["requests_risk_snapshot"]
-        or intent["history_requested"]
-        or intent["chart_requested"]
-        or (intent["table_requested"] and intent["hazards"])
-    ) and not intent["highest_risk"] and not intent["all_regions_weather"]
-    if region_required and region is None:
+    except GeminiUnavailable:
         return _assistant_chat_response(
-            "Saya perlu tahu wilayah yang dimaksud agar bisa mengambil fakta yang tepat. "
-            "Kabupaten/kota mana yang ingin Anda tanyakan?",
-            "clarification",
-            candidates=location_candidates,
-            hazards=intent["hazards"],
+            UNAVAILABLE_MESSAGE,
+            "unavailable",
+            answer_source="unavailable",
         )
 
-    records = []
-    all_regions = []
-    risk_data_error = False
-    region_history = None
-    if intent["all_regions_weather"]:
-        try:
-            all_regions = await repository.list_regions()
-        except DataSourceUnavailable:
-            risk_data_error = True
-    if region or intent["highest_risk"] or intent["all_regions_weather"]:
-        try:
-            records = await repository.list_risks()
-        except DataSourceUnavailable:
-            risk_data_error = True
-    if intent["history_requested"] and region:
-        history_region = {
-            "code": region["region_code"],
-            "name": region["region_name"],
-        }
-        try:
-            region_history = await run_in_threadpool(
-                repository.get_region_history,
-                history_region,
-            )
-            region_history = {
-                **region_history,
-                "events": region_history["events"][-20:],
-            }
-        except DataSourceUnavailable:
-            region_history = {
-                "available": False,
-                "message": "Riwayat DIBI tidak tersedia dari backend.",
-            }
-    grounded = build_grounded_forecast(
-        intent=intent,
-        location=region,
-        regions=regions,
-        records=records,
-        all_regions=all_regions,
-    )
-    template_answer = grounded["answer"]
-    safety_guidance = ""
-    if intent["requests_guidance"]:
-        safety_guidance = build_safety_guidance(
-            intent["guidance_hazards"],
-            intent["guide_phases"],
-            personal_context,
-        )
-        disclaimer = (
-            "Skor adalah indeks kewaspadaan formula-v1, bukan probabilitas kejadian dan bukan peringatan resmi. "
-            "Untuk peringatan dan arahan saat darurat, ikuti informasi BMKG, BNPB, dan BPBD setempat."
-        )
-        if disclaimer in grounded["answer"]:
-            grounded["answer"] = grounded["answer"].replace(
-                disclaimer,
-                safety_guidance + "\n\n" + disclaimer,
-                1,
-            )
-        else:
-            grounded["answer"] += "\n\n" + safety_guidance
-
-    answer_source = "template"
-    required_regions = []
-    for item in [*regions, *([region] if region else [])]:
-        for value in (item.get("region_name"), item.get("matched_place")):
-            if isinstance(value, str) and value not in required_regions:
-                required_regions.append(value)
-    if intent["highest_risk"]:
-        for fact in grounded["risk_facts"]:
-            value = fact.get("region_name")
-            if isinstance(value, str) and value not in required_regions:
-                required_regions.append(value)
-    if intent["all_regions_weather"]:
-        for item in grounded["region_ranking"][:3]:
-            value = item.get("region_name")
-            if isinstance(value, str) and value not in required_regions:
-                required_regions.append(value)
-    for item in location_candidates:
-        value = item.get("region_name")
-        if isinstance(value, str) and value not in required_regions:
-            required_regions.append(value)
-    county_scope_required = bool(
-        region
-        and region.get("place_level") in {"kecamatan", "desa"}
-        and intent["requests_risk_snapshot"]
-    )
-    allowed_hazards = sorted({
-        fact["hazard_type"]
-        for fact in grounded["risk_facts"]
-    })
-    usable_risk_facts = bool(
-        region
-        and not intent["all_regions_weather"]
-        and grounded["risk_facts"]
-        and len(grounded["risk_facts"]) <= 16
-        and grounded["data_status"] in {"live", "fallback"}
-        and all(
-            fact["score"] is not None
-            and fact["level"]
-            and fact["generated_at"] is not None
-            for fact in grounded["risk_facts"]
-        )
-    )
-    selected_region_context = {
-        "region_code": region["region_code"],
-        "region_name": region["region_name"],
-        "matched_place": region.get("matched_place"),
-        "place_level": region.get("place_level"),
-        "parent_name": region.get("parent_name"),
-    } if region else None
-    generated_answer, answer_source = await run_in_threadpool(
-        chatbot_answer_generator.generate,
-        question=question,
-        history=history,
-        risk_facts=grounded["risk_facts"],
-        safety_guidance=safety_guidance,
-        required_regions=required_regions,
-        allowed_hazards=allowed_hazards,
-        county_scope_required=county_scope_required,
-        selected_region=selected_region_context,
-        location_candidates=location_candidates,
-        personal_context=personal_context,
-        region_history=region_history,
-        risk_facts_required=bool(intent["requests_risk_snapshot"] and usable_risk_facts),
-        all_regions_weather=bool(intent["all_regions_weather"]),
-        region_ranking=grounded["region_ranking"],
-        table_requested=intent["table_requested"],
-        chart_requested=intent["chart_requested"],
-        data_status=(
-            grounded["data_status"]
-            if region or intent["highest_risk"] or intent["all_regions_weather"]
-            else None
-        ),
-    )
-    if generated_answer:
-        grounded["answer"] = compose_generated_answer(
-            generated_answer,
-            template_answer,
-            safety_guidance=safety_guidance,
-            include_table=intent["table_requested"],
-            include_disclaimer=bool(
-                grounded["risk_facts"]
-                and (intent["requests_risk_snapshot"] or intent["all_regions_weather"])
-            ),
-            explain_levels=(
-                list(dict.fromkeys(
-                    fact["level"]
-                    for fact in grounded["risk_facts"]
-                    if isinstance(fact.get("level"), str)
-                ))
-                if intent["requests_risk_snapshot"] and not intent["all_regions_weather"]
-                else []
-            ),
-        )
-
-    response_status = "answered" if (
-        generated_answer
-        or grounded["risk_facts"]
-        or safety_guidance
-    ) else "unavailable"
+    presentation = result["presentation"]
+    regions = tools.regions_seen
     return _assistant_chat_response(
-        grounded["answer"],
-        response_status,
-        region=region,
+        result["reply"],
+        "answered",
+        region=regions[0] if regions else None,
         regions=regions,
-        hazards=hazards,
-        data_status=(
-            grounded["data_status"]
-            if grounded["risk_facts"] or risk_data_error
-            else None
-        ),
-        generated_at=grounded["generated_at"],
-        answer_source=answer_source,
-        risk_facts=grounded["risk_facts"],
-        table_data=grounded["table_data"],
-        region_ranking=grounded["region_ranking"],
-        chart_data=grounded["chart_data"],
+        hazards=tools.hazards_seen,
+        data_status=tools.data_status if tools.risk_facts else None,
+        generated_at=tools.generated_at,
+        answer_source="gemini",
+        risk_facts=tools.risk_facts,
+        table_data=tools.risk_facts if presentation["table"] else [],
+        region_ranking=tools.region_ranking if presentation["table"] else [],
+        chart_data=chart_series(tools.risk_facts) if presentation["chart"] else [],
     )
 
 

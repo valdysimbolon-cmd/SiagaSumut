@@ -21,6 +21,10 @@ Memeriksa sumber data dan kesiapan 33 wilayah. Mengembalikan HTTP 503 jika Supab
 }
 ```
 
+### `POST /assistant/chat`
+
+Chat bebas Asisten SiagaSumut bersifat **Gemini-first**: Gemini menelaah pertanyaan dan riwayat, memutuskan alat data apa yang dibutuhkan (cari wilayah termasuk kecamatan/desa, skor/hujan wilayah, peringkat antarwilayah, riwayat BNPB DIBI, laporan warga, kamera publik, panduan mitigasi, metode indeks, status data), backend mengeksekusi alat itu, hasilnya dikembalikan ke Gemini, dan Gemini menyusun jawaban akhir. Backend tidak memilih jawaban dan tidak memiliki jawaban template; validator hanya memeriksa angka/level/status terhadap data alat dan meminta Gemini menulis ulang bila tidak cocok (maksimal dua kali). Tabel/grafik dibuat frontend dari data terstruktur alat, bukan dari teks Gemini. `answerSource` adalah `gemini` untuk jawaban Gemini, atau `unavailable` dengan pesan jujur bila Gemini tidak terjangkau (key kosong, kuota, timeout sesudah retry) — tidak ada jawaban template pura-pura. Model berasal dari `LLM_MODEL` (deploy: `gemini-3.5-flash-lite`), API key hanya di `backend/.env`.
+
 ### `GET /regions` dan `GET /regions/{code}`
 
 Daftar/rekaman wilayah dengan kode BPS, koordinat representatif, riwayat DIBI, statistik DEM, dan indeks topografi. Properti angka dalam `dem` adalah nilai terolah GLO-30; susceptibility tetap indeks DEM-only, bukan probabilitas terkalibrasi.

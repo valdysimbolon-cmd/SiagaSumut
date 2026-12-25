@@ -106,7 +106,7 @@ function isValidResponse(body) {
     && body.hazards.every((hazard) => HAZARDS.has(hazard))
     && (body.dataStatus === null || DATA_STATUSES.has(body.dataStatus))
     && (body.generatedAt === null || (typeof body.generatedAt === 'string' && Number.isFinite(Date.parse(body.generatedAt))))
-    && ['gemini', 'groq', 'template'].includes(body.answerSource)
+    && ['gemini', 'unavailable'].includes(body.answerSource)
     && Array.isArray(body.riskFacts)
     && Array.isArray(body.tableData)
     && Array.isArray(body.regionRanking)

@@ -151,7 +151,7 @@ class AssistantChatResponse(ApiModel):
     hazards: list[Literal["flood", "landslide"]] = Field(default_factory=list)
     data_status: Literal["live", "fallback", "partial", "simulation", "error"] | None = None
     generated_at: datetime | None = None
-    answer_source: Literal["gemini", "groq", "template"]
+    answer_source: Literal["gemini", "unavailable"]
     risk_facts: list[AssistantRiskFact] = Field(default_factory=list)
     table_data: list[AssistantRiskFact] = Field(default_factory=list)
     region_ranking: list[AssistantRegionRainfallRanking] = Field(default_factory=list)

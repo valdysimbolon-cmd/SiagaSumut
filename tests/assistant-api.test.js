@@ -13,7 +13,7 @@ function assistantResponse(overrides = {}) {
     hazards: ['flood'],
     dataStatus: 'live',
     generatedAt: '2026-12-24T06:35:00Z',
-    answerSource: 'template',
+    answerSource: 'gemini',
     riskFacts: [],
     tableData: [],
     regionRanking: [],

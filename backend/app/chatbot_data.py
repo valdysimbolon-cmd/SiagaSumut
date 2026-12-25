@@ -286,7 +286,7 @@ def _markdown_table(facts: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def _chart_series(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def chart_series(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
     valid = [fact for fact in facts if fact["data_status"] in {"live", "fallback"}]
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
     by_region: dict[str, list[dict[str, Any]]] = {}
@@ -503,7 +503,7 @@ def build_grounded_forecast(
 
     common_timestamps = {fact["generated_at"] for fact in facts}
     generated_at = next(iter(common_timestamps)) if len(common_timestamps) == 1 else None
-    chart_data = _chart_series(facts) if intent.get("chart_requested") else []
+    chart_data = chart_series(facts) if intent.get("chart_requested") else []
     table_data = facts_for_answer if intent.get("table_requested") else []
     return {
         "answer": answer,

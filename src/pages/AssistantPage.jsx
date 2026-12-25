@@ -317,8 +317,7 @@ function MessageMetadata({ message }) {
   const generatedAt = formatGeneratedAt(message.generatedAt)
   const sourceLabel = {
     gemini: 'Gemini',
-    groq: 'Groq (cadangan)',
-    template: 'Template data',
+    unavailable: 'AI tidak tersedia',
   }[message.answerSource]
   const weatherSources = [...new Set(
     (message.riskFacts || [])

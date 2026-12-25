@@ -18,8 +18,9 @@ export function HeroSlideshowBackground({ index }) {
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/72 via-black/42 to-black/8" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/48 via-transparent to-black/18" />
+      {/* Gradasi hitam netral sangat tipis hanya di sisi teks; sisi kanan foto bening penuh. */}
+      <div className="absolute inset-y-0 left-0 w-[62%] bg-gradient-to-r from-black/45 via-black/18 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/25 to-transparent" />
     </div>
   )
 }

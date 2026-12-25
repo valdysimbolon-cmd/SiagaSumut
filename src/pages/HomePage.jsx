@@ -985,7 +985,7 @@ export default function HomePage({ onOpenNotifications }) {
     <div className="min-w-0 flex-1 bg-white">
       <section
         aria-labelledby="home-hero-title"
-        className="relative isolate overflow-hidden bg-[#063B2A] px-5 py-12 text-white sm:px-8 sm:py-16 lg:py-20"
+        className="relative isolate overflow-hidden bg-black px-5 py-12 text-white sm:px-8 sm:py-16 lg:py-20"
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
         onFocus={() => setHeroPaused(true)}

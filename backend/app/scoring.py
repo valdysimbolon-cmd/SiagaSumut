@@ -120,8 +120,8 @@ def build_forecasts(
     settings: Settings | None = None,
     explanation_generator: ExplanationGenerator | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    if len(regions) != 33 or len(locations) != 33:
-        raise ValueError("Expected Open-Meteo data for exactly 33 BPS regions.")
+    if not regions or len(regions) != len(locations):
+        raise ValueError("Expected Open-Meteo data matching the region list.")
 
     if settings is None:
         settings = Settings(

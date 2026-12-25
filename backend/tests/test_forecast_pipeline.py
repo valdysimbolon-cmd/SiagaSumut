@@ -8,6 +8,15 @@ from app.config import Settings
 from pipeline import run_forecasts
 
 
+def _locations(count):
+    times = [f"2026-12-{day:02d}" for day in range(16, 26)]
+    return [
+        {"daily": {"time": times, "precipitation_sum": [1.0] * 10,
+                   "precipitation_probability_max": [50] * 10}}
+        for _ in range(count)
+    ]
+
+
 class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
     async def test_cache_is_written_before_remote_publish(self):
         settings = Settings(
@@ -34,10 +43,11 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(run_forecasts.Settings, "from_environment", return_value=settings),
             patch.object(run_forecasts, "load_profile", return_value={"regions": [{"code": "1201"}]}),
-            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=[]),
+            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=_locations(1)),
             patch.object(run_forecasts, "build_forecasts", side_effect=fake_build_forecasts),
             patch.object(run_forecasts, "write_cache", side_effect=fake_write_cache),
             patch.object(run_forecasts, "publish_forecasts", side_effect=fake_publish),
+            patch.object(run_forecasts, "publish_run_record", new_callable=AsyncMock, return_value=True),
         ):
             await run_forecasts.run(publish=True)
 
@@ -71,7 +81,7 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(run_forecasts.Settings, "from_environment", return_value=settings),
             patch.object(run_forecasts, "load_profile", return_value={"regions": regions}),
-            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=[]),
+            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=_locations(33)),
             patch.object(run_forecasts, "build_forecasts", side_effect=fake_build_forecasts),
             patch.object(run_forecasts, "write_cache"),
             redirect_stdout(stdout),
@@ -104,9 +114,10 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(run_forecasts.Settings, "from_environment", return_value=settings),
             patch.object(run_forecasts, "load_profile", return_value={"regions": regions}),
-            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=[]),
+            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=_locations(33)),
             patch.object(run_forecasts, "build_forecasts", side_effect=fake_build_forecasts),
             patch.object(run_forecasts, "publish_forecasts", new_callable=AsyncMock, return_value=[]),
+            patch.object(run_forecasts, "publish_run_record", new_callable=AsyncMock, return_value=True),
             patch.object(run_forecasts, "dispatch_push_alerts", new_callable=AsyncMock),
             patch.object(run_forecasts, "write_cache"),
             redirect_stdout(stdout),
@@ -150,10 +161,11 @@ class ForecastPipelineTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(run_forecasts.Settings, "from_environment", return_value=settings),
             patch.object(run_forecasts, "load_profile", return_value={"regions": [{"code": "1201"}]}),
-            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=[]),
+            patch.object(run_forecasts, "fetch_open_meteo", new_callable=AsyncMock, return_value=_locations(1)),
             patch.object(run_forecasts, "build_forecasts", return_value=([], [])),
             patch.object(run_forecasts, "write_cache"),
             patch.object(run_forecasts, "publish_forecasts", side_effect=fake_publish),
+            patch.object(run_forecasts, "publish_run_record", new_callable=AsyncMock, return_value=True),
             patch.object(run_forecasts, "dispatch_push_alerts", side_effect=fake_dispatch),
             redirect_stdout(stdout),
         ):

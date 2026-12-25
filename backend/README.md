@@ -40,7 +40,9 @@ Perintah default mengambil prakiraan untuk 33 titik, menghitung skor tiga hari, 
 .venv\Scripts\python.exe -m pipeline.run_forecasts --publish
 ```
 
-Jalankan backend API dari folder `backend` sesudah pipeline. Jika remote belum memiliki hasil atau sedang tidak tersedia, API memakai cache terakhir dengan `dataStatus: "fallback"`; tanpa cache hasilnya tetap kosong atau 503, bukan data sukses rekaan.
+Jalankan backend API dari folder `backend` sesudah pipeline. Cache hasil refresh terakhir yang masih segar (<=12 jam) berstatus `live` sesuai `generated_at`-nya; yang basi menjadi `fallback`, dan data lama tidak pernah dilabeli live. Tanpa cache hasilnya tetap kosong atau 503, bukan data sukses rekaan.
+
+Refresh terjadwal setiap 3 jam memakai perintah yang sama lewat GitHub Actions cron (utama), scheduler backend (`REFRESH_SCHEDULER_ENABLED=true`), atau `POST /internal/refresh` berkunci `REFRESH_INTERNAL_KEY`. Tiap run tercatat di `data/cache/refresh-runs.jsonl` dan tabel Supabase `forecast_refresh_runs` saat publikasi aktif. Langkah pengaktifan persis sesudah deploy ada di README utama bagian "Refresh data terjadwal".
 
 ## Eksperimen machine learning harian
 

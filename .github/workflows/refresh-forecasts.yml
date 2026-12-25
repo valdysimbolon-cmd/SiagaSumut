@@ -1,8 +1,13 @@
 name: Refresh SiagaSumut forecasts
 
+# Refresh data terjadwal: setiap 3 jam (aturan segar data 12 jam, jadi ada
+# empat kesempatan sebelum data berlabel lama). Mekanisme ini tetap hidup
+# sesudah deploy walau backend tidur, karena pipeline berjalan di sini dan
+# mempublikasikan ke Supabase. Jadwal baru benar-benar aktif sesudah secrets
+# di bawah diisi di GitHub dan workflow ini ada di branch main.
 on:
   schedule:
-    - cron: "0 0,6,12,18 * * *"
+    - cron: "0 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +23,17 @@ jobs:
     timeout-minutes: 15
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      # Notifikasi kenaikan level ikut terkirim dari run yang sama bila
+      # diaktifkan. Isi secrets VAPID_* dan set PUSH_NOTIFICATIONS_ENABLED=true
+      # sesudah migration browser push diterapkan; kosong = nonaktif.
+      PUSH_NOTIFICATIONS_ENABLED: ${{ secrets.PUSH_NOTIFICATIONS_ENABLED }}
+      PUSH_SUBSCRIPTION_STORE: supabase
+      VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+      NOTIFICATION_APP_URL: ${{ secrets.NOTIFICATION_APP_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,11 +42,20 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Install forecast dependencies
-        run: python -m pip install httpx python-dotenv
+        run: python -m pip install httpx python-dotenv pywebpush cryptography
       - name: Validate required secrets
         run: |
           test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_ANON_KEY"
           test -n "$SUPABASE_SERVICE_ROLE_KEY"
       - name: Refresh and publish forecasts
         working-directory: backend
-        run: python -m pipeline.run_forecasts --publish
+        run: python -m pipeline.run_forecasts --publish --trigger github-actions
+      - name: Upload refresh run record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refresh-run-record
+          path: backend/data/cache/refresh-runs.jsonl
+          if-no-files-found: ignore
+          retention-days: 30

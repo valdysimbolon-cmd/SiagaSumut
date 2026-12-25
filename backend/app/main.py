@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import hmac
 import ipaddress
@@ -5,6 +6,7 @@ import json
 import logging
 import re
 import secrets
+from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Literal
 from uuid import UUID
@@ -57,6 +59,7 @@ from app.push_notifications import (
     send_browser_push,
     validate_browser_subscription,
 )
+from app.refresh_runs import read_run_records
 from app.repository import DataSourceUnavailable, Repository
 from app.reports import (
     MAX_REPORT_PHOTO_BYTES,
@@ -148,10 +151,88 @@ async def _read_webhook_payload(request: Request) -> tuple[dict[str, Any], bytes
         raise HTTPException(status_code=422, detail="Payload webhook harus berupa objek JSON.")
     return payload, body
 
+
+# --- Refresh data terjadwal -------------------------------------------------
+# Satu refresh utuh yang sama dipakai CLI, endpoint internal, dan scheduler
+# backend. Mekanisme produksi utama adalah GitHub Actions cron (tetap hidup
+# walau backend tidur); scheduler backend ini opsional untuk host yang selalu
+# menyala. Nyalakan salah satu saja agar tidak dobel, walau refresh-nya
+# idempoten dan dilindungi kunci anti-tumpang-tindih di proses ini.
+_refresh_lock = asyncio.Lock()
+
+
+def _refresh_interval_seconds() -> float:
+    if settings.refresh_interval_seconds is not None:
+        return settings.refresh_interval_seconds
+    return settings.refresh_interval_hours * 3600
+
+
+async def _run_refresh(trigger: str) -> dict[str, Any]:
+    from pipeline.run_forecasts import run as run_forecast_refresh
+
+    publish = bool(settings.supabase_url and settings.supabase_service_role_key)
+    return await run_forecast_refresh(
+        publish=publish, trigger=trigger, settings=settings
+    )
+
+
+async def _refresh_scheduler() -> None:
+    interval = _refresh_interval_seconds()
+    logger.info("Refresh scheduler aktif: selang %.0f detik", interval)
+    while True:
+        try:
+            async with _refresh_lock:
+                record = await _run_refresh("scheduler")
+            logger.info(
+                "Refresh terjadwal selesai: status=%s wilayah=%s/%s data=%s",
+                record["status"],
+                record["regionsSucceeded"],
+                record["regionsTotal"],
+                record["dataStatus"],
+            )
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            # Satu run gagal tidak mematikan jadwal berikutnya.
+            logger.warning(
+                "Refresh terjadwal gagal (error_type=%s); jadwal tetap hidup",
+                type(error).__name__,
+            )
+        await asyncio.sleep(interval)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    task = None
+    if settings.refresh_scheduler_enabled:
+        task = asyncio.create_task(_refresh_scheduler())
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+
+
+def _require_refresh_key(x_refresh_key: str | None) -> None:
+    if not settings.refresh_internal_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Endpoint refresh internal belum dikonfigurasi (REFRESH_INTERNAL_KEY).",
+        )
+    if not x_refresh_key or not hmac.compare_digest(
+        x_refresh_key, settings.refresh_internal_key
+    ):
+        raise HTTPException(status_code=401, detail="Kunci refresh internal tidak valid.")
+
 app = FastAPI(
     title="SiagaSumut API",
     description="API data wilayah dan prakiraan risiko SiagaSumut.",
     version="1.0.0",
+    lifespan=lifespan,
 )
 app.add_middleware(
     ReportUploadSizeLimitMiddleware,
@@ -162,7 +243,7 @@ app.add_middleware(
     allow_origins=list(settings.cors_origins),
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Refresh-Key"],
 )
 
 
@@ -170,6 +251,34 @@ app.add_middleware(
 async def handle_data_source_unavailable(request: Request, error: DataSourceUnavailable):
     logger.warning("Returning 503 for %s: %s", request.url.path, error)
     return JSONResponse(status_code=503, content={"detail": str(error)})
+
+
+@app.post("/internal/refresh")
+async def internal_refresh(
+    x_refresh_key: str | None = Header(default=None, alias="X-Refresh-Key"),
+):
+    """Refresh utuh untuk cron eksternal; wajib kunci rahasia dari env."""
+    _require_refresh_key(x_refresh_key)
+    if _refresh_lock.locked():
+        raise HTTPException(status_code=409, detail="Refresh sedang berjalan.")
+    async with _refresh_lock:
+        try:
+            record = await _run_refresh("internal-endpoint")
+        except Exception as error:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Refresh gagal dan tercatat: {type(error).__name__}",
+            ) from error
+    return record
+
+
+@app.get("/internal/refresh/runs")
+async def internal_refresh_runs(
+    x_refresh_key: str | None = Header(default=None, alias="X-Refresh-Key"),
+    limit: int = Query(default=20, ge=1, le=100),
+):
+    _require_refresh_key(x_refresh_key)
+    return {"runs": read_run_records(limit=limit)}
 
 
 @app.get("/health")

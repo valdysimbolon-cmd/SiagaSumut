@@ -226,9 +226,12 @@ class Repository:
 
         cached = _read_cached_risks()
         if cached is not None:
-            fallback = [self._normalize_risk(row) for row in cached]
+            # Cache lokal hasil refresh terakhir: segar (<=12 jam) berstatus
+            # live sesuai generated_at-nya, basi menjadi fallback. Data lama
+            # tidak pernah dilabeli live.
+            rows = [self._normalize_risk(row) for row in cached]
             return self._filter_risks(
-                self._with_status(fallback, "fallback"),
+                _mark_stale_risks(rows),
                 forecast_date,
                 hazard_type,
             )

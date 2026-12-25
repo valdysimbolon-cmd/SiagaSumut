@@ -42,6 +42,10 @@ class Settings:
     vapid_subject: str | None = None
     push_notifications_enabled: bool = False
     push_subscription_store: str = "supabase"
+    refresh_internal_key: str | None = field(default=None, repr=False)
+    refresh_scheduler_enabled: bool = False
+    refresh_interval_hours: float = 3.0
+    refresh_interval_seconds: float | None = None
     push_test_secret: str | None = field(default=None, repr=False)
 
     @property
@@ -214,6 +218,33 @@ class Settings:
             if not (valid_mailto or valid_https):
                 raise ValueError("VAPID_SUBJECT must be a mailto: address or HTTPS URL.")
 
+        refresh_internal_key = os.getenv("REFRESH_INTERNAL_KEY", "").strip() or None
+        if refresh_internal_key and len(refresh_internal_key) < 32:
+            raise ValueError("REFRESH_INTERNAL_KEY must contain at least 32 characters.")
+        refresh_scheduler_value = (
+            os.getenv("REFRESH_SCHEDULER_ENABLED", "false").strip().lower() or "false"
+        )
+        if refresh_scheduler_value not in {"true", "false"}:
+            raise ValueError("REFRESH_SCHEDULER_ENABLED must be true or false.")
+        try:
+            refresh_interval_hours = float(os.getenv("REFRESH_INTERVAL_HOURS", "3") or "3")
+        except ValueError as error:
+            raise ValueError("REFRESH_INTERVAL_HOURS must be a number.") from error
+        if refresh_interval_hours <= 0 or refresh_interval_hours > 12:
+            raise ValueError(
+                "REFRESH_INTERVAL_HOURS must be above 0 and at most 12 "
+                "(the data freshness rule is 12 hours)."
+            )
+        refresh_interval_seconds = None
+        raw_interval_seconds = os.getenv("REFRESH_INTERVAL_SECONDS", "").strip()
+        if raw_interval_seconds:
+            try:
+                refresh_interval_seconds = float(raw_interval_seconds)
+            except ValueError as error:
+                raise ValueError("REFRESH_INTERVAL_SECONDS must be a number.") from error
+            if refresh_interval_seconds < 5:
+                raise ValueError("REFRESH_INTERVAL_SECONDS must be at least 5.")
+
         return cls(
             supabase_url=url or None,
             supabase_anon_key=key or None,
@@ -233,5 +264,9 @@ class Settings:
             vapid_subject=vapid_subject,
             push_notifications_enabled=push_notifications_enabled,
             push_subscription_store=push_subscription_store,
+            refresh_internal_key=refresh_internal_key,
+            refresh_scheduler_enabled=refresh_scheduler_value == "true",
+            refresh_interval_hours=refresh_interval_hours,
+            refresh_interval_seconds=refresh_interval_seconds,
             push_test_secret=push_test_secret,
         )

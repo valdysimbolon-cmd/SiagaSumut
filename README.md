@@ -58,6 +58,23 @@ Daftar publik/API hanya memuat laporan yang dibuat dalam 7 hari terakhir. Batasn
 
 Untuk Supabase, terapkan migration laporan secara berurutan: `20261222000000_add_citizen_reports.sql`, `20261223000000_disable_direct_public_report_access.sql`, lalu `20261224000000_add_citizen_report_area_details.sql`. Migration akses mencabut baca langsung `anon`/`authenticated`; migration terakhir menambah nama/kode kecamatan/desa dan penanda akurasi lokasi. Endpoint FastAPI tetap menyajikan daftar publik yang dibatasi tujuh hari. Ketiga migration tersedia di repo; penerapan ke proyek Supabase live belum diverifikasi dari workspace ini.
 
+## Refresh data terjadwal
+
+Data skor diperbarui sendiri setiap **3 jam** (aturan segar data 12 jam, jadi ada empat kesempatan sebelum data berlabel lama). Satu refresh utuh mengambil cuaca Open-Meteo terbaru, menghitung ulang 33 kabupaten/kota, menulis cache, mempublikasikan ke Supabase bila terkonfigurasi, memperbarui waktu pembaruan, lalu mengirim notifikasi browser untuk wilayah yang levelnya naik. Refresh idempoten dan aman diulang; run yang gagal tidak menimpa data baik, statusnya jujur Fallback/Error, dan jadwal berikutnya tetap hidup. Wilayah yang datanya rusak menghasilkan status Parsial tanpa menghapus wilayah lain dari cache.
+
+Setiap run dicatat persisten (waktu mulai/selesai, pemicu, sumber, wilayah berhasil dari 33, status data, publikasi, notifikasi, error) di `backend/data/cache/refresh-runs.jsonl` dan, saat publikasi Supabase aktif, di tabel `forecast_refresh_runs` (migration `20261226000000_add_forecast_refresh_runs.sql`). Rahasia tidak pernah dicatat.
+
+Mekanisme produksi utama adalah GitHub Actions cron `.github/workflows/refresh-forecasts.yml` (`0 */3 * * *`), yang tetap hidup walau backend tidur. Alternatifnya scheduler di backend (`REFRESH_SCHEDULER_ENABLED=true`, `REFRESH_INTERVAL_HOURS=3`) untuk host yang selalu menyala, atau cron eksternal yang memanggil `POST /internal/refresh` dengan header `X-Refresh-Key` dari `REFRESH_INTERNAL_KEY`. Nyalakan salah satu mekanisme saja.
+
+**Pengaktifan sesudah deploy (persis):**
+
+1. Terapkan migration `backend/supabase/migrations/20261226000000_add_forecast_refresh_runs.sql` di Supabase SQL Editor (dan migration browser push bila notifikasi diaktifkan).
+2. Di GitHub repo → Settings → Secrets and variables → Actions, isi `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Untuk notifikasi kenaikan level sekalian isi `PUSH_NOTIFICATIONS_ENABLED=true`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `NOTIFICATION_APP_URL` (origin HTTPS situs).
+3. Pastikan workflow ada di branch `main`, lalu jalankan sekali manual lewat Actions → Refresh SiagaSumut forecasts → Run workflow dan periksa artifact `refresh-run-record` serta baris terbaru `forecast_refresh_runs`.
+4. Alternatif endpoint: set `REFRESH_INTERNAL_KEY` (>=32 karakter) di env backend publik, lalu jadwalkan cron eksternal tiap 3 jam memanggil `POST https://<backend>/internal/refresh` dengan header `X-Refresh-Key`. Catatan run dibaca dari `GET /internal/refresh/runs` dengan kunci yang sama.
+
+Jadwal publik **belum diklaim aktif** sebelum langkah di atas dilakukan dan dua run terjadwal di GitHub terbukti sukses; pembuktian lokal dua run berurutan tercatat di STATUS_CAPAIAN_SIAGASUMUT.md.
+
 ## Deploy ke Vercel
 
 **Status: menunggu akses akun dan origin API publik.** Di workspace ini tidak tersedia Vercel CLI, token/project link, atau URL publik untuk backend FastAPI. Vercel hanya meng-host frontend; jangan arahkan `VITE_API_BASE_URL` ke Supabase atau `localhost`. Build produksi Vercel akan gagal jika variabel API kosong, bukan HTTPS, atau mengarah ke localhost.

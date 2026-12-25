@@ -201,7 +201,9 @@ class PushSubscriptionResponse(ApiModel):
 
 
 class PushTestRequest(ApiModel):
-    subscription: BrowserPushSubscription
+    # Subscription opsional: tanpa subscription, uji dikirim ke semua
+    # subscription tersimpan yang memantau region_code.
+    subscription: BrowserPushSubscription | None = None
     region_code: str = Field(pattern=r"^\d{4}$")
 
 

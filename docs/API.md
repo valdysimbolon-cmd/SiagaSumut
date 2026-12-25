@@ -186,7 +186,7 @@ Notifikasi otomatis memakai browser push; Telegram dan WhatsApp bukan kanal yang
 - `GET /notifications/vapid-public-key` mengembalikan kunci publik saat push aktif.
 - `POST /notifications/push-subscriptions` menerima `subscription` browser dan `regionCodes`; endpoint push serta kunci P-256 divalidasi. Endpoint yang sama memperbarui pilihan wilayah, tanpa duplikasi.
 - `DELETE /notifications/push-subscriptions` menerima data subscription browser untuk menghentikan dan menghapus langganan.
-- `POST /notifications/push-test` hanya menerima koneksi loopback, langganan yang sudah tersimpan, dan `Authorization: Bearer ...` yang cocok dengan `PUSH_TEST_SECRET`. Endpoint ini tidak tersedia bila secret uji kosong dan hanya untuk uji lokal satu kali; jangan mengatur secret tersebut di server publik.
+- `POST /notifications/push-test` hanya menerima koneksi loopback, payload `{"regionCode":"1205"}` untuk mengirim notifikasi uji ke subscription tersimpan yang memantau wilayah itu (payload subscription lengkap lama juga didukung), dan `Authorization: Bearer ...` yang cocok dengan `PUSH_TEST_SECRET`. Endpoint ini tidak tersedia bila secret uji kosong dan hanya untuk uji lokal satu kali; jangan mengatur secret tersebut di server publik.
 
 Penyimpanan produksi memakai tabel privat `push_subscriptions`, `push_subscription_regions`, dan `push_notification_deliveries`, yang hanya dapat ditulis backend dengan `SUPABASE_SERVICE_ROLE_KEY`; RLS aktif dan `anon`/`authenticated` tidak diberi akses. `PUSH_SUBSCRIPTION_STORE=memory` hanya diizinkan untuk origin HTTP localhost dan datanya hilang saat proses backend berhenti. Terapkan `backend/supabase/migrations/20261225000000_add_browser_push_subscriptions.sql` sebelum menggunakan penyimpanan Supabase.
 

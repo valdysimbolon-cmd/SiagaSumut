@@ -80,7 +80,7 @@ Pastikan ketiga tabel ditemukan dan `relrowsecurity` bernilai `true`. Jangan mem
 - `GET /notifications/vapid-public-key` — mengembalikan VAPID public key bila push aktif.
 - `POST /notifications/push-subscriptions` — menyimpan subscription dan kode wilayah. Endpoint yang sama memperbarui daftar wilayah tanpa membuat duplikat.
 - `DELETE /notifications/push-subscriptions` — menghapus subscription saat pengguna mematikan peringatan.
-- `POST /notifications/push-test` — uji satu subscription tersimpan; hanya loopback, butuh bearer `PUSH_TEST_SECRET`, dan tidak tersedia bila secret kosong. Jangan mengekspos secret uji ke frontend atau mengaktifkannya pada layanan publik.
+- `POST /notifications/push-test` — uji subscription tersimpan yang memantau wilayah pada payload `{"regionCode":"1205"}` (payload subscription lengkap lama juga didukung), respons hanya jumlah `sent`/`failed`; hanya loopback, butuh bearer `PUSH_TEST_SECRET`, dan tidak tersedia bila secret kosong. Jangan mengekspos secret uji ke frontend atau mengaktifkannya pada layanan publik.
 
 Setelah forecast tersimpan melalui `python -m pipeline.run_forecasts --publish`, backend mengelompokkan forecast per wilayah/bahaya dan membandingkannya dengan level terakhir subscription. Hanya kenaikan yang mengirim push; level awal menjadi baseline dan level tetap/turun tidak mengirim. Isi notifikasi mencakup nama wilayah, bahaya, level dan skor, ringkasan hujan, tanggal prakiraan, arahan memantau BMKG/BPBD, dan tautan ke wilayah terkait. HTTP 404/410 dari push service membersihkan subscription kedaluwarsa. Kegagalan satu penerima dicatat tanpa endpoint/kunci dan tidak menghentikan forecast atau penerima lain.
 

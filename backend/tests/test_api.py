@@ -216,8 +216,83 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(unauthorized.status_code, 401)
         self.assertEqual(sent.status_code, 200)
-        self.assertEqual(sent.json(), {"sent": True})
-        self.assertEqual(send_push.await_args.args[2]["title"], "Tes notifikasi SiagaSumut")
+        self.assertEqual(sent.json(), {"sent": 1, "failed": 0})
+        self.assertEqual(
+            send_push.await_args.args[2]["title"],
+            "Tes notifikasi SiagaSumut — Kota Medan",
+        )
+        self.assertIn("Kota Medan", send_push.await_args.args[2]["body"])
+        self.assertTrue(send_push.await_args.args[2]["url"].endswith("/?region=1275"))
+
+    async def test_local_push_test_by_region_uses_stored_subscriptions(self):
+        configured = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            cors_origins=("http://localhost:5173",),
+            vapid_public_key="public-test-key",
+            vapid_private_key="private-test-key",
+            vapid_subject="mailto:push-test@example.org",
+            push_notifications_enabled=True,
+            push_subscription_store="memory",
+            push_test_secret="local-test-secret-with-32-chars",
+        )
+        store = PushSubscriptionStore(configured)
+        encode = lambda value: base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+        for suffix in ("one", "two"):
+            await store.upsert_subscription(
+                {
+                    "endpoint": f"https://fcm.googleapis.com/fcm/send/{suffix}",
+                    "keys": {
+                        "p256dh": encode(b"\x04" + b"\x01" * 64),
+                        "auth": encode(b"\x02" * 16),
+                    },
+                },
+                ["1205"],
+                {"1205": {"flood": "Sedang"}},
+            )
+        headers = {"Authorization": f"Bearer {configured.push_test_secret}"}
+        with (
+            patch("app.main.settings", configured),
+            patch("app.main.push_subscription_store", store),
+            patch("app.main.send_browser_push", new_callable=AsyncMock) as send_push,
+        ):
+            sent = await self.client.post(
+                "/notifications/push-test",
+                json={"regionCode": "1205"},
+                headers=headers,
+            )
+            wrong_secret = await self.client.post(
+                "/notifications/push-test",
+                json={"regionCode": "1205"},
+                headers={"Authorization": "Bearer wrong-secret-wrong-secret-wrong"},
+            )
+            no_subscription = await self.client.post(
+                "/notifications/push-test",
+                json={"regionCode": "1275"},
+                headers=headers,
+            )
+            async with httpx.AsyncClient(
+                transport=ASGITransport(app=app, client=("203.0.113.10", 12345)),
+                base_url="http://test",
+            ) as remote_client:
+                non_loopback = await remote_client.post(
+                    "/notifications/push-test",
+                    json={"regionCode": "1205"},
+                    headers=headers,
+                )
+
+        self.assertEqual(sent.status_code, 200)
+        self.assertEqual(sent.json(), {"sent": 2, "failed": 0})
+        self.assertNotIn("fcm.googleapis.com", sent.text)
+        self.assertEqual(send_push.await_count, 2)
+        payload = send_push.await_args.args[2]
+        self.assertIn("Kab. Tapanuli Utara", payload["title"])
+        self.assertIn("notifikasi uji", payload["body"])
+        self.assertTrue(payload["url"].endswith("/?region=1205"))
+        self.assertEqual(wrong_secret.status_code, 401)
+        self.assertEqual(no_subscription.status_code, 404)
+        self.assertEqual(non_loopback.status_code, 403)
 
     async def test_region_history_returns_source_dated_records_and_limitations(self):
         response = await self.client.get("/regions/1201/history")

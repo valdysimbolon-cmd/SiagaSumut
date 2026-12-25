@@ -455,32 +455,57 @@ async def send_push_test(
     if not settings.push_notifications_enabled or not settings.vapid_is_configured:
         raise HTTPException(status_code=503, detail="Notifikasi browser belum dikonfigurasi.")
     try:
-        subscription = validate_browser_subscription(payload.subscription.model_dump())
-        stored = await push_subscription_store.get_subscription_by_endpoint(
-            subscription["endpoint"],
-        )
+        regions = await repository.list_regions()
+    except DataSourceUnavailable as error:
+        raise HTTPException(status_code=503, detail="Data wilayah belum tersedia.") from error
+    region = next((item for item in regions if item["code"] == payload.region_code), None)
+    if region is None:
+        raise HTTPException(status_code=404, detail="Wilayah tidak ditemukan.")
+
+    targets: list[dict[str, Any]] = []
+    try:
+        if payload.subscription is not None:
+            subscription = validate_browser_subscription(payload.subscription.model_dump())
+            stored = await push_subscription_store.get_subscription_by_endpoint(
+                subscription["endpoint"],
+            )
+            if stored is not None and payload.region_code in stored.get("regions", {}):
+                targets = [stored]
+        else:
+            targets = [
+                item
+                for item in await push_subscription_store.active_subscriptions()
+                if item.get("region_code") == payload.region_code
+            ]
     except ValueError as error:
         raise HTTPException(status_code=422, detail="Data langganan browser tidak valid.") from error
     except PushNotificationError as error:
         raise HTTPException(status_code=503, detail="Data langganan belum dapat dibaca.") from error
-    if stored is None or payload.region_code not in stored.get("regions", {}):
+    if not targets:
         raise HTTPException(status_code=404, detail="Langganan wilayah tidak ditemukan.")
 
     test_payload = {
-        "title": "Tes notifikasi SiagaSumut",
-        "body": "Ini notifikasi uji, bukan peringatan risiko nyata.",
+        "title": f"Tes notifikasi SiagaSumut — {region['name']}",
+        "body": (
+            f"Ini notifikasi uji untuk {region['name']}, "
+            "bukan peringatan risiko nyata."
+        ),
         "url": f"{settings.notification_app_url}/?region={payload.region_code}",
     }
-    try:
-        await send_browser_push(settings, stored, test_payload)
-    except PushDeliveryError as error:
-        if error.status_code in {404, 410}:
-            try:
-                await push_subscription_store.delete_by_id(stored["id"])
-            except PushNotificationError as store_error:
-                raise HTTPException(status_code=503, detail="Langganan kedaluwarsa belum dapat dihapus.") from store_error
-        raise HTTPException(status_code=503, detail="Notifikasi uji gagal dikirim.") from error
-    return {"sent": True}
+    sent = 0
+    failed = 0
+    for stored in targets:
+        try:
+            await send_browser_push(settings, stored, test_payload)
+            sent += 1
+        except PushDeliveryError as error:
+            failed += 1
+            if error.status_code in {404, 410}:
+                try:
+                    await push_subscription_store.delete_by_id(stored["id"])
+                except PushNotificationError:
+                    pass
+    return {"sent": sent, "failed": failed}
 
 
 def _assistant_chat_response(

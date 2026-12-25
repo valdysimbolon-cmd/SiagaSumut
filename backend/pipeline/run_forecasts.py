@@ -14,6 +14,7 @@ import httpx
 
 from app.config import Settings
 from app.explanation import ExplanationGenerator
+from app.log_sanitizer import safe_error_summary, sanitize_text
 from app.push_notifications import (
     PushSubscriptionStore,
     dispatch_push_alerts,
@@ -60,7 +61,9 @@ async def fetch_open_meteo(regions: list[dict[str, Any]]) -> list[dict[str, Any]
             response = await client.get(open_meteo_url(), params=params)
             response.raise_for_status()
     except (httpx.RequestError, httpx.HTTPStatusError) as error:
-        logger.exception("Open-Meteo forecast request failed")
+        logger.warning(
+            "Open-Meteo forecast request failed: %s", safe_error_summary(error)
+        )
         raise RuntimeError("Could not retrieve the 33-region Open-Meteo forecast.") from error
 
     payload = response.json()
@@ -94,7 +97,11 @@ async def _upsert(
         )
         response.raise_for_status()
     except (httpx.RequestError, httpx.HTTPStatusError) as error:
-        logger.exception("Supabase upsert failed for table %s", table)
+        logger.warning(
+            "Supabase upsert failed for table %s: %s",
+            table,
+            safe_error_summary(error),
+        )
         raise RuntimeError(f"Supabase upsert failed for {table}; no fallback write was attempted.") from error
 
 
@@ -316,6 +323,9 @@ async def run(
         generator = ExplanationGenerator(
             settings,
             max_calls=llm_max_explanations,
+            # Uji terbatas --llm-max-explanations menyalakan penjelasan
+            # secara eksplisit; refresh biasa mengikuti env (bawaan mati).
+            enabled=True if llm_max_explanations is not None else None,
         )
         weather_records, risk_records = build_forecasts(
             valid_regions,
@@ -387,7 +397,14 @@ async def run(
             "notifications": notification_stats,
         }
     except Exception as error:
-        error_message = f"{type(error).__name__}: {error}"[:500]
+        error_message = sanitize_text(
+            f"{type(error).__name__}: {error}",
+            secrets=(
+                resolved_settings.llm_api_key if resolved_settings else None,
+                resolved_settings.supabase_service_role_key if resolved_settings else None,
+                resolved_settings.refresh_internal_key if resolved_settings else None,
+            ),
+        )[:500]
         # Data lama tetap tampil apa adanya; labelnya fallback bila cache
         # ada, error bila tidak ada data sama sekali.
         data_status = "fallback" if CACHE_PATH.exists() else "error"
@@ -472,7 +489,10 @@ def main() -> None:
             trigger=args.trigger,
         ))
     except Exception as error:
-        print(f"Refresh gagal: {type(error).__name__}: {error}", file=sys.stderr)
+        print(
+            f"Refresh gagal: {safe_error_summary(error)}",
+            file=sys.stderr,
+        )
         raise SystemExit(1) from error
 
 

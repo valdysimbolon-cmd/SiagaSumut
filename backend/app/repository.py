@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 
 from app.config import Settings
+from app.log_sanitizer import safe_error_summary
 
 logger = logging.getLogger(__name__)
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -65,7 +66,7 @@ def _read_local_dibi_events() -> dict[str, Any]:
     try:
         data = json.loads(DIBI_EVENTS_PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        logger.exception("Could not read the processed DIBI event file")
+        logger.warning("Could not read the processed DIBI event file: %s", safe_error_summary(error))
         raise DataSourceUnavailable("Processed DIBI event history is unavailable.") from error
     if (
         not isinstance(data, dict)
@@ -110,7 +111,7 @@ class Repository:
                 response = await client.get(url, params=params, headers=headers)
                 response.raise_for_status()
         except (httpx.RequestError, httpx.HTTPStatusError) as error:
-            logger.exception("Supabase read failed for table %s", table)
+            logger.warning("Supabase read failed for table %s: %s", table, safe_error_summary(error))
             raise DataSourceUnavailable(f"Configured Supabase source is unavailable for {table}.") from error
 
         payload = response.json()
@@ -253,7 +254,7 @@ class Repository:
         try:
             data = json.loads(ANNUAL_COMPARISON_PATH.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
-            logger.exception("Could not read annual ML comparison scores")
+            logger.warning("Could not read annual ML comparison scores: %s", safe_error_summary(error))
             raise DataSourceUnavailable("Annual ML comparison scores are unavailable.") from error
         rows = data.get("records") if isinstance(data, dict) else None
         if not isinstance(rows, list):

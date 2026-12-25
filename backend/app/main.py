@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
+from app.log_sanitizer import sanitize_text
 from app.chatbot import (
     ASSISTANT_REFERENCES,
     MAX_ASSISTANT_QUESTION_LENGTH,
@@ -249,7 +250,7 @@ app.add_middleware(
 
 @app.exception_handler(DataSourceUnavailable)
 async def handle_data_source_unavailable(request: Request, error: DataSourceUnavailable):
-    logger.warning("Returning 503 for %s: %s", request.url.path, error)
+    logger.warning("Returning 503 for %s: %s", request.url.path, sanitize_text(error))
     return JSONResponse(status_code=503, content={"detail": str(error)})
 
 

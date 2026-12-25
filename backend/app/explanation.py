@@ -12,6 +12,7 @@ from typing import Any
 import httpx
 
 from app.config import Settings
+from app.log_sanitizer import safe_error_summary
 
 logger = logging.getLogger(__name__)
 EXPLANATION_CACHE_PATH = (
@@ -163,7 +164,9 @@ def _gemini_request(prompt: str, settings: Settings) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.llm_model}:generateContent"
     response = httpx.post(
         url,
-        params={"key": settings.llm_api_key},
+        # API key lewat header, TIDAK PERNAH query parameter URL:
+        # URL lengkap bisa tampil di log error httpx.
+        headers={"x-goog-api-key": settings.llm_api_key or ""},
         json={
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 220},
@@ -181,11 +184,22 @@ class ExplanationGenerator:
         settings: Settings,
         max_calls: int | None = None,
         cache_path: Path | None = None,
+        enabled: bool | None = None,
     ):
-        if max_calls is not None and not 1 <= max_calls <= 3:
-            raise ValueError("max_calls must be between 1 and 3 for a bounded LLM test run.")
+        if max_calls is not None and max_calls < 1:
+            raise ValueError("max_calls must be at least 1.")
         self.settings = settings
-        self.max_calls = max_calls
+        # Bawaan mati untuk pipeline (LLM_EXPLANATIONS_ENABLED); pemanggil
+        # uji terbatas boleh menyalakan eksplisit lewat enabled=True.
+        self.enabled = (
+            settings.llm_explanations_enabled if enabled is None else enabled
+        )
+        self.max_calls = (
+            max_calls
+            if max_calls is not None
+            else settings.llm_explanations_max_calls
+        )
+        self._provider_disabled = False
         self.cache_path = cache_path or EXPLANATION_CACHE_PATH
         self._lock = threading.Lock()
         self._last_call_started: float | None = None
@@ -198,6 +212,7 @@ class ExplanationGenerator:
             "validatorRejections": 0,
             "limited": 0,
             "templateOnly": 0,
+            "providerDisabled": 0,
             "callDurationSeconds": 0.0,
         }
 
@@ -260,7 +275,10 @@ class ExplanationGenerator:
                     self._entries.pop(key)
                     self._dirty = True
                     self._stats["validatorRejections"] += 1
-                    logger.warning("Cached LLM explanation rejected: %s", error)
+                    logger.warning(
+                        "Cached LLM explanation rejected: %s",
+                        safe_error_summary(error),
+                    )
                 else:
                     self._entries.pop(key)
                     self._entries[key] = cached
@@ -268,7 +286,15 @@ class ExplanationGenerator:
                     self._stats["cacheHits"] += 1
                     return cached["explanation"], cached["explanationSource"]
 
-            if self.max_calls is not None and self._stats["calls"] >= self.max_calls:
+            if not self.enabled:
+                self._stats["templateOnly"] += 1
+                return build_template(facts), "template"
+            if self._provider_disabled:
+                # Sesudah 429/401/403 pertama, berhenti memukul API:
+                # sisa record memakai template, refresh tetap sukses.
+                self._stats["providerDisabled"] += 1
+                return self._fallback(facts, limited=True)
+            if self._stats["calls"] >= self.max_calls:
                 return self._fallback(facts, limited=True)
 
             if self._last_call_started is not None:
@@ -295,7 +321,18 @@ class ExplanationGenerator:
                 TypeError,
             ) as error:
                 self._stats["callDurationSeconds"] += time.monotonic() - call_started
-                logger.warning("LLM explanation failed; using template fallback: %s", error)
+                if isinstance(error, httpx.HTTPStatusError) and (
+                    error.response.status_code in {401, 403, 429}
+                ):
+                    self._provider_disabled = True
+                logger.warning(
+                    "LLM explanation failed; using template fallback: %s",
+                    safe_error_summary(
+                        error,
+                        model=self.settings.llm_model or None,
+                        secrets=(self.settings.llm_api_key,),
+                    ),
+                )
                 return self._fallback(facts)
 
             self._stats["callDurationSeconds"] += time.monotonic() - call_started
@@ -303,7 +340,10 @@ class ExplanationGenerator:
                 validated = validate_output(output, facts)
             except ValueError as error:
                 self._stats["validatorRejections"] += 1
-                logger.warning("LLM explanation rejected; using template fallback: %s", error)
+                logger.warning(
+                    "LLM explanation rejected; using template fallback: %s",
+                    safe_error_summary(error),
+                )
                 return self._fallback(facts)
 
             source = f"{self.settings.llm_provider}-llm"

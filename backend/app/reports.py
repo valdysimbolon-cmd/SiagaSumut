@@ -17,6 +17,7 @@ from shapely.geometry import Point, shape
 from shapely.geometry.base import BaseGeometry
 
 from app.config import Settings
+from app.log_sanitizer import sanitize_text
 
 logger = logging.getLogger(__name__)
 REPORT_BOUNDARIES_PATH = (
@@ -79,7 +80,7 @@ def _report_area_index(region_code: str) -> tuple[dict[str, str], dict[str, tupl
     try:
         collection = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        logger.exception("Could not read detailed report boundaries for %s", region_code)
+        logger.warning("Could not read detailed report boundaries for %s: %s", region_code, type(error).__name__)
         raise ReportError(
             "Data wilayah kecamatan/desa tidak tersedia untuk validasi.",
             status_code=503,
@@ -146,7 +147,7 @@ def _report_region_boundaries() -> tuple[dict[str, BaseGeometry], dict[str, str]
     try:
         collection = json.loads(REPORT_BOUNDARIES_PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        logger.exception("Could not read the Sumatera Utara report boundaries")
+        logger.warning("Could not read the Sumatera Utara report boundaries: %s", type(error).__name__)
         raise ReportError(
             "Batas wilayah Sumatera Utara tidak tersedia untuk validasi lokasi.",
             status_code=503,
@@ -272,7 +273,7 @@ def _safe_supabase_error(response: httpx.Response) -> str:
     for field in ("code", "message", "details", "hint", "error"):
         value = payload.get(field)
         if isinstance(value, str) and value:
-            cleaned = re.sub(r"\s+", " ", value).strip()[:300]
+            cleaned = sanitize_text(re.sub(r"\s+", " ", value).strip())[:300]
             parts.append(f"{field}={cleaned!r}")
     return " ".join(parts)
 

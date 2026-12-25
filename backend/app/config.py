@@ -35,6 +35,11 @@ class Settings:
     llm_fallback_model: str = ""
     llm_timeout_seconds: float = 25.0
     llm_min_interval_seconds: float = 1.0
+    # Penjelasan LLM per record pipeline MATI secara bawaan: sampai 198
+    # panggilan per refresh menghabiskan kuota (429) dan memperlambat
+    # refresh. Chatbot tidak terpengaruh; ia tetap Gemini-first.
+    llm_explanations_enabled: bool = False
+    llm_explanations_max_calls: int = 30
     notification_app_url: str = "http://localhost:5173"
     notification_min_interval_seconds: float = 1.0
     vapid_public_key: str | None = None
@@ -119,6 +124,19 @@ class Settings:
             raise ValueError("LLM_MIN_INTERVAL_SECONDS must be a number.") from error
         if llm_min_interval_seconds < 0 or llm_min_interval_seconds > 60:
             raise ValueError("LLM_MIN_INTERVAL_SECONDS must be between 0 and 60.")
+        llm_explanations_value = (
+            os.getenv("LLM_EXPLANATIONS_ENABLED", "false").strip().lower() or "false"
+        )
+        if llm_explanations_value not in {"true", "false"}:
+            raise ValueError("LLM_EXPLANATIONS_ENABLED must be true or false.")
+        try:
+            llm_explanations_max_calls = int(
+                os.getenv("LLM_EXPLANATIONS_MAX_CALLS", "30") or "30"
+            )
+        except ValueError as error:
+            raise ValueError("LLM_EXPLANATIONS_MAX_CALLS must be a number.") from error
+        if not 0 <= llm_explanations_max_calls <= 198:
+            raise ValueError("LLM_EXPLANATIONS_MAX_CALLS must be between 0 and 198.")
         if llm_provider != "none" and not llm_api_key:
             raise ValueError(f"{llm_provider.upper()}_API_KEY is required when LLM_PROVIDER={llm_provider}.")
 
@@ -257,6 +275,8 @@ class Settings:
             llm_fallback_model=llm_fallback_model,
             llm_timeout_seconds=llm_timeout_seconds,
             llm_min_interval_seconds=llm_min_interval_seconds,
+            llm_explanations_enabled=llm_explanations_value == "true",
+            llm_explanations_max_calls=llm_explanations_max_calls,
             notification_app_url=notification_app_url,
             notification_min_interval_seconds=notification_min_interval_seconds,
             vapid_public_key=vapid_public_key,

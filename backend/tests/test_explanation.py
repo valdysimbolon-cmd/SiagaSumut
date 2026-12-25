@@ -10,7 +10,7 @@ from unittest.mock import patch
 import httpx
 
 from app.config import Settings
-from app.explanation import ExplanationGenerator, build_template, validate_output
+from app.explanation import ExplanationGenerator, _gemini_request, build_template, validate_output
 
 
 def make_facts(hazard="flood"):
@@ -39,6 +39,7 @@ def make_settings(provider="none", key=None, min_interval=0.0, model="test-model
         llm_model=model,
         llm_timeout_seconds=12,
         llm_min_interval_seconds=min_interval,
+        llm_explanations_enabled=True,
     )
 
 
@@ -236,6 +237,81 @@ class ExplanationTests(unittest.TestCase):
         self.assertEqual(generator.stats()["calls"], 2)
         self.assertEqual(max_active_calls, 1)
         self.assertGreaterEqual(call_times[1] - call_times[0], 0.015)
+
+
+class ExplanationSecurityTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.cache_path = Path(self.temporary_directory.name) / "llm-cache.json"
+
+    def tearDown(self):
+        self.temporary_directory.cleanup()
+
+    def test_gemini_key_sent_as_header_never_in_url(self):
+        settings = make_settings("gemini", "secret-test-key", model="gemini-test")
+        captured = {}
+
+        def fake_post(url, **kwargs):
+            captured["url"] = url
+            captured.update(kwargs)
+            return httpx.Response(
+                200,
+                json={"candidates": [{"content": {"parts": [{"text": valid_output()}]}}]},
+                request=httpx.Request("POST", url),
+            )
+
+        with patch("app.explanation.httpx.post", side_effect=fake_post):
+            output = _gemini_request("prompt", settings)
+
+        self.assertEqual(output, valid_output())
+        self.assertNotIn("secret-test-key", captured["url"])
+        self.assertNotIn("key=", captured["url"])
+        self.assertNotIn("params", captured)
+        self.assertEqual(captured["headers"]["x-goog-api-key"], "secret-test-key")
+
+    def test_429_log_has_no_key_and_stops_further_calls(self):
+        generator = ExplanationGenerator(
+            make_settings("gemini", "secret-test-key", model="gemini-test"),
+            cache_path=self.cache_path,
+        )
+        failure = httpx.HTTPStatusError(
+            "Client error 429 for url 'https://generativelanguage.googleapis.com"
+            "/v1beta/models/gemini-test:generateContent?key=secret-test-key'",
+            request=httpx.Request("POST", "https://provider.example"),
+            response=httpx.Response(429),
+        )
+        with patch("app.explanation._gemini_request", side_effect=failure) as request:
+            with self.assertLogs("app.explanation", level="WARNING") as logs:
+                _, first_source = generator.generate(make_facts())
+                _, second_source = generator.generate(
+                    {**make_facts(), "rainfall_mm": 63.0}
+                )
+
+        joined = "\n".join(logs.output)
+        self.assertNotIn("secret-test-key", joined)
+        self.assertNotIn("key=", joined)
+        self.assertIn("429", joined)
+        self.assertEqual((first_source, second_source), ("template", "template"))
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual(generator.stats()["providerDisabled"], 1)
+
+    def test_explanations_disabled_by_default_make_no_calls(self):
+        settings = Settings(
+            supabase_url=None,
+            supabase_anon_key=None,
+            supabase_service_role_key=None,
+            cors_origins=("http://localhost:5173",),
+            llm_provider="gemini",
+            llm_api_key="secret-test-key",
+            llm_model="gemini-test",
+        )
+        self.assertFalse(settings.llm_explanations_enabled)
+        generator = ExplanationGenerator(settings, cache_path=self.cache_path)
+        with patch("app.explanation._gemini_request") as request:
+            _, source = generator.generate(make_facts())
+        self.assertEqual(source, "template")
+        self.assertEqual(request.call_count, 0)
+        self.assertEqual(generator.stats()["templateOnly"], 1)
 
 
 if __name__ == "__main__":

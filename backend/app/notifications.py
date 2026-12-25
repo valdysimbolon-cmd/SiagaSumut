@@ -9,6 +9,7 @@ from uuid import uuid4
 import httpx
 
 from app.config import Settings
+from app.log_sanitizer import safe_error_summary
 
 logger = logging.getLogger(__name__)
 LEVEL_ORDER = ("Rendah", "Sedang", "Tinggi", "Sangat Tinggi")
@@ -417,10 +418,10 @@ async def dispatch_risk_alerts(
             counts["eligible"] += 1
             try:
                 claimed = await store.claim_delivery(subscription["id"], event_key)
-            except NotificationError:
+            except NotificationError as error:
                 counts["storageErrors"] += 1
                 stop_dispatch = True
-                logger.exception("Could not claim risk notification delivery")
+                logger.warning("Could not claim risk notification delivery: %s", safe_error_summary(error))
                 break
             if not claimed:
                 counts["deduplicated"] += 1
@@ -461,10 +462,10 @@ async def dispatch_risk_alerts(
                     event_key,
                     delivery_values,
                 )
-            except NotificationError:
+            except NotificationError as error:
                 counts["storageErrors"] += 1
                 stop_dispatch = True
-                logger.exception("Could not record risk notification delivery result")
+                logger.warning("Could not record risk notification delivery result: %s", safe_error_summary(error))
             if min_interval_seconds:
                 await sleep(min_interval_seconds)
     return counts

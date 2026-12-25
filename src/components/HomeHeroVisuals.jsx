@@ -18,8 +18,8 @@ export function HeroSlideshowBackground({ index }) {
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#063B2A]/95 via-[#063B2A]/82 to-[#063B2A]/55" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#063B2A]/90 via-transparent to-[#063B2A]/45" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/72 via-black/42 to-black/8" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/48 via-transparent to-black/18" />
     </div>
   )
 }

@@ -994,22 +994,25 @@ export default function HomePage({ onOpenNotifications }) {
         <HeroSlideshowBackground index={heroSlideshow.index} />
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
           <div className="max-w-3xl">
-            <p className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-semibold text-[#E8F8E9]">
+            <p className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 text-xs font-semibold text-white backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-[#B7F34A]" aria-hidden="true" />
               {REGIONS.length} kabupaten/kota · informasi kewaspadaan
             </p>
-            <h1
-              id="home-hero-title"
-              className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl"
-            >
-              Siaga lebih awal menghadapi{' '}
-              <span className="text-[#B7F34A]">Banjir</span> dan{' '}
-              <span className="text-[#B7F34A]">Longsor</span>
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#D4E9DD] sm:text-lg">
-              Pantau indeks kewaspadaan dan informasi prakiraan hujan untuk membantu warga
-              Sumatera Utara bersiap. Indeks bukan prediksi pasti maupun peringatan resmi.
-            </p>
+            <div key={heroSlideshow.index} className="hero-copy">
+              <h1
+                id="home-hero-title"
+                className="mt-5 min-h-[2.2em] text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl"
+              >
+                {HERO_SLIDES[heroSlideshow.index].titleBefore}
+                <span className="text-[#B7F34A]">
+                  {HERO_SLIDES[heroSlideshow.index].titleHighlight}
+                </span>
+                {HERO_SLIDES[heroSlideshow.index].titleAfter}
+              </h1>
+              <p className="mt-5 min-h-[4.5em] max-w-2xl text-base leading-relaxed text-white sm:min-h-[3.4em] sm:text-lg">
+                {HERO_SLIDES[heroSlideshow.index].description}
+              </p>
+            </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
@@ -1060,7 +1063,7 @@ export default function HomePage({ onOpenNotifications }) {
             </div>
 
             <div
-              className="mt-8 flex max-w-xl items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-3.5"
+              className="mt-8 flex max-w-xl items-center gap-3 rounded-2xl border border-white/20 bg-black/35 p-3.5 backdrop-blur-sm"
               role="status"
               aria-live="polite"
             >

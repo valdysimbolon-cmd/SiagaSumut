@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { MapContainer, TileLayer, GeoJSON, ZoomControl, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import {
@@ -46,6 +46,7 @@ import RegionDetailPanel from '../components/RegionDetailPanel'
 import AdministrativeDetailPanel from '../components/AdministrativeDetailPanel'
 import { HeroMapCard, HeroSlideshowBackground } from '../components/HomeHeroVisuals'
 import { HERO_SLIDES, useHeroSlideshow } from '../hooks/heroSlideshow'
+import { createRiskAutoRefresh } from '../hooks/riskAutoRefresh'
 
 const MOBILE_MAP_OVERLAY_INSET = 460
 
@@ -178,7 +179,9 @@ export default function HomePage({ onOpenNotifications }) {
   )
   const [riskApiLoading, setRiskApiLoading] = useState(true)
   const [riskApiError, setRiskApiError] = useState(null)
-  const [riskRetryCount, setRiskRetryCount] = useState(0)
+  const [riskRefreshWarning, setRiskRefreshWarning] = useState(null)
+  const riskAutoRefreshRef = useRef(null)
+  const hasRiskDataRef = useRef(Boolean(initialRiskSnapshot.snapshot))
   const [isUsingCachedData, setIsUsingCachedData] = useState(Boolean(initialRiskSnapshot.snapshot))
   const [riskCacheSavedAt, setRiskCacheSavedAt] = useState(initialRiskSnapshot.snapshot?.savedAt || null)
   const [riskCacheWarning, setRiskCacheWarning] = useState(initialRiskSnapshot.error)
@@ -277,45 +280,72 @@ export default function HomePage({ onOpenNotifications }) {
     }
   }, [geoRetryCount])
 
+  // Data risiko diambil saat halaman dibuka, lalu diambil ulang otomatis
+  // tiap 10 menit dan saat tab kembali terlihat/fokus. Pengambilan ulang
+  // senyap: data lama tetap tampil (tanpa loading penuh/kedip) sampai data
+  // baru tiba, pilihan tanggal/wilayah/filter tidak diubah, dan kegagalan
+  // mempertahankan data lama dengan peringatan jujur di panel Status Data.
   useEffect(() => {
-    const controller = new AbortController()
-    let cancelled = false
-
-    getRisks({ signal: controller.signal })
-      .then((records) => {
-        if (cancelled) return
-        setRiskForecasts(records)
-        setIsUsingCachedData(false)
-        setRiskApiError(null)
-        if (records.length > 0) {
-          const result = saveRiskSnapshot(getBrowserStorage(), records)
-          setRiskCacheSavedAt(result.savedAt)
-          setRiskCacheWarning(result.error)
-        }
+    const applyRecords = (records) => {
+      if (records.length === 0 && hasRiskDataRef.current) {
+        // Respons kosong sesaat tidak boleh mengosongkan peta yang sedang
+        // menampilkan data; perlakukan seperti kegagalan pengambilan ulang.
+        setRiskRefreshWarning(
+          'Pembaruan otomatis terakhir mengembalikan data kosong; menampilkan data terakhir yang tersedia.',
+        )
         setRiskApiLoading(false)
-      })
-      .catch((error) => {
-        if (cancelled) return
-        const { snapshot, error: cacheError } = readRiskSnapshot(getBrowserStorage())
-        if (snapshot) {
-          setRiskForecasts(markRiskRecordsAsCached(snapshot.records))
-          setIsUsingCachedData(true)
-          setRiskCacheSavedAt(snapshot.savedAt)
-          setRiskCacheWarning(cacheError)
-          setRiskApiError(null)
-        } else {
-          setIsUsingCachedData(false)
-          setRiskApiError(error.message)
-          setRiskCacheWarning(cacheError)
-        }
-        setRiskApiLoading(false)
-      })
-
-    return () => {
-      cancelled = true
-      controller.abort()
+        return
+      }
+      hasRiskDataRef.current = records.length > 0
+      setRiskForecasts(records)
+      setIsUsingCachedData(false)
+      setRiskApiError(null)
+      setRiskRefreshWarning(null)
+      if (records.length > 0) {
+        const result = saveRiskSnapshot(getBrowserStorage(), records)
+        setRiskCacheSavedAt(result.savedAt)
+        setRiskCacheWarning(result.error)
+      }
+      setRiskApiLoading(false)
     }
-  }, [riskRetryCount])
+    const applyFailure = (error) => {
+      if (hasRiskDataRef.current) {
+        setRiskRefreshWarning(
+          'Pembaruan otomatis terakhir gagal; menampilkan data terakhir yang tersedia. '
+          + 'Halaman akan mencoba lagi secara berkala.',
+        )
+        setRiskApiLoading(false)
+        return
+      }
+      const { snapshot, error: cacheError } = readRiskSnapshot(getBrowserStorage())
+      if (snapshot) {
+        hasRiskDataRef.current = true
+        setRiskForecasts(markRiskRecordsAsCached(snapshot.records))
+        setIsUsingCachedData(true)
+        setRiskCacheSavedAt(snapshot.savedAt)
+        setRiskCacheWarning(cacheError)
+        setRiskApiError(null)
+      } else {
+        setIsUsingCachedData(false)
+        setRiskApiError(error.message)
+        setRiskCacheWarning(cacheError)
+      }
+      setRiskApiLoading(false)
+    }
+
+    const refresher = createRiskAutoRefresh({
+      fetchRisks: ({ signal }) => getRisks({ signal }),
+      onSuccess: applyRecords,
+      onFailure: applyFailure,
+    })
+    riskAutoRefreshRef.current = refresher
+    refresher.refreshNow('initial')
+    refresher.start()
+    return () => {
+      refresher.stop()
+      riskAutoRefreshRef.current = null
+    }
+  }, [])
 
   useEffect(() => {
     const updateOnlineStatus = () => setIsBrowserOnline(navigator.onLine)
@@ -328,9 +358,9 @@ export default function HomePage({ onOpenNotifications }) {
   }, [])
 
   const retryRiskRequest = () => {
-    setRiskApiLoading(true)
+    if (!hasRiskDataRef.current) setRiskApiLoading(true)
     setRiskApiError(null)
-    setRiskRetryCount((count) => count + 1)
+    riskAutoRefreshRef.current?.refreshNow('manual')
   }
 
   const retryGeoJson = () => {
@@ -906,8 +936,13 @@ export default function HomePage({ onOpenNotifications }) {
     const timeoutId = window.setTimeout(() => {
       setCurrentTime(Date.now())
     }, 0)
+    // Jaga label kesegaran tetap jujur selama halaman terbuka lama.
+    const intervalId = window.setInterval(() => setCurrentTime(Date.now()), 60 * 1000)
 
-    return () => window.clearTimeout(timeoutId)
+    return () => {
+      window.clearTimeout(timeoutId)
+      window.clearInterval(intervalId)
+    }
   }, [latestGeneratedAt])
 
   const dataAgeMs = latestGeneratedAt && currentTime !== null
@@ -1517,6 +1552,12 @@ export default function HomePage({ onOpenNotifications }) {
             </p>
           )}
 
+          {riskRefreshWarning && (
+            <p className="mt-2 rounded-lg bg-amber-50 p-2 text-[10px] leading-relaxed text-amber-900" role="status">
+              {riskRefreshWarning}
+            </p>
+          )}
+
           {riskCacheWarning && (
             <p className="mt-2 rounded-lg bg-amber-50 p-2 text-[10px] leading-relaxed text-amber-900">
               {riskCacheWarning}
@@ -1988,7 +2029,7 @@ export default function HomePage({ onOpenNotifications }) {
                 {updatedAtLabel ? `${updatedAtLabel} WIB` : 'Belum tersedia'}
               </p>
               <p className="mt-2 border-t border-[#063B2A]/10 pt-2.5 text-xs leading-relaxed text-[#4A5D54]">
-                Waktu dari data prakiraan yang sedang dipilih.
+                Waktu dari data prakiraan yang sedang dipilih. Halaman memperbarui data otomatis tiap 10 menit.
               </p>
             </article>
 

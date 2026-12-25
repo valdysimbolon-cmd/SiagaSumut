@@ -13,7 +13,7 @@ from app.main import app
 from app.config import Settings
 from app.notifications import hash_token
 from app.push_notifications import PushSubscriptionStore
-from app.repository import Repository
+from app.repository import DataSourceUnavailable, Repository
 
 
 class ApiTests(unittest.IsolatedAsyncioTestCase):
@@ -256,10 +256,28 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             patch("app.main.settings", configured),
             patch("app.main.push_subscription_store", store),
             patch("app.main.send_browser_push", new_callable=AsyncMock) as send_push,
+            # Supabase timeout: nama wilayah harus tetap dari profil lokal.
+            patch.object(
+                Repository,
+                "list_regions",
+                new_callable=AsyncMock,
+                side_effect=DataSourceUnavailable("timeout"),
+            ),
+            patch.object(
+                Repository,
+                "get_region",
+                new_callable=AsyncMock,
+                side_effect=DataSourceUnavailable("timeout"),
+            ),
         ):
             sent = await self.client.post(
                 "/notifications/push-test",
                 json={"regionCode": "1205"},
+                headers=headers,
+            )
+            unknown_region = await self.client.post(
+                "/notifications/push-test",
+                json={"regionCode": "9999"},
                 headers=headers,
             )
             wrong_secret = await self.client.post(
@@ -291,6 +309,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("notifikasi uji", payload["body"])
         self.assertTrue(payload["url"].endswith("/?region=1205"))
         self.assertEqual(wrong_secret.status_code, 401)
+        self.assertEqual(unknown_region.status_code, 404)
         self.assertEqual(no_subscription.status_code, 404)
         self.assertEqual(non_loopback.status_code, 403)
 

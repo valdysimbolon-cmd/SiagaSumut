@@ -146,27 +146,51 @@ class Repository:
             "dibi_history": row["dibiHistory"],
         }
 
+    def _local_regions(self) -> list[dict[str, Any]]:
+        return [self._normalize_region(row, remote=False) for row in _read_local_profile()]
+
+    def get_local_region(self, code: str) -> dict[str, Any] | None:
+        """Wilayah dari profil lokal repo; tidak menyentuh Supabase.
+
+        Dipakai jalur yang hanya butuh nama/kode wilayah (mis. notifikasi
+        uji) agar timeout Supabase tidak menggagalkan pengiriman.
+        """
+        row = next((item for item in _read_local_profile() if item["code"] == code), None)
+        return self._normalize_region(row, remote=False) if row else None
+
     async def list_regions(self) -> list[dict[str, Any]]:
         if self.is_remote:
-            rows = await self._remote_get("regions", [("select", "*"), ("order", "code.asc")])
+            try:
+                rows = await self._remote_get("regions", [("select", "*"), ("order", "code.asc")])
+            except DataSourceUnavailable:
+                # Daftar 33 wilayah statis dan sama dengan profil lokal repo;
+                # timeout Supabase tidak boleh menggagalkan pembacanya.
+                logger.warning("Falling back to local region profile.")
+                return self._local_regions()
             return [self._normalize_region(row, remote=True) for row in rows]
-        return [self._normalize_region(row, remote=False) for row in _read_local_profile()]
+        return self._local_regions()
 
     async def count_regions(self) -> int:
         if self.is_remote:
-            rows = await self._remote_get("regions", [("select", "code")])
+            try:
+                rows = await self._remote_get("regions", [("select", "code")])
+            except DataSourceUnavailable:
+                return len(_read_local_profile())
             return len(rows)
         return len(_read_local_profile())
 
     async def get_region(self, code: str) -> dict[str, Any] | None:
         if self.is_remote:
-            rows = await self._remote_get(
-                "regions",
-                [("select", "*"), ("code", f"eq.{code}"), ("limit", "1")],
-            )
+            try:
+                rows = await self._remote_get(
+                    "regions",
+                    [("select", "*"), ("code", f"eq.{code}"), ("limit", "1")],
+                )
+            except DataSourceUnavailable:
+                logger.warning("Falling back to local region profile for %s.", code)
+                return self.get_local_region(code)
             return self._normalize_region(rows[0], remote=True) if rows else None
-        row = next((item for item in _read_local_profile() if item["code"] == code), None)
-        return self._normalize_region(row, remote=False) if row else None
+        return self.get_local_region(code)
 
     def get_region_history(self, region: dict[str, Any]) -> dict[str, Any]:
         data = _read_local_dibi_events()

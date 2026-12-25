@@ -454,11 +454,9 @@ async def send_push_test(
         raise HTTPException(status_code=401, detail="Token uji push tidak valid.")
     if not settings.push_notifications_enabled or not settings.vapid_is_configured:
         raise HTTPException(status_code=503, detail="Notifikasi browser belum dikonfigurasi.")
-    try:
-        regions = await repository.list_regions()
-    except DataSourceUnavailable as error:
-        raise HTTPException(status_code=503, detail="Data wilayah belum tersedia.") from error
-    region = next((item for item in regions if item["code"] == payload.region_code), None)
+    # Nama wilayah dari profil lokal repo: uji push tidak boleh gagal hanya
+    # karena Supabase timeout, subscription-nya sudah tersimpan.
+    region = repository.get_local_region(payload.region_code)
     if region is None:
         raise HTTPException(status_code=404, detail="Wilayah tidak ditemukan.")
 

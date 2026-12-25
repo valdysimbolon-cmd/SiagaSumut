@@ -805,17 +805,16 @@ async def list_public_citizen_reports():
         rows = await report_store.list_public_reports()
     except ReportError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
+    visible_rows = [row for row in rows if report_is_public(row)]
+    visible_rows.sort(key=report_created_at, reverse=True)
+    photo_paths = [row["photo_path"] for row in visible_rows if row.get("photo_path")]
+    signed_urls = await report_store.signed_photo_urls(photo_paths) if photo_paths else {}
     normalized = []
-    try:
-        visible_rows = [row for row in rows if report_is_public(row)]
-        visible_rows.sort(key=report_created_at, reverse=True)
-        for row in visible_rows:
-            report = _normalize_citizen_report(row)
-            if row.get("photo_path"):
-                report["photo_url"] = await report_store.signed_photo_url(row["photo_path"])
-            normalized.append(report)
-    except ReportError as error:
-        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
+    for row in visible_rows:
+        report = _normalize_citizen_report(row)
+        if row.get("photo_path"):
+            report["photo_url"] = signed_urls.get(row["photo_path"])
+        normalized.append(report)
     return normalized
 
 

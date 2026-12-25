@@ -10,6 +10,7 @@ from PIL import Image
 from app.config import Settings
 from app.main import app
 from app.reports import (
+    _safe_supabase_error,
     MAX_REPORT_PHOTO_BYTES,
     REPORT_PUBLIC_PAGE_SIZE,
     REPORT_SUBMISSION_LIMIT,
@@ -23,7 +24,7 @@ from app.reports import (
     validate_report_areas,
     validate_report_location,
 )
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, Response
 
 
 class ReportStoreTests(unittest.TestCase):
@@ -69,6 +70,63 @@ class ReportStoreTests(unittest.TestCase):
             for call in self.store.request.await_args_list
         ]
         self.assertEqual(offsets, ["0", str(REPORT_PUBLIC_PAGE_SIZE)])
+
+
+    def test_public_report_query_selects_only_needed_columns_and_caches(self):
+        self.store.request = AsyncMock(return_value=[{"id": "1"}])
+        first = asyncio.run(self.store.list_public_reports())
+        second = asyncio.run(self.store.list_public_reports())
+        self.assertEqual(first, second)
+        self.assertEqual(self.store.request.await_count, 1)
+        params = dict(self.store.request.await_args.kwargs["params"])
+        self.assertNotIn("*", params["select"])
+        self.assertIn("photo_path", params["select"])
+        self.assertNotIn("dedupe_key", params["select"])
+        self.store.invalidate_public_reports_cache()
+        asyncio.run(self.store.list_public_reports())
+        self.assertEqual(self.store.request.await_count, 2)
+
+    def test_signed_photo_urls_run_in_parallel_and_isolate_failures(self):
+        active = 0
+        peak = 0
+
+        async def fake_sign(path, expires_in=60):
+            nonlocal active, peak
+            active += 1
+            peak = max(peak, active)
+            await asyncio.sleep(0.01)
+            active -= 1
+            if "bad" in path:
+                raise ReportError("sign failed")
+            return f"https://storage.example/{path}"
+
+        self.store.signed_photo_url = fake_sign
+        paths = [f"{uuid4()}/photo.jpg" for _ in range(6)] + [f"{uuid4()}/bad.jpg"]
+        results = asyncio.run(self.store.signed_photo_urls(paths))
+        self.assertGreater(peak, 1)
+        self.assertEqual(sum(1 for value in results.values() if value), 6)
+        self.assertEqual(sum(1 for value in results.values() if value is None), 1)
+        # Second call for a good path is served from the signed-url cache.
+        good = paths[0]
+        again = asyncio.run(self.store.signed_photo_urls([good]))
+        self.assertEqual(again[good], results[good])
+
+
+    def test_safe_supabase_error_extracts_code_and_message_only(self):
+        response = Response(
+            400,
+            json={
+                "code": "PGRST204",
+                "message": "Could not find the 'district_code' column",
+                "details": None,
+                "hint": "Check the schema cache",
+            },
+        )
+        text = _safe_supabase_error(response)
+        self.assertIn("status=400", text)
+        self.assertIn("PGRST204", text)
+        self.assertIn("district_code", text)
+        self.assertNotIn("sb_secret", text)
 
     def test_exact_seven_day_boundary_is_included_and_older_report_is_excluded(self):
         now = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
@@ -428,6 +486,12 @@ class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):
 
         async def signed_photo_url(self, photo_path, expires_in=60):
             return f"https://storage.example/{photo_path}?ttl={expires_in}"
+
+        async def signed_photo_urls(self, photo_paths):
+            return {
+                path: await self.signed_photo_url(path)
+                for path in dict.fromkeys(photo_paths)
+            }
 
         async def delete_photo(self, photo_path):
             report_id = photo_path.split("/", 1)[0]

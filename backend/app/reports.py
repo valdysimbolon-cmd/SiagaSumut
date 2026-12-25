@@ -4,6 +4,7 @@ import io
 import json
 import logging
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -31,6 +32,14 @@ REPORT_SUBMISSION_LIMIT = 5
 REPORT_SUBMISSION_WINDOW_SECONDS = 3600
 REPORT_PUBLIC_RETENTION = timedelta(days=7)
 REPORT_PUBLIC_PAGE_SIZE = 1000
+REPORT_PUBLIC_CACHE_SECONDS = 20.0
+REPORT_SIGNED_URL_CACHE_SECONDS = 45.0
+REPORT_SIGNED_URL_CONCURRENCY = 8
+REPORT_PUBLIC_COLUMNS = (
+    "id,region_code,district_name,village_name,location_precision,"
+    "latitude,longitude,hazard_type,occurred_at,description,photo_path,"
+    "created_at,regions(name)"
+)
 ALLOWED_IMAGE_FORMATS = {"JPEG": ("image/jpeg", ".jpg"), "PNG": ("image/png", ".png")}
 
 
@@ -246,6 +255,27 @@ def sanitize_report_image(data: bytes, content_type: str) -> tuple[bytes, str, s
     return sanitized, expected_type, extension
 
 
+
+def _safe_supabase_error(response: httpx.Response) -> str:
+    """Extract Supabase/PostgREST error code+message for logs, without secrets/PII.
+
+    Only the structured code/message/details/hint fields are used, truncated;
+    request headers, keys, and submitted report content are never logged.
+    """
+    try:
+        payload = response.json()
+    except ValueError:
+        return f"status={response.status_code} body=<non-json>"
+    if not isinstance(payload, dict):
+        return f"status={response.status_code} body=<non-object>"
+    parts = [f"status={response.status_code}"]
+    for field in ("code", "message", "details", "hint", "error"):
+        value = payload.get(field)
+        if isinstance(value, str) and value:
+            cleaned = re.sub(r"\s+", " ", value).strip()[:300]
+            parts.append(f"{field}={cleaned!r}")
+    return " ".join(parts)
+
 class ReportRateLimiter:
     def __init__(self):
         self._submissions: dict[str, list[float]] = {}
@@ -280,6 +310,12 @@ report_rate_limiter = ReportRateLimiter()
 class ReportStore:
     def __init__(self, settings: Settings):
         self.settings = settings
+        self._public_reports_cache: tuple[float, list[dict[str, Any]]] | None = None
+        self._public_reports_lock = asyncio.Lock()
+        self._signed_url_cache: dict[str, tuple[float, str]] = {}
+
+    def invalidate_public_reports_cache(self) -> None:
+        self._public_reports_cache = None
 
     def require_database(self) -> tuple[str, str]:
         if not self.settings.supabase_url or not self.settings.supabase_service_role_key:
@@ -314,12 +350,22 @@ class ReportStore:
                 )
                 response.raise_for_status()
         except httpx.HTTPStatusError as error:
-            logger.warning("Citizen report storage request failed")
+            logger.warning(
+                "Citizen report storage request failed: %s %s %s",
+                method,
+                path,
+                _safe_supabase_error(error.response),
+            )
             if error.response.status_code == 409:
                 raise ReportError("Laporan serupa sudah pernah dikirim.", status_code=409) from error
             raise ReportError("Penyimpanan laporan belum tersedia.") from error
         except httpx.RequestError as error:
-            logger.warning("Citizen report storage request failed")
+            logger.warning(
+                "Citizen report storage request failed: %s %s network=%s",
+                method,
+                path,
+                type(error).__name__,
+            )
             raise ReportError("Penyimpanan laporan belum tersedia.") from error
         if not response.content:
             return []
@@ -357,10 +403,20 @@ class ReportStore:
                 )
                 response.raise_for_status()
         except httpx.HTTPStatusError as error:
-            logger.warning("Citizen report photo storage request failed")
+            logger.warning(
+                "Citizen report photo storage request failed: %s %s %s",
+                method,
+                path,
+                _safe_supabase_error(error.response),
+            )
             raise ReportError("Penyimpanan foto laporan belum tersedia.") from error
         except httpx.RequestError as error:
-            logger.warning("Citizen report photo storage request failed")
+            logger.warning(
+                "Citizen report photo storage request failed: %s %s network=%s",
+                method,
+                path,
+                type(error).__name__,
+            )
             raise ReportError("Penyimpanan foto laporan belum tersedia.") from error
         if not response.content or method.upper() == "DELETE":
             return {}
@@ -415,6 +471,41 @@ class ReportStore:
         base_url, _ = self.require_database()
         return f"{base_url}/storage/v1{signed_path}"
 
+    async def signed_photo_urls(
+        self, photo_paths: list[str]
+    ) -> dict[str, str | None]:
+        """Sign many photo URLs in parallel; one failure yields None for that photo."""
+        unique_paths = list(dict.fromkeys(photo_paths))
+        now = time.monotonic()
+        results: dict[str, str | None] = {}
+        pending = []
+        for path in unique_paths:
+            cached = self._signed_url_cache.get(path)
+            if cached and cached[0] > now:
+                results[path] = cached[1]
+            else:
+                pending.append(path)
+        semaphore = asyncio.Semaphore(REPORT_SIGNED_URL_CONCURRENCY)
+
+        async def sign(path: str) -> str:
+            async with semaphore:
+                return await self.signed_photo_url(path)
+
+        signed = await asyncio.gather(
+            *(sign(path) for path in pending), return_exceptions=True
+        )
+        for path, outcome in zip(pending, signed):
+            if isinstance(outcome, BaseException):
+                logger.warning("Could not sign one citizen report photo URL")
+                results[path] = None
+            else:
+                results[path] = outcome
+                self._signed_url_cache[path] = (
+                    time.monotonic() + REPORT_SIGNED_URL_CACHE_SECONDS,
+                    outcome,
+                )
+        return results
+
     @staticmethod
     def _dedupe_key(payload: dict[str, Any]) -> str:
         description = re.sub(r"\s+", " ", payload["description"].strip()).casefold()
@@ -466,28 +557,43 @@ class ReportStore:
         )
         if not rows:
             raise ReportError("Laporan tidak berhasil disimpan.")
+        self.invalidate_public_reports_cache()
         return rows[0]
 
     async def list_public_reports(self) -> list[dict[str, Any]]:
-        cutoff = (datetime.now(timezone.utc) - REPORT_PUBLIC_RETENTION).isoformat()
-        reports = []
-        offset = 0
-        while True:
-            page = await self.request(
-                "GET",
-                "citizen_reports",
-                params=[
-                    ("select", "*,regions(name)"),
-                    ("created_at", f"gte.{cutoff}"),
-                    ("order", "created_at.desc,id.desc"),
-                    ("limit", str(REPORT_PUBLIC_PAGE_SIZE)),
-                    ("offset", str(offset)),
-                ],
+        now = time.monotonic()
+        cached = self._public_reports_cache
+        if cached and cached[0] > now:
+            return [dict(row) for row in cached[1]]
+        async with self._public_reports_lock:
+            now = time.monotonic()
+            cached = self._public_reports_cache
+            if cached and cached[0] > now:
+                return [dict(row) for row in cached[1]]
+            cutoff = (datetime.now(timezone.utc) - REPORT_PUBLIC_RETENTION).isoformat()
+            reports = []
+            offset = 0
+            while True:
+                page = await self.request(
+                    "GET",
+                    "citizen_reports",
+                    params=[
+                        ("select", REPORT_PUBLIC_COLUMNS),
+                        ("created_at", f"gte.{cutoff}"),
+                        ("order", "created_at.desc,id.desc"),
+                        ("limit", str(REPORT_PUBLIC_PAGE_SIZE)),
+                        ("offset", str(offset)),
+                    ],
+                )
+                reports.extend(page)
+                if len(page) < REPORT_PUBLIC_PAGE_SIZE:
+                    break
+                offset += len(page)
+            self._public_reports_cache = (
+                time.monotonic() + REPORT_PUBLIC_CACHE_SECONDS,
+                [dict(row) for row in reports],
             )
-            reports.extend(page)
-            if len(page) < REPORT_PUBLIC_PAGE_SIZE:
-                return reports
-            offset += len(page)
+            return reports
 
     async def get_report(self, report_id: str) -> dict[str, Any] | None:
         rows = await self.request(

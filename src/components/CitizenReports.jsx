@@ -141,9 +141,9 @@ export default function CitizenReports({
           setListError('')
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (!cancelled && requestId === reportListRequestId.current) {
-          setListError('Daftar laporan tidak dapat dimuat saat ini.')
+          setListError(error?.message || 'Daftar laporan tidak dapat dimuat saat ini.')
         }
       })
       .finally(() => {
@@ -703,7 +703,20 @@ export default function CitizenReports({
 
         <h2 id="citizen-reports-list-heading" className="sr-only">Laporan warga terbaru</h2>
         {(showAllReports || selectedRegionCode) && !reportsLoaded && (
-          <p className="text-xs text-slate-600">Memuat laporan...</p>
+          <div aria-busy="true" aria-label="Memuat laporan warga">
+            <p className="sr-only" role="status">Memuat laporan...</p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+              {[0, 1, 2].map((item) => (
+                <div key={item} className="animate-pulse rounded-3xl border border-emerald-100 bg-white p-5">
+                  <div className="h-7 w-24 rounded-full bg-emerald-100" />
+                  <div className="mt-4 aspect-[16/9] w-full rounded-2xl bg-emerald-50" />
+                  <div className="mt-4 h-4 w-3/4 rounded bg-slate-200" />
+                  <div className="mt-2 h-4 w-full rounded bg-slate-100" />
+                  <div className="mt-2 h-4 w-2/3 rounded bg-slate-100" />
+                </div>
+              ))}
+            </div>
+          </div>
         )}
         {reportsLoaded && !listError && publicReports.length === 0 && (
           <p className="rounded-3xl border border-dashed border-emerald-200 bg-emerald-50/50 p-8 text-center text-sm text-slate-600">

@@ -59,3 +59,15 @@ test('validation errors from the API use a clear Indonesian message', async () =
     /Periksa kembali wilayah, lokasi, jenis kejadian, waktu, dan keterangan laporan/,
   )
 })
+
+test('citizen report API passes an abort signal and maps timeouts clearly', async () => {
+  let receivedSignal
+  const fetchImpl = async (_url, options) => {
+    receivedSignal = options.signal
+    const error = new Error('aborted')
+    error.name = 'AbortError'
+    throw error
+  }
+  await assert.rejects(getCitizenReports(fetchImpl), /terlalu lama merespons/)
+  assert.ok(receivedSignal instanceof AbortSignal)
+})

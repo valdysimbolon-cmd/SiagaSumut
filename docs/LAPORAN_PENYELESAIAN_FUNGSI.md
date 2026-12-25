@@ -134,4 +134,6 @@ Kegagalan player browser otomasi pada pemeriksaan sebelumnya tidak dipakai untuk
 
 **Validasi akhir lokal:** `npm test` lulus 81/81; `npm run lint` lulus; `npm run build` lulus. Node yang tersedia `v20.19.6`, di bawah engine repo `>=22.12.0`, jadi validasi perlu diulang pada Node yang didukung. Tidak ada deploy yang dilakukan.
 
-**Langkah berikutnya:** ambil screenshot peta HP yang valid, verifikasi klik tautan membuka tab baru tanpa menilai keberhasilan pemutaran lewat otomasi, dan ulangi tes/lint/build pada Node `>=22.12.0`. Hash commit dan status push dilaporkan setelah commit/push `main`.
+**Commit implementasi kamera:** `93a4646784ba7a46de95b82ef242012e394e6159` (berhasil dipush ke `main`).
+
+**Langkah berikutnya:** ambil screenshot peta HP yang valid, verifikasi klik tautan membuka tab baru tanpa menilai keberhasilan pemutaran lewat otomasi, dan ulangi tes/lint/build pada Node `>=22.12.0`. Tidak ada deploy yang dilakukan.

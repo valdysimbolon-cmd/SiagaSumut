@@ -38,16 +38,63 @@ function mergeRecentReports(...reportLists) {
     .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))
 }
 
-function createReportIcon(count) {
-  const content = count > 1
-    ? `<span style="display:flex;width:34px;height:34px;align-items:center;justify-content:center;border:3px solid white;border-radius:50%;background:#c2410c;color:white;font:bold 12px sans-serif;box-shadow:0 1px 5px #0f172a">${count}</span>`
-    : '<span style="display:block;width:26px;height:26px;margin:4px;border:3px solid white;border-radius:50%;background:#c2410c;box-shadow:0 1px 5px #0f172a"></span>'
+const HAZARD_STYLE = {
+  flood: { color: '#0369a1', label: 'Banjir' },
+  landslide: { color: '#c2410c', label: 'Longsor' },
+}
+
+function hazardGlyph(hazardType) {
+  return hazardType === 'flood'
+    ? '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M2 9c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 3.8-1.9 5-.8M2 15c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 3.8-1.9 5-.8" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 19 10 7l3.5 5L16 9l5 10Z" fill="white"/></svg>'
+}
+
+function safePhotoUrl(value) {
+  if (typeof value !== 'string') return ''
+  try {
+    const url = new URL(value)
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : ''
+  } catch {
+    return ''
+  }
+}
+
+function escapeAttribute(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+}
+
+function createReportIcon(group) {
+  const reports = group.points
+  const report = reports.find((item) => safePhotoUrl(item.photoUrl)) || reports[0]
+  const style = HAZARD_STYLE[report.hazardType]
+  const photoUrl = safePhotoUrl(report.photoUrl)
+  const bubbleContent = photoUrl
+    ? `<img class="ss-report-bubble-photo" src="${escapeAttribute(photoUrl)}" alt="" loading="lazy" onerror="this.remove()" />`
+      + `<span class="ss-report-bubble-fallback" style="background:${style.color}">${hazardGlyph(report.hazardType)}<small>${style.label}</small></span>`
+    : `<span class="ss-report-bubble-fallback ss-report-bubble-fallback-visible" style="background:${style.color}">${hazardGlyph(report.hazardType)}<small>${style.label}</small></span>`
+  const clusterBadge = reports.length > 1
+    ? `<span class="ss-report-bubble-count">+${reports.length - 1}</span>`
+    : ''
+  const pinContent = reports.length > 1
+    ? `<span class="ss-report-pin-count">${reports.length}</span>`
+    : hazardGlyph(report.hazardType)
 
   return L.divIcon({
     className: 'citizen-report-map-marker',
-    html: content,
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
+    html: `
+      <span class="ss-report-marker">
+        <span class="ss-report-bubble" style="border-color:${style.color}">
+          ${bubbleContent}
+          ${clusterBadge}
+          <span class="ss-report-bubble-tail" style="border-top-color:${style.color}"></span>
+        </span>
+        <span class="ss-report-pin" style="background:${style.color}">
+          <span class="ss-report-pin-head">${pinContent}</span>
+        </span>
+      </span>`,
+    iconSize: [64, 88],
+    iconAnchor: [32, 88],
+    popupAnchor: [0, -84],
   })
 }
 
@@ -113,8 +160,10 @@ export default function CitizenReportMapLayer({
     <Marker
       key={group.id}
       position={[group.latitude, group.longitude]}
-      icon={createReportIcon(group.points.length)}
-      title={`${group.points.length} pin laporan warga, belum terverifikasi resmi`}
+      icon={createReportIcon(group)}
+      alt={`${group.points.length} laporan warga, belum terverifikasi resmi. Aktifkan untuk melihat detail.`}
+      keyboard
+      title={`${group.points.length} laporan warga ${group.points[0].hazardType === 'flood' ? 'banjir' : 'longsor'}, belum terverifikasi resmi. Klik untuk detail.`}
     >
       <Popup>
         <ReportClusterPopup group={group} />

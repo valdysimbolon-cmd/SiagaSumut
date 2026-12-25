@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { formatReportTime } from '../utils/reportTime'
 
 export function ReportDetails({ report, onBack }) {
+  const [photoFailed, setPhotoFailed] = useState(false)
   const isExactLocation = report.locationPrecision === 'exact'
   const locality = [report.districtName, report.villageName].filter(Boolean).join(' · ')
 
@@ -15,6 +16,15 @@ export function ReportDetails({ report, onBack }) {
         >
           Kembali ke daftar pin
         </button>
+      )}
+      {report.photoUrl && !photoFailed && (
+        <img
+          src={report.photoUrl}
+          alt={`Foto laporan ${report.hazardType === 'flood' ? 'banjir' : 'longsor'} dari warga`}
+          className="h-36 w-full ss-panel object-cover"
+          loading="lazy"
+          onError={() => setPhotoFailed(true)}
+        />
       )}
       <h3 className="text-sm font-bold text-slate-900">
         {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
@@ -76,11 +86,30 @@ export function ReportClusterPopup({ group }) {
             <button
               type="button"
               onClick={() => setSelectedReportId(report.id)}
-              className="min-h-11 w-full ss-btn border border-slate-200 px-2 py-1 text-left font-semibold text-slate-800 hover:bg-slate-50"
+              className="flex min-h-11 w-full items-center gap-2 ss-btn border border-slate-200 px-2 py-1 text-left font-semibold text-slate-800 hover:bg-slate-50"
             >
-              {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
-              <span className="block font-normal text-slate-600">
-                {formatReportTime(report.createdAt)}
+              {report.photoUrl ? (
+                <img
+                  src={report.photoUrl}
+                  alt=""
+                  className="h-10 w-12 shrink-0 ss-panel object-cover"
+                  loading="lazy"
+                  onError={(event) => { event.currentTarget.style.display = 'none' }}
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-12 shrink-0 items-center justify-center ss-panel text-[10px] font-bold uppercase text-white"
+                  style={{ background: report.hazardType === 'flood' ? '#0369a1' : '#c2410c' }}
+                >
+                  {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'}
+                </span>
+              )}
+              <span>
+                {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
+                <span className="block font-normal text-slate-600">
+                  {formatReportTime(report.createdAt)}
+                </span>
               </span>
             </button>
           </li>

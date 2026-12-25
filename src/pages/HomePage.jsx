@@ -1436,9 +1436,21 @@ export default function HomePage({ onOpenNotifications }) {
         )}
         {mapLegendVisibility.reports && (
           <>
-            <div className="mt-2 flex items-start gap-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
-              <span className="mt-0.5 h-3 w-3 shrink-0 rounded-full border-2 border-white bg-orange-700 shadow" />
-              <span>Pin laporan warga · belum terverifikasi resmi.</span>
+            <div className="mt-2 space-y-1.5 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-700">
+              <p className="flex items-center gap-2">
+                <span aria-hidden="true" className="relative inline-block h-8 w-7 shrink-0">
+                  <span className="absolute left-1/2 top-0 h-3.5 w-5 -translate-x-1/2 border-2 border-sky-700 bg-sky-100" style={{ borderRadius: '2px 8px 2px 8px' }} />
+                  <span className="absolute bottom-0.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-[-45deg] border-2 border-white bg-sky-700 shadow" style={{ borderRadius: '50% 50% 50% 2px' }} />
+                </span>
+                <span><strong>Banjir</strong> · bubble berisi foto pelapor</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <span aria-hidden="true" className="relative inline-block h-8 w-7 shrink-0">
+                  <span className="absolute left-1/2 top-0 h-3.5 w-5 -translate-x-1/2 border-2 border-orange-700 bg-orange-100" style={{ borderRadius: '2px 8px 2px 8px' }} />
+                  <span className="absolute bottom-0.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-[-45deg] border-2 border-white bg-orange-700 shadow" style={{ borderRadius: '50% 50% 50% 2px' }} />
+                </span>
+                <span><strong>Longsor</strong> · klik pin/bubble untuk detail · belum terverifikasi resmi</span>
+              </p>
             </div>
             {reportLayerError && (
               <p className="mt-2 text-xs leading-relaxed text-red-700" role="alert">

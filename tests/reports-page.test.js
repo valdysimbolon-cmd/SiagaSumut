@@ -29,6 +29,11 @@ const reportMapPopup = await readFile(
   new URL('../src/components/CitizenReportMapPopup.jsx', import.meta.url),
   'utf8',
 )
+const reportMapLayer = await readFile(
+  new URL('../src/components/CitizenReportMapLayer.jsx', import.meta.url),
+  'utf8',
+)
+const indexCss = await readFile(new URL('../src/index.css', import.meta.url), 'utf8')
 
 test('reports navigation opens a universal public page without admin login', () => {
   assert.match(app, /label: 'Laporan Warga',\s+path: '\/laporan'/)
@@ -95,4 +100,27 @@ test('submitting from a region panel immediately enables the report map layer', 
   assert.match(homePage, /onReportSubmitted=\{handleCitizenReportSubmitted\}/)
   assert.match(homePage, /setMapLayers\(\(current\) => \(\{ \.\.\.current, reports: true \}\)\)/)
   assert.match(homePage, /submittedReports=\{submittedReports\}/)
+})
+
+
+test('map report marker is a teardrop pin with a photo bubble above it', () => {
+  assert.match(reportMapLayer, /ss-report-bubble/)
+  assert.match(reportMapLayer, /ss-report-bubble-photo/)
+  assert.match(reportMapLayer, /ss-report-bubble-tail/)
+  assert.match(reportMapLayer, /ss-report-pin/)
+  assert.match(reportMapLayer, /flood: \{ color: '#0369a1', label: 'Banjir' \}/)
+  assert.match(reportMapLayer, /landslide: \{ color: '#c2410c', label: 'Longsor' \}/)
+  assert.match(reportMapLayer, /iconAnchor: \[32, 88\]/)
+  assert.match(reportMapLayer, /keyboard/)
+  assert.match(reportMapLayer, /Klik untuk detail/)
+  assert.match(indexCss, /\.ss-report-pin \{[\s\S]*rotate\(-45deg\)/)
+  assert.match(indexCss, /border-radius: 50% 50% 50% 4px/)
+  assert.match(homePage, /bubble berisi foto pelapor/)
+  assert.match(homePage, /klik pin\/bubble untuk detail/)
+})
+
+test('map report detail window shows the reporter photo large', () => {
+  assert.match(reportMapPopup, /Foto laporan/)
+  assert.match(reportMapPopup, /className="h-36 w-full ss-panel object-cover"/)
+  assert.match(reportMapPopup, /onError=\{\(\) => setPhotoFailed\(true\)\}/)
 })

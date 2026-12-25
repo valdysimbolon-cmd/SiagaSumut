@@ -4,7 +4,7 @@ import { REGIONS } from '../src/data/regions.js'
 import { PUBLIC_CAMERA_REGISTRY } from '../src/data/publicCameraRegistry.js'
 import { getCameraCoverage, validatePublicCameraRegistry } from '../src/utils/publicCameras.js'
 
-const targetRegionCodes = ['1275', '1273', '1208', '1211', '1213']
+const targetRegionCodes = ['1275', '1273', '1208', '1211', '1213', '1271']
 
 test('registered cameras include complete, dated, official source metadata', () => {
   for (const camera of PUBLIC_CAMERA_REGISTRY.cameras) {
@@ -14,10 +14,25 @@ test('registered cameras include complete, dated, official source metadata', () 
     assert.ok(Number.isFinite(camera.latitude) && camera.latitude >= -90 && camera.latitude <= 90)
     assert.ok(Number.isFinite(camera.longitude) && camera.longitude >= -180 && camera.longitude <= 180)
     assert.ok(REGIONS.some((region) => region.code === camera.regionCode))
-    assert.equal(camera.status, 'online')
+    assert.ok(['online', 'live', 'offline'].includes(camera.status), `${camera.name} status ${camera.status}`)
     assert.match(camera.officialUrl, /^https:\/\//)
     assert.match(camera.lastVerifiedAt, /^\d{4}-\d{2}-\d{2}$/)
   }
+})
+
+test('registry covers all mapped public road cameras in North Sumatra', () => {
+  assert.equal(PUBLIC_CAMERA_REGISTRY.cameras.length, 303)
+  const ids = new Set(PUBLIC_CAMERA_REGISTRY.cameras.map((camera) => camera.id))
+  assert.equal(ids.size, 303)
+  const urls = new Set(PUBLIC_CAMERA_REGISTRY.cameras.map((camera) => camera.officialUrl))
+  assert.equal(urls.size, 303)
+  assert.equal(
+    PUBLIC_CAMERA_REGISTRY.cameras.filter((camera) => camera.status === 'offline').length,
+    10,
+  )
+  assert.ok(PUBLIC_CAMERA_REGISTRY.cameras.every(
+    (camera) => !/dprd|pengadilan agama|ruang tunggu sidang|kantin\/mushola/i.test(camera.name),
+  ))
 })
 
 test('manual Chrome confirmation keeps Sungai Deli and the requested Medan cameras registered', () => {
@@ -27,11 +42,12 @@ test('manual Chrome confirmation keeps Sungai Deli and the requested Medan camer
       PUBLIC_CAMERA_REGISTRY.cameras.filter((camera) => camera.regionCode === regionCode).length,
     ]),
     [
-      ['1275', 3],
-      ['1273', 0],
-      ['1208', 0],
-      ['1211', 0],
-      ['1213', 0],
+      ['1275', 201],
+      ['1273', 50],
+      ['1208', 23],
+      ['1211', 19],
+      ['1213', 2],
+      ['1271', 8],
     ],
   )
 

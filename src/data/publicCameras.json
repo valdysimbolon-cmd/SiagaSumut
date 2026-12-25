@@ -1,0 +1,3022 @@
+[
+ {
+  "id": "jembatan-kpt-maulana-lubis-65ga6",
+  "name": "Jembatan Kpt Maulana Lubis",
+  "latitude": 3.590929,
+  "longitude": 98.671467,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/jembatan-kpt-maulana-lubis-65ga6"
+ },
+ {
+  "id": "jembatan-suprapto-1phyb78",
+  "name": "Jembatan Suprapto",
+  "latitude": 3.580441,
+  "longitude": 98.680644,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/jembatan-suprapto-1phyb78"
+ },
+ {
+  "id": "ruas-adam-malik-t-amir-hamzah-1mrnz1g",
+  "name": "Ruas Adam Malik T.Amir Hamzah",
+  "latitude": 3.606862,
+  "longitude": 98.669681,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-adam-malik-t-amir-hamzah-1mrnz1g"
+ },
+ {
+  "id": "ruas-ahmad-yhani-1703syr",
+  "name": "Ruas Ahmad Yhani",
+  "latitude": 3.58585,
+  "longitude": 98.679986,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-ahmad-yhani-1703syr"
+ },
+ {
+  "id": "ruas-bundaran-hotel-pardede-1cmpcu1",
+  "name": "Ruas Bundaran Hotel Pardede",
+  "latitude": 3.57246464,
+  "longitude": 98.67208381,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-bundaran-hotel-pardede-1cmpcu1"
+ },
+ {
+  "id": "ruas-bundaran-polonia-18zo4vm",
+  "name": "Ruas Bundaran Polonia",
+  "latitude": 3.56929507,
+  "longitude": 98.67839218,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-bundaran-polonia-18zo4vm"
+ },
+ {
+  "id": "ruas-depan-rs-bunda-thamrin-1l2fxrr",
+  "name": "Ruas Depan RS Bunda Thamrin",
+  "latitude": 3.584898,
+  "longitude": 98.651012,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-depan-rs-bunda-thamrin-1l2fxrr"
+ },
+ {
+  "id": "ruas-depan-terminal-amplas-1l8ypfk",
+  "name": "Ruas Depan Terminal Amplas",
+  "latitude": 3.540013,
+  "longitude": 98.717329,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-depan-terminal-amplas-1l8ypfk"
+ },
+ {
+  "id": "ruas-diponegoro-jqw5v5",
+  "name": "Ruas Diponegoro",
+  "latitude": 3.581022,
+  "longitude": 98.672718,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-diponegoro-jqw5v5"
+ },
+ {
+  "id": "ruas-dr-cipto-masdulhad-lzqspl",
+  "name": "Ruas Dr.Cipto Masdulhad",
+  "latitude": 3.572166,
+  "longitude": 98.667075,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-dr-cipto-masdulhad-lzqspl"
+ },
+ {
+  "id": "ruas-gajah-mada-1xmogzx",
+  "name": "Ruas Gajah Mada",
+  "latitude": 3.584586,
+  "longitude": 98.658603,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-gajah-mada-1xmogzx"
+ },
+ {
+  "id": "ruas-gatot-subroto-1l4h7it",
+  "name": "Ruas Gatot Subroto",
+  "latitude": 3.59029,
+  "longitude": 98.64677,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-gatot-subroto-1l4h7it"
+ },
+ {
+  "id": "ruas-gatot-subroto-depan-flza-fair-1y8ljw9",
+  "name": "Ruas Gatot Subroto - Depan Flza Fair",
+  "latitude": 3.591333,
+  "longitude": 98.663453,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-gatot-subroto-depan-flza-fair-1y8ljw9"
+ },
+ {
+  "id": "ruas-gatot-subroto-nibung-7mkbwd",
+  "name": "Ruas Gatot Subroto Nibung",
+  "latitude": 3.591893,
+  "longitude": 98.664773,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-gatot-subroto-nibung-7mkbwd"
+ },
+ {
+  "id": "ruas-gatot-subroto-patriot-17szxn5",
+  "name": "Ruas Gatot Subroto Patriot",
+  "latitude": 3.592832,
+  "longitude": 98.621483,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-gatot-subroto-patriot-17szxn5"
+ },
+ {
+  "id": "ruas-gatot-subroto-pinang-baris-1l9r1m8",
+  "name": "Ruas Gatot Subroto Pinang Baris",
+  "latitude": 3.599035,
+  "longitude": 98.605707,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-gatot-subroto-pinang-baris-1l9r1m8"
+ },
+ {
+  "id": "ruas-gatot-subroto-prsu-hsp6dq",
+  "name": "Ruas Gatot Subroto Prsu",
+  "latitude": 3.591121,
+  "longitude": 98.633254,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-gatot-subroto-prsu-hsp6dq"
+ },
+ {
+  "id": "ruas-guru-patimpus-sei-deli-vp1zrn",
+  "name": "Ruas Guru Patimpus Sei Deli",
+  "latitude": 3.59444,
+  "longitude": 98.672211,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-guru-patimpus-sei-deli-vp1zrn"
+ },
+ {
+  "id": "ruas-hm-jhoni-gedung-arca-15u0lz2",
+  "name": "Ruas Hm Jhoni Gedung Arca",
+  "latitude": 3.568569,
+  "longitude": 98.695663,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-hm-jhoni-gedung-arca-15u0lz2"
+ },
+ {
+  "id": "ruas-hm-said-pintu-i-polrestabes-medan-1eoczzn",
+  "name": "Ruas Hm Said Pintu I Polrestabes Medan",
+  "latitude": 3.599311,
+  "longitude": 98.683839,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-hm-said-pintu-i-polrestabes-medan-1eoczzn"
+ },
+ {
+  "id": "ruas-hm-yamin-t-ibrahim-umar-k7ui6b",
+  "name": "Ruas Hm Yamin T.Ibrahim Umar",
+  "latitude": 3.598486,
+  "longitude": 98.695895,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-hm-yamin-t-ibrahim-umar-k7ui6b"
+ },
+ {
+  "id": "ruas-hm-said-printis-kemerdekaan-5uo1d3",
+  "name": "Ruas Hm.Said Printis Kemerdekaan",
+  "latitude": 3.598715,
+  "longitude": 98.683893,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-hm-said-printis-kemerdekaan-5uo1d3"
+ },
+ {
+  "id": "ruas-hm-thamrin-depan-yp-sutomo-1ulz98a",
+  "name": "Ruas Hm.Thamrin Depan Yp Sutomo",
+  "latitude": 3.593075,
+  "longitude": 98.689005,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-hm-thamrin-depan-yp-sutomo-1ulz98a"
+ },
+ {
+  "id": "ruas-imam-bonjol-1fslr3e",
+  "name": "Ruas Imam Bonjol",
+  "latitude": 3.588683,
+  "longitude": 98.674004,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-imam-bonjol-1fslr3e"
+ },
+ {
+  "id": "ruas-imam-bonjol-cut-mutia-1k2mavc",
+  "name": "Ruas Imam Bonjol Cut Mutia",
+  "latitude": 3.580976,
+  "longitude": 98.676651,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-imam-bonjol-cut-mutia-1k2mavc"
+ },
+ {
+  "id": "ruas-jamin-ginting-pasar-induk-tomj33",
+  "name": "Ruas Jamin Ginting Pasar Induk",
+  "latitude": 3.50099,
+  "longitude": 98.611781,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jamin-ginting-pasar-induk-tomj33"
+ },
+ {
+  "id": "ruas-jawa-1svojpn",
+  "name": "Ruas Jawa",
+  "latitude": 3.591695,
+  "longitude": 98.680486,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jawa-1svojpn"
+ },
+ {
+  "id": "ruas-jawa-veteran-tlbm4",
+  "name": "Ruas Jawa Veteran",
+  "latitude": 3.590569,
+  "longitude": 98.681309,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jawa-veteran-tlbm4"
+ },
+ {
+  "id": "ruas-jl-ar-hakim-jl-timah-putih-1rqvhw8",
+  "name": "Ruas Jl. Ar Hakim - Jl. Timah Putih",
+  "latitude": 3.585556,
+  "longitude": 98.705139,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-ar-hakim-jl-timah-putih-1rqvhw8"
+ },
+ {
+  "id": "ruas-jl-ar-hakim-pasar-sukaramai-25t0ky",
+  "name": "Ruas Jl. Ar Hakim - Pasar Sukaramai",
+  "latitude": 3.583631,
+  "longitude": 98.704458,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-ar-hakim-pasar-sukaramai-25t0ky"
+ },
+ {
+  "id": "ruas-jl-hm-yamin-sentosa-baru-12a0ual",
+  "name": "Ruas Jl. Hm Yamin - Sentosa Baru",
+  "latitude": 3.598128,
+  "longitude": 98.701164,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-hm-yamin-sentosa-baru-12a0ual"
+ },
+ {
+  "id": "ruas-jl-iskandar-muda-dpn-vina-estetica-1nq20ny",
+  "name": "Ruas Jl. Iskandar Muda Dpn Vina Estetica",
+  "latitude": 3.586883,
+  "longitude": 98.661274,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-iskandar-muda-dpn-vina-estetica-1nq20ny"
+ },
+ {
+  "id": "ruas-jl-iskandar-muda-sp-pringgan-1rd38md",
+  "name": "Ruas Jl. Iskandar Muda Sp Pringgan",
+  "latitude": 3.57999,
+  "longitude": 98.661061,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-iskandar-muda-sp-pringgan-1rd38md"
+ },
+ {
+  "id": "ruas-jl-jamin-ginting-dpn-pajus-1d8pu2b",
+  "name": "Ruas Jl. Jamin Ginting Dpn Pajus",
+  "latitude": 3.560702,
+  "longitude": 98.662179,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-jamin-ginting-dpn-pajus-1d8pu2b"
+ },
+ {
+  "id": "ruas-jl-kapt-muslim-jl-bakti-luhur-14l72yd",
+  "name": "Ruas Jl. Kapt. Muslim - Jl. Bakti Luhur",
+  "latitude": 3.597528,
+  "longitude": 98.644819,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-kapt-muslim-jl-bakti-luhur-14l72yd"
+ },
+ {
+  "id": "ruas-jl-kapt-muslim-jl-setia-luhur-1lsm7i",
+  "name": "Ruas Jl. Kapt. Muslim - Jl. Setia Luhur",
+  "latitude": 3.600856,
+  "longitude": 98.645175,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-kapt-muslim-jl-setia-luhur-1lsm7i"
+ },
+ {
+  "id": "ruas-jl-mandala-panglima-denai-5su8jd",
+  "name": "Ruas Jl. Mandala - Panglima Denai",
+  "latitude": 3.581781,
+  "longitude": 98.711169,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-mandala-panglima-denai-5su8jd"
+ },
+ {
+  "id": "ruas-jl-yamin-jl-timur-ei5otg",
+  "name": "Ruas Jl. Yamin - Jl Timur",
+  "latitude": 3.594577,
+  "longitude": 98.680938,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-yamin-jl-timur-ei5otg"
+ },
+ {
+  "id": "ruas-jl-bhayangkara-depan-pos-brimob-1-b8ss7v",
+  "name": "Ruas Jl.Bhayangkara - Depan Pos Brimob 1",
+  "latitude": 3.622706,
+  "longitude": 98.696356,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-bhayangkara-depan-pos-brimob-1-b8ss7v"
+ },
+ {
+  "id": "ruas-jl-bhayangkara-depan-pos-brimob-2-fxsuqs",
+  "name": "Ruas Jl.Bhayangkara - Depan Pos Brimob 2",
+  "latitude": 3.622639,
+  "longitude": 98.694889,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-bhayangkara-depan-pos-brimob-2-fxsuqs"
+ },
+ {
+  "id": "ruas-jl-hm-said-pintu-ii-polrestabes-medan-1p5p6la",
+  "name": "Ruas Jl.Hm.Said Pintu Ii Polrestabes Medan",
+  "latitude": 3.59985,
+  "longitude": 98.68355,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-hm-said-pintu-ii-polrestabes-medan-1p5p6la"
+ },
+ {
+  "id": "ruas-jl-hm-said-pintu-iii-polrestabes-medan-1ssqejp",
+  "name": "Ruas Jl.Hm.Said Pintu Iii Polrestabes Medan",
+  "latitude": 3.600422,
+  "longitude": 98.683433,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-jl-hm-said-pintu-iii-polrestabes-medan-1ssqejp"
+ },
+ {
+  "id": "ruas-juanda-saman-hudi-17h36h3",
+  "name": "Ruas Juanda Saman Hudi",
+  "latitude": 3.572415,
+  "longitude": 98.681583,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-juanda-saman-hudi-17h36h3"
+ },
+ {
+  "id": "ruas-karya-t-amir-hamzah-10lhgv9",
+  "name": "Ruas Karya T.Amir Hamzah",
+  "latitude": 3.606942,
+  "longitude": 98.665232,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-karya-t-amir-hamzah-10lhgv9"
+ },
+ {
+  "id": "ruas-kejaksaan-depan-kpu-kota-medan-1kh0n0v",
+  "name": "Ruas Kejaksaan Depan KPU Kota Medan",
+  "latitude": 3.586844,
+  "longitude": 98.66891,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-kejaksaan-depan-kpu-kota-medan-1kh0n0v"
+ },
+ {
+  "id": "ruas-kepribadian-sp-mayor-1kc8qic",
+  "name": "Ruas Kepribadian Sp Mayor",
+  "latitude": 3.588827,
+  "longitude": 98.676495,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-kepribadian-sp-mayor-1kc8qic"
+ },
+ {
+  "id": "ruas-kpt-maulana-lubis-s-parman-197qtgs",
+  "name": "Ruas Kpt Maulana Lubis S.Parman",
+  "latitude": 3.591142,
+  "longitude": 98.671288,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-kpt-maulana-lubis-s-parman-197qtgs"
+ },
+ {
+  "id": "ruas-kpt-muslim-lf95nq",
+  "name": "Ruas Kpt. Muslim",
+  "latitude": 3.599318,
+  "longitude": 98.645256,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-kpt-muslim-lf95nq"
+ },
+ {
+  "id": "ruas-krakatau-bukit-barisan-4h7wi2",
+  "name": "Ruas Krakatau Bukit Barisan",
+  "latitude": 3.614009,
+  "longitude": 98.680629,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-krakatau-bukit-barisan-4h7wi2"
+ },
+ {
+  "id": "ruas-letda-sujono-depan-mr-diy-2l636w",
+  "name": "Ruas Letda Sujono Depan Mr Diy",
+  "latitude": 3.597111,
+  "longitude": 98.733641,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-letda-sujono-depan-mr-diy-2l636w"
+ },
+ {
+  "id": "ruas-letda-sujono-depan-smk-prayatna-10udod9",
+  "name": "Ruas Letda Sujono Depan SMK Prayatna",
+  "latitude": 3.597044,
+  "longitude": 98.7362,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-letda-sujono-depan-smk-prayatna-10udod9"
+ },
+ {
+  "id": "ruas-letda-sujono-depan-spbu-1nuab06",
+  "name": "Ruas Letda Sujono Depan SPBU",
+  "latitude": 3.596932,
+  "longitude": 98.738937,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-letda-sujono-depan-spbu-1nuab06"
+ },
+ {
+  "id": "ruas-letda-sujono-depan-stikes-sehat-medan-aosduf",
+  "name": "Ruas Letda Sujono Depan Stikes Sehat Medan",
+  "latitude": 3.597212,
+  "longitude": 98.727115,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-letda-sujono-depan-stikes-sehat-medan-aosduf"
+ },
+ {
+  "id": "ruas-letda-sujono-dpn-kantor-fassi-fo8vt5",
+  "name": "Ruas Letda Sujono Dpn Kantor Fassi",
+  "latitude": 3.5975261,
+  "longitude": 98.7181644,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-letda-sujono-dpn-kantor-fassi-fo8vt5"
+ },
+ {
+  "id": "ruas-letda-sujono-dpn-pt-brengga-rua-indonesia-1bpyh1e",
+  "name": "Ruas Letda Sujono Dpn PT. Brengga Rua Indonesia",
+  "latitude": 3.597539,
+  "longitude": 98.721339,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-letda-sujono-dpn-pt-brengga-rua-indonesia-1bpyh1e"
+ },
+ {
+  "id": "ruas-merak-jingga-hm-yamin-1v6gwa5",
+  "name": "Ruas Merak Jingga Hm Yamin",
+  "latitude": 3.593645,
+  "longitude": 98.678145,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-merak-jingga-hm-yamin-1v6gwa5"
+ },
+ {
+  "id": "ruas-merak-jingga-perintis-kemerdekaan-jbf5c6",
+  "name": "Ruas Merak Jingga Perintis Kemerdekaan",
+  "latitude": 3.596627,
+  "longitude": 98.676943,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-merak-jingga-perintis-kemerdekaan-jbf5c6"
+ },
+ {
+  "id": "ruas-mongonsidi-perhubungan-depan-kfc-17yagwk",
+  "name": "Ruas Mongonsidi Perhubungan Depan Kfc",
+  "latitude": 3.57132,
+  "longitude": 98.671817,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-mongonsidi-perhubungan-depan-kfc-17yagwk"
+ },
+ {
+  "id": "ruas-mt-haryono-1v6usdf",
+  "name": "Ruas Mt.Haryono",
+  "latitude": 3.588448,
+  "longitude": 98.688749,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-mt-haryono-1v6usdf"
+ },
+ {
+  "id": "ruas-pajak-hindu-mh42b7",
+  "name": "Ruas Pajak Hindu",
+  "latitude": 3.587423,
+  "longitude": 98.677154,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-pajak-hindu-mh42b7"
+ },
+ {
+  "id": "ruas-palang-merah-listrik-8wo03c",
+  "name": "Ruas Palang Merah Listrik",
+  "latitude": 3.584288,
+  "longitude": 98.676265,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-palang-merah-listrik-8wo03c"
+ },
+ {
+  "id": "ruas-palang-merah-mesjid-rluroq",
+  "name": "Ruas Palang Merah Mesjid",
+  "latitude": 3.584137,
+  "longitude": 98.678663,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-palang-merah-mesjid-rluroq"
+ },
+ {
+  "id": "ruas-perintis-timor-1koyb24",
+  "name": "Ruas Perintis Timor",
+  "latitude": 3.598441,
+  "longitude": 98.679525,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-perintis-timor-1koyb24"
+ },
+ {
+  "id": "ruas-pintu-2-usu-msbefh",
+  "name": "Ruas Pintu 2 Usu",
+  "latitude": 3.567272,
+  "longitude": 98.65951,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-pintu-2-usu-msbefh"
+ },
+ {
+  "id": "ruas-pintu-4-usu-yug8k6",
+  "name": "Ruas Pintu 4 Usu",
+  "latitude": 3.567222,
+  "longitude": 98.655914,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-pintu-4-usu-yug8k6"
+ },
+ {
+  "id": "ruas-putri-hijau-hm-yamin-1cdecdc",
+  "name": "Ruas Putri Hijau Hm Yamin",
+  "latitude": 3.593045,
+  "longitude": 98.67671932,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-putri-hijau-hm-yamin-1cdecdc"
+ },
+ {
+  "id": "ruas-putri-hijau-merak-jingga-x27q0w",
+  "name": "Ruas Putri Hijau Merak Jingga",
+  "latitude": 3.600683,
+  "longitude": 98.673161,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-putri-hijau-merak-jingga-x27q0w"
+ },
+ {
+  "id": "ruas-raden-saleh-x7n9u8",
+  "name": "Ruas Raden Saleh",
+  "latitude": 3.589758,
+  "longitude": 98.675192,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-raden-saleh-x7n9u8"
+ },
+ {
+  "id": "ruas-rahmadsyah-sutomo-1iokqba",
+  "name": "Ruas Rahmadsyah Sutomo",
+  "latitude": 3.579833,
+  "longitude": 98.688956,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-rahmadsyah-sutomo-1iokqba"
+ },
+ {
+  "id": "ruas-s-parman-hasanuddin-17yfhgh",
+  "name": "Ruas S.Parman Hasanuddin",
+  "latitude": 3.582809,
+  "longitude": 98.667302,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-s-parman-hasanuddin-17yfhgh"
+ },
+ {
+  "id": "ruas-s-parman-zainuddin-14be9i2",
+  "name": "Ruas S.Parman Zainuddin",
+  "latitude": 3.585098,
+  "longitude": 98.667166,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-s-parman-zainuddin-14be9i2"
+ },
+ {
+  "id": "ruas-sei-ular-1cytn48",
+  "name": "Ruas Sei Ular",
+  "latitude": 3.584918,
+  "longitude": 98.64766,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-sei-ular-1cytn48"
+ },
+ {
+  "id": "ruas-skip-meranti-1gp13xj",
+  "name": "Ruas Skip Meranti",
+  "latitude": 3.594885,
+  "longitude": 98.666223,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-skip-meranti-1gp13xj"
+ },
+ {
+  "id": "ruas-sm-raja-zjmk7s",
+  "name": "Ruas Sm Raja",
+  "latitude": 3.564955,
+  "longitude": 98.692316,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-sm-raja-zjmk7s"
+ },
+ {
+  "id": "ruas-sm-raja-saudara-19m052e",
+  "name": "Ruas Sm.Raja Saudara",
+  "latitude": 3.5583,
+  "longitude": 98.694468,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-sm-raja-saudara-19m052e"
+ },
+ {
+  "id": "ruas-sp-limun-tu22wf",
+  "name": "Ruas Sp.Limun",
+  "latitude": 3.55312,
+  "longitude": 98.696412,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-sp-limun-tu22wf"
+ },
+ {
+  "id": "ruas-stadion-teladan-ttx2ci",
+  "name": "Ruas Stadion Teladan",
+  "latitude": 3.564971,
+  "longitude": 98.693402,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-stadion-teladan-ttx2ci"
+ },
+ {
+  "id": "ruas-stasiun-bukit-barisan-halte-i-hkap4b",
+  "name": "Ruas Stasiun Bukit Barisan Halte I",
+  "latitude": 3.592821,
+  "longitude": 98.678812,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-stasiun-bukit-barisan-halte-i-hkap4b"
+ },
+ {
+  "id": "ruas-stasiun-bukit-barisan-halte-ii-198j5ng",
+  "name": "Ruas Stasiun Bukit Barisan Halte Ii",
+  "latitude": 3.592044,
+  "longitude": 98.679099,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-stasiun-bukit-barisan-halte-ii-198j5ng"
+ },
+ {
+  "id": "ruas-stasiun-palang-merah-voo3od",
+  "name": "Ruas Stasiun Palang Merah",
+  "latitude": 3.58542,
+  "longitude": 98.681834,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-stasiun-palang-merah-voo3od"
+ },
+ {
+  "id": "ruas-sudirman-1s68liv",
+  "name": "Ruas Sudirman",
+  "latitude": 3.576946,
+  "longitude": 98.668275,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-sudirman-1s68liv"
+ },
+ {
+  "id": "ruas-suprapto-imam-bonjol-wh2zb8",
+  "name": "Ruas Suprapto Imam Bonjol",
+  "latitude": 3.577797,
+  "longitude": 98.67717,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-suprapto-imam-bonjol-wh2zb8"
+ },
+ {
+  "id": "ruas-sutomo-1l578bi",
+  "name": "Ruas Sutomo",
+  "latitude": 3.609963,
+  "longitude": 98.680319,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-sutomo-1l578bi"
+ },
+ {
+  "id": "ruas-sutomo-ani-idrus-1ul98fl",
+  "name": "Ruas Sutomo Ani Idrus",
+  "latitude": 3.583366,
+  "longitude": 98.687272,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-sutomo-ani-idrus-1ul98fl"
+ },
+ {
+  "id": "ruas-thamrin-printis-kemerdekaan-x3ezi0",
+  "name": "Ruas Thamrin Printis Kemerdekaan",
+  "latitude": 3.599225,
+  "longitude": 98.686533,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-thamrin-printis-kemerdekaan-x3ezi0"
+ },
+ {
+  "id": "ruas-titi-bobrok-1bd4qpp",
+  "name": "Ruas Titi Bobrok",
+  "latitude": 3.58338,
+  "longitude": 98.643043,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-titi-bobrok-1bd4qpp"
+ },
+ {
+  "id": "ruas-veteran-timor-1y90h6p",
+  "name": "Ruas Veteran Timor",
+  "latitude": 3.590831,
+  "longitude": 98.68277,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-veteran-timor-1y90h6p"
+ },
+ {
+  "id": "ruas-yos-sudarso-1os8g9x",
+  "name": "Ruas Yos Sudarso",
+  "latitude": 3.614151,
+  "longitude": 98.672605,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-yos-sudarso-1os8g9x"
+ },
+ {
+  "id": "ruas-yos-sudarso-abd-wahab-5nb3hr",
+  "name": "Ruas Yos Sudarso Abd Wahab",
+  "latitude": 3.609257,
+  "longitude": 98.674224,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-yos-sudarso-abd-wahab-5nb3hr"
+ },
+ {
+  "id": "ruas-yos-sudarso-cilincing-wyg8wu",
+  "name": "Ruas Yos Sudarso Cilincing",
+  "latitude": 3.619678,
+  "longitude": 98.671263,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-yos-sudarso-cilincing-wyg8wu"
+ },
+ {
+  "id": "ruas-zainul-arifin-5ywbpb",
+  "name": "Ruas Zainul Arifin",
+  "latitude": 3.583655,
+  "longitude": 98.671259,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/ruas-zainul-arifin-5ywbpb"
+ },
+ {
+  "id": "simp-ah-nasution-karya-jaya-q5unm",
+  "name": "Simp. Ah Nasution - Karya Jaya",
+  "latitude": 3.541643,
+  "longitude": 98.67907,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simp-ah-nasution-karya-jaya-q5unm"
+ },
+ {
+  "id": "simp-gatsu-asrama-2-1y8oy87",
+  "name": "Simp. Gatsu - Asrama 2",
+  "latitude": 3.591777,
+  "longitude": 98.627125,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simp-gatsu-asrama-2-1y8oy87"
+ },
+ {
+  "id": "simp-mukhtar-basri-karantina-1qb8byw",
+  "name": "Simp. Mukhtar Basri - Karantina",
+  "latitude": 3.610185,
+  "longitude": 98.676799,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simp-mukhtar-basri-karantina-1qb8byw"
+ },
+ {
+  "id": "simp-sei-batang-hari-sei-ular-nbx3ly",
+  "name": "Simp. Sei Batang Hari - Sei Ular",
+  "latitude": 3.584858,
+  "longitude": 98.647617,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simp-sei-batang-hari-sei-ular-nbx3ly"
+ },
+ {
+  "id": "simp-setia-budi-kenanga-raya-1p9xgxi",
+  "name": "Simp. Setia Budi Kenanga Raya",
+  "latitude": 3.561458,
+  "longitude": 98.637442,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simp-setia-budi-kenanga-raya-1p9xgxi"
+ },
+ {
+  "id": "simp-sunggal-sei-batang-hari-4d72m1",
+  "name": "Simp. Sunggal - Sei Batang Hari",
+  "latitude": 3.585475,
+  "longitude": 98.641375,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simp-sunggal-sei-batang-hari-4d72m1"
+ },
+ {
+  "id": "simpang-air-mancur-bccdyk",
+  "name": "Simpang Air Mancur",
+  "latitude": 3.577874,
+  "longitude": 98.67712,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-air-mancur-bccdyk"
+ },
+ {
+  "id": "simpang-aksara-willian-iskandar-12d966d",
+  "name": "Simpang Aksara - Willian Iskandar",
+  "latitude": 3.597988,
+  "longitude": 98.706443,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-aksara-willian-iskandar-12d966d"
+ },
+ {
+  "id": "simpang-alfalah-sm-raja-1vfjtej",
+  "name": "Simpang Alfalah Sm Raja",
+  "latitude": 3.546411,
+  "longitude": 98.698567,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-alfalah-sm-raja-1vfjtej"
+ },
+ {
+  "id": "simpang-amir-hamzah-griya-8ougua",
+  "name": "Simpang Amir Hamzah Griya",
+  "latitude": 3.604875,
+  "longitude": 98.645706,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-amir-hamzah-griya-8ougua"
+ },
+ {
+  "id": "simpang-amplas-1wurm8j",
+  "name": "Simpang Amplas",
+  "latitude": 3.536032,
+  "longitude": 98.718024,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-amplas-1wurm8j"
+ },
+ {
+  "id": "simpang-ar-hakim-halat-1vo5ou9",
+  "name": "Simpang Ar Hakim Halat",
+  "latitude": 3.57223,
+  "longitude": 98.703278,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-ar-hakim-halat-1vo5ou9"
+ },
+ {
+  "id": "simpang-asoka-3v51ne",
+  "name": "Simpang Asoka",
+  "latitude": 3.562668,
+  "longitude": 98.62617,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-asoka-3v51ne"
+ },
+ {
+  "id": "simpang-asrama-19l8g6f",
+  "name": "Simpang Asrama",
+  "latitude": 3.605167,
+  "longitude": 98.627991,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-asrama-19l8g6f"
+ },
+ {
+  "id": "simpang-ayahanda-gatsu-1jebxfr",
+  "name": "Simpang Ayahanda - Gatsu",
+  "latitude": 3.590227,
+  "longitude": 98.653231,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-ayahanda-gatsu-1jebxfr"
+ },
+ {
+  "id": "simpang-bajak-nasution-1nl7558",
+  "name": "Simpang Bajak Nasution",
+  "latitude": 3.538458,
+  "longitude": 98.698181,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-bajak-nasution-1nl7558"
+ },
+ {
+  "id": "simpang-bambu-sutomo-1s14gvu",
+  "name": "Simpang Bambu - Sutomo",
+  "latitude": 3.604516,
+  "longitude": 98.679793,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-bambu-sutomo-1s14gvu"
+ },
+ {
+  "id": "simpang-benteng-1-xb2grx",
+  "name": "Simpang Benteng 1",
+  "latitude": 3.586873,
+  "longitude": 98.673646,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-benteng-1-xb2grx"
+ },
+ {
+  "id": "simpang-benteng-2-1q1wfqh",
+  "name": "Simpang Benteng 2",
+  "latitude": 3.586967,
+  "longitude": 98.67296,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-benteng-2-1q1wfqh"
+ },
+ {
+  "id": "simpang-bii-a311y9",
+  "name": "Simpang Bii",
+  "latitude": 3.583472,
+  "longitude": 98.672695,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-bii-a311y9"
+ },
+ {
+  "id": "simpang-bilal-yosudarso-bx54io",
+  "name": "Simpang Bilal Yosudarso",
+  "latitude": 3.622397,
+  "longitude": 98.669957,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-bilal-yosudarso-bx54io"
+ },
+ {
+  "id": "simpang-brayan-k0rf67",
+  "name": "Simpang Brayan",
+  "latitude": 3.628387,
+  "longitude": 98.669315,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-brayan-k0rf67"
+ },
+ {
+  "id": "simpang-darussalam-vos8gk",
+  "name": "Simpang Darussalam",
+  "latitude": 3.585001,
+  "longitude": 98.65306,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-darussalam-vos8gk"
+ },
+ {
+  "id": "simpang-dr-cipto-pdabk4",
+  "name": "Simpang Dr Cipto",
+  "latitude": 3.571215,
+  "longitude": 98.666358,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-dr-cipto-pdabk4"
+ },
+ {
+  "id": "simpang-dr-mansyur-jm-ginting-1lzi8qp",
+  "name": "Simpang Dr Mansyur Jm Ginting",
+  "latitude": 3.567371,
+  "longitude": 98.660766,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-dr-mansyur-jm-ginting-1lzi8qp"
+ },
+ {
+  "id": "simpang-gaharu-bambu-ii-sffbuz",
+  "name": "Simpang Gaharu Bambu Ii",
+  "latitude": 3.607136,
+  "longitude": 98.676952,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-gaharu-bambu-ii-sffbuz"
+ },
+ {
+  "id": "simpang-gaharu-perintis-1ai5qlg",
+  "name": "Simpang Gaharu Perintis",
+  "latitude": 3.596985,
+  "longitude": 98.678228,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-gaharu-perintis-1ai5qlg"
+ },
+ {
+  "id": "simpang-gajah-mada-wahid-hasyim-1bo8xl5",
+  "name": "Simpang Gajah Mada Wahid Hasyim",
+  "latitude": 3.58487,
+  "longitude": 98.65713,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-gajah-mada-wahid-hasyim-1bo8xl5"
+ },
+ {
+  "id": "simpang-gedung-arca-19sjk0w",
+  "name": "Simpang Gedung Arca",
+  "latitude": 3.56875,
+  "longitude": 98.69589,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-gedung-arca-19sjk0w"
+ },
+ {
+  "id": "simpang-glugur-obz8f9",
+  "name": "Simpang Glugur",
+  "latitude": 3.606797,
+  "longitude": 98.673962,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-glugur-obz8f9"
+ },
+ {
+  "id": "simpang-halat-sm-rja-7ym6gu",
+  "name": "Simpang Halat - Sm.Rja",
+  "latitude": 3.572422,
+  "longitude": 98.689281,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-halat-sm-rja-7ym6gu"
+ },
+ {
+  "id": "simpang-hasnuddin-ismud-v7ky13",
+  "name": "Simpang Hasnuddin Ismud",
+  "latitude": 3.583064,
+  "longitude": 98.661179,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-hasnuddin-ismud-v7ky13"
+ },
+ {
+  "id": "simpang-hdti-1kh4rt2",
+  "name": "Simpang Hdti",
+  "latitude": 3.583652,
+  "longitude": 98.675175,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-hdti-1kh4rt2"
+ },
+ {
+  "id": "simpang-hm-joni-bahagia-1715cpy",
+  "name": "Simpang Hm.Joni Bahagia",
+  "latitude": 3.568606,
+  "longitude": 98.702944,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-hm-joni-bahagia-1715cpy"
+ },
+ {
+  "id": "simpang-ismud-abd-lubis-wq5wfm",
+  "name": "Simpang Ismud Abd Lubis",
+  "latitude": 3.576719,
+  "longitude": 98.660867,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-ismud-abd-lubis-wq5wfm"
+ },
+ {
+  "id": "simpang-ismud-gajah-mada-na4brs",
+  "name": "Simpang Ismud Gajah Mada",
+  "latitude": 3.584606,
+  "longitude": 98.661183,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-ismud-gajah-mada-na4brs"
+ },
+ {
+  "id": "simpang-istana-maimun-z5a5pc",
+  "name": "Simpang Istana Maimun",
+  "latitude": 3.575387,
+  "longitude": 98.684861,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-istana-maimun-z5a5pc"
+ },
+ {
+  "id": "simpang-jm-ginting-ismud-103w3xc",
+  "name": "Simpang Jm Ginting Ismud",
+  "latitude": 3.571738,
+  "longitude": 98.660966,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-jm-ginting-ismud-103w3xc"
+ },
+ {
+  "id": "simpang-juanda-katamso-zsedtx",
+  "name": "Simpang Juanda Katamso",
+  "latitude": 3.572413,
+  "longitude": 98.685623,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-juanda-katamso-zsedtx"
+ },
+ {
+  "id": "simpang-juanda-walikota-w65i26",
+  "name": "Simpang Juanda Walikota",
+  "latitude": 3.573545,
+  "longitude": 98.671207,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-juanda-walikota-w65i26"
+ },
+ {
+  "id": "simpang-karkatau-bilal-toqnva",
+  "name": "Simpang Karkatau Bilal",
+  "latitude": 3.622813,
+  "longitude": 98.681036,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-karkatau-bilal-toqnva"
+ },
+ {
+  "id": "simpang-kartini-6fztzu",
+  "name": "Simpang Kartini",
+  "latitude": 3.579803,
+  "longitude": 98.672473,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-kartini-6fztzu"
+ },
+ {
+  "id": "simpang-karyawisata-1sewx0v",
+  "name": "Simpang Karyawisata",
+  "latitude": 3.541596,
+  "longitude": 98.662692,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-karyawisata-1sewx0v"
+ },
+ {
+  "id": "simpang-katamso-sakti-lubis-uq7ofh",
+  "name": "Simpang Katamso Sakti Lubis",
+  "latitude": 3.553113,
+  "longitude": 98.688722,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-katamso-sakti-lubis-uq7ofh"
+ },
+ {
+  "id": "simpang-katmaso-pelangi-1hw9zgm",
+  "name": "Simpang Katmaso Pelangi",
+  "latitude": 3.562775,
+  "longitude": 98.689911,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-katmaso-pelangi-1hw9zgm"
+ },
+ {
+  "id": "simpang-kejaksaan-sparman-10d74e1",
+  "name": "Simpang Kejaksaan Sparman",
+  "latitude": 3.587442,
+  "longitude": 98.667349,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-kejaksaan-sparman-10d74e1"
+ },
+ {
+  "id": "simpang-kejkassan-t-umar-4fwtx",
+  "name": "Simpang Kejkassan T Umar",
+  "latitude": 3.587017,
+  "longitude": 98.671538,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-kejkassan-t-umar-4fwtx"
+ },
+ {
+  "id": "simpang-kesawan-1ugxv6j",
+  "name": "Simpang Kesawan",
+  "latitude": 3.584566,
+  "longitude": 98.680644,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-kesawan-1ugxv6j"
+ },
+ {
+  "id": "simpang-krakatau-pasar-iii-167f60t",
+  "name": "Simpang Krakatau Pasar Iii",
+  "latitude": 3.616788,
+  "longitude": 98.680869,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-krakatau-pasar-iii-167f60t"
+ },
+ {
+  "id": "simpang-kraktau-cemara-1ibqzzl",
+  "name": "Simpang Kraktau Cemara",
+  "latitude": 3.629786,
+  "longitude": 98.681084,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-kraktau-cemara-1ibqzzl"
+ },
+ {
+  "id": "simpang-lapangan-merdeka-9k77rh",
+  "name": "Simpang Lapangan Merdeka",
+  "latitude": 3.590017,
+  "longitude": 98.67763,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-lapangan-merdeka-9k77rh"
+ },
+ {
+  "id": "simpang-lonsum-1mml6x8",
+  "name": "Simpang Lonsum",
+  "latitude": 3.588852,
+  "longitude": 98.678276,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-lonsum-1mml6x8"
+ },
+ {
+  "id": "simpang-mandala-b8wx02",
+  "name": "Simpang Mandala",
+  "latitude": 3.597734,
+  "longitude": 98.711723,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-mandala-b8wx02"
+ },
+ {
+  "id": "simpang-mangonsidi-patimura-187iekv",
+  "name": "Simpang Mangonsidi Patimura",
+  "latitude": 3.572711,
+  "longitude": 98.661863,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-mangonsidi-patimura-187iekv"
+ },
+ {
+  "id": "simpang-manhattan-yq7y7y",
+  "name": "Simpang Manhattan",
+  "latitude": 3.591602,
+  "longitude": 98.627216,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-manhattan-yq7y7y"
+ },
+ {
+  "id": "simpang-masjid-rya-178wgcv",
+  "name": "Simpang Masjid Rya",
+  "latitude": 3.575927,
+  "longitude": 98.68759,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-masjid-rya-178wgcv"
+ },
+ {
+  "id": "simpang-mayestik-17x31ni",
+  "name": "Simpang Mayestik",
+  "latitude": 3.593382,
+  "longitude": 98.668696,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-mayestik-17x31ni"
+ },
+ {
+  "id": "simpang-medan-mall-1n5gf6h",
+  "name": "Simpang Medan Mall",
+  "latitude": 3.58709,
+  "longitude": 98.685733,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-medan-mall-1n5gf6h"
+ },
+ {
+  "id": "simpang-medan-plaza-ait5zh",
+  "name": "Simpang Medan Plaza",
+  "latitude": 3.590632,
+  "longitude": 98.661412,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-medan-plaza-ait5zh"
+ },
+ {
+  "id": "simpang-mt-thamrin-sumatera-1a2dmk8",
+  "name": "Simpang Mt.Thamrin Sumatera",
+  "latitude": 3.588905,
+  "longitude": 98.690301,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-mt-thamrin-sumatera-1a2dmk8"
+ },
+ {
+  "id": "simpang-noumensen-a7ltv7",
+  "name": "Simpang Noumensen",
+  "latitude": 3.598246,
+  "longitude": 98.68148,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-noumensen-a7ltv7"
+ },
+ {
+  "id": "simpang-pelangi-sm-raja-blnef9",
+  "name": "Simpang Pelangi - Sm.Raja",
+  "latitude": 3.562739,
+  "longitude": 98.69295,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-pelangi-sm-raja-blnef9"
+ },
+ {
+  "id": "simpang-pemda-m3xeyj",
+  "name": "Simpang Pemda",
+  "latitude": 3.541019,
+  "longitude": 98.622381,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-pemda-m3xeyj"
+ },
+ {
+  "id": "simpang-pinang-baris-1svcc8",
+  "name": "Simpang Pinang Baris",
+  "latitude": 3.597952,
+  "longitude": 98.608962,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-pinang-baris-1svcc8"
+ },
+ {
+  "id": "simpang-pizza-hut-jj2mm3",
+  "name": "Simpang Pizza Hut",
+  "latitude": 3.578632,
+  "longitude": 98.678245,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-pizza-hut-jj2mm3"
+ },
+ {
+  "id": "simpang-pmh-1xmsls4",
+  "name": "Simpang Pmh",
+  "latitude": 3.539185,
+  "longitude": 98.700927,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-pmh-1xmsls4"
+ },
+ {
+  "id": "simpang-polonia-w5d5vi",
+  "name": "Simpang Polonia",
+  "latitude": 3.572138,
+  "longitude": 98.677818,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-polonia-w5d5vi"
+ },
+ {
+  "id": "simpang-pos-ksphkw",
+  "name": "Simpang Pos",
+  "latitude": 3.540614,
+  "longitude": 98.654322,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-pos-ksphkw"
+ },
+ {
+  "id": "simpang-rahmdsyah-1ldk4n7",
+  "name": "Simpang Rahmdsyah",
+  "latitude": 3.57965,
+  "longitude": 98.685787,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-rahmdsyah-1ldk4n7"
+ },
+ {
+  "id": "simpang-rd-gubernur-ndk9xc",
+  "name": "Simpang Rd.Gubernur",
+  "latitude": 3.575057,
+  "longitude": 98.670079,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-rd-gubernur-ndk9xc"
+ },
+ {
+  "id": "simpang-rd-walikota-1uzrpdb",
+  "name": "Simpang Rd.Walikota",
+  "latitude": 3.575237,
+  "longitude": 98.672013,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-rd-walikota-1uzrpdb"
+ },
+ {
+  "id": "simpang-rs-adam-malik-evy4yh",
+  "name": "Simpang RS Adam Malik",
+  "latitude": 3.514036,
+  "longitude": 98.615334,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-rs-adam-malik-evy4yh"
+ },
+ {
+  "id": "simpang-sei-kambing-1bgvb6g",
+  "name": "Simpang Sei Kambing",
+  "latitude": 3.590731,
+  "longitude": 98.643873,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sei-kambing-1bgvb6g"
+ },
+ {
+  "id": "simpang-sei-serayu-uqlkir",
+  "name": "Simpang Sei Serayu",
+  "latitude": 3.577011,
+  "longitude": 98.65234,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sei-serayu-uqlkir"
+ },
+ {
+  "id": "simpang-sei-wampu-xchwme",
+  "name": "Simpang Sei Wampu",
+  "latitude": 3.589985,
+  "longitude": 98.658193,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sei-wampu-xchwme"
+ },
+ {
+  "id": "simpang-sejati-aowimm",
+  "name": "Simpang Sejati",
+  "latitude": 3.59477,
+  "longitude": 98.706302,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sejati-aowimm"
+ },
+ {
+  "id": "simpang-selayang-dx76b0",
+  "name": "Simpang Selayang",
+  "latitude": 3.520051,
+  "longitude": 98.619046,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-selayang-dx76b0"
+ },
+ {
+  "id": "simpang-setia-budi-7i69lt",
+  "name": "Simpang Setia Budi",
+  "latitude": 3.545806,
+  "longitude": 98.626069,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-setia-budi-7i69lt"
+ },
+ {
+  "id": "simpang-setia-budi-dr-mansyur-mq4ele",
+  "name": "Simpang Setia Budi Dr Mansyur",
+  "latitude": 3.56764,
+  "longitude": 98.6421,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-setia-budi-dr-mansyur-mq4ele"
+ },
+ {
+  "id": "simpang-setia-budi-komplek-tasbih-1ulkbxu",
+  "name": "Simpang Setia Budi Komplek Tasbih",
+  "latitude": 3.563952,
+  "longitude": 98.639192,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-setia-budi-komplek-tasbih-1ulkbxu"
+ },
+ {
+  "id": "simpang-setia-budi-seiblutu-1x9ul8s",
+  "name": "Simpang Setia Budi Seiblutu",
+  "latitude": 3.576443,
+  "longitude": 98.642923,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-setia-budi-seiblutu-1x9ul8s"
+ },
+ {
+  "id": "simpang-setiabudi-seirayu-k7gm31",
+  "name": "Simpang Setiabudi Seirayu",
+  "latitude": 3.577565,
+  "longitude": 98.642995,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-setiabudi-seirayu-k7gm31"
+ },
+ {
+  "id": "simpang-sidorukun-14jr5tr",
+  "name": "Simpang Sidorukun",
+  "latitude": 3.625986,
+  "longitude": 98.681066,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sidorukun-14jr5tr"
+ },
+ {
+  "id": "simpang-simalingkar-1e0ojrp",
+  "name": "Simpang Simalingkar",
+  "latitude": 3.526387,
+  "longitude": 98.633127,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-simalingkar-1e0ojrp"
+ },
+ {
+  "id": "simpang-skip-fccj8q",
+  "name": "Simpang Skip",
+  "latitude": 3.598343,
+  "longitude": 98.663713,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-skip-fccj8q"
+ },
+ {
+  "id": "simpang-sm-rja-hm-joni-1ich0sa",
+  "name": "Simpang Sm Rja Hm Joni",
+  "latitude": 3.568577,
+  "longitude": 98.691037,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sm-rja-hm-joni-1ich0sa"
+ },
+ {
+  "id": "simpang-stm-nasution-mgub04",
+  "name": "Simpang Stm Nasution",
+  "latitude": 3.537974,
+  "longitude": 98.691329,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-stm-nasution-mgub04"
+ },
+ {
+  "id": "simpang-sudirman-ujung-94bhd9",
+  "name": "Simpang Sudirman Ujung",
+  "latitude": 3.577219,
+  "longitude": 98.666707,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sudirman-ujung-94bhd9"
+ },
+ {
+  "id": "simpang-sukaramai-10uht5g",
+  "name": "Simpang Sukaramai",
+  "latitude": 3.582116,
+  "longitude": 98.703968,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sukaramai-10uht5g"
+ },
+ {
+  "id": "simpang-sunggal-gagak-hitam-15mxiyy",
+  "name": "Simpang Sunggal Gagak Hitam",
+  "latitude": 3.578528,
+  "longitude": 98.626623,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sunggal-gagak-hitam-15mxiyy"
+ },
+ {
+  "id": "simpang-sunggal-kasuari-16osfmf",
+  "name": "Simpang Sunggal Kasuari",
+  "latitude": 3.584456,
+  "longitude": 98.641315,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sunggal-kasuari-16osfmf"
+ },
+ {
+  "id": "simpang-sutomo-bambu-ii-k8p37g",
+  "name": "Simpang Sutomo Bambu Ii",
+  "latitude": 3.607197,
+  "longitude": 98.679983,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sutomo-bambu-ii-k8p37g"
+ },
+ {
+  "id": "simpang-sutomo-merbabu-9q8k9l",
+  "name": "Simpang Sutomo Merbabu",
+  "latitude": 3.58558,
+  "longitude": 98.686394,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sutomo-merbabu-9q8k9l"
+ },
+ {
+  "id": "simpang-sutomo-sutrisno-8rhlm4",
+  "name": "Simpang Sutomo Sutrisno",
+  "latitude": 3.580155,
+  "longitude": 98.688875,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sutomo-sutrisno-8rhlm4"
+ },
+ {
+  "id": "simpang-sutomo-yamin-koy0gu",
+  "name": "Simpang Sutomo Yamin",
+  "latitude": 3.595062,
+  "longitude": 98.682539,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-sutomo-yamin-koy0gu"
+ },
+ {
+  "id": "simpang-thamrin-asia-637cb6",
+  "name": "Simpang Thamrin Asia",
+  "latitude": 3.585013,
+  "longitude": 98.692019,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-thamrin-asia-637cb6"
+ },
+ {
+  "id": "simpang-thamrin-sutrisno-gy7u9n",
+  "name": "Simpang Thamrin Sutrisno",
+  "latitude": 3.581166,
+  "longitude": 98.693558,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-thamrin-sutrisno-gy7u9n"
+ },
+ {
+  "id": "simpang-thamrin-yamin-yl64yw",
+  "name": "Simpang Thamrin Yamin",
+  "latitude": 3.596883,
+  "longitude": 98.687526,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-thamrin-yamin-yl64yw"
+ },
+ {
+  "id": "simpang-tirtanadi-1l0waip",
+  "name": "Simpang Tirtanadi",
+  "latitude": 3.582234,
+  "longitude": 98.684669,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-tirtanadi-1l0waip"
+ },
+ {
+  "id": "simpang-tvri-itmofb",
+  "name": "Simpang Tvri",
+  "latitude": 3.595682,
+  "longitude": 98.675844,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-tvri-itmofb"
+ },
+ {
+  "id": "simpang-uniland-1jif782",
+  "name": "Simpang Uniland",
+  "latitude": 3.586019,
+  "longitude": 98.683005,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-uniland-1jif782"
+ },
+ {
+  "id": "simpang-wahid-hasyim-1vsi3yo",
+  "name": "Simpang Wahid Hasyim",
+  "latitude": 3.576846,
+  "longitude": 98.657322,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-wahid-hasyim-1vsi3yo"
+ },
+ {
+  "id": "simpang-wahidn-zwb57n",
+  "name": "Simpang Wahidn",
+  "latitude": 3.589175,
+  "longitude": 98.706065,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-wahidn-zwb57n"
+ },
+ {
+  "id": "simpang-waspada-1hdv2ka",
+  "name": "Simpang Waspada",
+  "latitude": 3.581282,
+  "longitude": 98.682542,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-waspada-1hdv2ka"
+ },
+ {
+  "id": "simpang-wisma-benteng-1bk49lx",
+  "name": "Simpang Wisma Benteng",
+  "latitude": 3.589639,
+  "longitude": 98.673152,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-wisma-benteng-1bk49lx"
+ },
+ {
+  "id": "simpang-yamin-perintis-ol9c0j",
+  "name": "Simpang Yamin Perintis",
+  "latitude": 3.598586,
+  "longitude": 98.691666,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-yamin-perintis-ol9c0j"
+ },
+ {
+  "id": "simpang-yosudarso-pertempuran-2-6337iz",
+  "name": "Simpang Yosudarso Pertempuran 2",
+  "latitude": 3.628345,
+  "longitude": 98.669298,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/simpang-yosudarso-pertempuran-2-6337iz"
+ },
+ {
+  "id": "sungai-babura-kpt-mulana-lubis-135jx11",
+  "name": "Sungai Babura Kpt.Mulana Lubis",
+  "latitude": 3.590929,
+  "longitude": 98.671467,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/sungai-babura-kpt-mulana-lubis-135jx11"
+ },
+ {
+  "id": "sungai-deli-suprapto-pdk2v7",
+  "name": "Sungai Deli Suprapto",
+  "latitude": 3.580441,
+  "longitude": 98.680644,
+  "regionCode": "1275",
+  "provider": "medan atcs",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/medan/sungai-deli-suprapto-pdk2v7"
+ },
+ {
+  "id": "jalan-gereja-ke-jalan-m-h-sitorus-1xb3aw5",
+  "name": "Jalan Gereja ke Jalan M.H. Sitorus",
+  "latitude": 2.949391,
+  "longitude": 99.060426,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-gereja-ke-jalan-m-h-sitorus-1xb3aw5"
+ },
+ {
+  "id": "jalan-gereja-menuju-parapat-1vx5afa",
+  "name": "Jalan Gereja menuju Parapat",
+  "latitude": 2.949359,
+  "longitude": 99.060328,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-gereja-menuju-parapat-1vx5afa"
+ },
+ {
+  "id": "jalan-medan-simpang-amd-terminal-7a7dlc",
+  "name": "Jalan Medan-Simpang AMD Terminal",
+  "latitude": 3.015697870132063,
+  "longitude": 99.08596759501688,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-medan-simpang-amd-terminal-7a7dlc"
+ },
+ {
+  "id": "jalan-medan-simpang-karang-sari-984lg5",
+  "name": "Jalan Medan-Simpang Karang Sari",
+  "latitude": 3.015297870132063,
+  "longitude": 99.08556759501688,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-medan-simpang-karang-sari-984lg5"
+ },
+ {
+  "id": "jalan-melanthon-siregar-simpang-bah-kora-ii-atas-1xlo16q",
+  "name": "Jalan Melanthon Siregar-Simpang Bah Kora II Atas",
+  "latitude": 2.945198991073241,
+  "longitude": 99.06998070242675,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-melanthon-siregar-simpang-bah-kora-ii-atas-1xlo16q"
+ },
+ {
+  "id": "jalan-merdeka-bawah-1wh4ht8",
+  "name": "Jalan Merdeka bawah",
+  "latitude": 2.962655,
+  "longitude": 99.074659,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-merdeka-bawah-1wh4ht8"
+ },
+ {
+  "id": "jalan-parapat-bah-kora-ii-1yfpzrm",
+  "name": "Jalan Parapat-Bah Kora II",
+  "latitude": 2.935170592306478,
+  "longitude": 99.04933777879322,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-parapat-bah-kora-ii-1yfpzrm"
+ },
+ {
+  "id": "jalan-parapat-ringroad-1ypplgl",
+  "name": "Jalan Parapat-Ringroad",
+  "latitude": 2.934570592306478,
+  "longitude": 99.04873777879322,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-parapat-ringroad-1ypplgl"
+ },
+ {
+  "id": "jalan-saribudolok-ring-road-tol-simpang-panei-1y5qe2n",
+  "name": "Jalan Saribudolok Ring Road-Tol Simpang Panei",
+  "latitude": 2.933170592306478,
+  "longitude": 99.04733777879322,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-saribudolok-ring-road-tol-simpang-panei-1y5qe2n"
+ },
+ {
+  "id": "jalan-saribudolok-simpang-dua-1xvqsdo",
+  "name": "Jalan Saribudolok-Simpang Dua",
+  "latitude": 2.934170592306478,
+  "longitude": 99.04833777879323,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-saribudolok-simpang-dua-1xvqsdo"
+ },
+ {
+  "id": "jalan-singa-jalan-bali-1xvnmvp",
+  "name": "Jalan Singa-Jalan Bali",
+  "latitude": 2.9707547497840476,
+  "longitude": 99.0676523583441,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-singa-jalan-bali-1xvnmvp"
+ },
+ {
+  "id": "jalan-sudirman-ke-jalan-ade-irma-1vn5oqb",
+  "name": "Jalan Sudirman ke Jalan Ade Irma",
+  "latitude": 2.958424,
+  "longitude": 99.059591,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-sudirman-ke-jalan-ade-irma-1vn5oqb"
+ },
+ {
+  "id": "jalan-sudirman-ke-lap-adam-malik-1vd631c",
+  "name": "Jalan Sudirman Ke Lap. Adam Malik",
+  "latitude": 2.958386,
+  "longitude": 99.059618,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-sudirman-ke-lap-adam-malik-1vd631c"
+ },
+ {
+  "id": "jalan-sutomo-makam-pahlawan-13cs72s",
+  "name": "Jalan Sutomo-Makam Pahlawan",
+  "latitude": 2.960422383501374,
+  "longitude": 99.07375492791333,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-sutomo-makam-pahlawan-13cs72s"
+ },
+ {
+  "id": "jalan-sutomo-pasar-horas-132sldt",
+  "name": "Jalan sutomo-pasar horas",
+  "latitude": 2.960822383501374,
+  "longitude": 99.07415492791333,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-sutomo-pasar-horas-132sldt"
+ },
+ {
+  "id": "jalan-sutomo-simpang-jalan-bandung-12itdzv",
+  "name": "Jalan Sutomo-Simpang Jalan Bandung",
+  "latitude": 2.9564181229,
+  "longitude": 99.0649043993,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-sutomo-simpang-jalan-bandung-12itdzv"
+ },
+ {
+  "id": "jalan-sutomo-simpang-surabaya-128tsaw",
+  "name": "Jalan Sutomo-Simpang Surabaya",
+  "latitude": 2.95653944198853,
+  "longitude": 99.0650936314644,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-sutomo-simpang-surabaya-128tsaw"
+ },
+ {
+  "id": "jalan-sutomo-vihara-square-12sszou",
+  "name": "Jalan sutomo-vihara square",
+  "latitude": 2.961222383501374,
+  "longitude": 99.07455492791333,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jalan-sutomo-vihara-square-12sszou"
+ },
+ {
+  "id": "jembatan-sigagak-medan-8o5e27",
+  "name": "Jembatan Sigagak-Medan",
+  "latitude": 3.0148345268,
+  "longitude": 99.0852585533,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jembatan-sigagak-medan-8o5e27"
+ },
+ {
+  "id": "jembatan-sigagak-siantar-8y4zr6",
+  "name": "Jembatan Sigagak-Siantar",
+  "latitude": 3.0147983671,
+  "longitude": 99.0851459005,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jembatan-sigagak-siantar-8y4zr6"
+ },
+ {
+  "id": "jl-merdeka-depan-balai-kota-1whpmeu",
+  "name": "Jl. Merdeka / Depan Balai Kota",
+  "latitude": 2.956823561971628,
+  "longitude": 99.0619108184885,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jl-merdeka-depan-balai-kota-1whpmeu"
+ },
+ {
+  "id": "jl-mh-sitorus-11yu6lx",
+  "name": "Jl. Mh. Sitorus",
+  "latitude": 2.9553807396257055,
+  "longitude": 99.05926171465315,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jl-mh-sitorus-11yu6lx"
+ },
+ {
+  "id": "jl-sudirman-simpang-bri-11oukwy",
+  "name": "Jl. Sudirman-Simpang BRI",
+  "latitude": 2.9563325914,
+  "longitude": 99.0603112376,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jl-sudirman-simpang-bri-11oukwy"
+ },
+ {
+  "id": "jln-sangnawaluh-ke-jln-ahmad-yani-1x13p76",
+  "name": "Jln Sangnawaluh ke Jln Ahmad Yani",
+  "latitude": 2.961021,
+  "longitude": 99.076383,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jln-sangnawaluh-ke-jln-ahmad-yani-1x13p76"
+ },
+ {
+  "id": "jln-sangnawaluh-ke-jln-asahan-1wr43i7",
+  "name": "Jln Sangnawaluh ke Jln Asahan",
+  "latitude": 2.961032,
+  "longitude": 99.076423,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/jln-sangnawaluh-ke-jln-asahan-1wr43i7"
+ },
+ {
+  "id": "pasar-horas-gedung-iv-1xbrkzq",
+  "name": "Pasar Horas Gedung IV",
+  "latitude": 2.96045,
+  "longitude": 99.07395,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/pasar-horas-gedung-iv-1xbrkzq"
+ },
+ {
+  "id": "pasar-horas-gedung-iv-alt-1cj5nb",
+  "name": "Pasar Horas Gedung IV Alt",
+  "latitude": 2.9605,
+  "longitude": 99.074,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/pasar-horas-gedung-iv-alt-1cj5nb"
+ },
+ {
+  "id": "pasar-horas-jalan-merdeka-bawah-1xlr6op",
+  "name": "Pasar Horas-Jalan Merdeka Bawah",
+  "latitude": 2.9603,
+  "longitude": 99.0738,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/pasar-horas-jalan-merdeka-bawah-1xlr6op"
+ },
+ {
+  "id": "pasar-horas-jalan-merdeka-simpang-wahidin-12jjyc",
+  "name": "Pasar Horas-Jalan Merdeka-Simpang Wahidin",
+  "latitude": 2.96055,
+  "longitude": 99.07405,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/pasar-horas-jalan-merdeka-simpang-wahidin-12jjyc"
+ },
+ {
+  "id": "perempatan-lorong-20-aw27lz",
+  "name": "Perempatan Lorong 20",
+  "latitude": 2.9704708176820676,
+  "longitude": 99.06735195095462,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/perempatan-lorong-20-aw27lz"
+ },
+ {
+  "id": "persimpangan-tugu-wahana-tata-nugraha-1w74w49",
+  "name": "Persimpangan Tugu Wahana Tata Nugraha",
+  "latitude": 2.962725,
+  "longitude": 99.074712,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/persimpangan-tugu-wahana-tata-nugraha-1w74w49"
+ },
+ {
+  "id": "pertigaan-simpang-usi-1xl2wl4",
+  "name": "Pertigaan simpang USI",
+  "latitude": 2.9635315368,
+  "longitude": 99.0489033686,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/pertigaan-simpang-usi-1xl2wl4"
+ },
+ {
+  "id": "simarimbun-kota-1x1rzar",
+  "name": "Simarimbun-Kota",
+  "latitude": 2.9090234978581884,
+  "longitude": 99.03741729675427,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simarimbun-kota-1x1rzar"
+ },
+ {
+  "id": "simarimbun-parapat-sidamanik-1wrsdls",
+  "name": "Simarimbun-Parapat-Sidamanik",
+  "latitude": 2.9106093192883367,
+  "longitude": 99.03833461697094,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simarimbun-parapat-sidamanik-1wrsdls"
+ },
+ {
+  "id": "simpang-4-bundaran-1wrp83t",
+  "name": "Simpang 4 Bundaran",
+  "latitude": 2.9516202390081214,
+  "longitude": 99.06417817557323,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-4-bundaran-1wrp83t"
+ },
+ {
+  "id": "simpang-4-jalan-gereja-1xbofhr",
+  "name": "Simpang 4-Jalan Gereja",
+  "latitude": 2.9517654964,
+  "longitude": 99.0642977903,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-4-jalan-gereja-1xbofhr"
+ },
+ {
+  "id": "simpang-bdb-kota-13wregq",
+  "name": "Simpang BDB-Kota",
+  "latitude": 2.9674215566,
+  "longitude": 99.0759681197,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-bdb-kota-13wregq"
+ },
+ {
+  "id": "simpang-bdb-medan-146r05p",
+  "name": "Simpang BDB-Medan",
+  "latitude": 2.9671726687,
+  "longitude": 99.0759207045,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-bdb-medan-146r05p"
+ },
+ {
+  "id": "simpang-dua-1ypmfym",
+  "name": "Simpang Dua",
+  "latitude": 2.932170592306478,
+  "longitude": 99.04633777879322,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-dua-1ypmfym"
+ },
+ {
+  "id": "simpang-dua-jalan-sisingamangaraja-kota-1yzm1nl",
+  "name": "Simpang Dua-Jalan Sisingamangaraja - Kota",
+  "latitude": 2.932570592306478,
+  "longitude": 99.04673777879322,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-dua-jalan-sisingamangaraja-kota-1yzm1nl"
+ },
+ {
+  "id": "simpang-farel-pasaribu-kota-1vxqf0w",
+  "name": "Simpang Farel Pasaribu-Kota",
+  "latitude": 2.9363261263,
+  "longitude": 99.074226503,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-farel-pasaribu-kota-1vxqf0w"
+ },
+ {
+  "id": "simpang-farel-pasaribu-tanah-jawa-1w7q0pv",
+  "name": "Simpang Farel Pasaribu-Tanah Jawa",
+  "latitude": 2.9372360379,
+  "longitude": 99.0737927508,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-farel-pasaribu-tanah-jawa-1w7q0pv"
+ },
+ {
+  "id": "simpang-jalan-bali-1x1otss",
+  "name": "Simpang Jalan Bali",
+  "latitude": 2.969927463833477,
+  "longitude": 99.05394486073412,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-jalan-bali-1x1otss"
+ },
+ {
+  "id": "simpang-rambung-merah-7k6zab",
+  "name": "Simpang Rambung Merah",
+  "latitude": 2.9750954176172004,
+  "longitude": 99.07893578725114,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-rambung-merah-7k6zab"
+ },
+ {
+  "id": "simpang-rambung-merah-kota-7u6kza",
+  "name": "Simpang Rambung Merah-Kota",
+  "latitude": 2.974861064116949,
+  "longitude": 99.07885883373724,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-rambung-merah-kota-7u6kza"
+ },
+ {
+  "id": "simpang-sambo-13mrsrr",
+  "name": "Simpang Sambo",
+  "latitude": 2.965964403938287,
+  "longitude": 99.08750054258158,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/simpang-sambo-13mrsrr"
+ },
+ {
+  "id": "terminal-tanjung-pinggir-1-8phbph",
+  "name": "Terminal Tanjung Pinggir 1",
+  "latitude": 2.9604,
+  "longitude": 99.0739,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/terminal-tanjung-pinggir-1-8phbph"
+ },
+ {
+  "id": "terminal-tanjung-pinggir-2-7viimk",
+  "name": "Terminal Tanjung Pinggir 2",
+  "latitude": 2.96042,
+  "longitude": 99.07392,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/terminal-tanjung-pinggir-2-7viimk"
+ },
+ {
+  "id": "terminal-polsek-siantar-utara-8466o9",
+  "name": "Terminal-Polsek Siantar Utara",
+  "latitude": 2.970751438793809,
+  "longitude": 99.07031021641029,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/terminal-polsek-siantar-utara-8466o9"
+ },
+ {
+  "id": "terminal-simpang-rambung-merah-am2lx0",
+  "name": "Terminal-Simpang Rambung Merah",
+  "latitude": 2.970769176332007,
+  "longitude": 99.06979167548852,
+  "regionCode": "1273",
+  "provider": "pematangsiantar cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/pematangsiantar/terminal-simpang-rambung-merah-am2lx0"
+ },
+ {
+  "id": "depan-kantor-bupati-1h78lcn",
+  "name": "Depan Kantor Bupati",
+  "latitude": 2.988403,
+  "longitude": 99.611945,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/depan-kantor-bupati-1h78lcn"
+ },
+ {
+  "id": "mas-mansyur-qrkkei",
+  "name": "Mas Mansyur",
+  "latitude": 2.985712,
+  "longitude": 99.623085,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/mas-mansyur-qrkkei"
+ },
+ {
+  "id": "masjid-agung-tyrcvy",
+  "name": "Masjid Agung",
+  "latitude": 2.989658,
+  "longitude": 99.61207,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/masjid-agung-tyrcvy"
+ },
+ {
+  "id": "masjid-raya-1d462ax",
+  "name": "Masjid Raya",
+  "latitude": 2.978472,
+  "longitude": 99.6302,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/masjid-raya-1d462ax"
+ },
+ {
+  "id": "pangkal-titi-1x6rt1i",
+  "name": "Pangkal Titi",
+  "latitude": 2.973664,
+  "longitude": 99.628731,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/pangkal-titi-1x6rt1i"
+ },
+ {
+  "id": "pintu-tol-9egxke",
+  "name": "Pintu TOL",
+  "latitude": 2.953331,
+  "longitude": 99.586974,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/pintu-tol-9egxke"
+ },
+ {
+  "id": "pos-polisi-h0h99u",
+  "name": "Pos Polisi",
+  "latitude": 2.98066,
+  "longitude": 99.630359,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/pos-polisi-h0h99u"
+ },
+ {
+  "id": "simpang-bunut-1emcnch",
+  "name": "Simpang Bunut",
+  "latitude": 2.986221,
+  "longitude": 99.613578,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-bunut-1emcnch"
+ },
+ {
+  "id": "simpang-butong-15j1w3e",
+  "name": "Simpang Butong",
+  "latitude": 2.996985,
+  "longitude": 99.696607,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-butong-15j1w3e"
+ },
+ {
+  "id": "simpang-enam-11j8jya",
+  "name": "Simpang Enam",
+  "latitude": 2.981526,
+  "longitude": 99.617447,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-enam-11j8jya"
+ },
+ {
+  "id": "simpang-gambir-baru-lshfzl",
+  "name": "Simpang Gambir Baru",
+  "latitude": 2.988296,
+  "longitude": 99.641443,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-gambir-baru-lshfzl"
+ },
+ {
+  "id": "simpang-katarina-ger7b2",
+  "name": "Simpang Katarina",
+  "latitude": 2.976673,
+  "longitude": 99.611846,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-katarina-ger7b2"
+ },
+ {
+  "id": "simpang-kawat-54xtzx",
+  "name": "Simpang Kawat",
+  "latitude": 2.921262,
+  "longitude": 99.713694,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-kawat-54xtzx"
+ },
+ {
+  "id": "simpang-kedai-ledang-3pw5cx",
+  "name": "Simpang Kedai Ledang",
+  "latitude": 2.96176,
+  "longitude": 99.633814,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-kedai-ledang-3pw5cx"
+ },
+ {
+  "id": "simpang-latsitarda-a6rni",
+  "name": "Simpang Latsitarda",
+  "latitude": 2.970699,
+  "longitude": 99.628655,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-latsitarda-a6rni"
+ },
+ {
+  "id": "simpang-lima-1qdp8a",
+  "name": "Simpang Lima",
+  "latitude": 2.9834,
+  "longitude": 99.61939,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-lima-1qdp8a"
+ },
+ {
+  "id": "simpang-meranti-14dt6zr",
+  "name": "Simpang Meranti",
+  "latitude": 3.068802,
+  "longitude": 99.600249,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-meranti-14dt6zr"
+ },
+ {
+  "id": "simpang-pelita-194drfc",
+  "name": "Simpang Pelita",
+  "latitude": 2.980454,
+  "longitude": 99.633702,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-pelita-194drfc"
+ },
+ {
+  "id": "simpang-perda-1ded2nr",
+  "name": "Simpang Perda",
+  "latitude": 2.986893,
+  "longitude": 99.605255,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-perda-1ded2nr"
+ },
+ {
+  "id": "simpang-pondok-indah-l1u9s0",
+  "name": "Simpang Pondok Indah",
+  "latitude": 2.971136,
+  "longitude": 99.599388,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-pondok-indah-l1u9s0"
+ },
+ {
+  "id": "simpang-stadion-bqb5ud",
+  "name": "Simpang Stadion",
+  "latitude": 2.979823,
+  "longitude": 99.641229,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-stadion-bqb5ud"
+ },
+ {
+  "id": "simpang-terminal-db6ut",
+  "name": "Simpang Terminal",
+  "latitude": 2.983839,
+  "longitude": 99.611659,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/simpang-terminal-db6ut"
+ },
+ {
+  "id": "taman-manti-madjizat-mlzrqt",
+  "name": "Taman Manti Madjizat",
+  "latitude": 2.983765,
+  "longitude": 99.630585,
+  "regionCode": "1208",
+  "provider": "asahan cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/asahan/taman-manti-madjizat-mlzrqt"
+ },
+ {
+  "id": "cctv-simpang-dinas-perpustakaan-1jkik7r",
+  "name": "CCTV Simpang Dinas Perpustakaan",
+  "latitude": 3.100559,
+  "longitude": 98.492786,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-dinas-perpustakaan-1jkik7r"
+ },
+ {
+  "id": "cctv-simpang-enam-cc57x5",
+  "name": "CCTV Simpang Enam",
+  "latitude": 3.09901,
+  "longitude": 98.493537,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-enam-cc57x5"
+ },
+ {
+  "id": "cctv-simpang-enam-atas-11snikx",
+  "name": "CCTV Simpang Enam Atas",
+  "latitude": 3.098535,
+  "longitude": 98.493614,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-enam-atas-11snikx"
+ },
+ {
+  "id": "cctv-simpang-enam-atas-laudah-obzu3v",
+  "name": "CCTV Simpang Enam Atas Laudah",
+  "latitude": 3.098702,
+  "longitude": 98.493338,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-enam-atas-laudah-obzu3v"
+ },
+ {
+  "id": "cctv-simpang-katepul-1nr9phk",
+  "name": "CCTV Simpang Katepul",
+  "latitude": 3.101928,
+  "longitude": 98.496085,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-katepul-1nr9phk"
+ },
+ {
+  "id": "cctv-simpang-lau-cimba-1121pgl",
+  "name": "CCTV Simpang Lau Cimba",
+  "latitude": 3.099488,
+  "longitude": 98.485362,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-lau-cimba-1121pgl"
+ },
+ {
+  "id": "cctv-simpang-laudah-6-bro58o",
+  "name": "CCTV Simpang Laudah 6",
+  "latitude": 3.097201,
+  "longitude": 98.490249,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-laudah-6-bro58o"
+ },
+ {
+  "id": "cctv-simpang-laudah-pala-bangun-1rm9gj0",
+  "name": "CCTV Simpang Laudah Pala Bangun",
+  "latitude": 3.092308,
+  "longitude": 98.492033,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-laudah-pala-bangun-1rm9gj0"
+ },
+ {
+  "id": "cctv-simpang-laudah-spbu-1tu5p6o",
+  "name": "CCTV Simpang Laudah SPBU",
+  "latitude": 3.093208,
+  "longitude": 98.491663,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-laudah-spbu-1tu5p6o"
+ },
+ {
+  "id": "cctv-simpang-pelawi-1g6bol0",
+  "name": "CCTV Simpang Pelawi",
+  "latitude": 3.097201,
+  "longitude": 98.490249,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-pelawi-1g6bol0"
+ },
+ {
+  "id": "cctv-simpang-plaza-1-1vsp6is",
+  "name": "CCTV Simpang Plaza 1",
+  "latitude": 3.097201,
+  "longitude": 98.490249,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-plaza-1-1vsp6is"
+ },
+ {
+  "id": "cctv-simpang-plaza-2-1wmnzlp",
+  "name": "CCTV Simpang Plaza 2",
+  "latitude": 3.097201,
+  "longitude": 98.490249,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-plaza-2-1wmnzlp"
+ },
+ {
+  "id": "cctv-simpang-rsu-kabanjahe-11y0ik8",
+  "name": "CCTV Simpang RSU Kabanjahe",
+  "latitude": 3.097956,
+  "longitude": 98.490125,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-rsu-kabanjahe-11y0ik8"
+ },
+ {
+  "id": "cctv-simpang-tanjung-bunga-lw7fih",
+  "name": "CCTV Simpang Tanjung Bunga",
+  "latitude": 3.10413,
+  "longitude": 98.495281,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-tanjung-bunga-lw7fih"
+ },
+ {
+  "id": "cctv-simpang-tiga-mesjid-agung-1umvbqx",
+  "name": "CCTV Simpang Tiga Mesjid Agung",
+  "latitude": 3.1062892887343345,
+  "longitude": 98.49951290933319,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-tiga-mesjid-agung-1umvbqx"
+ },
+ {
+  "id": "cctv-simpang-tugu-bambu-runcing-1taf1fw",
+  "name": "CCTV Simpang Tugu Bambu Runcing",
+  "latitude": 3.103016,
+  "longitude": 98.488698,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-tugu-bambu-runcing-1taf1fw"
+ },
+ {
+  "id": "cctv-simpang-zentrum-tugu-bulang-t9zy87",
+  "name": "CCTV Simpang Zentrum Tugu Bulang",
+  "latitude": 3.097956,
+  "longitude": 98.490125,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-simpang-zentrum-tugu-bulang-t9zy87"
+ },
+ {
+  "id": "cctv-terminal-kabanjahe-soj4bo",
+  "name": "CCTV Terminal Kabanjahe",
+  "latitude": 3.1046401422165806,
+  "longitude": 98.49685729222296,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-terminal-kabanjahe-soj4bo"
+ },
+ {
+  "id": "cctv-tugu-tiga-serangkai-2-1ihrj90",
+  "name": "CCTV Tugu Tiga Serangkai 2",
+  "latitude": 3.09982,
+  "longitude": 98.487738,
+  "regionCode": "1211",
+  "provider": "karokab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/karokab/cctv-tugu-tiga-serangkai-2-1ihrj90"
+ },
+ {
+  "id": "jembatan-wampu-1oa7fpn",
+  "name": "Jembatan Wampu",
+  "latitude": 3.7640902,
+  "longitude": 98.4499547,
+  "regionCode": "1213",
+  "provider": "langkatkab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/langkatkab/jembatan-wampu-1oa7fpn"
+ },
+ {
+  "id": "simpang-bupati-ah22ox",
+  "name": "Simpang Bupati",
+  "latitude": 3.7425183,
+  "longitude": 98.4476615,
+  "regionCode": "1213",
+  "provider": "langkatkab cctv",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/langkatkab/simpang-bupati-ah22ox"
+ },
+ {
+  "id": "cam-4-13n4680",
+  "name": "CAM-4",
+  "latitude": 1.7361,
+  "longitude": 98.7854,
+  "regionCode": "1271",
+  "provider": "sibolga",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/sibolga/cam-4-13n4680"
+ },
+ {
+  "id": "cam-5-13x3rwz",
+  "name": "CAM-5",
+  "latitude": 1.7386,
+  "longitude": 98.7833,
+  "regionCode": "1271",
+  "provider": "sibolga",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/sibolga/cam-5-13x3rwz"
+ },
+ {
+  "id": "cam-7-14h2zax",
+  "name": "CAM-7",
+  "latitude": 1.7379,
+  "longitude": 98.786,
+  "regionCode": "1271",
+  "provider": "sibolga",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/sibolga/cam-7-14h2zax"
+ },
+ {
+  "id": "pln-hotlal",
+  "name": "PLN",
+  "latitude": 1.7343,
+  "longitude": 98.7819,
+  "regionCode": "1271",
+  "provider": "sibolga",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/sibolga/pln-hotlal"
+ },
+ {
+  "id": "simpang-barus-cahrq0",
+  "name": "Simpang Barus",
+  "latitude": 1.7351,
+  "longitude": 98.7879,
+  "regionCode": "1271",
+  "provider": "sibolga",
+  "status": "live",
+  "officialUrl": "https://atcsindonesia.com/cctv/sibolga/simpang-barus-cahrq0"
+ },
+ {
+  "id": "simpang-lima-b6w63q",
+  "name": "Simpang Lima",
+  "latitude": 1.7358,
+  "longitude": 98.7828,
+  "regionCode": "1271",
+  "provider": "sibolga",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/sibolga/simpang-lima-b6w63q"
+ },
+ {
+  "id": "terminal-1d0arcp",
+  "name": "Terminal",
+  "latitude": 1.7390012,
+  "longitude": 98.7837637,
+  "regionCode": "1271",
+  "provider": "sibolga",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/sibolga/terminal-1d0arcp"
+ },
+ {
+  "id": "tugu-ikan-4zf69e",
+  "name": "Tugu Ikan",
+  "latitude": 1.737,
+  "longitude": 98.7846,
+  "regionCode": "1271",
+  "provider": "sibolga",
+  "status": "offline",
+  "officialUrl": "https://atcsindonesia.com/cctv/sibolga/tugu-ikan-4zf69e"
+ }
+]

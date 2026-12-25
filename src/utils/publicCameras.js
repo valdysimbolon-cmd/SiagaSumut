@@ -10,7 +10,7 @@ function hasVerifiedCameraMetadata(camera, requiredFields) {
   if (!Number.isFinite(camera.latitude) || camera.latitude < -90 || camera.latitude > 90) return false
   if (!Number.isFinite(camera.longitude) || camera.longitude < -180 || camera.longitude > 180) return false
   if (!REGIONS_BY_CODE.has(camera.regionCode)) return false
-  if (!['online', 'live'].includes(String(camera.status).toLowerCase())) return false
+  if (!['online', 'live', 'offline'].includes(String(camera.status).toLowerCase())) return false
   if (!/^\d{4}-\d{2}-\d{2}$/.test(camera.lastVerifiedAt)) return false
   const verificationDate = new Date(`${camera.lastVerifiedAt}T00:00:00Z`)
   if (

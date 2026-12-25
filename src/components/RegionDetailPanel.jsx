@@ -429,11 +429,12 @@ export default function RegionDetailPanel({
         <section aria-labelledby="public-cameras-title" className="rounded-3xl border border-[#DCE5DE] bg-white p-3">
           <h3 id="public-cameras-title" className="flex items-center gap-2 text-sm font-bold text-[#063B2A]">
             <Radio className="h-4 w-4" aria-hidden="true" />
-            Kamera publik
+            Kamera publik{cameras.length > 0 ? ` (${cameras.length} titik)` : ''}
           </h3>
           {cameras.length > 0 ? (
+            <>
             <ul className="mt-2 space-y-2">
-              {cameras.map((camera) => (
+              {cameras.slice(0, 12).map((camera) => (
                 <li key={camera.id} className="rounded-2xl border border-[#DCE5DE] bg-[#EFFAF2] p-2">
                   <button
                     type="button"
@@ -449,9 +450,15 @@ export default function RegionDetailPanel({
                 </li>
               ))}
             </ul>
+            {cameras.length > 12 && (
+              <p className="mt-2 text-xs leading-relaxed text-[#4A5D54]">
+                Menampilkan 12 dari {cameras.length} titik. Nyalakan filter Kamera dan perbesar peta untuk melihat semua titik di wilayah ini.
+              </p>
+            )}
+            </>
           ) : (
             <p className="mt-2 text-sm leading-relaxed text-[#4A5D54]">
-              Belum ada kamera individual di {regionData.name} yang terverifikasi menampilkan siaran langsung.
+              Belum ada kamera publik jalan/sungai yang terdaftar di {regionData.name} pada sumber yang dipakai SiagaSumut.
             </p>
           )}
           {cameraPortal && (

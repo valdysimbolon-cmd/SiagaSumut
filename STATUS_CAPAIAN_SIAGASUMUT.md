@@ -12,7 +12,7 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 - **Tugas 2 — pembanding ML (`4cf8603`):** 66 skor eksperimen tahunan tersedia, terpisah dari risiko harian `formula-v1`. Backtest November 2026 tidak dapat direkonstruksi tanpa arsip forecast dan label harian terkait.
 - **Tugas 3 — penjelasan LLM (`a1f7dd1`):** template dan fallback teruji; key Gemini ada di environment lokal, tetapi generasi gagal dengan HTTP 404, HTTP 503, atau timeout. Jangan klaim Gemini live sampai pertanyaan uji lolos validator dan mengembalikan `answerSource=gemini`.
 - **Tugas 4 — notifikasi:** spesifikasi Telegram/WhatsApp lama telah diganti dengan Web Push browser; status terbaru dirinci pada bagian berikut.
-- **Tugas 5 — radar/kamera (`91193aa`):** tautan radar BMKG resmi tersedia; tiga kamera individual Kota Medan kini ditampilkan pada peta. Status implementasi terbaru ada di bagian Filter Peta.
+- **Tugas 5 — radar/kamera (`91193aa`):** tautan radar BMKG resmi tersedia; 303 kamera publik Sumatera Utara kini ditampilkan pada peta. Status implementasi terbaru ada di bagian Filter Peta.
 - **Tugas 6 — sensor/evakuasi (`62fefb4`):** tidak ada registri titik sensor atau evakuasi resmi yang dapat diverifikasi; UI tidak mengarang titik maupun jarak.
 - **Tugas 7 — responsivitas (`333c372`):** peta, zoom/pan, pencarian, filter, bottom sheet, panduan, metode, asisten, laporan, dan notifikasi diuji pada ponsel sekitar 360/412 CSS px, tablet, dan desktop. UI chatbot baru juga diuji pada viewport HP 390 px. Tidak ditemukan horizontal overflow; tombol/zoom ponsel memenuhi target sentuh 44 px.
 - **Tugas 8 — status dan teks:** definisi Live, Fallback, Parsial, Simulasi, Error, Cache lokal/Offline, dan Memuat diselaraskan di README, halaman Metode, dan dokumentasi API. Pemeriksaan source dan dokumentasi tidak menemukan karakter encoding rusak; smoke browser menampilkan `Live · formula-v1 · Open-Meteo`.
@@ -42,20 +42,21 @@ Bagian Paket Kerja di bawah ini menyimpan catatan historis bertanggal. Untuk sta
 
 - Tahap 1: filter **Indeks Bahaya**, **Laporan Warga**, dan **Kamera** dapat dinyalakan sendiri-sendiri atau bersamaan; legenda mengikuti lapisan yang aktif.
 - Tahap 2: laporan baru langsung tampil sebagai pin; respons publik membulatkan koordinat dua desimal, dan laporan yang lebih tua dari tujuh hari tidak ditampilkan/dikembalikan API. Tes backend dan frontend untuk laporan telah lulus pada pengerjaan sebelumnya.
-- Tahap 3: **selesai untuk tiga titik di Kota Medan**. Sungai Deli Suprapto, Jembatan Suprapto, dan Imam Bonjol - Suprapto / Simpang Air Mancur Imanuel terdaftar. Pengguna mengonfirmasi tayangan Sungai Deli Suprapto bergerak di Chrome biasa pada malam 24 Desember; kegagalan browser otomasi tidak membatalkan bukti tersebut. Tayangan dua kamera lain tidak diklaim telah dikonfirmasi manual.
+- Tahap 3: **selesai untuk semua kamera jalan/sungai publik Sumatera Utara pada sumber ATCS Indonesia**. Daftar 25 Desember 2026 memuat 305 kamera (Medan 200, Pematangsiantar 50, Asahan 23, Karo 22, Sibolga 8, Langkat 2); tiga kamera gedung/kompleks DPRD Karo dikecualikan sebagai kamera kantor, dan satu titik MedanHub dipertahankan, sehingga registry berisi 303 titik. Koordinat berasal dari metadata GeoCoordinates halaman individual sumber; status saat pengambilan 292 live dan 10 offline untuk titik ATCS yang dipetakan. Pengguna mengonfirmasi tayangan Sungai Deli Suprapto bergerak di Chrome biasa pada malam 24 Desember dan mengecek tiga kamera awal pada 25 Desember; tayangan titik lain tidak diklaim telah dikonfirmasi manual satu per satu. Kamera dalam gedung pengadilan tidak dimasukkan.
 - Tahap 4: **selesai**. Marker CCTV ditampilkan pada peta; popup berisi nama, penjelasan lokasi, wilayah, sumber, status/catatan verifikasi, dasar koordinat, dan tombol **Lihat Siaran Langsung** yang menaut ke halaman sumber individual di tab baru (`noopener noreferrer`). Video tidak ditanamkan.
-- Tahap 5: **bukti desktop tersedia; bukti HP belum valid**. Screenshot desktop menampilkan cluster tiga kamera dan legenda, sedangkan screenshot popup menampilkan detail Sungai Deli Suprapto. Percobaan screenshot HP hanya menangkap footer, sehingga tidak dipakai sebagai bukti. Baris filter juga terpotong pada screenshot desktop; perlu pengambilan ulang bukti pada kedua viewport dengan filter Kamera aktif. Implementasi tautan memakai `target="_blank"` dan `rel="noopener noreferrer"`; pembukaan tab belum diverifikasi lewat klik browser.
-- Tahap 6: README, dokumentasi API, audit sumber, sumber data, dan laporan status mencatat tiga titik serta membedakan konfirmasi manual Sungai Deli dari kegagalan player otomasi.
+- Tahap 5: **bukti desktop tersedia; bukti HP belum valid**. Screenshot peta zoom Sumatera Utara dan zoom Medan dengan filter Kamera aktif diambil ulang sesudah perluasan registry. Implementasi tautan memakai `target="_blank"` dan `rel="noopener noreferrer"`; pembukaan tab belum diverifikasi lewat klik browser.
+- Tahap 6: README, dokumentasi API, sumber data, dan laporan status mencatat 303 titik, sumber daftar, pengecualian kamera kantor/pengadilan, dan batas konfirmasi manual.
 
 | Wilayah target | Kode | Titik kamera terdaftar | Sumber/status verifikasi |
 |---|---:|---:|---|
-| Kota Medan | `1275` | 3 | Dua koordinat lokasi perkiraan pada area Suprapto/Sungai Deli; satu koordinat resmi MedanHub. Sungai Deli dikonfirmasi bergerak manual. |
-| Kota Pematangsiantar | `1273` | 0 | Kandidat Jembatan Sigagak sebelumnya gagal pada player otomasi; tidak dimasukkan. |
-| Kabupaten Asahan | `1208` | 0 | Kandidat Simpang Butong sebelumnya gagal pada player otomasi; tidak dimasukkan. |
-| Kabupaten Karo | `1211` | 0 | Kandidat Simpang Enam sebelumnya gagal pada player otomasi; tidak dimasukkan. |
-| Kabupaten Langkat | `1213` | 0 | Kandidat Jembatan Wampu sebelumnya tidak menunjukkan gerak; tidak dimasukkan. |
+| Kota Medan | `1275` | 201 | 200 titik ATCS Indonesia + 1 titik MedanHub. Sungai Deli dikonfirmasi bergerak manual. |
+| Kota Pematangsiantar | `1273` | 50 | Titik ATCS Indonesia; koordinat metadata halaman individual. |
+| Kabupaten Asahan | `1208` | 23 | Titik ATCS Indonesia; koordinat metadata halaman individual. |
+| Kabupaten Karo | `1211` | 19 | 22 titik sumber dikurangi 3 kamera gedung/kompleks DPRD. |
+| Kabupaten Langkat | `1213` | 2 | Jembatan Wampu dan Simpang Bupati. |
+| Kota Sibolga | `1271` | 8 | Titik ATCS Indonesia; koordinat metadata halaman individual. |
 
-**Validasi kode:** `npm test` lulus 81/81; `npm run lint` dan `npm run build` lulus dengan Node `v20.19.6` (di bawah engine repo `>=22.12.0`). Ulangi validasi dengan Node yang didukung serta ambil screenshot peta HP dan desktop dengan filter Kamera aktif. Tidak ada deploy yang dilakukan. Penambahan titik tidak menyatakan kamera tersedia di seluruh 33 kabupaten/kota.
+**Validasi kode:** `npm test`, `npm run lint`, dan `npm run build` dijalankan ulang sesudah perluasan registry (hasil akhir pada laporan commit). Tidak ada deploy yang dilakukan. Penambahan titik tidak menyatakan kamera tersedia di seluruh 33 kabupaten/kota.
 
 ## Paket Kerja 3 - Selesai
 

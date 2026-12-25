@@ -1455,7 +1455,7 @@ export default function HomePage({ onOpenNotifications }) {
                   <path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 1.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z" fill="white" />
                 </svg>
               </span>
-              <span>Kamera kondisi jalan dari sumber publik; bukan sensor bencana.</span>
+              <span>{publicCameras.length} kamera kondisi jalan dari sumber publik di 6 wilayah (Medan, Pematangsiantar, Asahan, Karo, Langkat, Sibolga); bukan sensor bencana. Perbesar peta untuk melihat titik per titik.</span>
             </div>
             {cameraRegistryState.error && (
               <p className="mt-2 text-xs leading-relaxed text-red-700" role="alert">

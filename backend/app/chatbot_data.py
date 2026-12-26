@@ -55,12 +55,15 @@ def _parse_datetime(value: object) -> datetime | None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
 
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
 
 def _local_data_status(raw_status: object, generated_at: datetime | None) -> str:
     if raw_status not in VALID_DATA_STATUSES:
         return "error"
     if raw_status == "live":
-        now = datetime.now(timezone.utc)
+        now = _utc_now()
         if generated_at is None or generated_at > now or now - generated_at > timedelta(hours=12):
             return "fallback"
     return str(raw_status)

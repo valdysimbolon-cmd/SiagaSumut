@@ -1,5 +1,6 @@
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone
+from unittest.mock import patch
 
 from app.chatbot_data import build_grounded_forecast
 
@@ -34,6 +35,12 @@ def forecast(
 
 class GroundedForecastTests(unittest.TestCase):
     def setUp(self):
+        patcher = patch(
+            "app.chatbot_data._utc_now",
+            return_value=datetime(2026, 12, 24, 8, 0, tzinfo=timezone.utc),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.location = {
             "region_code": "1206",
             "region_name": "Kab. Toba",

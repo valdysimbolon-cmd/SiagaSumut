@@ -4,6 +4,7 @@ import L from 'leaflet'
 import { getCitizenReports } from '../services/reportsApi'
 import { clusterMapPoints } from '../utils/mapPointClustering'
 import { ReportClusterPopup } from './CitizenReportMapPopup'
+import { getExampleReports } from '../data/exampleReports'
 
 const PUBLIC_RETENTION_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -51,6 +52,7 @@ function hazardGlyph(hazardType) {
 
 function safePhotoUrl(value) {
   if (typeof value !== 'string') return ''
+  if (value.startsWith('/hero/')) return value
   try {
     const url = new URL(value)
     return ['http:', 'https:'].includes(url.protocol) ? url.href : ''
@@ -146,7 +148,7 @@ export default function CitizenReportMapLayer({
   }, [refreshReports, refreshToken, visible])
 
   const visibleReports = useMemo(
-    () => mergeRecentReports(submittedReports, reports),
+    () => mergeRecentReports(submittedReports, reports, getExampleReports()),
     [reports, submittedReports],
   )
   const groups = useMemo(
@@ -161,9 +163,13 @@ export default function CitizenReportMapLayer({
       key={group.id}
       position={[group.latitude, group.longitude]}
       icon={createReportIcon(group)}
-      alt={`${group.points.length} laporan warga, belum terverifikasi resmi. Aktifkan untuk melihat detail.`}
+      alt={group.points.every((report) => report.isExample)
+        ? `${group.points.length} contoh laporan. Aktifkan untuk melihat detail.`
+        : `${group.points.length} laporan warga, belum terverifikasi resmi. Aktifkan untuk melihat detail.`}
       keyboard
-      title={`${group.points.length} laporan warga ${group.points[0].hazardType === 'flood' ? 'banjir' : 'longsor'}, belum terverifikasi resmi. Klik untuk detail.`}
+      title={group.points.every((report) => report.isExample)
+        ? `${group.points.length} contoh laporan ${group.points[0].hazardType === 'flood' ? 'banjir' : 'longsor'}. Klik untuk detail.`
+        : `${group.points.length} laporan warga ${group.points[0].hazardType === 'flood' ? 'banjir' : 'longsor'}, belum terverifikasi resmi. Klik untuk detail.`}
     >
       <Popup>
         <ReportClusterPopup group={group} />

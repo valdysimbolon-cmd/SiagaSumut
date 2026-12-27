@@ -27,8 +27,18 @@ import {
   getReportVillages,
 } from '../utils/reportLocation'
 import { formatReportRetention, formatReportTime } from '../utils/reportTime'
+import { getExampleReports } from '../data/exampleReports'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+
+// Laporan warga asli tampil lebih dulu; contoh berlabel CONTOH menyusul
+// supaya halaman tidak kosong dan pengunjung paham bentuk laporan yang baik.
+function withExampleReports(rows, showAllReports, regionCode) {
+  const examples = getExampleReports().filter(
+    (report) => showAllReports || report.regionCode === regionCode,
+  )
+  return [...rows, ...examples]
+}
 const inputClassName = 'mt-1 min-h-12 w-full ss-input border border-emerald-100 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-lime-200'
 const selectClassName = `${inputClassName} pr-10`
 const reportPinIcon = L.divIcon({
@@ -135,14 +145,19 @@ export default function CitizenReports({
     getCitizenReports()
       .then((rows) => {
         if (!cancelled && requestId === reportListRequestId.current) {
-          setPublicReports(showAllReports
-            ? rows
-            : rows.filter((row) => row.regionCode === selectedRegionCode))
+          setPublicReports(withExampleReports(
+            showAllReports
+              ? rows
+              : rows.filter((row) => row.regionCode === selectedRegionCode),
+            showAllReports,
+            selectedRegionCode,
+          ))
           setListError('')
         }
       })
       .catch((error) => {
         if (!cancelled && requestId === reportListRequestId.current) {
+          setPublicReports(withExampleReports([], showAllReports, selectedRegionCode))
           setListError(error?.message || 'Daftar laporan tidak dapat dimuat saat ini.')
         }
       })
@@ -399,9 +414,13 @@ export default function CitizenReports({
       getCitizenReports()
         .then((rows) => {
           if (requestId !== reportListRequestId.current) return
-          setPublicReports(showAllReports
-            ? rows
-            : rows.filter((row) => row.regionCode === selectedRegionCode))
+          setPublicReports(withExampleReports(
+            showAllReports
+              ? rows
+              : rows.filter((row) => row.regionCode === selectedRegionCode),
+            showAllReports,
+            selectedRegionCode,
+          ))
         })
         .catch(() => {
           if (requestId === reportListRequestId.current) {
@@ -696,7 +715,9 @@ export default function CitizenReports({
           </p>
           {reportsLoaded && !listError && (
             <span className="shrink-0 text-xs font-semibold text-slate-600">
-              Menampilkan {publicReports.length} laporan aktif
+              {publicReports.filter((report) => !report.isExample).length} laporan warga aktif
+              {' + '}
+              {publicReports.filter((report) => report.isExample).length} contoh
             </span>
           )}
         </div>
@@ -718,9 +739,12 @@ export default function CitizenReports({
             </div>
           </div>
         )}
-        {reportsLoaded && !listError && publicReports.length === 0 && (
-          <p className="ss-card-alt border border-dashed border-emerald-200 bg-emerald-50/50 p-8 text-center text-sm text-slate-600">
-            Belum ada laporan warga dalam tujuh hari terakhir. Tekan “Kirim laporan” untuk menyampaikan kejadian.
+        {reportsLoaded && !listError
+          && publicReports.every((report) => report.isExample) && (
+          <p className="ss-card-alt border border-dashed border-emerald-200 bg-emerald-50/50 p-5 text-center text-sm text-slate-600">
+            Belum ada laporan warga dalam tujuh hari terakhir. Di bawah ini contoh
+            bentuk laporan dari kejadian bencana Sumatera Utara. Tekan “Kirim laporan”
+            untuk menyampaikan kejadian.
           </p>
         )}
         {publicReports.length > 0 && (
@@ -743,15 +767,23 @@ export default function CitizenReports({
                         : <Mountain className="h-3.5 w-3.5 text-lime-300" aria-hidden="true" />}
                       {isFlood ? 'Banjir' : 'Longsor'}
                     </span>
-                    <time className="shrink-0 text-xs font-semibold text-slate-600" dateTime={report.createdAt}>
-                      {formatReportTime(report.createdAt)}
-                    </time>
+                    {report.isExample ? (
+                      <span className="inline-flex min-h-7 shrink-0 items-center ss-tag bg-sky-100 px-3 text-xs font-bold uppercase tracking-wide text-sky-900">
+                        Contoh
+                      </span>
+                    ) : (
+                      <time className="shrink-0 text-xs font-semibold text-slate-600" dateTime={report.createdAt}>
+                        {formatReportTime(report.createdAt)}
+                      </time>
+                    )}
                   </div>
 
                   {report.photoUrl ? (
                     <img
                       src={report.photoUrl}
-                      alt="Foto pada laporan warga; isi laporan belum terverifikasi resmi"
+                      alt={report.isExample
+                        ? 'Foto arsip BNPB pada contoh laporan'
+                        : 'Foto pada laporan warga; isi laporan belum terverifikasi resmi'}
                       className="mt-4 aspect-[16/9] w-full ss-panel object-cover"
                       referrerPolicy="no-referrer"
                     />
@@ -772,14 +804,26 @@ export default function CitizenReports({
                   <p className="mt-3 flex-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
                     {report.description}
                   </p>
+                  {report.isExample && report.photoCaption && (
+                    <p className="mt-2 text-xs italic text-slate-500">{report.photoCaption}</p>
+                  )}
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-100 pt-3">
-                    <span className="inline-flex min-h-7 items-center gap-1.5 ss-tag border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800">
-                      <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                      Belum terverifikasi resmi
-                    </span>
-                    {remainingTime && (
-                      <span className="text-xs text-slate-600">{remainingTime}</span>
+                    {report.isExample ? (
+                      <span className="inline-flex min-h-7 items-center gap-1.5 ss-tag border border-sky-200 bg-sky-50 px-3 text-xs font-semibold text-sky-900">
+                        <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                        Contoh tampilan, bukan laporan warga nyata
+                      </span>
+                    ) : (
+                      <>
+                        <span className="inline-flex min-h-7 items-center gap-1.5 ss-tag border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800">
+                          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          Belum terverifikasi resmi
+                        </span>
+                        {remainingTime && (
+                          <span className="text-xs text-slate-600">{remainingTime}</span>
+                        )}
+                      </>
                     )}
                   </div>
                 </article>

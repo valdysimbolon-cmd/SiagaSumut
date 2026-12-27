@@ -20,13 +20,14 @@ export function ReportDetails({ report, onBack }) {
       {report.photoUrl && !photoFailed && (
         <img
           src={report.photoUrl}
-          alt={`Foto laporan ${report.hazardType === 'flood' ? 'banjir' : 'longsor'} dari warga`}
+          alt={report.isExample ? 'Foto arsip BNPB pada contoh laporan' : `Foto laporan ${report.hazardType === 'flood' ? 'banjir' : 'longsor'} dari warga`}
           className="h-36 w-full ss-panel object-cover"
           loading="lazy"
           onError={() => setPhotoFailed(true)}
         />
       )}
       <h3 className="text-sm font-bold text-slate-900">
+        {report.isExample && 'CONTOH · '}
         {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
       </h3>
       {locality && <p>{locality}</p>}
@@ -35,9 +36,11 @@ export function ReportDetails({ report, onBack }) {
           ? 'Pin publik dibulatkan dua desimal (perkiraan sekitar 1 km).'
           : 'Titik wilayah perkiraan; koordinat publik dibulatkan dua desimal.'}
       </p>
-      <p>
-        Kejadian {formatReportTime(report.occurredAt)} · dilaporkan {formatReportTime(report.createdAt)}
-      </p>
+      {!report.isExample && (
+        <p>
+          Kejadian {formatReportTime(report.occurredAt)} · dilaporkan {formatReportTime(report.createdAt)}
+        </p>
+      )}
       <p className="whitespace-pre-wrap break-words">{report.description}</p>
       {report.photoUrl && (
         <a
@@ -46,15 +49,22 @@ export function ReportDetails({ report, onBack }) {
           rel="noopener noreferrer"
           className="inline-flex min-h-9 items-center font-semibold text-blue-800 underline"
         >
-          Buka foto laporan
+          Buka foto {report.isExample ? 'arsip' : 'laporan'}
         </a>
       )}
       {!report.photoUrl && report.photoAvailable && (
         <p className="text-slate-600">Foto tersedia; tautan foto sedang dimuat.</p>
       )}
-      <p className="ss-tag bg-amber-50 p-2 font-semibold text-amber-900">
-        Laporan warga, belum terverifikasi resmi.
-      </p>
+      {report.isExample ? (
+        <p className="ss-tag bg-sky-50 p-2 font-semibold text-sky-900">
+          Contoh tampilan dari kejadian bencana Sumatera Utara, bukan laporan warga nyata.
+          {report.photoCaption ? ` ${report.photoCaption}` : ''}
+        </p>
+      ) : (
+        <p className="ss-tag bg-amber-50 p-2 font-semibold text-amber-900">
+          Laporan warga, belum terverifikasi resmi.
+        </p>
+      )}
     </div>
   )
 }
@@ -78,8 +88,8 @@ export function ReportClusterPopup({ group }) {
 
   return (
     <div className="max-h-[18rem] min-w-[13rem] max-w-[17rem] space-y-2 overflow-y-auto text-xs">
-      <h3 className="font-bold text-slate-900">{group.points.length} laporan warga berdekatan</h3>
-      <p className="text-amber-800">Semua laporan belum terverifikasi resmi.</p>
+      <h3 className="font-bold text-slate-900">{group.points.length} laporan berdekatan</h3>
+      <p className="text-amber-800">Laporan warga belum terverifikasi resmi; yang berlabel CONTOH bukan laporan nyata.</p>
       <ul className="space-y-1">
         {group.points.map((report) => (
           <li key={report.id}>
@@ -106,9 +116,10 @@ export function ReportClusterPopup({ group }) {
                 </span>
               )}
               <span>
+                {report.isExample && 'CONTOH · '}
                 {report.hazardType === 'flood' ? 'Banjir' : 'Longsor'} · {report.regionName || report.regionCode}
                 <span className="block font-normal text-slate-600">
-                  {formatReportTime(report.createdAt)}
+                  {report.isExample ? 'Contoh tampilan' : formatReportTime(report.createdAt)}
                 </span>
               </span>
             </button>

@@ -67,6 +67,22 @@ def report_created_at(row: dict[str, Any]) -> datetime:
     return created_at.astimezone(timezone.utc)
 
 
+# Pola keterangan yang jelas-jelas data uji tim (bukan laporan kejadian):
+# keterangan satu huruf berulang ("aaaa...") atau tempelan kode program.
+# Saringan ini sempit supaya laporan warga sungguhan tidak ikut tersembunyi;
+# pembersihan permanennya lewat backend/supabase/cleanup_test_reports.sql.
+_TEST_REPORT_CODE_MARKERS = ("printf(", "int main(", "i'm happy", "help me !")
+
+
+def is_obvious_test_report(row: dict[str, Any]) -> bool:
+    description = str(row.get("description") or "").strip().casefold()
+    if any(marker in description for marker in _TEST_REPORT_CODE_MARKERS):
+        return True
+    keterangan = description.rsplit("keterangan:", 1)[-1].strip()
+    compact = re.sub(r"\s+", "", keterangan)
+    return len(compact) >= 8 and len(set(compact)) == 1
+
+
 def report_is_public(row: dict[str, Any], now: datetime | None = None) -> bool:
     current_time = now or datetime.now(timezone.utc)
     return report_created_at(row) >= current_time - REPORT_PUBLIC_RETENTION
@@ -586,7 +602,7 @@ class ReportStore:
                         ("offset", str(offset)),
                     ],
                 )
-                reports.extend(page)
+                reports.extend(row for row in page if not is_obvious_test_report(row))
                 if len(page) < REPORT_PUBLIC_PAGE_SIZE:
                     break
                 offset += len(page)

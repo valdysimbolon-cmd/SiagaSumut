@@ -18,6 +18,7 @@ from app.reports import (
     ReportRateLimiter,
     ReportStore,
     report_rate_limiter,
+    is_obvious_test_report,
     report_created_at,
     report_is_public,
     sanitize_report_image,
@@ -227,6 +228,23 @@ class ReportStoreTests(unittest.TestCase):
         with self.assertRaises(ReportError) as limited:
             asyncio.run(limiter.check("192.0.2.15", 1006))
         self.assertEqual(limited.exception.status_code, 429)
+
+
+class ObviousTestReportTests(unittest.TestCase):
+    def test_repeated_letter_and_code_descriptions_are_test_data(self):
+        for description in (
+            "Lokasi/patokan: Pin dipilih di peta.\nKeterangan: aaaaaaaaaaaaaaaaaaaa",
+            "aaaaaaaaaaaaaaaaaaaa",
+            'printf("x + y = %.2f\\n", hasil);',
+        ):
+            self.assertTrue(is_obvious_test_report({"description": description}), description)
+
+    def test_realistic_report_is_not_test_data(self):
+        description = (
+            "Lokasi/patokan: bantaran Sungai Deli.\n"
+            "Keterangan: Air meluap menggenangi jalan dan rumah warga."
+        )
+        self.assertFalse(is_obvious_test_report({"description": description}))
 
 
 class ReportEndpointE2ETests(unittest.IsolatedAsyncioTestCase):

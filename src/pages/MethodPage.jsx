@@ -120,14 +120,14 @@ export default function MethodPage() {
           </p>
           <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             {[
-              ['Live', 'Semua 33 wilayah memiliki record banjir dan longsor berstatus live. Timestamp yang hilang, di masa depan, atau lebih dari 12 jam membuat label berubah menjadi Data Lama.'],
-              ['Fallback', 'Pasangan data lengkap, tetapi setidaknya satu record memakai cache pipeline/API, bukan hasil live terbaru.'],
-              ['Parsial', 'Pasangan wilayah/bahaya tidak lengkap atau status record tidak lengkap; nilai yang tidak tersedia memakai simulasi lokal.'],
-              ['Simulasi', 'API tidak memiliki record untuk tanggal tersebut, atau hanya record simulasi yang tersedia. Nilai ini bukan prakiraan aktual.'],
-              ['Error', 'Permintaan API gagal tanpa cache browser yang dapat digunakan; peta menampilkan simulasi lokal dan menyediakan coba lagi.'],
-              ['Cache lokal/Offline', 'API tidak dipakai dan snapshot browser terakhir ditampilkan sebagai data lama; waktu sumber dan waktu penyimpanan dibedakan.'],
-              ['Memuat', 'Permintaan API masih berlangsung dan belum ada cache browser yang dapat ditampilkan.'],
-            ].map(([label, detail]) => (
+                ['Live', 'Semua 33 wilayah memiliki record banjir dan longsor berstatus live. Timestamp yang hilang, di masa depan, atau lebih dari 12 jam membuat label berubah menjadi Data tersimpan (lama).'],
+                ['Fallback', 'Pasangan data lengkap, tetapi setidaknya satu record memakai cache pipeline/API, bukan hasil live terbaru. Di antarmuka ditampilkan sebagai "Data tersimpan".'],
+                ['Parsial', 'Pasangan wilayah/bahaya tidak lengkap atau status record tidak lengkap; nilai yang tidak tersedia memakai simulasi.'],
+                ['Simulasi', 'API tidak memiliki record untuk tanggal tersebut, atau hanya record simulasi yang tersedia. Nilai ini bukan prakiraan aktual.'],
+                ['Error', 'Permintaan API gagal tanpa cache browser yang dapat digunakan; peta menampilkan simulasi lokal dan menyediakan coba lagi.'],
+                ['Cache lokal/Offline', 'API tidak dipakai dan snapshot browser terakhir ditampilkan sebagai data tersimpan di perangkat; waktu sumber dan waktu penyimpanan dibedakan.'],
+                ['Memuat', 'Permintaan API masih berlangsung dan belum ada cache browser yang dapat ditampilkan.'],
+              ].map(([label, detail]) => (
               <div key={label} className="ss-panel-alt border border-emerald-100 bg-emerald-50 p-4">
                 <dt className="font-semibold text-emerald-950">{label}</dt>
                 <dd className="mt-1 text-xs leading-relaxed text-slate-700">{detail}</dd>

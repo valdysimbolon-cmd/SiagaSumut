@@ -119,7 +119,7 @@ export default function RegionDetailPanel({
   const statusLabel = isSimulation
     ? 'Simulasi'
     : regionData.dataStatus === 'fallback'
-      ? 'Fallback tersimpan'
+      ? 'Data tersimpan'
       : 'Live · formula-v1'
 
   const displayedRainfall = regionData.rainfallMm ?? regionData.rainfall
@@ -146,7 +146,7 @@ export default function RegionDetailPanel({
   return (
     <aside
       aria-label={`Rincian risiko ${regionData.name}`}
-      className="fixed inset-x-2 bottom-2 z-[1400] flex w-auto max-h-[calc(100dvh-7rem)] flex-col overflow-hidden ss-card border border-[#DCE5DE] bg-white shadow-2xl md:absolute md:inset-y-2 md:right-2 md:left-auto md:max-h-none md:w-[min(27rem,42vw)]"
+      className="relative z-[1400] flex w-full max-h-[70vh] flex-col overflow-hidden ss-card border border-[#DCE5DE] bg-white shadow-xl md:absolute md:inset-y-2 md:right-2 md:left-auto md:max-h-none md:w-[min(27rem,42vw)]"
     >
       {/* Garis pegangan untuk tampilan HP */}
       <div className="mx-auto mt-2.5 h-1.5 w-12 shrink-0 rounded-full bg-[#B7F34A] md:hidden" />

@@ -95,9 +95,6 @@ function MapViewportController({ geoData, targetFeature, targetMaxZoom = 10, res
   useEffect(() => {
     const isReset = resetToken !== lastResetTokenRef.current
     lastResetTokenRef.current = resetToken
-    // Saat reset, abaikan target lama dan tampilkan seluruh Sumatera Utara
-    // lagi, walaupun tidak ada state lain yang berubah (mis. pengguna
-    // hanya menggeser/memperbesar peta).
     const feature = isReset ? geoData : (targetFeature || geoData)
     if (!feature) return
     if (isReset) map.closePopup()
@@ -131,7 +128,6 @@ function MapFocusController({ target }) {
   }, [map, target])
   return null
 }
-
 
 function CountUp({ value, decimals = 0 }) {
   const [shown, setShown] = useState(value)
@@ -331,16 +327,9 @@ export default function HomePage({ onOpenNotifications }) {
     }
   }, [geoRetryCount])
 
-  // Data risiko diambil saat halaman dibuka, lalu diambil ulang otomatis
-  // tiap 10 menit dan saat tab kembali terlihat/fokus. Pengambilan ulang
-  // senyap: data lama tetap tampil (tanpa loading penuh/kedip) sampai data
-  // baru tiba, pilihan tanggal/wilayah/filter tidak diubah, dan kegagalan
-  // mempertahankan data lama dengan peringatan jujur di panel Status Data.
   useEffect(() => {
     const applyRecords = (records) => {
       if (records.length === 0 && hasRiskDataRef.current) {
-        // Respons kosong sesaat tidak boleh mengosongkan peta yang sedang
-        // menampilkan data; perlakukan seperti kegagalan pengambilan ulang.
         setRiskRefreshWarning(
           'Pembaruan otomatis terakhir mengembalikan data kosong; menampilkan data terakhir yang tersedia.',
         )
@@ -560,8 +549,6 @@ export default function HomePage({ onOpenNotifications }) {
     setLocalRiskData(null)
     setLocalRiskError(null)
     setIsCameraPopupOpen(false)
-    // Token naik memaksa MapViewportController mengembalikan pusat/zoom
-    // ke seluruh Sumatera Utara, termasuk bila pilihan sudah kosong.
     setMapResetToken((current) => current + 1)
     if (mapToolsRef.current) mapToolsRef.current.open = false
   }
@@ -727,8 +714,6 @@ export default function HomePage({ onOpenNotifications }) {
 
     setIsLocating(true)
 
-    // Koordinat hanya dicocokkan dengan batas wilayah lokal.
-    // Koordinat tidak disimpan atau dikirim ke server.
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setIsLocating(false)
@@ -991,7 +976,7 @@ export default function HomePage({ onOpenNotifications }) {
     : {
         loading: 'Memuat data prakiraan…',
         live: 'Live · formula-v1 · Open-Meteo',
-        fallback: 'Fallback tersimpan · periksa waktu pembaruan',
+        fallback: 'Data tersimpan · diperbarui berkala',
         partial: 'Data parsial · pasangan wilayah/bahaya yang tidak lengkap memakai simulasi',
         empty: 'Simulasi · API belum menyediakan prakiraan untuk tanggal ini',
         error: 'Error API · peta memakai simulasi lokal',
@@ -1009,7 +994,6 @@ export default function HomePage({ onOpenNotifications }) {
     const timeoutId = window.setTimeout(() => {
       setCurrentTime(Date.now())
     }, 0)
-    // Jaga label kesegaran tetap jujur selama halaman terbuka lama.
     const intervalId = window.setInterval(() => setCurrentTime(Date.now()), 60 * 1000)
 
     return () => {
@@ -1036,13 +1020,13 @@ export default function HomePage({ onOpenNotifications }) {
   const updatedAtLabel = formatGeneratedAt(latestGeneratedAt)
 
   const selectedStatusLabel = isUsingCachedData
-    ? (isBrowserOnline ? 'Cache lokal · data lama' : 'Offline · cache lokal')
+    ? (isBrowserOnline ? 'Data tersimpan di perangkat' : 'Offline · data tersimpan')
     : isStaleLiveData
-      ? 'Data Lama'
+      ? 'Data tersimpan (lama)'
       : forecastState === 'live'
         ? 'Live'
         : forecastState === 'fallback'
-          ? 'Fallback'
+          ? 'Data tersimpan'
           : forecastState === 'error'
             ? 'Error · simulasi'
             : forecastState === 'loading'
@@ -1089,6 +1073,192 @@ export default function HomePage({ onOpenNotifications }) {
     || mapLegendVisibility.cameras
     || mapLegendVisibility.evacuation
     || mapLegendVisibility.administrative
+
+  const navigationPanel = selectedRegionCode && mapAdminLevel !== 'kabkota' ? (
+    <div
+      className="ss-panel border border-slate-200 bg-white/95 p-4 text-xs shadow-xl"
+      aria-label="Navigasi tingkat wilayah"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            Navigasi wilayah
+          </p>
+          <h3 className="mt-1 text-base font-bold leading-tight text-slate-900">
+            {mapAdminLevel === 'kabkota'
+              ? selectedRegion?.name || formatGeoName(selectedFeature?.properties)
+              : mapAdminLevel === 'kecamatan'
+                ? `${selectedRegion?.name || 'Wilayah'} · Kecamatan`
+                : `${selectedRegion?.name || 'Wilayah'} · ${selectedKecamatanFeature?.properties?.NAME_3 || 'Desa/kelurahan'}`}
+          </h3>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Jelajahi batas administrasi Sumatera Utara
+          </p>
+        </div>
+        <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1.5 font-bold text-slate-700">
+          {mapAdminLevel === 'kecamatan' ? 'LEVEL 2' : 'LEVEL 3'}
+        </span>
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-1.5">
+        {[
+          { id: 'kabkota', label: 'Kabupaten' },
+          { id: 'kecamatan', label: 'Kecamatan' },
+          { id: 'desa', label: 'Desa' },
+        ].map((level, index) => {
+          const activeIndex = mapAdminLevel === 'kecamatan' ? 1 : 2
+          const isActive = index === activeIndex
+          const isPassed = index < activeIndex
+
+          return (
+            <div
+              key={level.id}
+              className={`rounded-lg px-2 py-2 text-center text-[10px] font-semibold ${
+                isActive
+                  ? 'bg-slate-900 text-white'
+                  : isPassed
+                    ? 'bg-slate-100 text-slate-600'
+                    : 'bg-slate-50 text-slate-400'
+              }`}
+            >
+              {level.label}
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="mt-3 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={returnToParentMap}
+          className="flex min-h-11 w-full items-center justify-center gap-2 ss-input bg-slate-900 px-3 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+        >
+          <span aria-hidden="true">←</span>
+          {mapAdminLevel === 'desa' ? 'Kembali ke kecamatan' : 'Kembali ke kabupaten/kota'}
+        </button>
+        <button
+          type="button"
+          onClick={() => selectRegion(null)}
+          className="min-h-11 w-full ss-input border border-slate-200 bg-white px-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+        >
+          Lihat seluruh peta Sumatera Utara
+        </button>
+      </div>
+
+      <div className="mt-3 ss-input bg-slate-50 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-bold text-slate-800">Informasi batas wilayah</p>
+          <span className="rounded-md bg-white px-2 py-1 text-[10px] font-semibold text-slate-500">
+            BIG · 2026
+          </span>
+        </div>
+        <p className="mt-1.5 leading-relaxed text-slate-600">
+          Sumber batas: BIG, BATAS_DESAKEL_AR Edisi Juni 2026.
+          {localRiskData
+            ? ' Warna peta menunjukkan estimasi risiko lokal snapshot.'
+            : ' Skor risiko lokal belum tersedia.'}
+        </p>
+        <a
+          className="mt-2 inline-block font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+          href="https://data.go.id/dataset/dataset/batas_desakel_ar"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Lihat sumber data BIG ↗
+        </a>
+      </div>
+
+      {(adminGeoLoading || localRiskLoading) && (
+        <div className="mt-3 space-y-2 ss-input border border-blue-100 bg-blue-50 p-3">
+          {adminGeoLoading && mapAdminLevel !== 'kabkota' && (
+            <p className="text-blue-800" role="status">
+              Memuat batas administrasi...
+            </p>
+          )}
+          {localRiskLoading && (
+            <p className="text-blue-800" role="status">
+              Memuat skor risiko lokal...
+            </p>
+          )}
+        </div>
+      )}
+
+      {adminGeoError && mapAdminLevel !== 'kabkota' && (
+        <div className="mt-3 ss-input border border-red-200 bg-red-50 p-3 text-red-800" role="alert">
+          <p className="font-semibold">Batas wilayah gagal dimuat</p>
+          <p className="mt-1">{adminGeoError}</p>
+          <button
+            type="button"
+            onClick={retryAdminGeoJson}
+            className="mt-2 min-h-11 rounded-lg border border-red-300 bg-white px-3 font-semibold hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          >
+            Coba muat ulang
+          </button>
+        </div>
+      )}
+
+      {localRiskError && (
+        <div className="mt-3 ss-input border border-red-200 bg-red-50 p-3 text-red-800" role="alert">
+          <p className="font-semibold">Skor risiko lokal gagal dimuat</p>
+          <p className="mt-1">{localRiskError}</p>
+          <button
+            type="button"
+            onClick={retryLocalRisk}
+            className="mt-2 min-h-11 rounded-lg border border-red-300 bg-white px-3 font-semibold hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
+          >
+            Coba lagi skor lokal
+          </button>
+        </div>
+      )}
+
+      {localRiskData && (
+        <div className="mt-3 border-t border-slate-200 pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="local-admin-search" className="font-bold text-slate-800">
+              Cari kecamatan atau desa
+            </label>
+            <span className="text-[10px] text-slate-500">
+              {adminSearchResults.length} hasil
+            </span>
+          </div>
+          <input
+            id="local-admin-search"
+            type="search"
+            value={adminSearchTerm}
+            onChange={(event) => setAdminSearchTerm(event.target.value)}
+            placeholder="Ketik nama wilayah..."
+            className="mt-2 min-h-11 w-full ss-input border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+          />
+          {adminSearchResults.length > 0 && (
+            <ul className="mt-2 max-h-48 overflow-y-auto ss-input border border-slate-200">
+              {adminSearchResults.map((feature) => (
+                <li key={feature.code}>
+                  <button
+                    type="button"
+                    onClick={() => selectAdminSearchResult(feature)}
+                    className="min-h-12 w-full border-b border-slate-100 px-3 py-2 text-left transition last:border-b-0 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
+                  >
+                    <span className="block font-semibold text-slate-900">
+                      {feature.name}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-slate-500">
+                      {feature.level === 'kecamatan' ? 'Kecamatan' : feature.unitType}
+                      {feature.parentKecamatanName ? ` · ${feature.parentKecamatanName}` : ''}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {adminSearchTerm.trim() && adminSearchResults.length === 0 && (
+            <p className="mt-2 rounded-lg bg-slate-50 p-3 text-center text-slate-500">
+              Wilayah tidak ditemukan.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  ) : null
 
   return (
     <div className="min-w-0 flex-1 bg-white">
@@ -1474,12 +1644,12 @@ export default function HomePage({ onOpenNotifications }) {
           </div>
         )}
       </div>
-      {hasMapLegend && <div
-        className={`absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[1000] w-[min(10rem,calc((100vw-2rem)/2))] ss-panel-alt border border-[#DCE5DE] bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(14rem,calc(100vw-1.5rem))] ${
-          isCameraPopupOpen ? 'max-sm:hidden' : ''
-        }`}
-        aria-label="Legenda lapisan peta"
-      >
+        {hasMapLegend && <div
+          className={`absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[1000] max-h-[min(40vh,18rem)] overflow-y-auto w-[min(10rem,calc((100vw-2rem)/2))] ss-panel-alt border border-[#DCE5DE] bg-white/95 p-3 shadow-lg backdrop-blur sm:w-[min(14rem,calc(100vw-1.5rem))] ${
+            isCameraPopupOpen ? 'max-sm:hidden' : ''
+          }`}
+          aria-label="Legenda lapisan peta"
+        >
         {mapLegendVisibility.risk && (
           <>
             <div className="mb-2 flex items-center justify-between">
@@ -1792,226 +1962,60 @@ export default function HomePage({ onOpenNotifications }) {
           )}
         </div>
       )}
-      {selectedRegionCode && mapAdminLevel !== 'kabkota' && (
-        <div
-          className="absolute bottom-24 left-3 right-3 sm:bottom-auto sm:left-auto sm:right-4 sm:top-4 sm:w-[min(23rem,calc(100vw-2rem))] z-[1200] max-h-[min(48vh,32rem)] overflow-y-auto ss-panel border border-slate-200 bg-white/95 p-4 text-xs shadow-xl backdrop-blur-md"
-          aria-label="Navigasi tingkat wilayah"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                Navigasi wilayah
-              </p>
-              <h3 className="mt-1 text-base font-bold leading-tight text-slate-900">
-                {mapAdminLevel === 'kabkota'
-                  ? selectedRegion?.name || formatGeoName(selectedFeature?.properties)
-                  : mapAdminLevel === 'kecamatan'
-                    ? `${selectedRegion?.name || 'Wilayah'} · Kecamatan`
-                    : `${selectedRegion?.name || 'Wilayah'} · ${selectedKecamatanFeature?.properties?.NAME_3 || 'Desa/kelurahan'}`}
-              </h3>
-              <p className="mt-1 text-[11px] text-slate-500">
-                Jelajahi batas administrasi Sumatera Utara
-              </p>
-            </div>
-            <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1.5 font-bold text-slate-700">
-              {mapAdminLevel === 'kecamatan' ? 'LEVEL 2' : 'LEVEL 3'}
-            </span>
+      {/* Panel Navigasi wilayah — desktop (overlay) */}
+      {navigationPanel && (
+        <div className="max-md:hidden">
+          <div
+            className="absolute bottom-24 left-3 right-3 sm:bottom-auto sm:left-auto sm:right-4 sm:top-4 sm:w-[min(23rem,calc(100vw-2rem))] z-[1200] max-h-[min(48vh,32rem)] overflow-y-auto shadow-xl backdrop-blur-md"
+            aria-label="Navigasi tingkat wilayah"
+          >
+            {navigationPanel}
           </div>
-
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
-            {[
-              { id: 'kabkota', label: 'Kabupaten' },
-              { id: 'kecamatan', label: 'Kecamatan' },
-              { id: 'desa', label: 'Desa' },
-            ].map((level, index) => {
-              const activeIndex = mapAdminLevel === 'kecamatan' ? 1 : 2
-              const isActive = index === activeIndex
-              const isPassed = index < activeIndex
-
-              return (
-                <div
-                  key={level.id}
-                  className={`rounded-lg px-2 py-2 text-center text-[10px] font-semibold ${
-                    isActive
-                      ? 'bg-slate-900 text-white'
-                      : isPassed
-                        ? 'bg-slate-100 text-slate-600'
-                        : 'bg-slate-50 text-slate-400'
-                  }`}
-                >
-                  {level.label}
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="mt-3 flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={returnToParentMap}
-              className="flex min-h-11 w-full items-center justify-center gap-2 ss-input bg-slate-900 px-3 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
-            >
-              <span aria-hidden="true">←</span>
-              {mapAdminLevel === 'desa' ? 'Kembali ke kecamatan' : 'Kembali ke kabupaten/kota'}
-            </button>
-            <button
-              type="button"
-              onClick={() => selectRegion(null)}
-              className="min-h-11 w-full ss-input border border-slate-200 bg-white px-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
-            >
-              Lihat seluruh peta Sumatera Utara
-            </button>
-          </div>
-
-          <div className="mt-3 ss-input bg-slate-50 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="font-bold text-slate-800">Informasi batas wilayah</p>
-              <span className="rounded-md bg-white px-2 py-1 text-[10px] font-semibold text-slate-500">
-                BIG · 2026
-              </span>
-            </div>
-            <p className="mt-1.5 leading-relaxed text-slate-600">
-              Sumber batas: BIG, BATAS_DESAKEL_AR Edisi Juni 2026.
-              {localRiskData
-                ? ' Warna peta menunjukkan estimasi risiko lokal snapshot.'
-                : ' Skor risiko lokal belum tersedia.'}
-            </p>
-            <a
-              className="mt-2 inline-block font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
-              href="https://data.go.id/dataset/dataset/batas_desakel_ar"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Lihat sumber data BIG ↗
-            </a>
-          </div>
-
-          {(adminGeoLoading || localRiskLoading) && (
-            <div className="mt-3 space-y-2 ss-input border border-blue-100 bg-blue-50 p-3">
-              {adminGeoLoading && mapAdminLevel !== 'kabkota' && (
-                <p className="text-blue-800" role="status">
-                  Memuat batas administrasi...
-                </p>
-              )}
-              {localRiskLoading && (
-                <p className="text-blue-800" role="status">
-                  Memuat skor risiko lokal...
-                </p>
-              )}
-            </div>
-          )}
-
-          {adminGeoError && mapAdminLevel !== 'kabkota' && (
-            <div className="mt-3 ss-input border border-red-200 bg-red-50 p-3 text-red-800" role="alert">
-              <p className="font-semibold">Batas wilayah gagal dimuat</p>
-              <p className="mt-1">{adminGeoError}</p>
-              <button
-                type="button"
-                onClick={retryAdminGeoJson}
-                className="mt-2 min-h-11 rounded-lg border border-red-300 bg-white px-3 font-semibold hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
-              >
-                Coba muat ulang
-              </button>
-            </div>
-          )}
-
-          {localRiskError && (
-            <div className="mt-3 ss-input border border-red-200 bg-red-50 p-3 text-red-800" role="alert">
-              <p className="font-semibold">Skor risiko lokal gagal dimuat</p>
-              <p className="mt-1">{localRiskError}</p>
-              <button
-                type="button"
-                onClick={retryLocalRisk}
-                className="mt-2 min-h-11 rounded-lg border border-red-300 bg-white px-3 font-semibold hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A4D33]"
-              >
-                Coba lagi skor lokal
-              </button>
-            </div>
-          )}
-
-          {localRiskData && (
-            <div className="mt-3 border-t border-slate-200 pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <label htmlFor="local-admin-search" className="font-bold text-slate-800">
-                  Cari kecamatan atau desa
-                </label>
-                <span className="text-[10px] text-slate-500">
-                  {adminSearchResults.length} hasil
-                </span>
-              </div>
-              <input
-                id="local-admin-search"
-                type="search"
-                value={adminSearchTerm}
-                onChange={(event) => setAdminSearchTerm(event.target.value)}
-                placeholder="Ketik nama wilayah..."
-                className="mt-2 min-h-11 w-full ss-input border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
-              />
-              {adminSearchResults.length > 0 && (
-                <ul className="mt-2 max-h-48 overflow-y-auto ss-input border border-slate-200">
-                  {adminSearchResults.map((feature) => (
-                    <li key={feature.code}>
-                      <button
-                        type="button"
-                        onClick={() => selectAdminSearchResult(feature)}
-                        className="min-h-12 w-full border-b border-slate-100 px-3 py-2 text-left transition last:border-b-0 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4D33]"
-                      >
-                        <span className="block font-semibold text-slate-900">
-                          {feature.name}
-                        </span>
-                        <span className="mt-0.5 block text-[10px] text-slate-500">
-                          {feature.level === 'kecamatan' ? 'Kecamatan' : feature.unitType}
-                          {feature.parentKecamatanName ? ` · ${feature.parentKecamatanName}` : ''}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {adminSearchTerm.trim() && adminSearchResults.length === 0 && (
-                <p className="mt-2 rounded-lg bg-slate-50 p-3 text-center text-slate-500">
-                  Wilayah tidak ditemukan.
-                </p>
-              )}
-            </div>
-          )}
         </div>
-      )}      {/* Panel Detail Wilayah */}
-      {mapAdminLevel === 'kabkota' && <RegionDetailPanel
-        regionData={selectedRiskData}
-        dayLabel={selectedDayLabel}
-        hazardType={hazardType}
-        trendData={riskTrend}
-        isFavorite={Boolean(selectedRiskData && favoriteState.codes.includes(selectedRiskData.code))}
-        onToggleFavorite={() => {
-          if (selectedRiskData) toggleFavorite(selectedRiskData.code)
-        }}
-        isUsingCachedData={isUsingCachedData}
-        cacheSavedAtLabel={cacheSavedAtLabel}
-        isRefreshingRisk={riskApiLoading}
-        onRetryRisk={retryRiskRequest}
-        onViewAdministrativeDetail={openAdminMap}
-        onReportSubmitted={handleCitizenReportSubmitted}
-        cameras={selectedCameraCoverage.cameras}
-        cameraPortal={selectedCameraCoverage.portal}
-        onFocusCamera={focusCameraOnMap}
-        onClose={() => selectRegion(null)}
-      />}
+      )}
+
+      {/* Panel Detail Wilayah — desktop saja (overlay kanan) */}
+      {mapAdminLevel === 'kabkota' && (
+        <div className="max-md:hidden">
+          <RegionDetailPanel
+            regionData={selectedRiskData}
+            dayLabel={selectedDayLabel}
+            hazardType={hazardType}
+            trendData={riskTrend}
+            isFavorite={Boolean(selectedRiskData && favoriteState.codes.includes(selectedRiskData.code))}
+            onToggleFavorite={() => {
+              if (selectedRiskData) toggleFavorite(selectedRiskData.code)
+            }}
+            isUsingCachedData={isUsingCachedData}
+            cacheSavedAtLabel={cacheSavedAtLabel}
+            isRefreshingRisk={riskApiLoading}
+            onRetryRisk={retryRiskRequest}
+            onViewAdministrativeDetail={openAdminMap}
+            onReportSubmitted={handleCitizenReportSubmitted}
+            cameras={selectedCameraCoverage.cameras}
+            cameraPortal={selectedCameraCoverage.portal}
+            onFocusCamera={focusCameraOnMap}
+            onClose={() => selectRegion(null)}
+          />
+        </div>
+      )}
 
       {mapAdminLevel !== 'kabkota' && selectedLocalFeature && selectedLocalForecast && (
-        <AdministrativeDetailPanel
-          feature={selectedLocalFeature}
-          forecast={selectedLocalForecast}
-          hazardType={hazardType}
-          onClose={() => {
-            if (mapAdminLevel === 'desa' && selectedDesaCode) {
-              setSelectedDesaCode(null)
-            } else {
-              setMapAdminLevel('kecamatan')
-              setSelectedKecamatanCode(null)
-            }
-          }}
-        />
+        <div className="max-md:hidden">
+          <AdministrativeDetailPanel
+            feature={selectedLocalFeature}
+            forecast={selectedLocalForecast}
+            hazardType={hazardType}
+            onClose={() => {
+              if (mapAdminLevel === 'desa' && selectedDesaCode) {
+                setSelectedDesaCode(null)
+              } else {
+                setMapAdminLevel('kecamatan')
+                setSelectedKecamatanCode(null)
+              }
+            }}
+          />
+        </div>
       )}
 
       {/* Peta Leaflet */}
@@ -2024,7 +2028,7 @@ export default function HomePage({ onOpenNotifications }) {
         minZoom={2}
         maxZoom={19}
       >
-        <ZoomControl position="bottomright" />
+        <ZoomControl position="topright" />
         <TileLayer
           attribution='Tiles &copy; Esri &mdash; Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, and the GIS User Community'
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}" maxNativeZoom={19} maxZoom={19}
@@ -2062,6 +2066,57 @@ export default function HomePage({ onOpenNotifications }) {
       </MapContainer>
             </div>
           </div>
+
+          {/* Panel Navigasi wilayah — mobile (in-flow di bawah peta) */}
+          {navigationPanel && (
+            <div className="md:hidden mb-4">
+              {navigationPanel}
+            </div>
+          )}
+
+          {/* Panel Detail Wilayah — mobile (in-flow di bawah peta) */}
+          {mapAdminLevel === 'kabkota' && (
+            <div className="md:hidden">
+              <RegionDetailPanel
+                regionData={selectedRiskData}
+                dayLabel={selectedDayLabel}
+                hazardType={hazardType}
+                trendData={riskTrend}
+                isFavorite={Boolean(selectedRiskData && favoriteState.codes.includes(selectedRiskData.code))}
+                onToggleFavorite={() => {
+                  if (selectedRiskData) toggleFavorite(selectedRiskData.code)
+                }}
+                isUsingCachedData={isUsingCachedData}
+                cacheSavedAtLabel={cacheSavedAtLabel}
+                isRefreshingRisk={riskApiLoading}
+                onRetryRisk={retryRiskRequest}
+                onViewAdministrativeDetail={openAdminMap}
+                onReportSubmitted={handleCitizenReportSubmitted}
+                cameras={selectedCameraCoverage.cameras}
+                cameraPortal={selectedCameraCoverage.portal}
+                onFocusCamera={focusCameraOnMap}
+                onClose={() => selectRegion(null)}
+              />
+            </div>
+          )}
+
+          {mapAdminLevel !== 'kabkota' && selectedLocalFeature && selectedLocalForecast && (
+            <div className="md:hidden">
+              <AdministrativeDetailPanel
+                feature={selectedLocalFeature}
+                forecast={selectedLocalForecast}
+                hazardType={hazardType}
+                onClose={() => {
+                  if (mapAdminLevel === 'desa' && selectedDesaCode) {
+                    setSelectedDesaCode(null)
+                  } else {
+                    setMapAdminLevel('kecamatan')
+                    setSelectedKecamatanCode(null)
+                  }
+                }}
+              />
+            </div>
+          )}
 
           <div
             className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"

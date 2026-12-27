@@ -2,6 +2,8 @@
 
 Peta informasi kesiapsiagaan banjir dan tanah longsor untuk 33 kabupaten/kota di Sumatera Utara. Saat data API lengkap tersedia, peta menampilkan indeks `formula-v1` dari prakiraan Open-Meteo dan profil wilayah. Indeks ini bukan probabilitas terkalibrasi atau peringatan resmi.
 
+**Situs live: <https://siagasumut.vercel.app>** — frontend di-host di Vercel, backend FastAPI di-host di Railway pada <https://siagasumut-production.up.railway.app>. Chatbot Asisten dan notifikasi browser sudah terbukti bekerja dari alamat publik tersebut pada 27 Desember 2026.
+
 ## Prasyarat
 
 - Git — untuk mengambil kode dari GitHub.
@@ -160,7 +162,7 @@ Data skor diperbarui sendiri setiap **3 jam** (aturan segar data 12 jam, jadi ad
 
 Setiap run dicatat persisten (waktu mulai/selesai, pemicu, sumber, wilayah berhasil dari 33, status data, publikasi, notifikasi, error) di `backend/data/cache/refresh-runs.jsonl` dan, saat publikasi Supabase aktif, di tabel `forecast_refresh_runs` (migration `20261226000000_add_forecast_refresh_runs.sql`). Rahasia tidak pernah dicatat.
 
-Mekanisme produksi utama adalah GitHub Actions cron `.github/workflows/refresh-forecasts.yml` (`0 */3 * * *`), yang tetap hidup walau backend tidur. Alternatifnya scheduler di backend (`REFRESH_SCHEDULER_ENABLED=true`, `REFRESH_INTERVAL_HOURS=3`) untuk host yang selalu menyala, atau cron eksternal yang memanggil `POST /internal/refresh` dengan header `X-Refresh-Key` dari `REFRESH_INTERNAL_KEY`. Nyalakan salah satu mekanisme saja.
+Di produksi ada dua mekanisme yang berjalan bersamaan, masing-masing setiap 3 jam: scheduler di backend Railway (`REFRESH_SCHEDULER_ENABLED=true`, `REFRESH_INTERVAL_HOURS=3`) dan GitHub Actions cron `.github/workflows/refresh-forecasts.yml` (`0 */3 * * *`), yang tetap hidup walau backend tidur. Karena refresh idempoten dan aman diulang, kedua jalur boleh berjalan bersamaan; run yang berdekatan tidak merusak data. Alternatif lain adalah cron eksternal yang memanggil `POST /internal/refresh` dengan header `X-Refresh-Key` dari `REFRESH_INTERNAL_KEY`.
 
 **Pengaktifan sesudah deploy (persis):**
 
@@ -169,37 +171,35 @@ Mekanisme produksi utama adalah GitHub Actions cron `.github/workflows/refresh-f
 3. Pastikan workflow ada di branch `main`, lalu jalankan sekali manual lewat Actions → Refresh SiagaSumut forecasts → Run workflow dan periksa artifact `refresh-run-record` serta baris terbaru `forecast_refresh_runs`.
 4. Alternatif endpoint: set `REFRESH_INTERNAL_KEY` (>=32 karakter) di env backend publik, lalu jadwalkan cron eksternal tiap 3 jam memanggil `POST https://<backend>/internal/refresh` dengan header `X-Refresh-Key`. Catatan run dibaca dari `GET /internal/refresh/runs` dengan kunci yang sama.
 
-Jadwal publik **belum diklaim aktif** sebelum langkah di atas dilakukan dan dua run terjadwal di GitHub terbukti sukses. Pembuktian lokal dua run berurutan sudah dilakukan pada 25 Desember 2026.
+Jadwal publik sudah aktif: scheduler backend Railway berjalan setiap 3 jam dan GitHub Actions cron berjalan setiap 3 jam sebagai jalur kedua. Pembuktian lokal dua run berurutan sudah dilakukan pada 25 Desember 2026.
 
-## Deploy ke Vercel
+## Deploy (frontend Vercel, backend Railway)
 
-**Status per 27 Desember 2026: semua fungsi utama terbukti di lokal dan deploy publik sedang dikerjakan tim.** Belum ada URL live final yang dicatat di sini. Vercel hanya meng-host frontend; backend FastAPI di-host terpisah di layanan HTTPS. Jangan arahkan `VITE_API_BASE_URL` ke Supabase atau `localhost`. Build produksi Vercel akan gagal jika variabel API kosong, bukan HTTPS, atau mengarah ke localhost.
+**Status per 27 Desember 2026: situs sudah live di <https://siagasumut.vercel.app>.** Frontend React + Vite di-host di Vercel; backend FastAPI di-host terpisah di Railway pada <https://siagasumut-production.up.railway.app>. Chatbot Asisten dan notifikasi browser sudah terbukti bekerja dari alamat publik pada 27 Desember 2026. Jangan arahkan `VITE_API_BASE_URL` ke Supabase atau `localhost`. Build produksi Vercel akan gagal jika variabel API kosong, bukan HTTPS, atau mengarah ke localhost.
 
 Persiapan Vercel:
 
 - Repository GitHub: `valdysimbolon-cmd/SiagaSumut`, production branch: `main`.
 - Root directory: `.`; framework: Vite; install command: `npm ci`; build command: `npm run build`; output directory: `dist`.
 - [vercel.json](vercel.json) mengarahkan semua path aplikasi ke SPA entry point agar rute React dapat dimuat ulang.
-- Production preview lokal mengembalikan HTTP 200 untuk `/`, `/panduan`, `/metode`, dan `/asisten`. Rewrite Vercel di deployment publik diuji sesudah deploy selesai.
-- Tambahkan `VITE_API_BASE_URL` pada Vercel Project Settings → Environment Variables untuk Production (dan Preview jika preview deployments dipakai). Nilainya harus origin HTTPS backend FastAPI yang sudah publik, misalnya `https://api.<domain-tim>` tanpa path.
+- Production preview lokal mengembalikan HTTP 200 untuk `/`, `/panduan`, `/metode`, dan `/asisten`.
+- Tambahkan `VITE_API_BASE_URL` pada Vercel Project Settings → Environment Variables untuk Production (dan Preview jika preview deployments dipakai). Nilainya adalah origin HTTPS backend FastAPI di Railway, `https://siagasumut-production.up.railway.app`, tanpa path.
 
 Backend harus lebih dahulu tersedia di host publik dan lulus `GET /health` serta `GET /risks?date=YYYY-MM-DD`. Konfigurasikan `CORS_ORIGINS` pada backend hanya dengan origin Vercel/custom domain yang digunakan, tanpa wildcard. Simpan `SUPABASE_SERVICE_ROLE_KEY` dan token server lain hanya pada backend; jangan masukkan secret ke `VITE_*` atau Vercel frontend.
 
 Langkah manual deploy:
 
-1. Deploy backend FastAPI ke host publik HTTPS (root directory `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health`); set env produksi di lingkungan server: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS` (origin situs live), `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `LLM_MODEL=gemini-3.5-flash-lite`, `PUSH_NOTIFICATIONS_ENABLED=true`, `PUSH_SUBSCRIPTION_STORE=supabase`, pasangan VAPID, dan `NOTIFICATION_APP_URL` (origin HTTPS situs live). Jangan menyalin `backend/.env.example` apa adanya karena itu contoh lokal (`LLM_PROVIDER=none` dan push mati), dan jangan memasang `PUSH_TEST_SECRET` di server publik.
+1. Deploy backend FastAPI ke Railway (root directory `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health`); set env produksi di lingkungan server: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS` (origin situs live, `https://siagasumut.vercel.app`), `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `LLM_MODEL=gemini-3.5-flash-lite`, `PUSH_NOTIFICATIONS_ENABLED=true`, `PUSH_SUBSCRIPTION_STORE=supabase`, pasangan VAPID, `NOTIFICATION_APP_URL` (origin HTTPS situs live), serta `REFRESH_SCHEDULER_ENABLED=true` dan `REFRESH_INTERVAL_HOURS=3` untuk scheduler refresh backend. Jangan menyalin `backend/.env.example` apa adanya karena itu contoh lokal (`LLM_PROVIDER=none` dan push mati), dan jangan memasang `PUSH_TEST_SECRET` di server publik.
 2. Di Vercel Dashboard pilih **Add New → Project**, import `valdysimbolon-cmd/SiagaSumut`, pilih branch `main`, dan pastikan pengaturan build/output di atas.
-3. Isi `VITE_API_BASE_URL` dengan origin HTTPS backend, lalu deploy Production dari `main`.
+3. Isi `VITE_API_BASE_URL` dengan `https://siagasumut-production.up.railway.app`, lalu deploy Production dari `main`.
 4. Buka URL Vercel, periksa `/`, `/panduan`, `/metode`, dan `/asisten` langsung serta setelah refresh. Pastikan `/health` backend sehat, status data di peta sesuai respons API, pencarian/detail berfungsi, dan browser console tidak memiliki error yang menghalangi.
-5. Catat URL Vercel publik yang lolos pemeriksaan di bagian ini.
-
-URL live final dicatat di bagian ini sesudah deploy dan pengujian dari alamat publik selesai; sampai saat itu situs yang dipresentasikan adalah build dari commit yang sama yang dijalankan lokal.
+5. URL live hasil deploy: frontend <https://siagasumut.vercel.app>, backend <https://siagasumut-production.up.railway.app>.
 
 ## Notifikasi
 
 Kanal peringatan otomatis adalah **notifikasi browser (Web Push)**, bukan Telegram atau WhatsApp. Pengguna mengaktifkannya sekali dari panel wilayah, memilih satu atau lebih kabupaten/kota, lalu dapat menerima push saat tab situs tertutup. Pengiriman mensyaratkan izin browser, service worker, backend HTTPS, pasangan kunci VAPID, dan migration Supabase; `localhost` diizinkan untuk uji lokal. Di iPhone/iPad, tambahkan situs ke Layar Utama dan buka dari ikon tersebut (iOS/iPadOS 16.4 atau lebih baru).
 
-Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windows muncul dari uji terkunci loopback dan kliknya membuka situs pada wilayah yang benar. Bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS selesai. Untuk membuat pasangan kunci VAPID sendiri, jalankan perintah berikut di terminal mana pun yang sudah terpasang Node.js:
+Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windows muncul dari uji terkunci loopback dan kliknya membuka situs pada wilayah yang benar. Notifikasi browser juga sudah terbukti bekerja dari alamat publik <https://siagasumut.vercel.app> pada 27 Desember 2026, bersama chatbot Asisten. Untuk membuat pasangan kunci VAPID sendiri, jalankan perintah berikut di terminal mana pun yang sudah terpasang Node.js:
 
 ```powershell
 npx web-push generate-vapid-keys --json

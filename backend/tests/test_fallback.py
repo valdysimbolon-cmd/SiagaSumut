@@ -1,12 +1,17 @@
 import json
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from app.config import Settings
-from app.repository import DataSourceUnavailable, Repository, _mark_stale_risks
+from app.repository import (
+    DataSourceUnavailable,
+    Repository,
+    _mark_stale_risks,
+    _today_jakarta,
+)
 
 
 def cached_risk():
@@ -81,6 +86,35 @@ class FallbackRepositoryTests(unittest.IsolatedAsyncioTestCase):
             rows = await self.repository.list_risks()
 
         self.assertEqual(rows[0]["data_status"], "fallback")
+
+    async def test_remote_risks_without_date_only_fetch_today_onward(self):
+        # Riwayat lama tidak boleh ikut terambil: baris bertambah 66/hari
+        # dan jawaban Supabase terpotong pada 1.000 baris.
+        self.repository._remote_get = AsyncMock(return_value=[cached_risk()])
+        with patch("app.repository._today_jakarta", return_value=date(2026, 12, 27)):
+            await self.repository.list_risks()
+
+        table, params = self.repository._remote_get.await_args.args
+        self.assertEqual(table, "risk_forecasts")
+        self.assertIn(("forecast_date", "gte.2026-12-27"), params)
+        self.assertFalse(
+            any(value.startswith("eq.") for key, value in params if key == "forecast_date")
+        )
+
+    async def test_remote_risks_with_explicit_date_still_fetch_that_date(self):
+        self.repository._remote_get = AsyncMock(return_value=[cached_risk()])
+        await self.repository.list_risks(forecast_date=date(2026, 12, 20))
+
+        _table, params = self.repository._remote_get.await_args.args
+        self.assertIn(("forecast_date", "eq.2026-12-20"), params)
+        self.assertFalse(
+            any(value.startswith("gte.") for key, value in params if key == "forecast_date")
+        )
+
+    def test_today_jakarta_uses_wib_date_not_utc(self):
+        # 2026-12-27 17:30 UTC sudah 2026-12-28 00:30 WIB.
+        now = datetime(2026, 12, 27, 17, 30, tzinfo=timezone.utc)
+        self.assertEqual(_today_jakarta(now), date(2026, 12, 28))
 
     def test_missing_invalid_and_future_timestamps_are_stale(self):
         rows = [

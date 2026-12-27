@@ -17,6 +17,15 @@ DIBI_EVENTS_PATH = BACKEND_DIR / "data" / "processed" / "dibi-events-2015-2025.j
 RISK_SAMPLE_PATH = BACKEND_DIR / "data" / "samples" / "risk-forecasts.json"
 CACHE_PATH = BACKEND_DIR / "data" / "cache" / "forecast-results.json"
 ANNUAL_COMPARISON_PATH = BACKEND_DIR.parent / "public" / "data" / "ml-annual-comparison-scores.json"
+# WIB tidak mengenal daylight saving, jadi offset tetap +07:00 setara
+# Asia/Jakarta untuk menentukan tanggal hari ini (pola yang sama dipakai
+# chatbot_data.JAKARTA).
+JAKARTA = timezone(timedelta(hours=7))
+
+
+def _today_jakarta(now: datetime | None = None) -> date:
+    """Tanggal hari ini di Asia/Jakarta; ``now`` hanya untuk pengujian."""
+    return (now or datetime.now(timezone.utc)).astimezone(JAKARTA).date()
 
 
 def _mark_stale_risks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -222,6 +231,15 @@ class Repository:
             params = [("select", "*,regions(name)"), ("order", "forecast_date.asc")]
             if forecast_date:
                 params.append(("forecast_date", f"eq.{forecast_date.isoformat()}"))
+            else:
+                # Tanpa tanggal eksplisit hanya prakiraan hari ini ke depan
+                # yang dibutuhkan peta, chatbot (offset 0-2 hari), dan
+                # notifikasi. Riwayat lama tidak diambil: baris bertambah
+                # 66/hari dan jawaban Supabase terpotong pada 1.000 baris,
+                # yang akan menghilangkan tanggal terbaru lebih dulu.
+                # Riwayat kejadian chatbot memakai data DIBI lokal
+                # (get_region_history), bukan tabel ini.
+                params.append(("forecast_date", f"gte.{_today_jakarta().isoformat()}"))
             if hazard_type:
                 params.append(("hazard_type", f"eq.{hazard_type}"))
             try:

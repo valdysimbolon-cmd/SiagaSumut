@@ -220,7 +220,7 @@ Yang ditampilkan aplikasi (filter peta **Evakuasi**, data di `src/data/evacuatio
 - **Kode dan dependensi:** [build_dem_susceptibility.py](../backend/pipeline/build_dem_susceptibility.py), [requirements.txt](../backend/requirements.txt), dan [test_dem_pipeline.py](../backend/tests/test_dem_pipeline.py). Diuji dengan Python 3.14.3, NumPy 2.5.5, Rasterio 1.5.2, Shapely 2.2.0. Instalasi: `python -m pip install -r backend/requirements.txt`; proses: `python backend/pipeline/build_dem_susceptibility.py`; tes dari PowerShell di root repository:
 
   ```powershell
-  $env:PYTHONPATH = (Resolve-Path .\backend).Path
+  $env:PYTHONPATH = "$((Get-Location).Path);$((Resolve-Path .\backend).Path)"
   & .\backend\.venv\Scripts\python.exe -m unittest discover -s .\backend\tests -v
   ```
 - **Tanggal akses dan daftar tile:** tercatat di metadata hasil JSON saat skrip dijalankan.

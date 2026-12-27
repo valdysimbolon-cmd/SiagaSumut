@@ -140,14 +140,14 @@ Jangan memasukkan VAPID private key, service-role key, atau test secret ke front
 
 API melayani `GET /notifications/vapid-public-key`, `POST /notifications/push-subscriptions`, `DELETE /notifications/push-subscriptions`, serta endpoint uji lokal tersebut. Pipeline mengirim hanya ketika level tertinggi wilayah/bahaya naik dari baseline; level tetap/turun tidak mengirim. Isi push memuat wilayah, bahaya, level/skor, ringkasan hujan, tanggal prakiraan, arahan memantau BMKG/BPBD, dan tautan ke wilayah. Push service 404/410 menghapus subscription kedaluwarsa; kegagalan penerima tidak membatalkan publish forecast atau penerima lain.
 
-Tes backend memverifikasi kenaikan, level tetap/turun, deduplikasi, cleanup 410, kegagalan terisolasi, upsert wilayah, serta proteksi endpoint uji. Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026 (notifikasi Windows muncul dan klik membuka wilayah yang benar); bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS.
+Tes backend memverifikasi kenaikan, level tetap/turun, deduplikasi, cleanup 410, kegagalan terisolasi, upsert wilayah, serta proteksi endpoint uji. Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026 (notifikasi Windows muncul dan klik membuka wilayah yang benar); peringatan dari alamat publik https://siagasumut.vercel.app terbukti aktif pada 27 Desember 2026.
 
 ## Pengujian
 
 Jalankan dari folder repository `SiagaSumut` (folder terluar proyek, bukan folder `backend`):
 
 ```powershell
-$env:PYTHONPATH = (Resolve-Path .\backend).Path
+$env:PYTHONPATH = "$((Get-Location).Path);$((Resolve-Path .\backend).Path)"
 & .\backend\.venv\Scripts\python.exe -m unittest discover -s .\backend\tests -v
 & .\backend\.venv\Scripts\python.exe .\backend\pipeline\generate_supabase_seed.py --check
 ```

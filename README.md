@@ -113,7 +113,7 @@ npm run build
 Tes backend juga dijalankan dari folder `SiagaSumut` (bukan dari folder `backend`), memakai `unittest` bawaan Python tanpa paket tes tambahan:
 
 ```powershell
-$env:PYTHONPATH = (Resolve-Path .\backend).Path
+$env:PYTHONPATH = "$((Get-Location).Path);$((Resolve-Path .\backend).Path)"
 & .\backend\.venv\Scripts\python.exe -m unittest discover -s .\backend\tests -v
 ```
 

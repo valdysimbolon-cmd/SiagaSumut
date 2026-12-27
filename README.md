@@ -2,16 +2,31 @@
 
 Peta informasi kesiapsiagaan banjir dan tanah longsor untuk 33 kabupaten/kota di Sumatera Utara. Saat data API lengkap tersedia, peta menampilkan indeks `formula-v1` dari prakiraan Open-Meteo dan profil wilayah. Indeks ini bukan probabilitas terkalibrasi atau peringatan resmi.
 
+## Prasyarat
+
+- Node.js 18+ (dengan npm) — untuk frontend React + Vite.
+- Python 3.11+ — untuk backend FastAPI.
+- Akun Supabase (opsional untuk mode simulasi lokal; wajib untuk mode data live).
+- Untuk notifikasi browser: HTTPS, service worker, pasangan kunci VAPID (lihat bagian Notifikasi).
+
+## Struktur proyek
+
+- src/ — frontend React + Vite (halaman, komponen, hooks, services, utils, data).
+- backend/ — FastAPI (app/, pipeline/, supabase/migrations/, tests/).
+- docs/ — dokumentasi API, sumber data, paket kerja.
+- public/ — aset statis & data GeoJSON.
+- .github/workflows/ — CI & refresh terjadwal.
+
 ## Status data peta
 
 Status berlaku untuk tanggal prakiraan yang dipilih:
 
-- **Live:** API menyediakan pasangan banjir dan longsor untuk seluruh 33 wilayah, dan semua record berstatus `live`. Jika timestamp tidak tersedia, berada di masa depan, atau lebih tua dari 12 jam, badge menjadi **Data Lama**.
-- **Fallback:** pasangan data lengkap, tetapi setidaknya satu record memakai cache pipeline/API, bukan hasil live terbaru. Periksa waktu pembaruan.
+- **Live:** API menyediakan pasangan banjir dan longsor untuk seluruh 33 wilayah, dan semua record berstatus `live`. Jika timestamp tidak tersedia, berada di masa depan, atau lebih tua dari 12 jam, badge menjadi **Data tersimpan (lama)**.
+- **Fallback:** pasangan data lengkap, tetapi setidaknya satu record memakai cache pipeline/API, bukan hasil live terbaru. Di antarmuka ditampilkan sebagai **Data tersimpan**. Periksa waktu pembaruan.
 - **Parsial:** ada pasangan wilayah/bahaya yang tidak lengkap; nilai yang tidak tersedia pada peta memakai simulasi lokal.
 - **Simulasi:** API belum menyediakan record untuk tanggal tersebut, atau hanya data simulasi yang tersedia. Angka skenario bukan prakiraan aktual.
 - **Error:** API gagal dan tidak ada cache browser yang dapat digunakan; peta menampilkan simulasi lokal serta pesan galat dan tombol coba lagi.
-- **Cache lokal/Offline:** API tidak dipakai dan aplikasi menampilkan snapshot browser terakhir, dengan waktu sumber dan waktu penyimpanan terpisah.
+- **Cache lokal/Offline:** API tidak dipakai dan aplikasi menampilkan snapshot browser terakhir, dengan waktu sumber dan waktu penyimpanan terpisah. Di antarmuka ditampilkan sebagai **Data tersimpan di perangkat** (online) / **Offline · data tersimpan** (offline).
 - **Memuat:** permintaan API masih berlangsung dan belum ada cache browser yang dapat ditampilkan.
 
 Label **Live** menerangkan status sumber dan kelengkapan data, bukan kepastian kejadian maupun peringatan resmi. Rincian kontrak API ada di [docs/API.md](docs/API.md).
@@ -38,6 +53,15 @@ cd backend
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 .venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Variabel `.env` minimal: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, LLM_PROVIDER, GEMINI_API_KEY. Detail ada di .env.example.
+
+Tes backend:
+
+```powershell
+cd backend
+.venv\Scripts\python.exe -m pytest
 ```
 
 Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, setup Supabase, konfigurasi, dan kontrak endpoint, lihat [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).

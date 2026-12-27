@@ -8,6 +8,7 @@ Dari folder repository:
 
 ```powershell
 cd backend
+python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 .venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
@@ -25,6 +26,9 @@ Dokumentasi interaktif tersedia di `http://127.0.0.1:8000/docs`. Kontrak, filter
 4. Atur `CORS_ORIGINS` ke origin frontend yang tepat, pisahkan beberapa origin dengan koma. Wildcard `*` ditolak.
 5. Paket Kerja 3 menggunakan migration tambahan `supabase/migrations/20261220000000_add_weather_source_to_risk_forecasts.sql`; migration ini sudah diterapkan pada proyek Supabase aktif.
 6. Untuk laporan warga, terapkan migration `20261222000000_add_citizen_reports.sql`, `20261223000000_disable_direct_public_report_access.sql`, lalu `20261224000000_add_citizen_report_area_details.sql` secara berurutan. Migration terakhir menambahkan kolom kecamatan/desa dan penanda akurasi lokasi; semua harus tersedia sebelum backend revisi menerima laporan detail.
+7. Untuk notifikasi browser terapkan `20261225000000_add_browser_push_subscriptions.sql`, dan untuk catatan refresh terjadwal `20261226000000_add_forecast_refresh_runs.sql`.
+
+Urutan lengkap dari database kosong adalah kedelapan berkas di `supabase/migrations/` sesuai urutan nama berkas (20261219 sampai 20261226); daftar beserta kegunaan tiap berkas ada di README utama bagian "Urutan migration database".
 
 Kredensial tetap lokal di `backend/.env` dan diabaikan Git. Migration serta seed telah diterapkan pada proyek Supabase; API remote diverifikasi mengembalikan tepat 33 wilayah. `/health` mengembalikan 503 jika koneksi gagal atau jumlah wilayah bukan 33.
 
@@ -70,7 +74,7 @@ Model dilatih pada 2015–2022 dan diuji pada 2023–2025; artefak lokal tersimp
 
 ## Penjelasan LLM Paket Kerja 5
 
-Penjelasan risiko memakai template lokal secara default. Untuk mengaktifkan LLM, pilih satu provider pada `backend/.env`:
+Bagian ini tentang teks penjelasan per record yang dibuat pipeline refresh, bukan chatbot Asisten (chatbot dibahas di bagian Chatbot Asisten SiagaSumut dan selalu Gemini-first tanpa template). Penjelasan risiko pipeline memakai template lokal secara default. Untuk mengaktifkan LLM, pilih satu provider pada `backend/.env`:
 
 ```dotenv
 LLM_PROVIDER=groq
@@ -101,9 +105,13 @@ Untuk tes terbatas tanpa publish, gunakan `--llm-max-explanations 3` (nilai yang
 
 ## Chatbot Asisten SiagaSumut
 
-`POST /assistant/chat` menggunakan konfigurasi provider LLM yang sama. Gemini menjadi provider utama saat `LLM_PROVIDER=gemini`; bila `GROQ_API_KEY` tersedia, Groq dicoba setelah kegagalan atau penolakan validator Gemini, lalu template berbasis fakta menjadi fallback terakhir. Panggilan Gemini memakai header `x-goog-api-key`, bukan parameter URL. Error provider hanya dicatat sebagai kelas error/status agar key, prompt, dan pertanyaan pengguna tidak ikut masuk log.
+`POST /assistant/chat` adalah agen percakapan **Gemini-first** (`app/chatbot_agent.py`): pengguna bebas bertanya apa pun tanpa dropdown atau daftar pertanyaan tetap. Gemini menelaah pertanyaan beserta riwayat percakapan, memutuskan alat data apa yang dibutuhkan, backend mengeksekusi alat itu, hasilnya dikembalikan ke Gemini, dan Gemini menyusun jawaban akhir dalam bahasa Indonesia yang nyambung dengan konteks. Backend tidak memilih jawaban dan tidak punya jawaban template untuk chatbot.
 
-Setiap giliran hanya mengirim pertanyaan, beberapa pesan percakapan terakhir, fakta risiko terstruktur dari repository, dan panduan keselamatan yang relevan. Chatbot tidak menyimpan atau meng-cache prompt, konteks pribadi, atau jawabannya. Validator menolak angka, wilayah, bahaya, level, waktu, faktor, sumber cuaca, atau saran yang tidak cocok dengan fakta; pertanyaan yang melibatkan banyak record atau data yang tidak aktual tetap dijawab dari template. Tabel berasal dari fakta backend, grafik dikembalikan sebagai titik data terstruktur, dan panduan mitigasi bersama dibaca dari `src/data/mitigationGuidance.json` oleh backend maupun frontend.
+Alat yang tersedia (`app/chatbot_tools.py`): `search_regions`, `list_regions`, `get_risk`, `rank_regions`, `get_history`, `get_reports`, `get_cameras`, `get_guidance`, `get_method`, `get_data_status`, dan `search_web`. Angka SiagaSumut (skor, hujan, riwayat, laporan, kamera) wajib berasal dari alat data internal, tidak dijawab dari ingatan model. Hal di luar data SiagaSumut — penyebab dan lama kejadian historis, berita atau kejadian terbaru, konteks sungai/drainase/tata ruang — dicari dulu dengan `search_web` (`app/web_search.py`, Google News RSS dengan cadangan DuckDuckGo/Bing RSS, tanpa API key tambahan) dan diatribusikan ke sumbernya, sebelum asisten menyatakan tidak tahu. Pengetahuan umum model dipakai untuk mekanisme banjir/longsor dan penjelasan keselamatan.
+
+Konfigurasi produksi: `LLM_PROVIDER=gemini`, `GEMINI_API_KEY` hanya di backend, `LLM_MODEL=gemini-3.5-flash-lite` (model yang terbukti dipakai tim), dengan model cadangan Gemini lewat `LLM_FALLBACK_MODEL` bila model utama gagal sesudah beberapa percobaan ulang. Panggilan Gemini memakai header `x-goog-api-key`, bukan parameter URL. Validator angka memeriksa jawaban akhir terhadap fakta alat; jawaban yang memuat angka tidak cocok diminta ditulis ulang, bukan diganti template. Bila layanan AI tetap tidak terjangkau sesudah percobaan ulang dan model cadangan, asisten menjawab jujur bahwa layanan AI sedang sibuk dan meminta pertanyaan dikirim lagi. Error provider hanya dicatat sebagai kelas error/status agar key, prompt, dan pertanyaan pengguna tidak ikut masuk log.
+
+Chatbot tidak menyimpan atau meng-cache prompt, konteks pribadi, atau jawabannya. Tabel dan grafik pada jawaban berasal dari data terstruktur hasil alat, dan panduan mitigasi bersama dibaca dari `src/data/mitigationGuidance.json` oleh backend maupun frontend. Indeks yang dijelaskan tetap indeks kewaspadaan `formula-v1`, bukan prediksi tervalidasi atau peringatan resmi.
 
 ## Notifikasi browser (Web Push)
 
@@ -132,7 +140,7 @@ Jangan memasukkan VAPID private key, service-role key, atau test secret ke front
 
 API melayani `GET /notifications/vapid-public-key`, `POST /notifications/push-subscriptions`, `DELETE /notifications/push-subscriptions`, serta endpoint uji lokal tersebut. Pipeline mengirim hanya ketika level tertinggi wilayah/bahaya naik dari baseline; level tetap/turun tidak mengirim. Isi push memuat wilayah, bahaya, level/skor, ringkasan hujan, tanggal prakiraan, arahan memantau BMKG/BPBD, dan tautan ke wilayah. Push service 404/410 menghapus subscription kedaluwarsa; kegagalan penerima tidak membatalkan publish forecast atau penerima lain.
 
-Tes backend memverifikasi kenaikan, level tetap/turun, deduplikasi, cleanup 410, kegagalan terisolasi, upsert wilayah, serta proteksi endpoint uji. Bukti perangkat nyata ketika tab tertutup belum didapat karena izin browser uji ditolak. Deployment publik dan verifikasi HTTPS tetap menunggu Tahap 7.
+Tes backend memverifikasi kenaikan, level tetap/turun, deduplikasi, cleanup 410, kegagalan terisolasi, upsert wilayah, serta proteksi endpoint uji. Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026 (notifikasi Windows muncul dan klik membuka wilayah yang benar); bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS.
 
 ## Pengujian
 

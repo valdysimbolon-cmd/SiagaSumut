@@ -4,7 +4,7 @@ Peta informasi kesiapsiagaan banjir dan tanah longsor untuk 33 kabupaten/kota di
 
 ## Prasyarat
 
-- Node.js 18+ (dengan npm) — untuk frontend React + Vite.
+- Node.js 22.12+ (dengan npm) — untuk frontend React + Vite, sesuai `engines` di `package.json`.
 - Python 3.11+ — untuk backend FastAPI.
 - Akun Supabase (opsional untuk mode simulasi lokal; wajib untuk mode data live).
 - Untuk notifikasi browser: HTTPS, service worker, pasangan kunci VAPID (lihat bagian Notifikasi).
@@ -33,10 +33,15 @@ Label **Live** menerangkan status sumber dan kelengkapan data, bukan kepastian k
 
 ## Menjalankan frontend
 
+Salin contoh env frontend lalu sesuaikan bila backend tidak berjalan di alamat bawaan:
+
 ```powershell
+Copy-Item .env.example .env
 npm ci
 npm run dev
 ```
+
+`.env` frontend hanya memuat `VITE_API_BASE_URL` (origin backend, bawaan lokal `http://127.0.0.1:8000`). Jangan masukkan secret apa pun ke variabel `VITE_*` karena nilainya ikut terkirim ke browser. Untuk deploy, `VITE_API_BASE_URL` diisi origin HTTPS backend publik lewat pengaturan hosting (lihat bagian Deploy).
 
 Tes dan build:
 
@@ -50,21 +55,39 @@ npm run build
 
 ```powershell
 cd backend
+python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 .venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
+Langkah `python -m venv .venv` hanya perlu sekali saat pertama menyiapkan backend; pada penyiapan berikutnya langsung mulai dari `pip install`. Di Linux/macOS, python venv berada di `.venv/bin/python`.
+
 Variabel `.env` minimal: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, LLM_PROVIDER, GEMINI_API_KEY. Detail ada di .env.example.
 
-Tes backend:
+Tes backend (memakai `unittest` bawaan Python, tanpa paket tes tambahan):
 
 ```powershell
-cd backend
-.venv\Scripts\python.exe -m pytest
+$env:PYTHONPATH = (Resolve-Path .\backend).Path
+& .\backend\.venv\Scripts\python.exe -m unittest discover -s .\backend\tests -v
 ```
 
 Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, setup Supabase, konfigurasi, dan kontrak endpoint, lihat [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).
+
+### Urutan migration database
+
+Untuk membangun database Supabase dari nol, jalankan berkas di `backend/supabase/migrations/` lewat SQL Editor **berurutan sesuai nama berkas**:
+
+1. `20261219000000_create_siagasumut_schema.sql` — skema awal wilayah dan prakiraan risiko.
+2. `20261220000000_add_weather_source_to_risk_forecasts.sql` — sumber cuaca pada prakiraan.
+3. `20261221000000_add_notification_subscriptions.sql` — langganan notifikasi awal.
+4. `20261222000000_add_citizen_reports.sql` — tabel dan bucket foto laporan warga.
+5. `20261223000000_disable_direct_public_report_access.sql` — mencabut baca langsung laporan oleh `anon`/`authenticated`.
+6. `20261224000000_add_citizen_report_area_details.sql` — kecamatan/desa dan penanda akurasi lokasi laporan.
+7. `20261225000000_add_browser_push_subscriptions.sql` — subscription notifikasi browser (Web Push).
+8. `20261226000000_add_forecast_refresh_runs.sql` — catatan run refresh terjadwal.
+
+Sesudah migration pertama, isi data awal 33 wilayah dengan `backend/supabase/seed.sql` (dibangkitkan `backend/pipeline/generate_supabase_seed.py`).
 
 ## Lapisan peta
 
@@ -84,7 +107,7 @@ Sesudah laporan warga asli, daftar dan pin peta menampilkan enam **contoh** berl
 
 Daftar publik/API hanya memuat laporan yang dibuat dalam 7 hari terakhir. Batasnya inklusif: laporan tepat berumur 7 hari masih tampil; laporan yang lebih tua tetap tersimpan di database tetapi tidak dikembalikan `GET /reports`. Daftar diurutkan dari waktu pembuatan terbaru. Foto JPEG/PNG maksimal 5 MiB dibersihkan dari metadata dan ditampilkan melalui tautan sementara privat. Batas kirim adalah lima laporan per alamat IP per jam per proses backend.
 
-Untuk Supabase, terapkan migration laporan secara berurutan: `20261222000000_add_citizen_reports.sql`, `20261223000000_disable_direct_public_report_access.sql`, lalu `20261224000000_add_citizen_report_area_details.sql`. Migration akses mencabut baca langsung `anon`/`authenticated`; migration terakhir menambah nama/kode kecamatan/desa dan penanda akurasi lokasi. Endpoint FastAPI tetap menyajikan daftar publik yang dibatasi tujuh hari. Ketiga migration tersedia di repo; penerapan ke proyek Supabase live belum diverifikasi dari workspace ini.
+Untuk Supabase, terapkan migration laporan secara berurutan: `20261222000000_add_citizen_reports.sql`, `20261223000000_disable_direct_public_report_access.sql`, lalu `20261224000000_add_citizen_report_area_details.sql`. Migration akses mencabut baca langsung `anon`/`authenticated`; migration terakhir menambah nama/kode kecamatan/desa dan penanda akurasi lokasi. Endpoint FastAPI tetap menyajikan daftar publik yang dibatasi tujuh hari. Ketiga migration sudah diterapkan ke proyek Supabase tim dan unggahan laporan berfoto sudah terbukti bekerja dari pengujian lokal tim pada 25 Desember 2026.
 
 ## Refresh data terjadwal
 
@@ -105,33 +128,33 @@ Jadwal publik **belum diklaim aktif** sebelum langkah di atas dilakukan dan dua 
 
 ## Deploy ke Vercel
 
-**Status: menunggu akses akun dan origin API publik.** Di workspace ini tidak tersedia Vercel CLI, token/project link, atau URL publik untuk backend FastAPI. Vercel hanya meng-host frontend; jangan arahkan `VITE_API_BASE_URL` ke Supabase atau `localhost`. Build produksi Vercel akan gagal jika variabel API kosong, bukan HTTPS, atau mengarah ke localhost.
+**Status per 27 Desember 2026: semua fungsi utama terbukti di lokal dan deploy publik sedang dikerjakan tim.** Belum ada URL live final yang dicatat di sini. Vercel hanya meng-host frontend; backend FastAPI di-host terpisah di layanan HTTPS. Jangan arahkan `VITE_API_BASE_URL` ke Supabase atau `localhost`. Build produksi Vercel akan gagal jika variabel API kosong, bukan HTTPS, atau mengarah ke localhost.
 
 Persiapan Vercel:
 
 - Repository GitHub: `valdysimbolon-cmd/SiagaSumut`, production branch: `main`.
 - Root directory: `.`; framework: Vite; install command: `npm ci`; build command: `npm run build`; output directory: `dist`.
 - [vercel.json](vercel.json) mengarahkan semua path aplikasi ke SPA entry point agar rute React dapat dimuat ulang.
-- Production preview lokal mengembalikan HTTP 200 untuk `/`, `/panduan`, `/metode`, dan `/asisten`. Rewrite Vercel yang berjalan di deployment publik belum dapat diuji tanpa akses proyek.
+- Production preview lokal mengembalikan HTTP 200 untuk `/`, `/panduan`, `/metode`, dan `/asisten`. Rewrite Vercel di deployment publik diuji sesudah deploy selesai.
 - Tambahkan `VITE_API_BASE_URL` pada Vercel Project Settings → Environment Variables untuk Production (dan Preview jika preview deployments dipakai). Nilainya harus origin HTTPS backend FastAPI yang sudah publik, misalnya `https://api.<domain-tim>` tanpa path.
 
 Backend harus lebih dahulu tersedia di host publik dan lulus `GET /health` serta `GET /risks?date=YYYY-MM-DD`. Konfigurasikan `CORS_ORIGINS` pada backend hanya dengan origin Vercel/custom domain yang digunakan, tanpa wildcard. Simpan `SUPABASE_SERVICE_ROLE_KEY` dan token server lain hanya pada backend; jangan masukkan secret ke `VITE_*` atau Vercel frontend.
 
-Langkah manual setelah pemilik akun memberikan akses:
+Langkah manual deploy:
 
-1. Deploy backend FastAPI ke host publik yang disetujui tim; set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, dan `CORS_ORIGINS` di lingkungan server. Pertahankan `PUSH_NOTIFICATIONS_ENABLED=false` sampai migration browser push, VAPID, HTTPS, dan pengiriman uji terverifikasi.
+1. Deploy backend FastAPI ke host publik HTTPS (root directory `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health`); set env produksi di lingkungan server: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS` (origin situs live), `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `LLM_MODEL=gemini-3.5-flash-lite`, `PUSH_NOTIFICATIONS_ENABLED=true`, `PUSH_SUBSCRIPTION_STORE=supabase`, pasangan VAPID, dan `NOTIFICATION_APP_URL` (origin HTTPS situs live). Jangan menyalin `backend/.env.example` apa adanya karena itu contoh lokal (`LLM_PROVIDER=none` dan push mati), dan jangan memasang `PUSH_TEST_SECRET` di server publik.
 2. Di Vercel Dashboard pilih **Add New → Project**, import `valdysimbolon-cmd/SiagaSumut`, pilih branch `main`, dan pastikan pengaturan build/output di atas.
 3. Isi `VITE_API_BASE_URL` dengan origin HTTPS backend, lalu deploy Production dari `main`.
 4. Buka URL Vercel, periksa `/`, `/panduan`, `/metode`, dan `/asisten` langsung serta setelah refresh. Pastikan `/health` backend sehat, status data di peta sesuai respons API, pencarian/detail berfungsi, dan browser console tidak memiliki error yang menghalangi.
 5. Catat URL Vercel publik yang lolos pemeriksaan di bagian ini dan di [STATUS_CAPAIAN_SIAGASUMUT.md](STATUS_CAPAIAN_SIAGASUMUT.md).
 
-Belum ada URL live yang dapat dicatat atau diuji dari luar; langkah deploy publik menunggu akses akun Vercel serta URL backend produksi.
+URL live final dicatat di bagian ini sesudah deploy dan pengujian dari alamat publik selesai; sampai saat itu situs yang dipresentasikan adalah build dari commit yang sama yang dijalankan lokal.
 
 ## Notifikasi
 
 Kanal peringatan otomatis adalah **notifikasi browser (Web Push)**, bukan Telegram atau WhatsApp. Pengguna mengaktifkannya sekali dari panel wilayah, memilih satu atau lebih kabupaten/kota, lalu dapat menerima push saat tab situs tertutup. Pengiriman mensyaratkan izin browser, service worker, backend HTTPS, pasangan kunci VAPID, dan migration Supabase; `localhost` diizinkan untuk uji lokal. Di iPhone/iPad, tambahkan situs ke Layar Utama dan buka dari ikon tersebut (iOS/iPadOS 16.4 atau lebih baru).
 
-Implementasi dan pengujian backend tersedia, termasuk uji lokal terkunci yang hanya menerima loopback dan `PUSH_TEST_SECRET`. Bukti notifikasi nyata ketika tab tertutup belum didapat karena izin browser uji ditolak; notifikasi di origin publik juga belum diuji. Tahap 7 menunggu deploy HTTPS ke Vercel dan backend publik. Petunjuk, endpoint, migration, dan variabel lingkungan ada di [docs/PAKET_7_NOTIFIKASI_LIVE.md](docs/PAKET_7_NOTIFIKASI_LIVE.md) dan [docs/API.md](docs/API.md).
+Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windows muncul dari uji terkunci loopback dan kliknya membuka situs pada wilayah yang benar. Bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS selesai. Petunjuk, endpoint, migration, dan variabel lingkungan ada di [docs/PAKET_7_NOTIFIKASI_LIVE.md](docs/PAKET_7_NOTIFIKASI_LIVE.md) dan [docs/API.md](docs/API.md).
 
 ## Data dan atribusi
 
@@ -139,6 +162,8 @@ Implementasi dan pengujian backend tersedia, termasuk uji lokal terkunci yang ha
 - **Batas ADM2:** geoBoundaries Indonesia ADM2, boundary ID `IDN-ADM2-22746128`, tahun batas 2020; sumber BPS, World Food Programme, dan OCHA ROAP. Lisensi CC BY 3.0 IGO. Atribusi lengkap, versi, dan URL snapshot ada di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
 - **Koordinat permukiman:** Open-Meteo/GeoNames dan, untuk dua titik yang ditinjau manual, OpenStreetMap Nominatim. Atribusi peta: © OpenStreetMap contributors, <https://www.openstreetmap.org/copyright>.
 - **Topografi:** Copernicus DEM GLO-30, dengan syarat lisensi/atribusi Copernicus yang dicatat di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
+- **Basemap peta:** Esri World Street Map, ubin dari `server.arcgisonline.com`. Atribusi pada peta: “Tiles © Esri — Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, and the GIS User Community”.
+- **Batas kecamatan dan desa/kelurahan:** Badan Informasi Geospasial (BIG), `BATAS_DESAKEL_AR`, Edisi Juni 2026 (pemutakhiran edisi Desember 2025), katalog data.go.id dan BIG RBI MapServer. Atribusi: “Badan Informasi Geospasial (BIG), BATAS_DESAKEL_AR, Edisi Juni 2026; batas kecamatan merupakan data turunan yang diagregasi berdasarkan KDCPUM.” Batas visual bukan penetapan hukum; rincian dan catatan kualitas ada di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
 - **Cuaca historis eksperimen:** Open-Meteo Historical Weather API, ERA5 reanalysis (33 titik Sumatera Utara, 2015–2025), CC BY 4.0 dan ketentuan API gratis nonkomersial; atribusi dan batas penggunaan ada di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
 
 CSV mentah DIBI dan GeoTIFF mentah tidak disertakan dalam repository. Snapshot ERA5 hanya memuat subset hujan untuk 33 titik yang diperlukan. Cara memperoleh, memproses ulang, lisensi, kualitas, dan keterbatasan sumber dirinci di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).

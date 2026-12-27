@@ -4,6 +4,7 @@ Peta informasi kesiapsiagaan banjir dan tanah longsor untuk 33 kabupaten/kota di
 
 ## Prasyarat
 
+- Git — untuk mengambil kode dari GitHub.
 - Node.js 22.12+ (dengan npm) — untuk frontend React + Vite, sesuai `engines` di `package.json`.
 - Python 3.11+ — untuk backend FastAPI.
 - Akun Supabase (opsional untuk mode simulasi lokal; wajib untuk mode data live).
@@ -31,9 +32,59 @@ Status berlaku untuk tanggal prakiraan yang dipilih:
 
 Label **Live** menerangkan status sumber dan kelengkapan data, bukan kepastian kejadian maupun peringatan resmi. Rincian kontrak API ada di [docs/API.md](docs/API.md).
 
-## Menjalankan frontend
+## Instalasi dan menjalankan lokal
 
-Salin contoh env frontend lalu sesuaikan bila backend tidak berjalan di alamat bawaan:
+SiagaSumut terdiri dari dua bagian yang berjalan bersamaan: **backend** (server data dan chatbot) dan **frontend** (tampilan web). Keduanya dijalankan di dua terminal terpisah, dan kedua terminal itu harus tetap terbuka selama situs dipakai. Ikuti langkah berikut berurutan; contoh perintah memakai PowerShell Windows.
+
+### Langkah 1 — Ambil kode dari GitHub
+
+Kegunaan: menyalin seluruh kode proyek ke komputer.
+
+```powershell
+git clone https://github.com/valdysimbolon-cmd/SiagaSumut.git
+cd SiagaSumut
+```
+
+Tanda berhasil: folder `SiagaSumut` terbentuk dan terminal berada di dalamnya. Semua langkah berikutnya dijalankan dari folder ini, kecuali disebutkan lain.
+
+### Langkah 2 — Siapkan dan jalankan backend (terminal pertama)
+
+Kegunaan: menyiapkan server data; tanpa backend, peta hanya menampilkan data simulasi dan chatbot tidak bisa menjawab.
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Perintah `python -m venv .venv` hanya perlu sekali saat pertama kali; berikutnya langsung mulai dari `pip install`. Di Linux/macOS, python venv berada di `.venv/bin/python`. Tanda berhasil: pemasangan paket selesai tanpa pesan error merah.
+
+Sesudah itu atur isi `backend/.env` sesuai tabel variabel di bawah, lalu jalankan backend:
+
+```powershell
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Tanda berhasil: muncul tulisan `Application startup complete`. Biarkan terminal pertama ini terbuka. Untuk memeriksa, buka `http://127.0.0.1:8000/health` di browser; jawaban sehat berbunyi `"status":"ok"` dan `"regionCount":33`.
+
+### Variabel lingkungan backend (`backend/.env`)
+
+| Variabel | Wajib? | Kegunaan |
+|---|---|---|
+| `CORS_ORIGINS` | Wajib | Alamat frontend yang boleh mengakses backend. Contoh lokal di `.env.example` sudah benar, tidak perlu diubah. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Opsional | Membaca data live dari Supabase. Tanpa keduanya backend berjalan mode simulasi lokal: situs tetap terbuka, tetapi angka peta bukan prakiraan aktual. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Opsional | Menulis data ke Supabase: menerbitkan skor hasil pipeline dan menerima laporan warga. Hanya di backend, jangan pernah di frontend. |
+| `LLM_PROVIDER`, `GEMINI_API_KEY` | Opsional | Menghidupkan chatbot Asisten. Contoh env berisi `LLM_PROVIDER=none` sehingga chatbot mati; ubah menjadi `LLM_PROVIDER=gemini` dan isi `GEMINI_API_KEY` dengan API key Gemini sendiri. |
+| `LLM_MODEL` | Opsional | Model Gemini chatbot; contoh env sudah mengisi `gemini-3.5-flash-lite`, biarkan apa adanya. |
+| `PUSH_NOTIFICATIONS_ENABLED`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Opsional | Notifikasi browser. Cara membuat pasangan kunci VAPID ada di bagian Notifikasi. |
+| `NOTIFICATION_APP_URL` | Opsional | Alamat situs yang dibuka saat notifikasi diklik; contoh lokal sudah benar. |
+
+Variabel lain di `.env.example` adalah pengaturan lanjutan (refresh terjadwal, batas panggilan LLM) dan aman dibiarkan bawaan untuk menjalankan lokal.
+
+### Langkah 3 — Siapkan dan jalankan frontend (terminal kedua)
+
+Kegunaan: menyiapkan tampilan web yang dibuka pengguna. Buka terminal baru, masuk folder `SiagaSumut`, lalu:
 
 ```powershell
 Copy-Item .env.example .env
@@ -41,9 +92,15 @@ npm ci
 npm run dev
 ```
 
-`.env` frontend hanya memuat `VITE_API_BASE_URL` (origin backend, bawaan lokal `http://127.0.0.1:8000`). Jangan masukkan secret apa pun ke variabel `VITE_*` karena nilainya ikut terkirim ke browser. Untuk deploy, `VITE_API_BASE_URL` diisi origin HTTPS backend publik lewat pengaturan hosting (lihat bagian Deploy).
+`.env` frontend hanya memuat `VITE_API_BASE_URL`, alamat backend, bawaannya `http://127.0.0.1:8000` dan sudah cocok dengan langkah 2. Jangan masukkan secret apa pun ke variabel `VITE_*` karena nilainya ikut terkirim ke browser. Tanda berhasil: muncul tulisan `Local: http://127.0.0.1:5173/`. Biarkan terminal kedua ini juga terbuka.
 
-Tes dan build:
+### Langkah 4 — Buka situs
+
+Buka `http://127.0.0.1:5173` di browser. Tanda berhasil: peta Sumatera Utara tampil dengan 33 kabupaten/kota. Label status data menunjukkan sumbernya: **Live** bila Supabase terkonfigurasi dan data segar, **Simulasi** atau **Data tersimpan** bila berjalan tanpa Supabase. Untuk berhenti, tekan `Ctrl+C` di kedua terminal.
+
+### Langkah 5 — Menjalankan tes (opsional)
+
+Kegunaan: membuktikan kode tidak rusak. Tes frontend dijalankan dari folder `SiagaSumut`:
 
 ```powershell
 npm test
@@ -51,32 +108,18 @@ npm run lint
 npm run build
 ```
 
-## Menjalankan backend lokal
-
-```powershell
-cd backend
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Langkah `python -m venv .venv` hanya perlu sekali saat pertama menyiapkan backend; pada penyiapan berikutnya langsung mulai dari `pip install`. Di Linux/macOS, python venv berada di `.venv/bin/python`.
-
-Variabel `.env` minimal: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, LLM_PROVIDER, GEMINI_API_KEY. Detail ada di .env.example.
-
-Tes backend (memakai `unittest` bawaan Python, tanpa paket tes tambahan):
+Tes backend juga dijalankan dari folder `SiagaSumut` (bukan dari folder `backend`), memakai `unittest` bawaan Python tanpa paket tes tambahan:
 
 ```powershell
 $env:PYTHONPATH = (Resolve-Path .\backend).Path
 & .\backend\.venv\Scripts\python.exe -m unittest discover -s .\backend\tests -v
 ```
 
-Backend lokal memakai profil gabungan dan fixture risiko simulasi. Untuk skema, setup Supabase, konfigurasi, dan kontrak endpoint, lihat [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).
+Tanda berhasil: tes frontend semua lulus dan tes backend berakhir `OK`.
 
-### Urutan migration database
+### Database Supabase (opsional, untuk data live)
 
-Untuk membangun database Supabase dari nol, jalankan berkas di `backend/supabase/migrations/` lewat SQL Editor **berurutan sesuai nama berkas**:
+Mode simulasi lokal tidak membutuhkan database. Untuk data live, buat proyek Supabase lalu jalankan berkas di `backend/supabase/migrations/` lewat SQL Editor **berurutan sesuai nama berkas**:
 
 1. `20261219000000_create_siagasumut_schema.sql` — skema awal wilayah dan prakiraan risiko.
 2. `20261220000000_add_weather_source_to_risk_forecasts.sql` — sumber cuaca pada prakiraan.
@@ -87,7 +130,9 @@ Untuk membangun database Supabase dari nol, jalankan berkas di `backend/supabase
 7. `20261225000000_add_browser_push_subscriptions.sql` — subscription notifikasi browser (Web Push).
 8. `20261226000000_add_forecast_refresh_runs.sql` — catatan run refresh terjadwal.
 
-Sesudah migration pertama, isi data awal 33 wilayah dengan `backend/supabase/seed.sql` (dibangkitkan `backend/pipeline/generate_supabase_seed.py`).
+Sesudah migration pertama, isi data awal 33 wilayah dengan menjalankan isi berkas `backend/supabase/seed.sql` di SQL Editor. Berkas seed itu sudah tersedia di repository dan tinggal dijalankan, tidak perlu dibangkitkan ulang. Terakhir isi `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` di `backend/.env`, lalu restart backend.
+
+Rincian backend, pipeline penghitung skor, dan kontrak endpoint ada di [backend/README.md](backend/README.md) dan [docs/API.md](docs/API.md).
 
 ## Lapisan peta
 
@@ -154,7 +199,13 @@ URL live final dicatat di bagian ini sesudah deploy dan pengujian dari alamat pu
 
 Kanal peringatan otomatis adalah **notifikasi browser (Web Push)**, bukan Telegram atau WhatsApp. Pengguna mengaktifkannya sekali dari panel wilayah, memilih satu atau lebih kabupaten/kota, lalu dapat menerima push saat tab situs tertutup. Pengiriman mensyaratkan izin browser, service worker, backend HTTPS, pasangan kunci VAPID, dan migration Supabase; `localhost` diizinkan untuk uji lokal. Di iPhone/iPad, tambahkan situs ke Layar Utama dan buka dari ikon tersebut (iOS/iPadOS 16.4 atau lebih baru).
 
-Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windows muncul dari uji terkunci loopback dan kliknya membuka situs pada wilayah yang benar. Bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS selesai. Petunjuk, endpoint, migration, dan variabel lingkungan ada di [docs/API.md](docs/API.md).
+Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windows muncul dari uji terkunci loopback dan kliknya membuka situs pada wilayah yang benar. Bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS selesai. Untuk membuat pasangan kunci VAPID sendiri, jalankan perintah berikut di terminal mana pun yang sudah terpasang Node.js:
+
+```powershell
+npx web-push generate-vapid-keys --json
+```
+
+Perintah itu mencetak `publicKey` dan `privateKey`. Isi `VAPID_PUBLIC_KEY` dengan `publicKey`, `VAPID_PRIVATE_KEY` dengan `privateKey`, `VAPID_SUBJECT` dengan alamat kontak berbentuk `mailto:email@contoh.id`, lalu set `PUSH_NOTIFICATIONS_ENABLED=true` di `backend/.env` dan restart backend. Kunci privat hanya disimpan di backend, jangan dimasukkan ke frontend atau repository. Petunjuk, endpoint, migration, dan variabel lingkungan selengkapnya ada di [docs/API.md](docs/API.md).
 
 ## Data dan atribusi
 

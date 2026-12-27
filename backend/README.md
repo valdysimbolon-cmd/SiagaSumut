@@ -21,7 +21,7 @@ Dokumentasi interaktif tersedia di `http://127.0.0.1:8000/docs`. Kontrak, filter
 ## Menyiapkan Supabase
 
 1. Buat proyek Supabase dan jalankan `supabase/migrations/20261219000000_create_siagasumut_schema.sql` melalui SQL Editor.
-2. Dari folder `backend`, jalankan `python pipeline/generate_supabase_seed.py`. Skrip menghasilkan `supabase/seed.sql` dari profil 33 wilayah terproses; periksa lalu jalankan berkas itu melalui SQL Editor.
+2. Jalankan isi berkas `supabase/seed.sql` melalui SQL Editor untuk mengisi data awal 33 wilayah. Berkas seed itu sudah tersedia di repository dan tinggal dijalankan, tidak perlu dibangkitkan ulang.
 3. Isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` pada `backend/.env`. Keduanya wajib diisi bersama untuk pembacaan data umum. Endpoint laporan warga juga memerlukan `SUPABASE_SERVICE_ROLE_KEY` di backend; jangan masukkan service-role key ke frontend atau repository.
 4. Atur `CORS_ORIGINS` ke origin frontend yang tepat, pisahkan beberapa origin dengan koma. Wildcard `*` ditolak.
 5. Paket Kerja 3 menggunakan migration tambahan `supabase/migrations/20261220000000_add_weather_source_to_risk_forecasts.sql`; migration ini sudah diterapkan pada proyek Supabase aktif.
@@ -144,7 +144,7 @@ Tes backend memverifikasi kenaikan, level tetap/turun, deduplikasi, cleanup 410,
 
 ## Pengujian
 
-Jalankan dari folder repository:
+Jalankan dari folder repository `SiagaSumut` (folder terluar proyek, bukan folder `backend`):
 
 ```powershell
 $env:PYTHONPATH = (Resolve-Path .\backend).Path

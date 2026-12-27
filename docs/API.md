@@ -1,6 +1,6 @@
 # API SiagaSumut
 
-Backend FastAPI menyediakan kontrak data wilayah dan risiko untuk frontend. Skor formula Paket Kerja 3 sudah terhubung; jika memakai cache lokal, API/UI menandainya **fallback**. Data simulasi hanya digunakan bila prakiraan lengkap belum tersedia dan bukan peringatan resmi.
+Backend FastAPI menyediakan kontrak data wilayah dan risiko untuk frontend. Skor `formula-v1` terhubung ke data live; jika memakai cache pipeline, API menandainya `dataStatus: "fallback"` dan antarmuka menampilkannya sebagai **Data tersimpan**. Data simulasi hanya digunakan bila prakiraan lengkap belum tersedia dan bukan peringatan resmi.
 
 ## Menjalankan
 
@@ -68,11 +68,11 @@ Filter tanggal dan/atau jenis bahaya (`flood`, `landslide`). Jika hasil Supabase
 
 Untuk tanggal terpilih, frontend mengharapkan satu record banjir dan satu record longsor pada masing-masing 33 wilayah (66 pasangan wilayah/bahaya):
 
-- **Live:** semua pasangan tersedia dan setiap record berstatus `live`. Jika timestamp `generatedAt` tidak tersedia, berada di masa depan, atau lebih dari 12 jam, antarmuka menampilkan **Data Lama**, bukan badge Live.
-- **Fallback:** pasangan lengkap dan setidaknya satu record berstatus `fallback`; API sedang menyajikan cache pipeline, bukan seluruhnya data live terbaru.
+- **Live:** semua pasangan tersedia dan setiap record berstatus `live`. Jika timestamp `generatedAt` tidak tersedia, berada di masa depan, atau lebih dari 12 jam, antarmuka menampilkan **Data tersimpan (lama)**, bukan badge Live.
+- **Fallback:** pasangan lengkap dan setidaknya satu record berstatus `fallback`; API sedang menyajikan cache pipeline, bukan seluruhnya data live terbaru. Di antarmuka ditampilkan sebagai **Data tersimpan**.
 - **Parsial:** pasangan tidak lengkap/duplikat atau status record tidak lengkap. Nilai yang hilang di peta diganti simulasi lokal dan ditandai.
 - **Simulasi:** tidak ada record API untuk tanggal itu, atau semua record berstatus `simulation`; nilainya bukan prakiraan aktual.
-- **Error:** API gagal tanpa snapshot browser yang valid; peta menampilkan simulasi lokal dan pesan galat. Jika snapshot browser tersedia, label menjadi **Cache lokal** atau **Offline · cache lokal** dan waktunya ditampilkan terpisah dari waktu sumber.
+- **Error:** API gagal tanpa snapshot browser yang valid; peta menampilkan simulasi lokal dan pesan galat. Jika snapshot browser tersedia, label menjadi **Data tersimpan di perangkat** (online) atau **Offline · data tersimpan** (offline), dan waktunya ditampilkan terpisah dari waktu sumber.
 - **Memuat:** permintaan API masih berlangsung tanpa snapshot browser yang dapat ditampilkan.
 
 Status `live` hanya menjelaskan sumber dan kelengkapan data; status ini bukan kepastian kejadian maupun peringatan resmi. Cache browser tidak dianggap data live.
@@ -177,7 +177,7 @@ where schemaname = 'storage' and tablename = 'objects'
 order by policyname;
 ```
 
-Tes lokal backend dan frontend memverifikasi kirim tanpa token, daftar langsung, pilihan dan penyimpanan detail lokasi, batas tujuh hari, batas IP, validasi foto, serta tidak adanya endpoint moderasi. Ketiga migration sudah ada di repo, tetapi belum diterapkan atau diverifikasi live pada proyek Supabase dari workspace ini. Sebelum deploy backend, jalankan ketiga migration dan pastikan `anon`/`authenticated` tidak dapat membaca tabel/bucket secara langsung, `service_role` dapat menulis, RLS aktif, serta rate limiting proxy/WAF sesuai topologi multi-worker. Rate limiter aplikasi saat ini per proses.
+Tes lokal backend dan frontend memverifikasi kirim tanpa token, daftar langsung, pilihan dan penyimpanan detail lokasi, batas tujuh hari, batas IP, validasi foto, serta tidak adanya endpoint moderasi. Ketiga migration sudah diterapkan dan unggahan laporan berfoto terbukti pada proyek Supabase. Sebelum deploy backend ke lingkungan baru, jalankan ketiga migration dan pastikan `anon`/`authenticated` tidak dapat membaca tabel/bucket secara langsung, `service_role` dapat menulis, RLS aktif, serta rate limiting proxy/WAF sesuai topologi multi-worker. Rate limiter aplikasi saat ini per proses.
 
 ### Notifikasi browser (Web Push)
 
@@ -194,11 +194,11 @@ Sesudah `python -m pipeline.run_forecasts --publish` menyimpan forecast, pipelin
 
 Konfigurasi backend: `PUSH_NOTIFICATIONS_ENABLED`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SUBSCRIPTION_STORE`, `PUSH_TEST_SECRET`, `NOTIFICATION_APP_URL`, `NOTIFICATION_MIN_INTERVAL_SECONDS`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `CORS_ORIGINS`. Pasangan VAPID dan subject harus diisi bersama; private key hanya di backend dan tidak boleh dimasukkan ke `VITE_*`. Aktifkan `PUSH_NOTIFICATIONS_ENABLED=true` hanya setelah migrasi dan pengiriman uji siap. `PUSH_TEST_SECRET` lokal minimal 32 karakter.
 
-Tes backend mencakup kenaikan, level tetap/turun, deduplikasi, cleanup 410, kegagalan terisolasi, upsert pilihan wilayah, dan endpoint uji yang dibatasi loopback. **Bukti notifikasi perangkat saat tab tertutup belum didapat** karena izin browser uji ditolak. Pengiriman publik juga belum diuji; Tahap 7 menunggu deployment HTTPS Vercel dan backend publik.
+Tes backend mencakup kenaikan, level tetap/turun, deduplikasi, cleanup 410, kegagalan terisolasi, upsert pilihan wilayah, dan endpoint uji yang dibatasi loopback. Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windows muncul saat tab tertutup dan kliknya membuka situs pada wilayah yang benar. Bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS.
 
 ## Supabase, keamanan, dan batasan
 
-Migration membuat tabel `regions`, `weather_forecasts`, `risk_forecasts`, `historical_events`, dan `model_metadata`; semua mengaktifkan RLS. Kebijakan anon/authenticated hanya memberi SELECT, sedangkan penulisan tidak dibuka ke browser. Migration `20261225000000_add_browser_push_subscriptions.sql` menambahkan tabel privat browser push yang hanya diakses `service_role`; migration tersebut perlu diterapkan sebelum penyimpanan push Supabase digunakan. Migration menggunakan `region_type` serta JSONB `dem_stats`/`dibi_history` untuk mempertahankan profil sumber. Migration tambahan Paket Kerja 3 menambahkan `weather_source` ke `risk_forecasts` dan sudah diterapkan pada proyek aktif. Publish terverifikasi menyimpan 99 baris cuaca dan 198 baris risiko.
+Migration membuat tabel `regions`, `weather_forecasts`, `risk_forecasts`, `historical_events`, dan `model_metadata`; semua mengaktifkan RLS. Kebijakan anon/authenticated hanya memberi SELECT, sedangkan penulisan tidak dibuka ke browser. Migration `20261225000000_add_browser_push_subscriptions.sql` menambahkan tabel privat browser push yang hanya diakses `service_role`; migration tersebut perlu diterapkan sebelum penyimpanan push Supabase digunakan. Migration menggunakan `region_type` serta JSONB `dem_stats`/`dibi_history` untuk mempertahankan profil sumber. Migration tambahan menambahkan `weather_source` ke `risk_forecasts` dan sudah diterapkan pada proyek aktif. Publish terverifikasi menyimpan 99 baris cuaca dan 198 baris risiko.
 
 Seed idempoten untuk tepat 33 wilayah dibuat dari profil gabungan dengan:
 
@@ -208,9 +208,9 @@ python pipeline/generate_supabase_seed.py
 python pipeline/generate_supabase_seed.py --check
 ```
 
-Migration dan seed Paket 2 telah diterapkan ke proyek Supabase pemilik workspace, lalu diverifikasi melalui backend: 33 wilayah unik tersedia dan permintaan anon untuk menulis ditolak. Migration Paket 3 belum diterapkan; skor hasil pipeline belum dipublikasikan. Kredensial tetap lokal di `backend/.env` dan tidak masuk Git. Konfigurasi CORS menolak wildcard dan default hanya mengizinkan localhost port Vite. Ganti `CORS_ORIGINS` dengan origin frontend production sebelum konfigurasi hosting. Kegagalan koneksi Supabase dikembalikan sebagai 503; bila cache skor tersedia, hasil diberi status `fallback`.
+Migration dan seed telah diterapkan ke proyek Supabase pemilik workspace, lalu diverifikasi melalui backend: 33 wilayah unik tersedia, permintaan anon untuk menulis ditolak, dan skor hasil pipeline terpublikasi. Kredensial tetap lokal di `backend/.env` dan tidak masuk Git. Konfigurasi CORS menolak wildcard dan default hanya mengizinkan localhost port Vite. Ganti `CORS_ORIGINS` dengan origin frontend production sebelum konfigurasi hosting. Kegagalan koneksi Supabase dikembalikan sebagai 503; bila cache skor tersedia, hasil diberi status `fallback`.
 
-Pipeline skor dapat dijalankan dari folder `backend` dengan `python -m pipeline.run_forecasts`; dry-run membuat cache, sedangkan `--publish` memerlukan `SUPABASE_SERVICE_ROLE_KEY` backend-only setelah migration Paket 3. Frontend memakai API dan menampilkan status data, hujan, sumber, lima wilayah teratas, serta tren tiga hari. Cache berstatus `fallback`; jangan menganggapnya sudah tersimpan di Supabase.
+Pipeline skor dapat dijalankan dari folder `backend` dengan `python -m pipeline.run_forecasts`; dry-run membuat cache, sedangkan `--publish` memerlukan `SUPABASE_SERVICE_ROLE_KEY` backend-only setelah migration diterapkan. Frontend memakai API dan menampilkan status data, hujan, sumber, lima wilayah teratas, serta tren tiga hari. Cache berstatus `fallback`; jangan menganggapnya sudah tersimpan di Supabase.
 
 ## Refresh data internal
 

@@ -98,7 +98,7 @@ Script berhenti dengan error jika lisensi API berubah, geometri yang dipetakan t
 
 ## Batas kecamatan dan desa/kelurahan BIG (Paket 7.5)
 
-**Status:** subset Sumut telah diintegrasikan pada peta dengan atribusi. Katalog menandai kedua dataset “Terbuka”; lisensi spesifik dataset tidak dicantumkan, tetapi pemeriksaan tidak menemukan syarat dataset yang bertentangan dengan penggunaan bernilai tambah, atribusi BIG, dan tidak menjual ulang data mentah. Keputusan dan bukti terperinci ada di [audit sumber Paket 7](PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md).
+**Status:** subset Sumut telah diintegrasikan pada peta dengan atribusi. Katalog menandai kedua dataset “Terbuka”; lisensi spesifik dataset tidak dicantumkan, tetapi pemeriksaan tidak menemukan syarat dataset yang bertentangan dengan penggunaan bernilai tambah, atribusi BIG, dan tidak menjual ulang data mentah.
 
 | Tingkat | Dataset/edisi | URL resmi |
 |---|---|---|

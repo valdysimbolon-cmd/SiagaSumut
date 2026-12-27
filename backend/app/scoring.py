@@ -6,6 +6,14 @@ from app.config import Settings
 from app.explanation import ExplanationGenerator
 
 
+# Batas normalisasi hujan (mm): skor komponen hujan mencapai 100 pada
+# nilai ini. Satu-satunya sumber nilai untuk scoring dan pipeline.
+RAINFALL_CAPS_MM = {
+    "rain_today": 150,
+    "rain_3d": 250,
+    "rain_7d": 300,
+}
+
 WEIGHTS = {
     "flood": {
         "rain_today": 0.40,
@@ -188,9 +196,9 @@ def build_forecasts(
             })
 
             rain_scores = {
-                "rain_today": min(100.0, rainfall / 150 * 100),
-                "rain_3d": min(100.0, rainfall_3d / 250 * 100),
-                "rain_7d": min(100.0, rainfall_7d / 300 * 100),
+                "rain_today": min(100.0, rainfall / RAINFALL_CAPS_MM["rain_today"] * 100),
+                "rain_3d": min(100.0, rainfall_3d / RAINFALL_CAPS_MM["rain_3d"] * 100),
+                "rain_7d": min(100.0, rainfall_7d / RAINFALL_CAPS_MM["rain_7d"] * 100),
             }
             for hazard, weights in WEIGHTS.items():
                 susceptibility = _nonnegative_number(

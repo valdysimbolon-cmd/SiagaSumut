@@ -13,7 +13,7 @@ Peta informasi kesiapsiagaan banjir dan tanah longsor untuk 33 kabupaten/kota di
 
 - src/ — frontend React + Vite (halaman, komponen, hooks, services, utils, data).
 - backend/ — FastAPI (app/, pipeline/, supabase/migrations/, tests/).
-- docs/ — dokumentasi API, sumber data, paket kerja.
+- docs/ — dokumentasi API dan sumber data.
 - public/ — aset statis & data GeoJSON.
 - .github/workflows/ — CI & refresh terjadwal.
 
@@ -93,7 +93,7 @@ Sesudah migration pertama, isi data awal 33 wilayah dengan `backend/supabase/see
 
 Peta menyediakan filter **Indeks Bahaya**, **Laporan Warga**, **Kamera**, dan **Evakuasi** yang dapat dinyalakan sendiri-sendiri maupun bersamaan. Indeks bahaya tetap merupakan indeks kewaspadaan, bukan probabilitas atau peringatan resmi. Laporan baru langsung muncul sebagai pin selama termasuk dalam jendela publik 7 hari; koordinat pin publik dibulatkan dua desimal (perkiraan sekitar 1 km), diberi label belum terverifikasi resmi, dan tidak mengubah skor risiko.
 
-Filter **Kamera** menampilkan 303 titik kamera publik Sumatera Utara: Kota Medan 201 (200 ATCS Indonesia + 1 MedanHub), Kota Pematangsiantar 50, Kab. Asahan 23, Kab. Karo 19, Kota Sibolga 8, dan Kab. Langkat 2. Marker CCTV dikelompokkan saat peta jauh dan dapat dibuka untuk melihat nama, keterangan lokasi, wilayah, sumber, status terakhir, catatan koordinat, dan tautan **Lihat Siaran Langsung** yang membuka halaman sumber di tab baru; video sumber tidak ditanamkan. Daftar diambil 25 Desember 2026 dari halaman Sumatera Utara ATCS Indonesia yang memuat 305 kamera (Medan 200, Pematangsiantar 50, Asahan 23, Karo 22, Sibolga 8, Langkat 2); tiga kamera gedung/kompleks DPRD Karo dikecualikan karena kamera kantor, bukan pantauan jalan/sungai. Koordinat tiap titik berasal dari metadata GeoCoordinates halaman kamera individual sumber. Status mengikuti halaman sumber saat pengambilan: 292 live dan 10 offline dari titik ATCS yang dipetakan, ditambah tiga kamera awal berstatus online. Kamera dalam gedung pengadilan tidak dimasukkan. Wilayah lain di Sumatera Utara belum mempunyai kamera jalan/sungai publik pada sumber ini. Pengguna mengonfirmasi tayangan Sungai Deli Suprapto bergerak di Chrome biasa pada malam 24 Desember 2026; tayangan titik lain tidak diklaim telah diputar manual satu per satu. Kamera yang tercantum hanya menunjukkan titik kamera, bukan kondisi seluruh wilayah. Lihat [audit sumber](docs/PAKET_7_AUDIT_SUMBER_DAN_HAMBATAN.md), [registri kamera](src/data/publicCameraRegistry.js), [data titik kamera](src/data/publicCameras.json), dan [dokumentasi sumber](docs/SUMBER_DATA.md).
+Filter **Kamera** menampilkan 303 titik kamera publik Sumatera Utara: Kota Medan 201 (200 ATCS Indonesia + 1 MedanHub), Kota Pematangsiantar 50, Kab. Asahan 23, Kab. Karo 19, Kota Sibolga 8, dan Kab. Langkat 2. Marker CCTV dikelompokkan saat peta jauh dan dapat dibuka untuk melihat nama, keterangan lokasi, wilayah, sumber, status terakhir, catatan koordinat, dan tautan **Lihat Siaran Langsung** yang membuka halaman sumber di tab baru; video sumber tidak ditanamkan. Daftar diambil 25 Desember 2026 dari halaman Sumatera Utara ATCS Indonesia yang memuat 305 kamera (Medan 200, Pematangsiantar 50, Asahan 23, Karo 22, Sibolga 8, Langkat 2); tiga kamera gedung/kompleks DPRD Karo dikecualikan karena kamera kantor, bukan pantauan jalan/sungai. Koordinat tiap titik berasal dari metadata GeoCoordinates halaman kamera individual sumber. Status mengikuti halaman sumber saat pengambilan: 292 live dan 10 offline dari titik ATCS yang dipetakan, ditambah tiga kamera awal berstatus online. Kamera dalam gedung pengadilan tidak dimasukkan. Wilayah lain di Sumatera Utara belum mempunyai kamera jalan/sungai publik pada sumber ini. Pengguna mengonfirmasi tayangan Sungai Deli Suprapto bergerak di Chrome biasa pada malam 24 Desember 2026; tayangan titik lain tidak diklaim telah diputar manual satu per satu. Kamera yang tercantum hanya menunjukkan titik kamera, bukan kondisi seluruh wilayah. Lihat [registri kamera](src/data/publicCameraRegistry.js), [data titik kamera](src/data/publicCameras.json), dan [dokumentasi sumber](docs/SUMBER_DATA.md).
 
 Filter **Evakuasi** menampilkan 4 titik pengungsian yang tercatat pada publikasi resmi pemerintah saat bencana banjir-longsor akhir November–Desember 2025: GOR Pandan (Kab. Tapanuli Tengah), MAN 1 Langkat (Kab. Langkat), serta Gedung Nasional dan SMP Negeri 5 Sibolga (Kota Sibolga), masing-masing dengan sumber resmi dan tanggal verifikasi 25 Desember 2026. Pencarian di BPBD Sumut, BNPB/InaRISK, data.go.id/PASADA, Pemprov Sumut, Pemko Medan, dan Pemko Sibolga tidak menemukan registri terbuka titik evakuasi seluruh Sumatera Utara, jadi 30 kabupaten/kota lain berlabel belum tersedia dengan arahan mengikuti BPBD/perangkat desa setempat. Titik ini bukan daftar tempat evakuasi permanen dan status kesiapan saat ini tidak diklaim.
 
@@ -124,7 +124,7 @@ Mekanisme produksi utama adalah GitHub Actions cron `.github/workflows/refresh-f
 3. Pastikan workflow ada di branch `main`, lalu jalankan sekali manual lewat Actions → Refresh SiagaSumut forecasts → Run workflow dan periksa artifact `refresh-run-record` serta baris terbaru `forecast_refresh_runs`.
 4. Alternatif endpoint: set `REFRESH_INTERNAL_KEY` (>=32 karakter) di env backend publik, lalu jadwalkan cron eksternal tiap 3 jam memanggil `POST https://<backend>/internal/refresh` dengan header `X-Refresh-Key`. Catatan run dibaca dari `GET /internal/refresh/runs` dengan kunci yang sama.
 
-Jadwal publik **belum diklaim aktif** sebelum langkah di atas dilakukan dan dua run terjadwal di GitHub terbukti sukses; pembuktian lokal dua run berurutan tercatat di STATUS_CAPAIAN_SIAGASUMUT.md.
+Jadwal publik **belum diklaim aktif** sebelum langkah di atas dilakukan dan dua run terjadwal di GitHub terbukti sukses. Pembuktian lokal dua run berurutan sudah dilakukan pada 25 Desember 2026.
 
 ## Deploy ke Vercel
 
@@ -146,7 +146,7 @@ Langkah manual deploy:
 2. Di Vercel Dashboard pilih **Add New → Project**, import `valdysimbolon-cmd/SiagaSumut`, pilih branch `main`, dan pastikan pengaturan build/output di atas.
 3. Isi `VITE_API_BASE_URL` dengan origin HTTPS backend, lalu deploy Production dari `main`.
 4. Buka URL Vercel, periksa `/`, `/panduan`, `/metode`, dan `/asisten` langsung serta setelah refresh. Pastikan `/health` backend sehat, status data di peta sesuai respons API, pencarian/detail berfungsi, dan browser console tidak memiliki error yang menghalangi.
-5. Catat URL Vercel publik yang lolos pemeriksaan di bagian ini dan di [STATUS_CAPAIAN_SIAGASUMUT.md](STATUS_CAPAIAN_SIAGASUMUT.md).
+5. Catat URL Vercel publik yang lolos pemeriksaan di bagian ini.
 
 URL live final dicatat di bagian ini sesudah deploy dan pengujian dari alamat publik selesai; sampai saat itu situs yang dipresentasikan adalah build dari commit yang sama yang dijalankan lokal.
 
@@ -154,7 +154,7 @@ URL live final dicatat di bagian ini sesudah deploy dan pengujian dari alamat pu
 
 Kanal peringatan otomatis adalah **notifikasi browser (Web Push)**, bukan Telegram atau WhatsApp. Pengguna mengaktifkannya sekali dari panel wilayah, memilih satu atau lebih kabupaten/kota, lalu dapat menerima push saat tab situs tertutup. Pengiriman mensyaratkan izin browser, service worker, backend HTTPS, pasangan kunci VAPID, dan migration Supabase; `localhost` diizinkan untuk uji lokal. Di iPhone/iPad, tambahkan situs ke Layar Utama dan buka dari ikon tersebut (iOS/iPadOS 16.4 atau lebih baru).
 
-Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windows muncul dari uji terkunci loopback dan kliknya membuka situs pada wilayah yang benar. Bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS selesai. Petunjuk, endpoint, migration, dan variabel lingkungan ada di [docs/PAKET_7_NOTIFIKASI_LIVE.md](docs/PAKET_7_NOTIFIKASI_LIVE.md) dan [docs/API.md](docs/API.md).
+Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windows muncul dari uji terkunci loopback dan kliknya membuka situs pada wilayah yang benar. Bukti ulang dari origin publik dan HP menyusul sesudah deploy HTTPS selesai. Petunjuk, endpoint, migration, dan variabel lingkungan ada di [docs/API.md](docs/API.md).
 
 ## Data dan atribusi
 
@@ -168,6 +168,3 @@ Notifikasi nyata sudah terbukti di lokal pada 25 Desember 2026: notifikasi Windo
 
 CSV mentah DIBI dan GeoTIFF mentah tidak disertakan dalam repository. Snapshot ERA5 hanya memuat subset hujan untuk 33 titik yang diperlukan. Cara memperoleh, memproses ulang, lisensi, kualitas, dan keterbatasan sumber dirinci di [docs/SUMBER_DATA.md](docs/SUMBER_DATA.md).
 
-## Paket kerja
-
-Status pekerjaan, daftar validasi, dan langkah lanjutan tercatat di [docs/LANJUTAN_DARI_CAPAIAN.md](docs/LANJUTAN_DARI_CAPAIAN.md) dan [STATUS_CAPAIAN_SIAGASUMUT.md](STATUS_CAPAIAN_SIAGASUMUT.md).

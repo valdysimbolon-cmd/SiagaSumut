@@ -23,7 +23,7 @@ from sklearn.model_selection import PredefinedSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from app.scoring import WEIGHTS
+from app.scoring import RAINFALL_CAPS_MM, WEIGHTS
 from pipeline.build_daily_dataset import (
     HAZARDS,
     build_daily_rows,
@@ -169,9 +169,9 @@ def _formula_scores(rows: list[dict[str, Any]], hazard: str) -> np.ndarray:
             if maximum == 0
             else 100 * np.log1p(row["prior_reported_event_count"]) / np.log1p(maximum)
         )
-        rain_today = min(100.0, row["rain_previous_1d_mm"] / 150 * 100)
-        rain_3d = min(100.0, row["rain_previous_3d_mm"] / 250 * 100)
-        rain_7d = min(100.0, row["rain_previous_7d_mm"] / 300 * 100)
+        rain_today = min(100.0, row["rain_previous_1d_mm"] / RAINFALL_CAPS_MM["rain_today"] * 100)
+        rain_3d = min(100.0, row["rain_previous_3d_mm"] / RAINFALL_CAPS_MM["rain_3d"] * 100)
+        rain_7d = min(100.0, row["rain_previous_7d_mm"] / RAINFALL_CAPS_MM["rain_7d"] * 100)
         score = (
             rain_today * weights["rain_today"]
             + rain_3d * weights["rain_3d"]

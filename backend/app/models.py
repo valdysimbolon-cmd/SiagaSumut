@@ -207,38 +207,6 @@ class PushTestRequest(ApiModel):
     region_code: str = Field(pattern=r"^\d{4}$")
 
 
-class NotificationSubscriptionCreate(ApiModel):
-    region_code: str = Field(pattern=r"^\d{4}$")
-    hazard_type: Literal["flood", "landslide"]
-    threshold: Literal["Tinggi", "Sangat Tinggi"]
-    channel: Literal["telegram", "whatsapp"]
-    consent: Literal[True]
-
-
-class NotificationSubscriptionUpdate(ApiModel):
-    region_code: str = Field(pattern=r"^\d{4}$")
-    hazard_type: Literal["flood", "landslide"]
-    threshold: Literal["Tinggi", "Sangat Tinggi"]
-    consent: Literal[True]
-
-
-class NotificationSubscriptionResponse(ApiModel):
-    id: str
-    region_code: str
-    hazard_type: Literal["flood", "landslide"]
-    threshold: Literal["Tinggi", "Sangat Tinggi"]
-    channel: Literal["telegram", "whatsapp"]
-    status: Literal["pending", "active", "unsubscribed"]
-    consent_at: datetime
-
-
-class NotificationSubscriptionCreated(ApiModel):
-    subscription: NotificationSubscriptionResponse
-    management_token: str
-    activation_url: str
-    link_expires_at: datetime
-
-
 class CitizenReportResponse(ApiModel):
     id: str
     region_code: str

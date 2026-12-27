@@ -10,6 +10,7 @@ import httpx
 import rasterio
 from shapely.geometry import shape
 
+from app.scoring import RAINFALL_CAPS_MM
 from pipeline.build_dem_susceptibility import (
     RAW_TILE_DIRECTORY,
     TARGET_RESOLUTION_M,
@@ -295,9 +296,9 @@ def build_forecast_scores(region, metrics, location, generated_at):
         rainfall_3d = window_sum(precipitation, target_index, 3)
         rainfall_7d = window_sum(precipitation, target_index, 7)
         rain_scores = {
-            "rain_today": min(100.0, rainfall / 150 * 100),
-            "rain_3d": min(100.0, rainfall_3d / 250 * 100),
-            "rain_7d": min(100.0, rainfall_7d / 300 * 100),
+            "rain_today": min(100.0, rainfall / RAINFALL_CAPS_MM["rain_today"] * 100),
+            "rain_3d": min(100.0, rainfall_3d / RAINFALL_CAPS_MM["rain_3d"] * 100),
+            "rain_7d": min(100.0, rainfall_7d / RAINFALL_CAPS_MM["rain_7d"] * 100),
         }
         scores = {}
         for hazard, weights in WEIGHTS.items():

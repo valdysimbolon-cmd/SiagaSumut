@@ -70,7 +70,7 @@ Bangun ulang dataset, evaluasi temporal, laporan UI, dan artefak lokal dari fold
 .\.venv\Scripts\python.exe -m pipeline.train_annual_models
 ```
 
-Model dilatih pada 2015–2022 dan diuji pada 2023–2025; artefak lokal tersimpan pada `backend/data/models/` dan tidak dimuat API. Hasil dan batasannya didokumentasikan pada halaman Metode dan `docs/LANJUTAN_DARI_CAPAIAN.md`.
+Model dilatih pada 2015–2022 dan diuji pada 2023–2025; artefak lokal tersimpan pada `backend/data/models/` dan tidak dimuat API. Hasil dan batasannya didokumentasikan pada halaman Metode.
 
 ## Penjelasan LLM Paket Kerja 5
 
